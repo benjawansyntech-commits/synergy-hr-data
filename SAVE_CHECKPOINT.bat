@@ -11,6 +11,13 @@ echo.
 
 cd /d "%~dp0"
 
+REM Remove stale lock file if exists
+if exist ".git\index.lock" (
+    echo  [Auto-fix] Removing stale lock file...
+    del /F /Q ".git\index.lock" 2>nul
+    echo.
+)
+
 set /p MSG="Description (e.g. 'Phase 4 complete'): "
 if "%MSG%"=="" set MSG=Manual checkpoint
 

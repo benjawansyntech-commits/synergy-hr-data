@@ -17,6 +17,13 @@ echo.
 
 cd /d "%~dp0"
 
+REM Remove stale lock file if exists
+if exist ".git\index.lock" (
+    echo  [Auto-fix] Removing stale lock file...
+    del /F /Q ".git\index.lock" 2>nul
+    echo.
+)
+
 set /p CONFIRM="Type YES and press Enter to confirm rollback: "
 if /I not "%CONFIRM%"=="YES" (
     echo.
