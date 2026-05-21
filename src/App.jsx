@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import * as XLSX from "xlsx";
 import { SYNTECH_LOGO, SYNHUB_LOGO } from "./fm14Logos.js";
+import { DEFAULT_CATALOG, courseTypeMeta, coursesForEmployee, suggestCoursesForGap } from "./trainingCatalog.js";
 import {
   SUPABASE_ACTIVE,
   authLogin,
@@ -4397,6 +4398,66 @@ export default function App() {
           }}>🖨️ สร้างใบบันทึกอบรม FM 14</Btn>
         </div>
       </Crd>
+
+      {/* ═══ Phase 4: IDP & Career Path (auto-suggest courses) ═══ */}
+      {(function(){
+        // Determine employee's Job Family by matching their dept against JOB_FAMILIES
+        var empFamily = JOB_FAMILIES.find(function(jf){ return (jf.depts || []).some(function(d){ return (emp.dept || "").indexOf(d) >= 0 || d.indexOf(emp.dept || "") >= 0; }); });
+        var familyId = empFamily ? empFamily.id : "";
+        // Get expected courses for this employee
+        var applicableCourses = familyId ? coursesForEmployee(emp, familyId) : DEFAULT_CATALOG.filter(function(co){ return (co.targetFamilies || []).indexOf("ALL") >= 0; });
+        // Track which courses they\u2019ve taken (check emp.trn array)
+        var takenCourseNames = (emp.trn || []).map(function(t){ return (t.nm || "").toLowerCase(); });
+        var pending = applicableCourses.filter(function(co){ return !takenCourseNames.some(function(tn){ return tn.indexOf(co.name.toLowerCase()) >= 0 || co.name.toLowerCase().indexOf(tn) >= 0; }); });
+        var taken = applicableCourses.filter(function(co){ return takenCourseNames.some(function(tn){ return tn.indexOf(co.name.toLowerCase()) >= 0 || co.name.toLowerCase().indexOf(tn) >= 0; }); });
+        var nMandatoryDone = taken.filter(function(co){ return co.type === "mandatory"; }).length;
+        var nMandatoryTotal = applicableCourses.filter(function(co){ return co.type === "mandatory"; }).length;
+        var completionPct = applicableCourses.length > 0 ? Math.round((taken.length / applicableCourses.length) * 100) : 0;
+        return (<Crd style={{ marginBottom: 10, padding: 0, background: "linear-gradient(135deg, #1FA9DF08 0%, #fff 100%)" }}>
+          <div style={{ padding: "12px 14px", borderBottom: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+            <div>
+              <div style={{ fontSize: 13, fontWeight: 800, color: "#1FA9DF" }}>🎯 IDP & Career Path</div>
+              <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>
+                Job Family: <b style={{ color: empFamily ? empFamily.color : C.txM }}>{empFamily ? (empFamily.icon + " " + empFamily.name) : "ยังไม่ระบุ"}</b>
+                {empFamily && <span> · PG: <b>{emp.lv || "—"}</b></span>}
+              </div>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: 22, fontWeight: 800, color: completionPct >= 70 ? C.g : (completionPct >= 30 ? C.o : C.r) }}>{completionPct}%</div>
+              <div style={{ fontSize: 10, color: C.txM }}>{taken.length}/{applicableCourses.length} หลักสูตร</div>
+            </div>
+          </div>
+          <div style={{ padding: 14 }}>
+            {/* Mandatory progress bar */}
+            <div style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 4 }}>
+                <span style={{ fontWeight: 700, color: C.tx }}>🔴 Mandatory Courses</span>
+                <span style={{ fontWeight: 700, color: nMandatoryDone === nMandatoryTotal ? C.g : C.r }}>{nMandatoryDone} / {nMandatoryTotal}</span>
+              </div>
+              <div style={{ height: 8, background: C.bL, borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ width: (nMandatoryTotal > 0 ? (nMandatoryDone / nMandatoryTotal) * 100 : 0) + "%", height: "100%", background: nMandatoryDone === nMandatoryTotal ? C.g : "#EF4444" }}></div>
+              </div>
+            </div>
+
+            {/* Suggested courses (pending) */}
+            <div style={{ fontSize: 12, fontWeight: 700, color: C.tx, marginBottom: 8 }}>📋 หลักสูตรที่แนะนำ (ยังไม่ได้เรียน) — {pending.length} คอร์ส</div>
+            {pending.length === 0 ? (<div style={{ padding: 16, textAlign: "center", background: C.gL, borderRadius: 6, color: C.g, fontSize: 12, fontWeight: 700 }}>✅ เรียนครบหลักสูตรที่จำเป็นแล้ว!</div>) : (<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, maxHeight: 280, overflowY: "auto" }}>
+              {pending.map(function(co){
+                var m = courseTypeMeta(co.type);
+                return (<div key={co.id} style={{ padding: 8, background: "#fff", border: "1px solid " + C.border, borderLeft: "3px solid " + m.c, borderRadius: 5 }}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", gap: 6 }}>
+                    <div style={{ flex: 1 }}>
+                      <div style={{ fontSize: 11.5, fontWeight: 700, color: C.tx }}>{co.name}</div>
+                      <div style={{ fontSize: 9.5, color: C.txM, marginTop: 2 }}>{co.code} · {co.format} · {co.hours} ชม.</div>
+                    </div>
+                    <span style={{ padding: "1px 6px", background: m.b, color: m.c, borderRadius: 3, fontSize: 9, fontWeight: 700, whiteSpace: "nowrap" }}>{m.l.replace(/^\S+\s/, "")}</span>
+                  </div>
+                </div>);
+              })}
+            </div>)}
+          </div>
+        </Crd>);
+      })()}
 
       {/* ═══ Existing 2 cards: training history + roadmap ═══ */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
@@ -9578,7 +9639,7 @@ export default function App() {
         return (<div style={{ padding: "0 4px" }}>
           {/* Sub-view toggle */}
           <div style={{ display: "flex", gap: 6, marginBottom: 14, padding: 4, background: C.bL, borderRadius: 8, width: "fit-content" }}>
-            {[["list", "📋 รายการคลาส"], ["dashboard", "📊 Dashboard"]].map(function(t){ var active = trainingSubView === t[0]; return (<button key={t[0]} onClick={function(){ setTrainingSubView(t[0]); }} style={{ padding: "8px 18px", border: "none", borderRadius: 6, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? C.tx : C.txS, fontFamily: ff, fontSize: 12, fontWeight: active ? 700 : 500, boxShadow: active ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>); })}
+            {[["list", "📋 รายการคลาส"], ["dashboard", "📊 Dashboard"], ["catalog", "📚 Catalog"]].map(function(t){ var active = trainingSubView === t[0]; return (<button key={t[0]} onClick={function(){ setTrainingSubView(t[0]); }} style={{ padding: "8px 18px", border: "none", borderRadius: 6, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? C.tx : C.txS, fontFamily: ff, fontSize: 12, fontWeight: active ? 700 : 500, boxShadow: active ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>); })}
           </div>
 
           {trainingSubView === "dashboard" && (<div>
@@ -9606,6 +9667,54 @@ export default function App() {
                 {topTopics_.map(function(t, i){ var roi = t.mh > 0 ? t.cost / t.mh : 0; return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12 }}><div style={{ width: 26, height: 26, borderRadius: 13, background: i === 0 ? "#FCD34D" : (i === 1 ? "#D1D5DB" : (i === 2 ? "#FCA5A5" : C.bL)), display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 11 }}>{i + 1}</div><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{t.topic}</div><div style={{ fontSize: 10, color: C.txM }}>{t.count} คลาส · ฿{Math.round(roi).toLocaleString()}/คน-ชม.</div></div><div style={{ fontWeight: 800, color: t.avgScore >= 4 ? C.g : (t.avgScore >= 3 ? "#F59E0B" : C.r) }}>{t.avgScore > 0 ? t.avgScore.toFixed(2) : "—"}</div></div>); })}
               </div></Crd>
             </div>
+          </div>)}
+
+          {trainingSubView === "catalog" && (<div>
+            <Crd style={{ marginBottom: 12 }}>
+              <CH right={<Tag color={C.g} bg={C.gL}>{DEFAULT_CATALOG.length} courses</Tag>}>📚 Training Catalog — รายการหลักสูตรทั้งหมด</CH>
+              <div style={{ padding: 14, fontSize: 12, color: C.txM }}>📌 หลักสูตรเหล่านี้เชื่อมโยงกับ Competency Framework แต่ละหลักสูตรระบุ Job Family / PG ที่ต้องการ + competency ที่จะพัฒนา</div>
+            </Crd>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 1fr", gap: 10, marginBottom: 12 }}>
+              {["mandatory", "role_based", "development", "elective"].map(function(t){
+                var n = DEFAULT_CATALOG.filter(function(c){ return c.type === t; }).length;
+                var m = courseTypeMeta(t);
+                return (<Crd key={t} style={{ padding: 14, textAlign: "center", background: m.b, border: "1.5px solid " + m.c + "40" }}>
+                  <div style={{ fontSize: 26, fontWeight: 800, color: m.c }}>{n}</div>
+                  <div style={{ fontSize: 11, fontWeight: 600, color: m.c }}>{m.l}</div>
+                </Crd>);
+              })}
+            </div>
+            {["mandatory", "role_based", "development", "elective"].map(function(t){
+              var m = courseTypeMeta(t);
+              var list = DEFAULT_CATALOG.filter(function(c){ return c.type === t; });
+              return (<Crd key={t} style={{ marginBottom: 10 }}>
+                <CH right={<Tag color={m.c} bg={m.b}>{list.length}</Tag>}>{m.l}</CH>
+                <div style={{ padding: 8 }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}>
+                    <thead><tr style={{ background: C.bL }}>
+                      <th style={{ padding: "5px 8px", textAlign: "left", fontSize: 10, color: C.txM }}>Code</th>
+                      <th style={{ padding: "5px 8px", textAlign: "left", fontSize: 10, color: C.txM }}>หลักสูตร</th>
+                      <th style={{ padding: "5px 8px", textAlign: "left", fontSize: 10, color: C.txM }}>Format</th>
+                      <th style={{ padding: "5px 8px", textAlign: "center", fontSize: 10, color: C.txM }}>ชม.</th>
+                      <th style={{ padding: "5px 8px", textAlign: "left", fontSize: 10, color: C.txM }}>วิทยากร</th>
+                      <th style={{ padding: "5px 8px", textAlign: "left", fontSize: 10, color: C.txM }}>กลุ่มเป้าหมาย</th>
+                      <th style={{ padding: "5px 8px", textAlign: "left", fontSize: 10, color: C.txM }}>PG</th>
+                    </tr></thead>
+                    <tbody>{list.map(function(co){
+                      return (<tr key={co.id} style={{ borderBottom: "1px solid " + C.bL }} title={co.desc}>
+                        <td style={{ padding: "6px 8px", fontWeight: 700, color: m.c, fontSize: 10 }}>{co.code}</td>
+                        <td style={{ padding: "6px 8px", fontWeight: 600 }}>{co.name}</td>
+                        <td style={{ padding: "6px 8px", color: C.txS, fontSize: 10 }}>{co.format}</td>
+                        <td style={{ padding: "6px 8px", textAlign: "center", fontWeight: 700 }}>{co.hours}</td>
+                        <td style={{ padding: "6px 8px", color: C.txS, fontSize: 10 }}>{co.instructor}</td>
+                        <td style={{ padding: "6px 8px", fontSize: 10, color: C.txS }}>{(co.targetFamilies || []).join(", ")}</td>
+                        <td style={{ padding: "6px 8px", fontSize: 10, color: C.txS }}>{(co.targetPGs || []).join(", ")}</td>
+                      </tr>);
+                    })}</tbody>
+                  </table>
+                </div>
+              </Crd>);
+            })}
           </div>)}
 
           {trainingSubView === "list" && (<div>
