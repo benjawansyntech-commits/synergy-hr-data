@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+
+# Build outputs (generated, big)
+app.appbundle.js
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor & OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.bak
+*.bak.broken
+src/App.jsx.bak.broken
+
+# Local env
+.env
+.env.local
+
+# Temp folders
+.cache/
+.tmp/
+
+# Note: Keep these IN git (they are deliverables):
+# - Synergy-Employee-DB.html (the standalone built HTML)
+# - Synergy_Competency_Framework_Draft_v1.docx
+# - Synergy_Competency_Framework_Draft_v1.pdf
+# - training-records/
