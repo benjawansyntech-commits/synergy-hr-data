@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import * as XLSX from "xlsx";
 import { SYNTECH_LOGO, SYNHUB_LOGO } from "./fm14Logos.js";
+import { DEFAULT_CATALOG, courseTypeMeta, coursesForEmployee, suggestCoursesForGap } from "./trainingCatalog.js";
 import {
   SUPABASE_ACTIVE,
   authLogin,
@@ -4403,6 +4404,69 @@ export default function App() {
         <Crd><CH right={<Btn v="primary" onClick={function () { addA("trn", { nm: "", dt: "", hr: 0, tp: "In-house", trn: "", res: "" }); }}>+ เพิ่ม</Btn>}>📚 ประวัติอบรม</CH><div style={{ padding: 10 }}>{(emp.trn || []).map(function (t) { return (<div key={t.id} style={{ padding: 8, background: C.bL, borderRadius: 8, marginBottom: 6 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><button onClick={function () { rmA("trn", t.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>{[["หลักสูตร", "nm"], ["วันที่", "dt"], ["ชม.", "hr"], ["ประเภท", "tp"], ["วิทยากร", "trn"], ["ผล", "res"]].map(function (x) { return (<div key={x[1]} style={{ display: "flex", gap: 4, marginBottom: 2, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 45 }}>{x[0]}</span><input value={t[x[1]] || ""} onChange={function (e) { updA("trn", t.id, x[1], x[1] === "hr" ? Number(e.target.value) : e.target.value); }} type={x[1] === "hr" ? "number" : "text"} style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /></div>); })}</div>); })}{(emp.trn || []).length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มี</div>}</div></Crd>
         <Crd><CH right={<Btn v="primary" onClick={function () { addA("trm", { nm: "", rq: true, st: "ยังไม่ลง" }); }}>+ เพิ่ม</Btn>}>🗺️ Training Roadmap</CH><div style={{ padding: 10 }}>{(emp.trm || []).map(function (t) { return (<div key={t.id} style={{ display: "flex", gap: 4, padding: "6px 8px", background: C.bL, borderRadius: 7, marginBottom: 4, alignItems: "center" }}><input value={t.nm || ""} onChange={function (e) { updA("trm", t.id, "nm", e.target.value); }} placeholder="หลักสูตร" style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /><select value={t.st || ""} onChange={function (e) { updA("trm", t.id, "st", e.target.value); }} style={{ padding: "2px 4px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 10, fontFamily: ff, outline: "none", cursor: "pointer" }}>{["ผ่านแล้ว", "รออบรม", "ยังไม่ลง", "แนะนำ"].map(function (s) { return <option key={s} value={s}>{s}</option>; })}</select><button onClick={function () { rmA("trm", t.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>); })}</div></Crd>
       </div>
+
+      {/* ═══ IDP Card (Phase 4) — auto-suggest courses by Job Family + PG ═══ */}
+      {(function(){
+        try {
+          var empDept = emp.dept || "";
+          var jf = JOB_FAMILIES.find(function(j){ return j.depts.indexOf(empDept) >= 0; }) || null;
+          var empPg = emp.lv || "";
+          var pgN = parseInt(String(empPg).replace(/[^0-9]/g, ""), 10) || 0;
+          var applicable = jf ? coursesForEmployee(emp, jf.id) : [];
+          // Filter out completed courses (matched by name from emp.trn)
+          var completedNames = (emp.trn || []).map(function(t){ return (t.nm || "").toLowerCase().trim(); }).filter(Boolean);
+          var notTaken = applicable.filter(function(c){ return completedNames.indexOf((c.name || "").toLowerCase().trim()) < 0; });
+          // Group by type
+          var byType = { mandatory: [], role_based: [], development: [], elective: [] };
+          notTaken.forEach(function(c){ if (byType[c.type]) byType[c.type].push(c); });
+          var totalSuggested = notTaken.length;
+          var nMand = byType.mandatory.length;
+          return (<Crd style={{ marginTop: 10, padding: 0 }}>
+            <CH right={<span style={{ fontSize: 11, color: C.txM }}>{jf ? jf.icon + " " + jf.name : "⚠️ ไม่พบ Job Family"} · PG: {empPg || "—"}</span>}>🎯 IDP — Individual Development Plan (แนะนำหลักสูตรอัตโนมัติ)</CH>
+            <div style={{ padding: 14 }}>
+              {!jf && <div style={{ padding: 16, background: "#FEF3C7", borderRadius: 8, fontSize: 12, color: "#92400E" }}>⚠️ ไม่สามารถระบุ Job Family ได้จาก department "{empDept}" — กรุณาตรวจสอบข้อมูลแผนกใน Info tab</div>}
+              {jf && totalSuggested === 0 && <div style={{ padding: 16, background: "#D1FAE5", borderRadius: 8, fontSize: 12, color: "#065F46" }}>✅ พนักงานคนนี้ผ่านหลักสูตรที่แนะนำสำหรับ {jf.name} ระดับ {empPg} ครบถ้วนแล้ว</div>}
+              {jf && totalSuggested > 0 && (<div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 12 }}>
+                  <div style={{ padding: 10, background: "#FEE2E2", borderRadius: 6, textAlign: "center" }}><div style={{ fontSize: 22, fontWeight: 800, color: "#EF4444" }}>{byType.mandatory.length}</div><div style={{ fontSize: 10, color: "#EF4444", fontWeight: 600 }}>🔴 Mandatory</div></div>
+                  <div style={{ padding: 10, background: "#FEF3C7", borderRadius: 6, textAlign: "center" }}><div style={{ fontSize: 22, fontWeight: 800, color: "#F59E0B" }}>{byType.role_based.length}</div><div style={{ fontSize: 10, color: "#F59E0B", fontWeight: 600 }}>🟠 Role-based</div></div>
+                  <div style={{ padding: 10, background: "#D1FAE5", borderRadius: 6, textAlign: "center" }}><div style={{ fontSize: 22, fontWeight: 800, color: "#10B981" }}>{byType.development.length}</div><div style={{ fontSize: 10, color: "#10B981", fontWeight: 600 }}>🟢 Development</div></div>
+                  <div style={{ padding: 10, background: "#DBEAFE", borderRadius: 6, textAlign: "center" }}><div style={{ fontSize: 22, fontWeight: 800, color: "#3B82F6" }}>{byType.elective.length}</div><div style={{ fontSize: 10, color: "#3B82F6", fontWeight: 600 }}>🔵 Elective</div></div>
+                </div>
+                {nMand > 0 && <div style={{ padding: 10, background: "#FEE2E2", borderRadius: 6, fontSize: 11.5, color: "#7F1D1D", marginBottom: 10, fontWeight: 600 }}>⚠️ มีหลักสูตร Mandatory {nMand} หลักสูตรที่ยังไม่ผ่าน — ควรลงให้ครบ</div>}
+                <div style={{ maxHeight: 360, overflowY: "auto", border: "1px solid " + C.bL, borderRadius: 6 }}>
+                  <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+                    <thead><tr style={{ background: C.bL, position: "sticky", top: 0 }}>
+                      <th style={{ padding: "8px 10px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>รหัส</th>
+                      <th style={{ padding: "8px 10px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>หลักสูตรแนะนำ</th>
+                      <th style={{ padding: "8px 10px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>ประเภท</th>
+                      <th style={{ padding: "8px 10px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>ชม.</th>
+                      <th style={{ padding: "8px 10px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>+ Roadmap</th>
+                    </tr></thead>
+                    <tbody>{["mandatory","role_based","development","elective"].map(function(tp){ return byType[tp].map(function(c){
+                      var tmeta = courseTypeMeta(c.type);
+                      // Check if already in roadmap
+                      var inRoadmap = (emp.trm || []).some(function(r){ return (r.nm || "").toLowerCase().trim() === (c.name || "").toLowerCase().trim(); });
+                      return (<tr key={c.id} style={{ borderBottom: "1px solid " + C.bL }}>
+                        <td style={{ padding: "7px 10px", fontFamily: "monospace", fontSize: 10.5, fontWeight: 700, color: C.txS }}>{c.code}</td>
+                        <td style={{ padding: "7px 10px" }}><div style={{ fontWeight: 600, fontSize: 11.5 }}>{c.name}</div><div style={{ fontSize: 10, color: C.txM }}>{c.desc}</div></td>
+                        <td style={{ padding: "7px 10px", textAlign: "center" }}><span style={{ display: "inline-block", padding: "2px 6px", borderRadius: 8, fontSize: 9.5, fontWeight: 700, background: tmeta.b, color: tmeta.c }}>{tmeta.l}</span></td>
+                        <td style={{ padding: "7px 10px", textAlign: "center", fontWeight: 700, color: C.g, fontSize: 11.5 }}>{c.hours}</td>
+                        <td style={{ padding: "7px 10px", textAlign: "center" }}>
+                          {inRoadmap ? <span style={{ fontSize: 10, color: C.g, fontWeight: 700 }}>✓ มีแล้ว</span> : <button onClick={function(){ addA("trm", { nm: c.name, rq: c.type === "mandatory", st: "แนะนำ" }); }} style={{ padding: "3px 8px", background: C.g, color: "#fff", border: "none", borderRadius: 5, fontSize: 10.5, fontWeight: 700, fontFamily: ff, cursor: "pointer" }}>+ เพิ่ม</button>}
+                        </td>
+                      </tr>);
+                    }); })}</tbody>
+                  </table>
+                </div>
+                <div style={{ marginTop: 10, fontSize: 10.5, color: C.txM, textAlign: "right" }}>💡 หลักสูตรกรองตาม Job Family และ Pay Grade ของพนักงาน · กดปุ่ม "+ เพิ่ม" เพื่อบรรจุลง Training Roadmap</div>
+              </div>)}
+            </div>
+          </Crd>);
+        } catch (e) {
+          return (<Crd style={{ marginTop: 10, padding: 16, background: "#FEE2E2" }}><div style={{ fontSize: 12, color: C.r }}>⚠️ IDP Error: {String(e.message || e)}</div></Crd>);
+        }
+      })()}
 
       {/* ═══ FM 14 Modal ═══ */}
       {fm14Open && (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setFm14Open(false); }}>
@@ -9578,7 +9642,7 @@ export default function App() {
         return (<div style={{ padding: "0 4px" }}>
           {/* Sub-view toggle */}
           <div style={{ display: "flex", gap: 6, marginBottom: 14, padding: 4, background: C.bL, borderRadius: 8, width: "fit-content" }}>
-            {[["list", "📋 รายการคลาส"], ["dashboard", "📊 Dashboard"]].map(function(t){ var active = trainingSubView === t[0]; return (<button key={t[0]} onClick={function(){ setTrainingSubView(t[0]); }} style={{ padding: "8px 18px", border: "none", borderRadius: 6, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? C.tx : C.txS, fontFamily: ff, fontSize: 12, fontWeight: active ? 700 : 500, boxShadow: active ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>); })}
+            {[["list", "📋 รายการคลาส"], ["dashboard", "📊 Dashboard"], ["catalog", "📚 Catalog"]].map(function(t){ var active = trainingSubView === t[0]; return (<button key={t[0]} onClick={function(){ setTrainingSubView(t[0]); }} style={{ padding: "8px 18px", border: "none", borderRadius: 6, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? C.tx : C.txS, fontFamily: ff, fontSize: 12, fontWeight: active ? 700 : 500, boxShadow: active ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>); })}
           </div>
 
           {trainingSubView === "dashboard" && (<div>
@@ -9607,6 +9671,77 @@ export default function App() {
               </div></Crd>
             </div>
           </div>)}
+
+          {trainingSubView === "catalog" && (function(){
+            try {
+              var catFilter = (tsFilter.search || "").toLowerCase();
+              var typeFilter = tsFilter.catalogType || "ALL";
+              var famFilter = tsFilter.catalogFamily || "ALL";
+              var rows = DEFAULT_CATALOG.filter(function(c){
+                if (typeFilter !== "ALL" && c.type !== typeFilter) return false;
+                if (famFilter !== "ALL" && c.targetFamilies.indexOf("ALL") < 0 && c.targetFamilies.indexOf(famFilter) < 0) return false;
+                if (catFilter && (c.name || "").toLowerCase().indexOf(catFilter) < 0 && (c.code || "").toLowerCase().indexOf(catFilter) < 0 && (c.desc || "").toLowerCase().indexOf(catFilter) < 0) return false;
+                return true;
+              });
+              var typeCounts = { mandatory: 0, role_based: 0, development: 0, elective: 0 };
+              DEFAULT_CATALOG.forEach(function(c){ if (typeCounts[c.type] !== undefined) typeCounts[c.type]++; });
+              return (<div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 14 }}>
+                  {[["mandatory","🔴 Mandatory","#EF4444","#FEE2E2"],["role_based","🟠 Role-based","#F59E0B","#FEF3C7"],["development","🟢 Development","#10B981","#D1FAE5"],["elective","🔵 Elective","#3B82F6","#DBEAFE"]].map(function(t){ return (<Crd key={t[0]} style={{ padding: 14, background: t[3] }}><div style={{ fontSize: 10, color: t[2], fontWeight: 700 }}>{t[1]}</div><div style={{ fontSize: 26, fontWeight: 800, color: t[2], marginTop: 4 }}>{typeCounts[t[0]]}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>หลักสูตร</div></Crd>); })}
+                </div>
+                <Crd style={{ marginBottom: 12 }}>
+                  <div style={{ padding: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                    <input value={tsFilter.search} onChange={function(e){ setTsFilter(Object.assign({}, tsFilter, { search: e.target.value })); }} placeholder="🔍 ค้นหา หลักสูตร / รหัส" style={{ padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", width: 220 }} />
+                    <select value={tsFilter.catalogType || "ALL"} onChange={function(e){ setTsFilter(Object.assign({}, tsFilter, { catalogType: e.target.value })); }} style={{ padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, background: "#fff", outline: "none", cursor: "pointer" }}>
+                      <option value="ALL">📊 ทุกประเภท</option>
+                      <option value="mandatory">🔴 Mandatory</option>
+                      <option value="role_based">🟠 Role-based</option>
+                      <option value="development">🟢 Development</option>
+                      <option value="elective">🔵 Elective</option>
+                    </select>
+                    <select value={tsFilter.catalogFamily || "ALL"} onChange={function(e){ setTsFilter(Object.assign({}, tsFilter, { catalogFamily: e.target.value })); }} style={{ padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, background: "#fff", outline: "none", cursor: "pointer" }}>
+                      <option value="ALL">🏢 ทุก Job Family</option>
+                      {JOB_FAMILIES.map(function(jf){ return <option key={jf.id} value={jf.id}>{jf.icon} {jf.name}</option>; })}
+                    </select>
+                    <span style={{ marginLeft: "auto", fontSize: 11, color: C.txM, fontWeight: 600 }}>แสดง {rows.length} / {DEFAULT_CATALOG.length} หลักสูตร</span>
+                  </div>
+                </Crd>
+                <Crd>
+                  <CH>📚 Training Catalog — 28 หลักสูตรมาตรฐาน</CH>
+                  <div style={{ padding: 10, overflowX: "auto" }}>
+                    {rows.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>ไม่มีหลักสูตรที่ตรงกับ filter</div>}
+                    {rows.length > 0 && (<table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+                      <thead><tr style={{ background: C.bL }}>
+                        <th style={{ padding: "8px 10px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>รหัส</th>
+                        <th style={{ padding: "8px 10px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>ชื่อหลักสูตร</th>
+                        <th style={{ padding: "8px 10px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>ประเภท</th>
+                        <th style={{ padding: "8px 10px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>รูปแบบ</th>
+                        <th style={{ padding: "8px 10px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>ชม.</th>
+                        <th style={{ padding: "8px 10px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>กลุ่มเป้าหมาย</th>
+                        <th style={{ padding: "8px 10px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>วิทยากร</th>
+                      </tr></thead>
+                      <tbody>{rows.map(function(c){
+                        var tmeta = courseTypeMeta(c.type);
+                        var famNames = c.targetFamilies.indexOf("ALL") >= 0 ? "ทุก Family" : c.targetFamilies.map(function(fid){ var f = JOB_FAMILIES.find(function(j){ return j.id === fid; }); return f ? f.icon + " " + f.name.split(" ")[0] : fid; }).join(", ");
+                        var pgs = c.targetPGs.indexOf("ALL") >= 0 ? "ทุก PG" : c.targetPGs.join(", ");
+                        return (<tr key={c.id} style={{ borderBottom: "1px solid " + C.bL }}>
+                          <td style={{ padding: "8px 10px", fontFamily: "monospace", fontSize: 11, fontWeight: 700, color: C.txS }}>{c.code}</td>
+                          <td style={{ padding: "8px 10px" }}><div style={{ fontWeight: 600 }}>{c.name}</div><div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>{c.desc}</div></td>
+                          <td style={{ padding: "8px 10px", textAlign: "center" }}><span style={{ display: "inline-block", padding: "3px 8px", borderRadius: 10, fontSize: 10, fontWeight: 700, background: tmeta.b, color: tmeta.c }}>{tmeta.l}</span></td>
+                          <td style={{ padding: "8px 10px", textAlign: "center", fontSize: 11, color: C.txS }}>{c.format}</td>
+                          <td style={{ padding: "8px 10px", textAlign: "center", fontWeight: 700, color: C.g }}>{c.hours}</td>
+                          <td style={{ padding: "8px 10px", fontSize: 11, color: C.txS }}>{famNames}<div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>{pgs} · {c.frequency}</div></td>
+                          <td style={{ padding: "8px 10px", fontSize: 11, color: C.txS }}>{c.instructor}</td>
+                        </tr>);
+                      })}</tbody>
+                    </table>)}
+                  </div>
+                </Crd>
+              </div>);
+            } catch (e) {
+              return (<div style={{ padding: 40, textAlign: "center", color: C.r, fontSize: 13 }}>⚠️ Catalog Error: {String(e.message || e)}</div>);
+            }
+          })()}
 
           {trainingSubView === "list" && (<div>
           {/* Stats row */}
