@@ -8018,13 +8018,13 @@ export default function App() {
     return (<div style={{ padding: 16, fontFamily: ff }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
         <div>
-          <div style={{ fontSize: 18, fontWeight: 800, color: C.g }}>👥 จัดการ User</div>
-          <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>เพิ่ม/แก้/ลบ user ที่ login เข้าระบบ + ผูกกับพนักงานเพื่อกำหนดแผนกอัตโนมัติ ({userList.length} users)</div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: C.g, display: "flex", alignItems: "center", gap: 8 }}>👥 จัดการ User<span style={{ fontSize: 13, color: C.txM, fontWeight: 500 }}>({userList.length} คน)</span></div>
+          <div style={{ fontSize: 13, color: C.txS, marginTop: 4 }}>เพิ่ม/แก้/ลบ user ที่ login เข้าระบบ + ผูกกับพนักงานเพื่อกำหนดแผนกอัตโนมัติ</div>
         </div>
-        <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={resetToDefault} style={{ padding: "8px 14px", background: "#fff", color: C.txS, border: "1.5px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>↩️ คืนค่า Default</button>
-          <button onClick={autoGenMgrs} style={{ padding: "8px 14px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>🪄 Auto-generate Manager ทุกแผนก</button>
-          <button onClick={function(){ setAddOpen(true); }} style={{ padding: "8px 14px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>+ เพิ่ม User</button>
+        <div style={{ display: "flex", gap: 10 }}>
+          <button onClick={resetToDefault} title="ลบที่แก้ทั้งหมด คืนค่า user list กลับเป็น default 9 users" style={{ padding: "10px 16px", background: "#fff", color: C.txS, border: "1.5px solid " + C.border, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>↩️ คืนค่า Default</button>
+          <button onClick={autoGenMgrs} title="สร้าง Manager + Asst.Manager อัตโนมัติให้ครบทุกแผนกที่มีในระบบ" style={{ padding: "10px 16px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 6px rgba(123,63,160,0.2)" }}>🪄 Auto-generate Manager</button>
+          <button onClick={function(){ setAddOpen(true); }} title="เพิ่ม user ใหม่เข้าระบบ" style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 6px rgba(15,81,50,0.25)" }}>+ เพิ่ม User</button>
         </div>
       </div>
 
@@ -8065,14 +8065,14 @@ export default function App() {
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <thead><tr style={{ background: C.bL }}>
-              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>Username</th>
-              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>Password</th>
-              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>ชื่อ-นามสกุล</th>
-              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>Role / Level</th>
-              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>ผูกกับพนักงาน (emp code)</th>
-              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>แผนก</th>
-              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700, width: 140 }}>📁 Scope Override</th>
-              <th style={{ padding: "10px 12px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700, width: 60 }}>Action</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="ชื่อที่ใช้ login เข้าระบบ">Username</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="รหัสผ่านสำหรับ login (คลิกเพื่อแก้ไข)">Password</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }}>ชื่อ-นามสกุล</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="ระดับสิทธิ์ — L1=Top, L2=Executive, L3=Manager, L4=Officer">Role / ระดับ</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="ใส่ Employee Code → ระบบจะ auto-fill ชื่อ + แผนก">ผูกกับพนักงาน</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="แผนกที่ user คนนี้สังกัด (เลือกได้หลายแผนก)">แผนกที่ดูแล</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700, width: 140 }} title="บังคับขอบเขตที่เห็นได้ (override default ของ role)">📁 Scope</th>
+              <th style={{ padding: "12px 14px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700, width: 70 }}>Action</th>
             </tr></thead>
             <tbody>{userList.map(function(u){
               var r = ROLES[u.role] || {};
@@ -8090,10 +8090,10 @@ export default function App() {
                     <option value="manager">🏢 Manager (L3)</option><option value="asstMgr">🏢 Asst. Manager (L3)</option>
                     <option value="officer">👤 Officer (L4)</option>
                   </select>
-                  <div style={{ fontSize: 9, color: C.txM, marginTop: 2 }}>
-                    scope: <b>{r.scope || "—"}</b>
-                    {r && r.canViewSalary === false && <span style={{ marginLeft: 6, padding: "1px 5px", background: "#FEE2E2", color: "#7F1D1D", borderRadius: 3, fontSize: 8.5, fontWeight: 700 }}>🚫 ไม่เห็นเงินเดือน</span>}
-                    {r && r.canViewSalary && <span style={{ marginLeft: 6, padding: "1px 5px", background: "#D1FAE5", color: "#065F46", borderRadius: 3, fontSize: 8.5, fontWeight: 700 }}>💰 เห็นเงินเดือน</span>}
+                  <div style={{ fontSize: 10, color: C.txS, marginTop: 3, display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
+                    <span title={r.scope === "all" ? "เห็นทุกคนในบริษัท" : r.scope === "dept" ? "เห็นเฉพาะแผนกที่ตั้งไว้" : r.scope === "team" ? "เห็นเฉพาะลูกน้องตรง (Org Chart)" : "เห็นเฉพาะตัวเอง"} style={{ cursor: "help", borderBottom: "1px dotted " + C.txM }}>scope: <b>{r.scope || "—"}</b></span>
+                    {r && r.canViewSalary === false && <span title="Role นี้ถูกตั้งไว้ห้ามเห็นเงินเดือนของพนักงานคนอื่น" style={{ padding: "2px 6px", background: "#FEE2E2", color: "#7F1D1D", borderRadius: 4, fontSize: 9.5, fontWeight: 700, cursor: "help" }}>🚫 ไม่เห็นเงินเดือน</span>}
+                    {r && r.canViewSalary && <span title="Role นี้ดูเงินเดือนของพนักงานคนอื่นได้" style={{ padding: "2px 6px", background: "#D1FAE5", color: "#065F46", borderRadius: 4, fontSize: 9.5, fontWeight: 700, cursor: "help" }}>💰 เห็นเงินเดือน</span>}
                   </div>
                 </td>
                 <td style={{ padding: "8px 12px" }}>
@@ -8146,6 +8146,11 @@ export default function App() {
           </table>
           <datalist id="empCodesUM">{emps.map(function(e){ return <option key={e.id} value={e.ec || ""}>{e.name}</option>; })}</datalist>
           <datalist id="userMgmtDepts2">{allDepts.map(function(d){ return <option key={d} value={d} />; })}</datalist>
+          {userList.length === 0 && <div style={{ padding: 60, textAlign: "center", color: C.txM }}>
+            <div style={{ fontSize: 48 }}>👥</div>
+            <div style={{ fontSize: 16, fontWeight: 700, color: C.tx, marginTop: 12 }}>ยังไม่มี User ในระบบ</div>
+            <div style={{ fontSize: 13, marginTop: 6, marginBottom: 16 }}>เริ่มต้นด้วยการกดปุ่ม "🪄 Auto-generate" หรือ "+ เพิ่ม User"</div>
+          </div>}
         </div>
       </Crd>
 
@@ -10636,7 +10641,11 @@ export default function App() {
                 <Crd>
                   <CH>📚 Training Catalog — 28 หลักสูตรมาตรฐาน</CH>
                   <div style={{ padding: 10, overflowX: "auto" }}>
-                    {rows.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>ไม่มีหลักสูตรที่ตรงกับ filter</div>}
+                    {rows.length === 0 && <div style={{ padding: 50, textAlign: "center", color: C.txM }}>
+                      <div style={{ fontSize: 48 }}>📚</div>
+                      <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, marginTop: 12 }}>ไม่พบหลักสูตรที่ตรงกับ filter</div>
+                      <div style={{ fontSize: 13, marginTop: 6 }}>ลองปรับ filter "ประเภท" หรือ "Job Family" เป็น "ทั้งหมด"</div>
+                    </div>}
                     {rows.length > 0 && (<table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
                       <thead><tr style={{ background: C.bL }}>
                         <th style={{ padding: "8px 10px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>รหัส</th>
@@ -10707,10 +10716,12 @@ export default function App() {
           <Crd>
             <CH>📚 ประวัติการอบรม</CH>
             <div style={{ padding: 10 }}>
-              {list.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>
-                <div style={{ fontSize: 48 }}>📭</div>
-                <div style={{ marginTop: 8 }}>ยังไม่มี Training Session</div>
-                <div style={{ fontSize: 11, marginTop: 4 }}>สร้างได้จากแท็บ Training ของพนักงาน → กดปุ่ม FM 14</div>
+              {list.length === 0 && <div style={{ padding: 50, textAlign: "center", color: C.txM }}>
+                <div style={{ fontSize: 56 }}>📭</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: C.tx, marginTop: 14 }}>ยังไม่มี Training Session</div>
+                <div style={{ fontSize: 13, marginTop: 8, lineHeight: 1.6 }}>
+                  วิธีสร้าง: เข้าหน้า <b>พนักงาน</b> → เลือกพนักงาน → แท็บ <b>Training</b> → กดปุ่ม <b style={{ color: C.g }}>🖨️ สร้างใบบันทึกอบรม FM 14</b>
+                </div>
               </div>}
               {list.length > 0 && <div style={{ overflowX: "auto" }}>
                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
