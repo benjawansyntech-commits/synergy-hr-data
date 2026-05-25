@@ -2246,6 +2246,16 @@ export default function App() {
   var _vw = useState("main"); var view = _vw[0]; var setView = _vw[1]; // main | payrollBO | daily | approvals | files
   // ═══ UX: Top menu dropdown state ═══
   var _omG = useState(null); var openMenuGroup = _omG[0]; var setOpenMenuGroup = _omG[1];
+  // ═══ UX: Welcome banner (first-time user) ═══
+  var _wlc = useState(function(){
+    try { return localStorage.getItem("synergy-welcomed") !== "1"; } catch(_){ return true; }
+  });
+  var showWelcome = _wlc[0]; var setShowWelcome = _wlc[1];
+  function dismissWelcome(){
+    setShowWelcome(false);
+    try { localStorage.setItem("synergy-welcomed", "1"); } catch(_){}
+  }
+  function reopenWelcome(){ setShowWelcome(true); }
   // Close menu on click outside (using effect)
   useEffect(function(){
     if (!openMenuGroup) return;
@@ -8736,6 +8746,7 @@ export default function App() {
                 borderRadius: 5, fontFamily: ff, marginLeft: 4,
               }}>{lang === "en" ? "🇬🇧 EN" : "🇹🇭 TH"}</button>
               {SUPABASE_ACTIVE && <button onClick={function(){ setCpOpen(true); setCpOld(""); setCpNew(""); setCpConfirm(""); setCpMsg(""); }} title={lang === "en" ? "Change password" : "เปลี่ยนรหัสผ่าน"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>🔑</button>}
+              <button onClick={reopenWelcome} title={lang === "en" ? "Help / Quick start" : "ช่วยเหลือ / คู่มือใช้งาน"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>❓</button>
               <button onClick={function(){ if (confirm(lang === "en" ? "Sign out?" : "ออกจากระบบ?")) { authLogout(); setCurrentUser(null); setLgUn(""); setLgPw(""); setView("main"); } }} title={lang === "en" ? "Sign out" : "ออกจากระบบ"} style={{ background: "none", border: "none", cursor: "pointer", color: C.r, fontSize: 14, padding: "0 4px" }}>🚪</button>
             </div>
           </div>
@@ -13740,18 +13751,18 @@ export default function App() {
                       var isActive = currentGroup === g.id;
                       return (<button key={g.id} onClick={function(){ navToGroup(g.id); }} title={g.desc}
                         style={{
-                          padding: "11px 18px", marginBottom: -1,
-                          border: "none", borderBottom: isActive ? "2px solid " + C.g : "2px solid transparent",
-                          cursor: "pointer", fontSize: 13, fontWeight: isActive ? 600 : 500, fontFamily: ff, whiteSpace: "nowrap",
+                          padding: "13px 22px", marginBottom: -1,
+                          border: "none", borderBottom: isActive ? "3px solid " + C.g : "3px solid transparent",
+                          cursor: "pointer", fontSize: 15, fontWeight: isActive ? 700 : 600, fontFamily: ff, whiteSpace: "nowrap",
                           background: "transparent",
                           color: isActive ? C.g : C.txS,
                           letterSpacing: "-0.005em",
                           transition: "color 0.15s, border-color 0.15s, font-weight 0.15s",
-                          display: "flex", alignItems: "center", gap: 6,
+                          display: "flex", alignItems: "center", gap: 8,
                         }}
                         onMouseOver={function(e){ if (!isActive) e.currentTarget.style.color = C.tx; }}
                         onMouseOut={function(e){ if (!isActive) e.currentTarget.style.color = C.txS; }}>
-                        <span style={{ fontSize: 14 }}>{g.icon}</span>
+                        <span style={{ fontSize: 17 }}>{g.icon}</span>
                         <span>{g.l}</span>
                       </button>);
                     })}
@@ -13765,12 +13776,12 @@ export default function App() {
                     {subTabs.map(function(t){
                       var isActive = tab === t.id;
                       return (<button key={t.id} onClick={function(){ navToTab(t.id); }} style={{
-                        padding: "6px 12px", border: "none",
-                        borderRadius: 5, cursor: "pointer", fontSize: 12, fontWeight: isActive ? 600 : 500,
+                        padding: "8px 16px", border: "none",
+                        borderRadius: 6, cursor: "pointer", fontSize: 14, fontWeight: isActive ? 700 : 500,
                         fontFamily: ff, whiteSpace: "nowrap",
                         background: isActive ? "#fff" : "transparent",
-                        color: isActive ? C.tx : C.txS,
-                        boxShadow: isActive ? "0 1px 2px rgba(0,0,0,0.05)" : "none",
+                        color: isActive ? C.g : C.txS,
+                        boxShadow: isActive ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
                         transition: "all 0.12s",
                       }}
                       onMouseOver={function(e){ if (!isActive) e.currentTarget.style.color = C.tx; }}
@@ -13793,6 +13804,40 @@ export default function App() {
         <div style={{ background: "#fff", borderRadius: 12, padding: 28, maxWidth: 520, fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
           <div style={{ fontSize: 17, fontWeight: 700, color: C.r, marginBottom: 6 }}>⚠️ ฟอร์มลาออกอยู่ระหว่างซ่อม</div>
           <button onClick={function(){ setRsgOpen(false); }} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ปิด</button>
+        </div>
+      </div>)}
+
+      {/* ═══ Welcome / Quick Start Modal ═══ */}
+      {showWelcome && currentUser && (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, padding: 20 }} onClick={dismissWelcome}>
+        <div style={{ background: "#fff", borderRadius: 14, padding: 0, maxWidth: 720, width: "100%", maxHeight: "90vh", overflowY: "auto", fontFamily: ff, boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }} onClick={function(e){ e.stopPropagation(); }}>
+          <div style={{ padding: "24px 28px 18px", background: "linear-gradient(135deg, " + C.g + " 0%, #1D6B35 100%)", color: "#fff", borderRadius: "14px 14px 0 0" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.9, letterSpacing: "0.06em" }}>SYNERGY HR SYSTEM</div>
+            <div style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>👋 ยินดีต้อนรับ, {currentUser.name}!</div>
+            <div style={{ fontSize: 14, marginTop: 8, opacity: 0.92 }}>คู่มือเริ่มต้นใช้งานระบบ HR ของ Synergy Group</div>
+          </div>
+          <div style={{ padding: 24 }}>
+            <div style={{ fontSize: 16, fontWeight: 700, color: C.g, marginBottom: 14 }}>🎯 เริ่มต้นง่ายๆ ใน 4 ขั้นตอน:</div>
+            {[
+              { n: 1, ic: "👥", t: "ดูข้อมูลพนักงาน", d: "กดที่เมนู \"👥 พนักงาน\" ด้านบน → เลือกพนักงานจากรายการด้านซ้าย → แท็บข้อมูล 6 กลุ่ม (Profile / Development / Compensation / HR Operations / Reports)" },
+              { n: 2, ic: "📊", t: "ดูภาพรวมบริษัท", d: "กดที่ \"📊 รายงาน\" → เลือก Dashboard ผู้บริหาร / เงินเดือน / Survey / พนักงานลาออก" },
+              { n: 3, ic: "🎯", t: "บริหารพัฒนาคน", d: "กดที่ \"🎯 พัฒนาคน\" → ศูนย์อบรม (จัดการคลาส + Catalog) / Career Framework (Job Family + Competency)" },
+              { n: 4, ic: "⚙️", t: "ตั้งค่าระบบ", d: "กดที่ \"⚙️ ตั้งค่า\" → จัดการ User (เพิ่ม/แก้/ลบ user, ผูกกับพนักงาน, ตั้งสิทธิ์การเข้าถึง)" },
+            ].map(function(step){
+              return (<div key={step.n} style={{ display: "flex", gap: 14, padding: 12, marginBottom: 10, background: C.bL, borderRadius: 10, border: "1px solid " + C.border }}>
+                <div style={{ minWidth: 44, height: 44, borderRadius: 22, background: C.g, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 800 }}>{step.n}</div>
+                <div style={{ flex: 1 }}>
+                  <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, marginBottom: 3 }}>{step.ic} {step.t}</div>
+                  <div style={{ fontSize: 13, color: C.txS, lineHeight: 1.5 }}>{step.d}</div>
+                </div>
+              </div>);
+            })}
+            <div style={{ marginTop: 16, padding: 14, background: "#FFFBEB", border: "1px solid #F59E0B40", borderRadius: 8, fontSize: 13, color: "#92400E" }}>
+              💡 <b>ทิป:</b> สามารถกดปุ่ม ❓ ที่มุมขวาบนเพื่อเปิดคู่มือนี้อีกครั้งได้ทุกเวลา
+            </div>
+          </div>
+          <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end" }}>
+            <button onClick={dismissWelcome} style={{ padding: "12px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>เข้าใจแล้ว เริ่มใช้งาน →</button>
+          </div>
         </div>
       </div>)}
     </div>
