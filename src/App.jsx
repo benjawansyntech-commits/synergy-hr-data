@@ -2244,6 +2244,15 @@ export default function App() {
   var _cpC = useState(""); var cpConfirm = _cpC[0]; var setCpConfirm = _cpC[1];
   var _cpM = useState(""); var cpMsg = _cpM[0]; var setCpMsg = _cpM[1];
   var _vw = useState("main"); var view = _vw[0]; var setView = _vw[1]; // main | payrollBO | daily | approvals | files
+  // ═══ UX: Top menu dropdown state ═══
+  var _omG = useState(null); var openMenuGroup = _omG[0]; var setOpenMenuGroup = _omG[1];
+  // Close menu on click outside (using effect)
+  useEffect(function(){
+    if (!openMenuGroup) return;
+    function close(e){ if (!e.target.closest || !e.target.closest("[data-menu-group]")) setOpenMenuGroup(null); }
+    document.addEventListener("click", close);
+    return function(){ document.removeEventListener("click", close); };
+  }, [openMenuGroup]);
   // ═══ FM 14 Training Record Form (บันทึกการฝึกอบรม) ═══
   var _fm14O = useState(false); var fm14Open = _fm14O[0]; var setFm14Open = _fm14O[1];
   var _fm14D = useState({
@@ -8576,35 +8585,90 @@ export default function App() {
             <div style={{ display: "flex", gap: 2, background: C.bL, padding: 3, borderRadius: 7 }}>
               {(function(){
                 var canSeeResignations = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
-                var tabs = [
-                  { k: "main", l: t.employees },
-                  { k: "execDashboard", l: t.dashboard, visible: (role.canViewSalary || role.canApprove) },
-                  { k: "surveyAnalytics", l: lang === "en" ? "📊 Survey" : "📊 Survey", visible: canSeeSurvey },
-                  { k: "resignations", l: lang === "en" ? "📉 Resignations" : "📉 ลาออก", visible: canSeeResignations },
-                  { k: "trainingCenter", l: lang === "en" ? "📚 Training" : "📚 อบรม", visible: canSeeResignations },
-                  { k: "careerFramework", l: lang === "en" ? "🎯 Career" : "🎯 Career", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
-                  { k: "compDash", l: lang === "en" ? "💰 Comp & Welfare" : "💰 เงินเดือน+สวัสดิการ", visible: (role.canViewSalary && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "cmo" || effectiveRoleKey === "cto")) },
-                  { k: "hrStrategic", l: lang === "en" ? "📋 HR Strategic" : "📋 HR Strategic", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
-                  { k: "orgChart", l: t.orgChart, visible: true },
-                  { k: "daily", l: t.daily, visible: true },
-                  { k: "userMgmt", l: lang === "en" ? "👥 Users" : "👥 จัดการ User", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
-                ];
                 var approvers = (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo");
                 var pendingCount = 0;
                 emps.forEach(function(e){ pendingCount += (e.pendingChanges || []).filter(function(pc){return pc.st==="pending";}).length; });
-                if (approvers) tabs.push({ k: "approvals", l: t.approvals, badge: pendingCount });
-                if (role.canPayroll) tabs.push({ k: "payrollBO", l: t.payroll });
-                return tabs.filter(function(t){ return t.visible !== false; }).map(function(t){
-                  var active = view === t.k;
-                  return (<button key={t.k} onClick={function(){ setView(t.k); }} style={{
-                    padding: "5px 12px", borderRadius: 5, border: "none", cursor: "pointer",
-                    fontFamily: ff, fontSize: 11.5, fontWeight: 500,
-                    background: active ? C.card : "transparent",
-                    color: active ? C.tx : C.txS,
-                    boxShadow: active ? "0 1px 2px rgba(17,24,39,0.08)" : "none",
-                    letterSpacing: "-0.005em",
-                    position: "relative",
-                  }}>{t.l}{t.badge > 0 && <span style={{ marginLeft: 5, background: C.r, color: "#fff", borderRadius: 8, fontSize: 9, padding: "1px 5px", fontWeight: 500 }}>{t.badge}</span>}</button>);
+                // ═══ Grouped menu — 5 groups for cleaner UX (CEO/50+ friendly) ═══
+                var groups = [
+                  // Direct buttons (most-used)
+                  { id: "_emp", icon: "👥", label: lang === "en" ? "Employees" : "พนักงาน", view: "main", direct: true },
+                  // Analytics & Reports
+                  { id: "reports", icon: "📊", label: lang === "en" ? "Reports" : "รายงาน", items: [
+                    { k: "execDashboard", l: lang === "en" ? "📈 Executive Dashboard" : "📈 Dashboard ผู้บริหาร", visible: (role.canViewSalary || role.canApprove) },
+                    { k: "compDash", l: lang === "en" ? "💰 Comp & Welfare" : "💰 เงินเดือน + สวัสดิการ", visible: (role.canViewSalary && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "cmo" || effectiveRoleKey === "cto")) },
+                    { k: "hrStrategic", l: lang === "en" ? "📋 HR Strategic" : "📋 HR กลยุทธ์", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
+                    { k: "surveyAnalytics", l: lang === "en" ? "📊 Survey Analytics" : "📊 วิเคราะห์ Survey", visible: canSeeSurvey },
+                    { k: "resignations", l: lang === "en" ? "📉 Resignations" : "📉 พนักงานลาออก", visible: canSeeResignations },
+                  ]},
+                  // People Development
+                  { id: "develop", icon: "🎯", label: lang === "en" ? "Develop" : "พัฒนาคน", items: [
+                    { k: "trainingCenter", l: lang === "en" ? "📚 Training Center" : "📚 ศูนย์อบรม", visible: canSeeResignations },
+                    { k: "careerFramework", l: lang === "en" ? "🪜 Career Framework" : "🪜 Career Framework", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
+                  ]},
+                  // Daily Operations
+                  { id: "ops", icon: "📅", label: lang === "en" ? "Operations" : "ดำเนินงาน", items: [
+                    { k: "orgChart", l: lang === "en" ? "🌳 Org Chart" : "🌳 ผังองค์กร", visible: true },
+                    { k: "daily", l: lang === "en" ? "📅 Daily Status" : "📅 รายงานประจำวัน", visible: true },
+                    approvers && { k: "approvals", l: lang === "en" ? "✅ Approvals" : "✅ อนุมัติ", visible: true, badge: pendingCount },
+                    role.canPayroll && { k: "payrollBO", l: lang === "en" ? "💵 Payroll" : "💵 ทำเงินเดือน", visible: true },
+                  ].filter(Boolean) },
+                  // Settings
+                  { id: "settings", icon: "⚙️", label: lang === "en" ? "Settings" : "ตั้งค่า", items: [
+                    { k: "userMgmt", l: lang === "en" ? "👤 User Management" : "👤 จัดการ User", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+                  ]},
+                ];
+                // Filter out groups with no visible items
+                groups = groups.filter(function(g){ if (g.direct) return true; var vi = g.items.filter(function(it){ return it.visible !== false; }); g.items = vi; return vi.length > 0; });
+                // Render
+                return groups.map(function(g){
+                  if (g.direct) {
+                    var act = view === g.view;
+                    return (<button key={g.id} onClick={function(){ setView(g.view); setOpenMenuGroup(null); }} style={{
+                      padding: "8px 16px", borderRadius: 7, border: "none", cursor: "pointer",
+                      fontFamily: ff, fontSize: 13, fontWeight: 700,
+                      background: act ? C.g : "transparent",
+                      color: act ? "#fff" : C.tx,
+                      boxShadow: act ? "0 2px 6px rgba(15,81,50,0.2)" : "none",
+                      display: "flex", alignItems: "center", gap: 6,
+                    }}><span style={{ fontSize: 15 }}>{g.icon}</span>{g.label}</button>);
+                  }
+                  // Check if any item in this group is currently active
+                  var groupActive = g.items.some(function(it){ return view === it.k; });
+                  var totalBadge = g.items.reduce(function(a, it){ return a + (it.badge || 0); }, 0);
+                  var isOpen = openMenuGroup === g.id;
+                  return (<div key={g.id} data-menu-group style={{ position: "relative" }}>
+                    <button onClick={function(e){ e.stopPropagation(); setOpenMenuGroup(isOpen ? null : g.id); }} style={{
+                      padding: "8px 14px", borderRadius: 7, border: "none", cursor: "pointer",
+                      fontFamily: ff, fontSize: 13, fontWeight: groupActive ? 700 : 600,
+                      background: groupActive ? C.gL : (isOpen ? C.bL : "transparent"),
+                      color: groupActive ? C.g : C.tx,
+                      display: "flex", alignItems: "center", gap: 6,
+                      boxShadow: groupActive ? "0 1px 3px rgba(15,81,50,0.1)" : "none",
+                    }}><span style={{ fontSize: 15 }}>{g.icon}</span>{g.label}
+                      {totalBadge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 10, fontSize: 10, padding: "2px 6px", fontWeight: 700, marginLeft: 2 }}>{totalBadge}</span>}
+                      <span style={{ fontSize: 9, opacity: 0.6, marginLeft: 2 }}>▾</span>
+                    </button>
+                    {isOpen && (<div data-menu-group style={{
+                      position: "absolute", top: "calc(100% + 6px)", left: 0, minWidth: 240,
+                      background: "#fff", border: "1px solid " + C.border, borderRadius: 10,
+                      boxShadow: "0 8px 24px rgba(0,0,0,0.12)", padding: 6, zIndex: 100,
+                    }}>
+                      {g.items.map(function(it){
+                        var iAct = view === it.k;
+                        return (<button key={it.k} onClick={function(){ setView(it.k); setOpenMenuGroup(null); }} style={{
+                          display: "flex", alignItems: "center", justifyContent: "space-between",
+                          width: "100%", padding: "10px 12px", borderRadius: 6, border: "none",
+                          background: iAct ? C.gL : "transparent",
+                          color: iAct ? C.g : C.tx,
+                          fontFamily: ff, fontSize: 13, fontWeight: iAct ? 700 : 500,
+                          cursor: "pointer", textAlign: "left",
+                        }} onMouseEnter={function(e){ if (!iAct) e.currentTarget.style.background = C.bL; }} onMouseLeave={function(e){ if (!iAct) e.currentTarget.style.background = "transparent"; }}>
+                          <span>{it.l}</span>
+                          {it.badge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 9, fontSize: 10, padding: "1px 6px", fontWeight: 700 }}>{it.badge}</span>}
+                        </button>);
+                      })}
+                    </div>)}
+                  </div>);
                 });
               })()}
             </div>
