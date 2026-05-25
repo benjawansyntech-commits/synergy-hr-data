@@ -215,66 +215,113 @@ const TAB_GROUPS = [
 
 /* ═══ RBAC: ROLES & PERMISSIONS ═══ */
 const ROLES = {
+  // ═══ Level 1: Top Management — ดูทุกอย่าง แก้ทุกอย่าง ═══
   admin: {
-    name: "System Admin", icon: "⚙️", color: "#C0392B",
-    desc: "จัดการผู้ใช้ ตั้งค่าระบบ Backup/Restore",
+    name: "System Admin (IT)", icon: "⚙️", color: "#C0392B", level: 1,
+    desc: "L1 — ดูทุกอย่าง แก้ไขทั้งระบบ จัดการ Backup/Restore/User",
     tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
     canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
-    canViewSalary: true, canViewCLevelSalary: false, scope: "all"
+    canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
+    scope: "all"
   },
   ceo: {
-    name: "CEO / C-Level", icon: "👑", color: "#1D6B35",
-    desc: "ดูทุกอย่างทุกคน ทุกแผนก (Read-only)",
-    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","summary"],
-    canEdit: false, canDelete: false, canImport: false, canExport: true, canApprove: true, canPayroll: false,
-    canViewSalary: true, canViewCLevelSalary: true, scope: "all"
-  },
-  hrMgr: {
-    name: "HR Manager", icon: "👔", color: "#1D6B35",
-    desc: "ดู+แก้ทุกอย่าง ทำเงินเดือน อนุมัติเพิ่ม/ลบพนักงาน",
+    name: "CEO", icon: "👑", color: "#1D6B35", level: 1,
+    desc: "L1 — Chief Executive Officer / ดูทุกอย่างทุกคน รวมเงินเดือน C-Level",
     tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
     canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
-    canViewSalary: true, canViewCLevelSalary: true, scope: "all"
+    canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
+    scope: "all"
   },
-  faMgr: {
-    name: "F&A Manager", icon: "💼", color: "#7B3FA0",
-    desc: "Finance & Accounting — ทำเงินเดือน เชื่อม SCB",
-    tabs: ["home","info","comp","payroll","summary"],
-    canEdit: true, canDelete: false, canImport: true, canExport: true, canApprove: true, canPayroll: true,
-    canViewSalary: true, canViewCLevelSalary: true, scope: "dept"
+  coceo: {
+    name: "Co-CEO", icon: "👑", color: "#1D6B35", level: 1,
+    desc: "L1 — Co-CEO / ดูทุกอย่างเทียบเท่า CEO",
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
+    canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
+    scope: "all"
   },
-  hrStaff: {
-    name: "HR Staff", icon: "💼", color: "#3B82B8",
-    desc: "แก้ไขข้อมูลทั่วไป ไม่เห็นเงินเดือน C-Level (ไม่เห็น Survey)",
-    tabs: ["home","info","resume","skill","train","kpi","incentive","career","engage","leave","docs","onboard","files","assets","summary"],
-    canEdit: true, canDelete: false, canImport: true, canExport: true, canApprove: false, canPayroll: false,
-    canViewSalary: false, canViewCLevelSalary: false, scope: "all"
+  hrMgr: {
+    name: "HR Manager", icon: "👔", color: "#0F5132", level: 1,
+    desc: "L1 — บริหาร HR ทั้งระบบ ดู+แก้ทุกอย่าง รวมเงินเดือน",
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
+    canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
+    scope: "all"
   },
-  deptMgr: {
-    name: "Dept. Manager", icon: "🏢", color: "#D4761A",
-    desc: "ดูลูกน้องในแผนกตัวเอง ยกเว้นเงินเดือนและ Survey",
-    tabs: ["home","info","resume","skill","train","kpi","incentive","career","engage","leave","summary"],
-    canEdit: false, canDelete: false, canImport: false, canExport: false, canApprove: true, canPayroll: false,
-    canViewSalary: false, canViewCLevelSalary: false, scope: "dept"
+  // ═══ Level 2: Executive (CMO, CTO) — ดูแผนกตัวเอง + ลูกน้อง รวมเงินเดือน ═══
+  cmo: {
+    name: "CMO (Marketing)", icon: "💼", color: "#E65100", level: 2,
+    desc: "L2 — Chief Marketing Officer / ดูแผนกการตลาด + ลูกน้อง รวมเงินเดือนในแผนก",
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    canEdit: true, canDelete: false, canImport: true, canExport: true, canApprove: true, canPayroll: false,
+    canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
+    scope: "dept"
   },
-  employee: {
-    name: "พนักงาน (Self)", icon: "👤", color: "#888",
-    desc: "ดูข้อมูลตัวเอง แก้ได้บางฟิลด์ (ไม่เห็น Survey)",
-    tabs: ["home","info","resume","skill","train","leave","docs","files","assets","summary"],
+  cto: {
+    name: "CTO (Technology)", icon: "💼", color: "#E65100", level: 2,
+    desc: "L2 — Chief Technology Officer / ดูแผนกเทคโนโลยี + ลูกน้อง รวมเงินเดือนในแผนก",
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    canEdit: true, canDelete: false, canImport: true, canExport: true, canApprove: true, canPayroll: false,
+    canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
+    scope: "dept"
+  },
+  // ═══ Level 3: Manager — ดูแผนก ❌ ไม่เห็นเงินเดือน + สวัสดิการ ═══
+  manager: {
+    name: "Manager", icon: "🏢", color: "#1565C0", level: 3,
+    desc: "L3 — ดูข้อมูลลูกน้องตัวเอง (Org Chart, recursive) ยกเว้นเงินเดือน + สวัสดิการ",
+    tabs: ["home","info","resume","skill","train","kpi","career","er","engage","leave","docs","onboard","files","assets","summary"],
+    canEdit: true, canDelete: false, canImport: false, canExport: true, canApprove: true, canPayroll: false,
+    canViewSalary: false, canViewIncentive: false, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
+    scope: "team"
+  },
+  asstMgr: {
+    name: "Asst. Manager", icon: "🏢", color: "#1565C0", level: 3,
+    desc: "L3 — ดูข้อมูลทั้งแผนกตัวเอง (เลือกได้หลายแผนก) ❌ ไม่เห็นเงินเดือน + สวัสดิการ",
+    tabs: ["home","info","resume","skill","train","kpi","career","er","engage","leave","docs","onboard","files","assets","summary"],
+    canEdit: true, canDelete: false, canImport: false, canExport: true, canApprove: true, canPayroll: false,
+    canViewSalary: false, canViewIncentive: false, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
+    scope: "dept"
+  },
+  // ═══ Level 4: Officer — ดูเฉพาะข้อมูลตัวเอง ═══
+  officer: {
+    name: "Officer (PG 1-5)", icon: "👤", color: "#6B7280", level: 4,
+    desc: "L4 — ดูเฉพาะข้อมูลตัวเอง รวมเงินเดือน/สลิปของตัวเอง",
+    tabs: ["home","info","resume","skill","train","comp","payroll","incentive","kpi","career","engage","leave","docs","onboard","files","assets","summary"],
     canEdit: true, canDelete: false, canImport: false, canExport: false, canApprove: false, canPayroll: false,
-    canViewSalary: false, canViewCLevelSalary: false, scope: "self"
+    canViewSalary: false, canViewIncentive: false, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
+    scope: "self"
   },
 };
 
+// ═══ Legacy role mapping — auto-migrate old role IDs to new 4-tier model ═══
+const LEGACY_ROLE_MAP = {
+  "faMgr": "hrMgr",      // Removed: F&A Mgr → consolidated into HR Mgr (Top)
+  "hrStaff": "manager",  // Removed: HR Staff → mapped to Manager level
+  "deptMgr": "manager",  // Renamed: Dept Mgr → Manager
+  "employee": "officer", // Renamed: employee → officer
+  "supervisor": "manager", // Phase 5 added but removed: supervisor → manager
+  "auditor": "manager",  // Phase 5 added but removed: auditor → manager
+};
+function mapLegacyRole(roleId) {
+  if (LEGACY_ROLE_MAP[roleId]) return LEGACY_ROLE_MAP[roleId];
+  return roleId;
+}
+
 /* ═══ DEMO USERS — Local fallback (ใช้เมื่อไม่ได้เชื่อม Supabase) */
 const USERS = [
-  { un: "admin", pw: "admin", name: "System Admin", role: "admin", empCode: "" },
-  { un: "ceo", pw: "ceo", name: "CEO", role: "ceo", empCode: "" },
-  { un: "hrmgr", pw: "hrmgr", name: "HR Manager", role: "hrMgr", empCode: "" },
-  { un: "famgr", pw: "famgr", name: "F&A Manager", role: "faMgr", empCode: "" },
-  { un: "hrstaff", pw: "hrstaff", name: "HR Staff", role: "hrStaff", empCode: "" },
-  { un: "deptmgr", pw: "deptmgr", name: "Dept Manager", role: "deptMgr", empCode: "" },
-  { un: "emp", pw: "emp", name: "Employee", role: "employee", empCode: "SYN-001" },
+  // ── Level 1: Top Management — scope:"all" (เห็นทุกคน) ──
+  { un: "admin",   pw: "admin",   name: "System Admin",   role: "admin",   empCode: "", dept: "" },
+  { un: "ceo",     pw: "ceo",     name: "CEO",            role: "ceo",     empCode: "", dept: "" },
+  { un: "coceo",   pw: "coceo",   name: "Co-CEO",         role: "coceo",   empCode: "", dept: "" },
+  { un: "hrmgr",   pw: "hrmgr",   name: "HR Manager",     role: "hrMgr",   empCode: "", dept: "" },
+  // ── Level 2: Executive — scope:"dept" (เห็นแผนกตัวเอง + ลูกน้อง) ──
+  { un: "cmo",     pw: "cmo",     name: "CMO",            role: "cmo",     empCode: "", dept: "MKT" },
+  { un: "cto",     pw: "cto",     name: "CTO",            role: "cto",     empCode: "", dept: "R&D & Engineering" },
+  // ── Level 3: Manager — scope:"dept" (เห็นทั้งแผนก ไม่เห็นเงินเดือน) ──
+  { un: "manager", pw: "manager", name: "Manager",        role: "manager", empCode: "", dept: "Human Resources & Admin" },
+  { un: "asstmgr", pw: "asstmgr", name: "Asst. Manager",  role: "asstMgr", empCode: "", dept: "Human Resources & Admin" },
+  // ── Level 4: Officer — scope:"self" (เห็นเฉพาะตัวเอง) ──
+  { un: "officer", pw: "officer", name: "Officer",        role: "officer", empCode: "SYN-001", dept: "" },
 ];
 
 /* C-Level positions (no salary visible to non-CEO/HR Manager/F&A Mgr) */
@@ -2103,6 +2150,19 @@ function Section(props) {
 /* ═══════════════════════ MAIN APP ═══════════════════════ */
 export default function App() {
   var _s = useState(SEED); var emps = _s[0]; var setEmps = _s[1];
+  // ═══ User Management state (Phase 6) — userList overrides default USERS ═══
+  var _uL = useState(function(){
+    try {
+      var raw = localStorage.getItem("synergy-users-v1");
+      if (raw) { var parsed = JSON.parse(raw); if (Array.isArray(parsed) && parsed.length > 0) return parsed; }
+    } catch(_){}
+    return USERS.slice();
+  });
+  var userList = _uL[0]; var setUserList = _uL[1];
+  function saveUserList(newList) {
+    setUserList(newList);
+    try { localStorage.setItem("synergy-users-v1", JSON.stringify(newList)); } catch(_){}
+  }
   var _s2 = useState(null); var selId = _s2[0]; var setSelId = _s2[1];
   var _s3 = useState("info"); var tab = _s3[0]; var setTab = _s3[1];
   var _s4 = useState(""); var search = _s4[0]; var setSearch = _s4[1];
@@ -2191,6 +2251,10 @@ export default function App() {
     date: "", time: "", trainType: "inHouse", evalMethod: "1.1",
     selectedIds: [], search: "", companyFilter: "ALL"
   }); var fm14 = _fm14D[0]; var setFm14 = _fm14D[1];
+  // ═══ IDP Editor (Phase 5b) — กรอก K/S/A ในระบบ ═══
+  var _idpO = useState(false); var idpOpen = _idpO[0]; var setIdpOpen = _idpO[1];
+  var _idpT = useState("goal"); var idpTab = _idpT[0]; var setIdpTab = _idpT[1]; // goal | k | s | a | approval
+
   var _ocC = useState("SYNTECH"); var orgCompany = _ocC[0]; var setOrgCompany = _ocC[1]; // org chart company selector
   var _ocM = useState("company"); var orgMode = _ocM[0]; var setOrgMode = _ocM[1]; // org chart view mode: "company" | "bu"
   var _ocB = useState("Smart Electronic"); var orgBU = _ocB[0]; var setOrgBU = _ocB[1]; // org chart BU selector
@@ -2377,9 +2441,115 @@ export default function App() {
   // Real role of the user (for permissions check ของ preview button เอง)
   var realRole = currentUser ? (ROLES[currentUser.role] || ROLES.employee) : ROLES.employee;
   // Effective role — ถ้า admin/hrMgr ใช้ Preview Mode จะแสดงเหมือน role อื่น
-  var canPreview = currentUser && (currentUser.role === "admin" || currentUser.role === "hrMgr");
-  var effectiveRoleKey = currentUser ? ((canPreview && previewRole) ? previewRole : currentUser.role) : "employee";
-  var role = ROLES[effectiveRoleKey] || ROLES.employee;
+  var canPreview = currentUser && (currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo" || currentUser.role === "hrMgr");
+  var effectiveRoleKey = currentUser ? ((canPreview && previewRole) ? previewRole : currentUser.role) : "officer";
+  var role = ROLES[effectiveRoleKey] || ROLES.officer;
+  // ═══ Effective context for scope filtering ═══
+  // When previewing as another role, use the demo user matching that role (for dept/empCode lookup)
+  var effectiveCtx = (function(){
+    if (!currentUser) return null;
+    if (canPreview && previewRole) {
+      var demo = userList.find(function(u){ return u.role === previewRole; }) || USERS.find(function(u){ return u.role === previewRole; });
+      // If demo user has empCode, enrich dept/depts from linked employee
+      if (demo && demo.empCode) {
+        var linkedEmp = emps.find(function(e){ return e.ec === demo.empCode; });
+        if (linkedEmp) {
+          var curDepts = (demo.depts && Array.isArray(demo.depts) && demo.depts.length > 0) ? demo.depts : (demo.dept ? [demo.dept] : []);
+          if (curDepts.length === 0 && linkedEmp.dept) {
+            demo = Object.assign({}, demo, { dept: linkedEmp.dept, depts: [linkedEmp.dept] });
+          }
+        }
+      }
+      return demo || currentUser;
+    }
+    // Enrich currentUser dept from linked emp if empCode is set
+    if (currentUser.empCode && (!currentUser.dept || currentUser.dept === "")) {
+      var linkedEmp2 = emps.find(function(e){ return e.ec === currentUser.empCode; });
+      if (linkedEmp2) return Object.assign({}, currentUser, { dept: linkedEmp2.dept || "" });
+    }
+    // Or look up latest from userList (in case dept/depts were updated)
+    var latest = userList.find(function(x){ return x.un === currentUser.un; });
+    if (latest) {
+      var ds = (latest.depts && Array.isArray(latest.depts) && latest.depts.length > 0) ? latest.depts : (latest.dept ? [latest.dept] : []);
+      if (ds.length === 0 && latest.empCode) {
+        var le = emps.find(function(e){ return e.ec === latest.empCode; });
+        if (le && le.dept) ds = [le.dept];
+      }
+      return Object.assign({}, currentUser, {
+        dept: ds[0] || currentUser.dept || "",
+        depts: ds,
+        empCode: latest.empCode || currentUser.empCode || "",
+        scopeOverride: latest.scopeOverride || ""
+      });
+    }
+    return currentUser;
+  })();
+  // ─── Compute team subordinate set (recursive Org Chart traversal) ───
+  function getTeamMembers(rootEmpCode) {
+    if (!rootEmpCode) return {};
+    var seen = {};
+    seen[rootEmpCode] = true; // include self
+    var queue = [rootEmpCode];
+    var safety = 0;
+    while (queue.length > 0 && safety < 2000) {
+      safety++;
+      var cur = queue.shift();
+      // Find anyone whose managerIds includes cur (= direct reports of cur)
+      emps.forEach(function(e){
+        var mids = (e.managerIds && Array.isArray(e.managerIds)) ? e.managerIds
+                 : (e.managerId ? [e.managerId] : []);
+        if (mids.indexOf(cur) >= 0 && !seen[e.ec]) {
+          seen[e.ec] = true;
+          if (e.ec) queue.push(e.ec);
+        }
+      });
+    }
+    return seen;
+  }
+  // Effective scope = override on user, else fall back to role.scope
+  var effectiveScope = (function(){
+    if (effectiveCtx && effectiveCtx.scopeOverride && effectiveCtx.scopeOverride !== "default") return effectiveCtx.scopeOverride;
+    return role.scope || "all";
+  })();
+  // Pre-compute team set if scope:"team"
+  var teamSet = (effectiveScope === "team" && effectiveCtx && effectiveCtx.empCode) ? getTeamMembers(effectiveCtx.empCode) : null;
+
+  function inScope(e) {
+    if (!effectiveCtx || !role) return true;
+    if (effectiveScope === "all") return true;
+    if (effectiveScope === "self") {
+      var code = effectiveCtx.empCode || "";
+      return code && e.ec === code;
+    }
+    if (effectiveScope === "team") {
+      // Recursive subordinates via Org Chart (managerIds)
+      if (!teamSet) return false;
+      return !!teamSet[e.ec];
+    }
+    if (effectiveScope === "dept") {
+      // Dept Head sees everyone in any of their assigned depts + direct reports + team
+      // Support multi-dept via user.depts (array) OR user.dept (single, legacy)
+      var deptList = [];
+      if (effectiveCtx.depts && Array.isArray(effectiveCtx.depts) && effectiveCtx.depts.length > 0) {
+        deptList = effectiveCtx.depts.filter(Boolean);
+      } else if (effectiveCtx.dept) {
+        deptList = [effectiveCtx.dept];
+      }
+      var ed = (e.dept || "").toLowerCase();
+      var sameDept = deptList.some(function(d){
+        var ud = (d || "").toLowerCase();
+        return ud && (ed === ud || ed.indexOf(ud) >= 0 || ud.indexOf(ed) >= 0);
+      });
+      var isSub = effectiveCtx.name && (e.spv === effectiveCtx.name || e.mgr === effectiveCtx.name);
+      var teamMatch = false;
+      if (effectiveCtx.empCode) {
+        var dts = getTeamMembers(effectiveCtx.empCode);
+        teamMatch = !!dts[e.ec];
+      }
+      return sameDept || isSub || teamMatch;
+    }
+    return true;
+  }
   // Survey access — เฉพาะ admin / ceo / hrMgr เท่านั้น (ทุก role อื่นไม่เห็นเด็ดขาด)
   var canSeeSurvey = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr");
 
@@ -2703,6 +2873,7 @@ export default function App() {
   allBloods.sort(); allMbtis.sort(); allTrains.sort(function(a,b){return a.localeCompare(b,"th");}); allGrades.sort(); allDiscs.sort(); allLocs.sort(function(a,b){return a.localeCompare(b,"th");}); allPos2.sort(function(a,b){return a.localeCompare(b,"th");});
 
   var filtered = emps.filter(function (e) {
+    if (!inScope(e)) return false;  // ═══ RBAC scope filter ═══
     var s = search.toLowerCase();
     var matchSearch = !s || (e.name||"").toLowerCase().includes(s) || (e.nameEn||"").toLowerCase().includes(s) || (e.nick||"").toLowerCase().includes(s) || (e.ec||"").toLowerCase().includes(s) || (e.dept||"").toLowerCase().includes(s) || (e.pos||"").toLowerCase().includes(s);
     function inArr(arr, v){ return !arr || arr.length === 0 || arr.indexOf(v || "") >= 0; }
@@ -4337,15 +4508,273 @@ export default function App() {
     }, 100);
   }
 
+  // ─── Ensure emp.idp object exists with default shape ───
+  function ensureIdp(e) {
+    if (!e) return null;
+    if (!e.idp) {
+      var y = new Date().getFullYear();
+      return Object.assign({}, e, { idp: {
+        status: "draft", version: "Rev.01", year: y,
+        goal1y: "", goal3y: "", goal5y: "",
+        kItems: [], sItems: [], aItems: [],
+        updatedAt: new Date().toISOString(),
+        updatedBy: (currentUser && currentUser.username) || ""
+      }});
+    }
+    return e;
+  }
+  function saveIdp(newIdp, logEvent) {
+    if (!emp) return;
+    var by = (currentUser && currentUser.username) || "";
+    var ts = new Date().toISOString();
+    var finalIdp = Object.assign({}, newIdp, { updatedAt: ts, updatedBy: by });
+    if (logEvent) {
+      var hist = (finalIdp.history || []).slice();
+      hist.push({ ts: ts, by: by, action: logEvent.action, detail: logEvent.detail || "" });
+      finalIdp.history = hist;
+    }
+    setEmps(function(prev){
+      return prev.map(function(x){
+        if (x.id !== emp.id) return x;
+        return Object.assign({}, x, { idp: finalIdp });
+      });
+    });
+  }
+  function signIdp(role) {
+    if (!emp) return;
+    var cur = emp.idp || {};
+    var sigs = Object.assign({}, cur.signatures || {});
+    var by = (currentUser && currentUser.username) || "";
+    var ts = new Date().toISOString();
+    sigs[role] = { signed: true, by: by, ts: ts, name: (currentUser && currentUser.name) || by };
+    var newStatus = cur.status;
+    if (role === "employee" && (cur.status === "draft" || !cur.status)) newStatus = "in_progress";
+    if (sigs.employee && sigs.employee.signed && sigs.supervisor && sigs.supervisor.signed && sigs.hr && sigs.hr.signed) newStatus = "approved";
+    saveIdp(Object.assign({}, cur, { signatures: sigs, status: newStatus }), { action: "signed_" + role, detail: "ลงนามโดย " + by });
+  }
+  function unsignIdp(role) {
+    if (!emp) return;
+    if (!confirm("ยกเลิกการลงนาม? (จะต้องเซ็นใหม่)")) return;
+    var cur = emp.idp || {};
+    var sigs = Object.assign({}, cur.signatures || {});
+    delete sigs[role];
+    var newStatus = cur.status === "approved" ? "in_progress" : cur.status;
+    saveIdp(Object.assign({}, cur, { signatures: sigs, status: newStatus }), { action: "unsigned_" + role });
+  }
+  function notifySupervisor() {
+    if (!emp) return;
+    var cur = emp.idp || {};
+    var spvName = emp.spv || emp.mgr || "หัวหน้างาน";
+    var docNo = "IDP-" + (cur.year || new Date().getFullYear()) + "-" + (emp.ec || emp.id);
+    var subject = "[IDP] กรุณาพิจารณาแผนพัฒนา IDP ของ " + (emp.name || "") + " (" + docNo + ")";
+    var body = "เรียน " + spvName + "\n\n" +
+               "แผน IDP ของพนักงาน " + (emp.name || "") + " (รหัส " + (emp.ec || emp.id) + ") " +
+               "ได้จัดทำเสร็จและพร้อมให้ท่านพิจารณาอนุมัติ\n\n" +
+               "📋 เลขที่เอกสาร: " + docNo + "\n" +
+               "👤 พนักงาน: " + (emp.name || "") + "\n" +
+               "🏢 แผนก: " + (emp.dept || "") + "\n" +
+               "💼 ตำแหน่ง: " + (emp.pos || "") + " (" + (emp.lv || "") + ")\n\n" +
+               "กรุณาเปิดระบบ Synergy HR เพื่อพิจารณาและลงนามอนุมัติ\n\n" +
+               "ขอบคุณค่ะ/ครับ\n" +
+               (currentUser && currentUser.name ? currentUser.name : "");
+    saveIdp(Object.assign({}, cur), { action: "notified_supervisor", detail: "ส่งแจ้งหัวหน้า: " + spvName });
+    window.location.href = "mailto:?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  }
+
+  function autoFillIdpFromCatalog() {
+    if (!emp) return;
+    var empDept = emp.dept || "";
+    var jf = JOB_FAMILIES.find(function(j){ return j.depts.indexOf(empDept) >= 0; });
+    if (!jf) { alert("⚠️ ไม่พบ Job Family สำหรับแผนก: " + empDept); return; }
+    var applicable = coursesForEmployee(emp, jf.id);
+    var completedNames = (emp.trn || []).map(function(t){ return (t.nm || "").toLowerCase().trim(); }).filter(Boolean);
+    var notTaken = applicable.filter(function(c){ return completedNames.indexOf((c.name || "").toLowerCase().trim()) < 0; });
+    var d = new Date();
+    function mkItem(c) {
+      var budget = c.format === "Online" ? (c.hours * 200) : (c.format === "Workshop" ? (c.hours * 800) : (c.hours * 600));
+      if (c.instructor === "Internal" || c.instructor === "Internal-HR") budget = 0;
+      return {
+        id: "idp_" + Math.random().toString(36).slice(2, 9),
+        topic: c.name + " (" + c.code + ")",
+        method: "อบรม " + c.hours + " ชม. รูปแบบ " + c.format + " | ผู้สอน: " + c.instructor,
+        result: "ผ่านการประเมินตามเกณฑ์ของหลักสูตร และนำมาประยุกต์ใช้ในงานได้",
+        period: "Q1–Q4 " + d.getFullYear(),
+        measure: "Pre/Post test + ผลประเมินจากหัวหน้า",
+        who: c.instructor + " + หัวหน้างาน",
+        budget: budget,
+        done: false
+      };
+    }
+    var kCourses = notTaken.filter(function(c){ return c.type === "mandatory"; }).slice(0, 5);
+    var sCourses = notTaken.filter(function(c){ return c.type === "role_based"; }).slice(0, 6);
+    var aCourses = notTaken.filter(function(c){ return c.type === "development"; }).slice(0, 5);
+    var cur = (emp.idp) || { status: "draft", version: "Rev.01", year: d.getFullYear(), goal1y: "", goal3y: "", goal5y: "", kItems: [], sItems: [], aItems: [] };
+    var newIdp = Object.assign({}, cur, {
+      kItems: kCourses.map(mkItem),
+      sItems: sCourses.map(mkItem),
+      aItems: aCourses.map(mkItem)
+    });
+    saveIdp(newIdp, { action: "autofilled", detail: "K=" + kCourses.length + ", S=" + sCourses.length + ", A=" + aCourses.length });
+    alert("✅ เติม K/S/A จาก Catalog แล้ว (K=" + kCourses.length + ", S=" + sCourses.length + ", A=" + aCourses.length + ")");
+  }
+  function addIdpItem(bucket) {
+    var cur = (emp.idp) || {};
+    var arr = (cur[bucket] || []).slice();
+    arr.push({ id: "idp_" + Math.random().toString(36).slice(2, 9), topic: "", method: "", result: "", period: "", measure: "", who: "", budget: 0, done: false });
+    var upd = {}; upd[bucket] = arr;
+    saveIdp(Object.assign({}, cur, upd));
+  }
+  function updIdpItem(bucket, id, field, val) {
+    var cur = (emp.idp) || {};
+    var arr = (cur[bucket] || []).map(function(it){ if (it.id !== id) return it; var o = {}; o[field] = val; return Object.assign({}, it, o); });
+    var upd = {}; upd[bucket] = arr;
+    saveIdp(Object.assign({}, cur, upd));
+  }
+  function rmIdpItem(bucket, id) {
+    var cur = (emp.idp) || {};
+    var arr = (cur[bucket] || []).filter(function(it){ return it.id !== id; });
+    var upd = {}; upd[bucket] = arr;
+    saveIdp(Object.assign({}, cur, upd));
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // IDP Excel Export (Phase 5a) — KSA Framework with system fields
+  // ═══════════════════════════════════════════════════════════════
+  function genIdpExcel() {
+    if (!emp) { alert("กรุณาเลือกพนักงานก่อน"); return; }
+    try {
+      var empDept = emp.dept || "";
+      var jf = JOB_FAMILIES.find(function(j){ return j.depts.indexOf(empDept) >= 0; }) || null;
+      var empPg = emp.lv || "";
+      var applicable = jf ? coursesForEmployee(emp, jf.id) : [];
+      var completedNames = (emp.trn || []).map(function(t){ return (t.nm || "").toLowerCase().trim(); }).filter(Boolean);
+      var notTaken = applicable.filter(function(c){ return completedNames.indexOf((c.name || "").toLowerCase().trim()) < 0; });
+
+      // Source items: prefer emp.idp data if filled, else fall back to Catalog suggest
+      var idp = emp.idp || {};
+      function fromIdp(arr, ksaLetter) {
+        if (!arr || arr.length === 0) return null;
+        return arr.map(function(it){ return {
+          topic: it.topic || "", method: it.method || "", result: it.result || "",
+          period: it.period || "", measure: it.measure || "", who: it.who || "", budget: Number(it.budget) || 0
+        };});
+      }
+      function fromCatalog(courses, ksaLetter) {
+        return courses.map(function(c){
+          var budget = c.format === "Online" ? (c.hours * 200) : (c.format === "Workshop" ? (c.hours * 800) : (c.hours * 600));
+          if (c.instructor === "Internal" || c.instructor === "Internal-HR") budget = 0;
+          return {
+            topic: c.name + " (" + c.code + ")",
+            method: "• อบรม " + c.hours + " ชม. รูปแบบ " + c.format + "\n• ผู้สอน: " + c.instructor + "\n• ความถี่: " + c.frequency,
+            result: "ผ่านการประเมินตามเกณฑ์ของหลักสูตร และนำมาประยุกต์ใช้ในงานได้",
+            period: "Q1–Q4 " + d.getFullYear(),
+            measure: "Pre/Post test + ผลประเมินจากหัวหน้า",
+            who: c.instructor + " + หัวหน้างาน",
+            budget: budget
+          };
+        });
+      }
+      var K_items = fromIdp(idp.kItems, "K") || fromCatalog(notTaken.filter(function(c){ return c.type === "mandatory"; }).slice(0, 5));
+      var S_items = fromIdp(idp.sItems, "S") || fromCatalog(notTaken.filter(function(c){ return c.type === "role_based"; }).slice(0, 6));
+      var A_items = fromIdp(idp.aItems, "A") || fromCatalog(notTaken.filter(function(c){ return c.type === "development"; }).slice(0, 5));
+
+      // System metadata
+      var d = new Date();
+      var beYear = d.getFullYear() + 543;
+      var docNo = "IDP-" + d.getFullYear() + "-" + (emp.ec || emp.id || "0000");
+      var version = idp.version || "Rev.01";
+      var status = (idp.status || "draft").toUpperCase();
+      var genTs = d.getDate() + "/" + (d.getMonth()+1) + "/" + beYear + " " + String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
+      var genBy = (currentUser && currentUser.username) || "system";
+
+      var rows = [];
+      // Top brand + title bar
+      rows.push(["SYNERGY GROUP", "", "", "", "", "", "", "", ""]);
+      rows.push(["แผนพัฒนารายบุคคล (Individual Development Plan — IDP)", "", "", "", "", "", "", "", ""]);
+      rows.push([]);
+
+      // System fields row (เลขเอกสาร, version, status, generated)
+      rows.push(["เลขที่เอกสาร:", docNo, "", "Version:", version, "", "Status:", status, ""]);
+      rows.push(["สร้างเมื่อ:", genTs, "", "Generated by:", genBy, "", "ระบบ:", "Synergy HR System v1.0", ""]);
+      rows.push([]);
+
+      // Employee info
+      rows.push(["ชื่อ-นามสกุล:", emp.name || "", "", "รหัสพนักงาน:", emp.ec || emp.id || "", "", "บริษัท:", emp.company || "", ""]);
+      rows.push(["ตำแหน่ง:", emp.pos || "", "", "แผนก:", empDept, "", "Pay Grade:", empPg || "—", ""]);
+      rows.push(["Job Family:", jf ? (jf.icon + " " + jf.name) : "ยังไม่ระบุ", "", "หัวหน้างาน:", emp.spv || emp.mgr || "—", "", "รอบประเมิน:", "ปี " + beYear, ""]);
+      rows.push([]);
+
+      // Career Goal (placeholder values for now)
+      rows.push(["🎯 เป้าหมายอาชีพ (Career Goal)", "", "", "", "", "", "", "", ""]);
+      rows.push(["เป้าหมายระยะสั้น (1 ปี):", idp.goal1y || "(ยังไม่ระบุ — กรอกในระบบ)", "", "", "", "", "", "", ""]);
+      rows.push(["เป้าหมายระยะกลาง (3 ปี):", idp.goal3y || "(ยังไม่ระบุ — กรอกในระบบ)", "", "", "", "", "", "", ""]);
+      rows.push(["เป้าหมายระยะยาว (5+ ปี):", idp.goal5y || "(ยังไม่ระบุ — กรอกในระบบ)", "", "", "", "", "", "", ""]);
+      rows.push([]);
+
+      // KSA section header maker
+      function pushKSASection(letter, name_th, name_en, items) {
+        rows.push(["  " + letter + "  " + name_th + " (" + name_en + ")  —  " + items.length + " หัวข้อ", "", "", "", "", "", "", "", ""]);
+        rows.push(["ลำดับ", "หัวข้อ Competency (" + letter + ") ที่ยังขาดอยู่", "รูปแบบ / แนวทาง / วิธีการพัฒนา", "", "ผลคาดหวังที่เป็นรูปธรรม", "ระยะเวลา", "การวัด / ประเมินผล", "ผู้ที่เกี่ยวข้อง", "งบประมาณ (฿)"]);
+        if (items.length === 0) {
+          rows.push(["—", "(ยังไม่มีรายการ — กดปุ่ม 'แก้ไข IDP' ในระบบเพื่อเพิ่ม)", "", "", "", "", "", "", ""]);
+        } else {
+          items.forEach(function(it, i){
+            rows.push([i+1, it.topic, it.method, "", it.result, it.period, it.measure, it.who, it.budget]);
+          });
+        }
+        rows.push([]);
+      }
+
+      pushKSASection("K", "ความรู้", "Knowledge", K_items);
+      pushKSASection("S", "ทักษะ", "Skill", S_items);
+      pushKSASection("A", "ความสามารถ", "Ability", A_items);
+
+      // Approval section
+      rows.push(["✍️ การอนุมัติแผน IDP", "", "", "", "", "", "", "", ""]);
+      rows.push(["พนักงาน (Employee)", "", "", "หัวหน้างาน (Supervisor)", "", "", "HR Manager", "", ""]);
+      rows.push(["", "", "", "", "", "", "", "", ""]);
+      rows.push(["ลงชื่อ ________________", "", "", "ลงชื่อ ________________", "", "", "ลงชื่อ ________________", "", ""]);
+      rows.push([(emp.name || ""), "", "", (emp.spv || emp.mgr || ""), "", "", "", "", ""]);
+      rows.push(["วันที่ ___ / ___ / " + beYear, "", "", "วันที่ ___ / ___ / " + beYear, "", "", "วันที่ ___ / ___ / " + beYear, "", ""]);
+      rows.push([]);
+
+      // Footer
+      rows.push(["📝 หมายเหตุ:", "", "", "", "", "", "", "", ""]);
+      rows.push(["1. แผนนี้ generate อัตโนมัติจาก Synergy HR System โดยอ้างอิง Job Family + Pay Grade + Training Catalog", "", "", "", "", "", "", "", ""]);
+      rows.push(["2. หลักสูตรที่แนะนำมาจาก Training Catalog 28 หลักสูตรของบริษัท (Mandatory→K / Role-based→S / Development→A)", "", "", "", "", "", "", "", ""]);
+      rows.push(["3. งบประมาณเป็นค่าโดยประมาณ (Online: 200฿/ชม., Workshop: 800฿/ชม., Classroom: 600฿/ชม., Internal: ฟรี)", "", "", "", "", "", "", "", ""]);
+      rows.push(["4. แก้ไขหรือเพิ่มเติมรายการในระบบที่: Profile พนักงาน > แท็บ Training > IDP Card", "", "", "", "", "", "", "", ""]);
+      rows.push([]);
+      rows.push(["", "", "", "", "", "", "", "Synergy HR · IDP Template v1.0", ""]);
+
+      var ws = XLSX.utils.aoa_to_sheet(rows);
+      ws['!cols'] = [{wch:8},{wch:24},{wch:32},{wch:2},{wch:24},{wch:14},{wch:22},{wch:18},{wch:14}];
+      // Merge title rows
+      ws['!merges'] = [
+        {s:{r:0,c:0},e:{r:0,c:8}},
+        {s:{r:1,c:0},e:{r:1,c:8}},
+        {s:{r:9,c:0},e:{r:9,c:8}}
+      ];
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "IDP");
+      var safe = (emp.name || "employee").replace(/[^a-zA-Z0-9ก-๛_-]+/g, "_").slice(0, 30);
+      XLSX.writeFile(wb, docNo + "_" + safe + ".xlsx");
+      try { saveIdp(Object.assign({}, idp), { action: "exported", detail: docNo + ".xlsx" }); } catch(_){}
+    } catch (e) {
+      alert("⚠️ Export IDP Error: " + (e.message || e));
+    }
+  }
+
   function TTrain() {
     if (!emp) return null;
     // ─── Employee list is INDEPENDENT of form template (company tab) ───
     // The SYNTECH/SYNINNO tab only chooses logo + company name on the printed form.
     // The list shows ALL employees from ALL companies, with optional company filter.
     var coFilter = fm14.companyFilter || "ALL";
-    var coFiltered = coFilter === "ALL"
+    var coFiltered = (coFilter === "ALL"
       ? emps
-      : emps.filter(function(e){ return normalizeCompany(e.company) === coFilter; });
+      : emps.filter(function(e){ return normalizeCompany(e.company) === coFilter; })
+    ).filter(function(e){ return inScope(e); });  // ═══ RBAC scope filter ═══
     var searchLc = (fm14.search || "").toLowerCase();
     var visibleEmps = searchLc
       ? coFiltered.filter(function(e){
@@ -4422,7 +4851,7 @@ export default function App() {
           var totalSuggested = notTaken.length;
           var nMand = byType.mandatory.length;
           return (<Crd style={{ marginTop: 10, padding: 0 }}>
-            <CH right={<span style={{ fontSize: 11, color: C.txM }}>{jf ? jf.icon + " " + jf.name : "⚠️ ไม่พบ Job Family"} · PG: {empPg || "—"}</span>}>🎯 IDP — Individual Development Plan (แนะนำหลักสูตรอัตโนมัติ)</CH>
+            <CH right={<div style={{ display: "flex", gap: 6, alignItems: "center" }}><span style={{ fontSize: 11, color: C.txM }}>{jf ? jf.icon + " " + jf.name : "⚠️"} · PG: {empPg || "—"}</span>{(function(){ var s = (emp.idp && emp.idp.status) || "draft"; var meta = { draft: { l: "📝 Draft", c: "#6B7280", b: "#F3F4F6" }, in_progress: { l: "🔄 In-progress", c: "#F59E0B", b: "#FEF3C7" }, approved: { l: "✅ Approved", c: "#10B981", b: "#D1FAE5" }, completed: { l: "🏆 Completed", c: "#0F5132", b: "#D1FAE5" }}[s] || { l: s, c: "#6B7280", b: "#F3F4F6" }; return (<span style={{ padding: "3px 9px", borderRadius: 10, fontSize: 10, fontWeight: 700, background: meta.b, color: meta.c }}>{meta.l}</span>); })()}<button onClick={function(){ setIdpTab("goal"); setIdpOpen(true); }} style={{ padding: "5px 11px", background: C.g, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>✏️ แก้ไข IDP</button><button onClick={genIdpExcel} style={{ padding: "5px 11px", background: "#107C41", color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>📥 Export</button></div>}>🎯 IDP — Individual Development Plan</CH>
             <div style={{ padding: 14 }}>
               {!jf && <div style={{ padding: 16, background: "#FEF3C7", borderRadius: 8, fontSize: 12, color: "#92400E" }}>⚠️ ไม่สามารถระบุ Job Family ได้จาก department "{empDept}" — กรุณาตรวจสอบข้อมูลแผนกใน Info tab</div>}
               {jf && totalSuggested === 0 && <div style={{ padding: 16, background: "#D1FAE5", borderRadius: 8, fontSize: 12, color: "#065F46" }}>✅ พนักงานคนนี้ผ่านหลักสูตรที่แนะนำสำหรับ {jf.name} ระดับ {empPg} ครบถ้วนแล้ว</div>}
@@ -4612,6 +5041,189 @@ export default function App() {
           </div>
         </div>
       </div>)}
+
+      {/* ═══ IDP Editor Modal (Phase 5b) ═══ */}
+      {idpOpen && (function(){
+        var cur = (emp && emp.idp) || { status: "draft", version: "Rev.01", year: new Date().getFullYear(), goal1y: "", goal3y: "", goal5y: "", kItems: [], sItems: [], aItems: [] };
+        var totalBudget = (cur.kItems||[]).reduce(function(a,b){ return a + (Number(b.budget)||0); }, 0)
+                        + (cur.sItems||[]).reduce(function(a,b){ return a + (Number(b.budget)||0); }, 0)
+                        + (cur.aItems||[]).reduce(function(a,b){ return a + (Number(b.budget)||0); }, 0);
+        var totalItems = (cur.kItems||[]).length + (cur.sItems||[]).length + (cur.aItems||[]).length;
+        var doneItems = (cur.kItems||[]).filter(function(x){return x.done;}).length
+                      + (cur.sItems||[]).filter(function(x){return x.done;}).length
+                      + (cur.aItems||[]).filter(function(x){return x.done;}).length;
+        var pctDone = totalItems > 0 ? Math.round(doneItems * 100 / totalItems) : 0;
+        function renderItemTable(bucket, color, colorBg, letter) {
+          var items = cur[bucket] || [];
+          return (<div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
+              <div style={{ fontSize: 13, fontWeight: 700, color: color }}>{letter} — รวม {items.length} หัวข้อ · งบ ฿{items.reduce(function(a,b){ return a + (Number(b.budget)||0); }, 0).toLocaleString()}</div>
+              <button onClick={function(){ addIdpItem(bucket); }} style={{ padding: "5px 12px", background: color, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>+ เพิ่มแถว</button>
+            </div>
+            {items.length === 0 && <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12, background: C.bL, borderRadius: 6 }}>ยังไม่มีรายการ — กดปุ่ม "+ เพิ่มแถว" หรือ "🪄 Auto-fill จาก Catalog"</div>}
+            {items.map(function(it, i){ return (<div key={it.id} style={{ padding: 10, background: colorBg, borderRadius: 6, marginBottom: 8, border: "1px solid " + color + "30" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
+                <div style={{ fontSize: 11, fontWeight: 800, color: color }}>{letter}{i+1}</div>
+                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
+                  <label style={{ fontSize: 10, color: C.txM, cursor: "pointer" }}><input type="checkbox" checked={!!it.done} onChange={function(e){ updIdpItem(bucket, it.id, "done", e.target.checked); }} style={{ marginRight: 4 }} />เสร็จแล้ว</label>
+                  <button onClick={function(){ if (confirm("ลบรายการนี้?")) rmIdpItem(bucket, it.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕</button>
+                </div>
+              </div>
+              <input value={it.topic || ""} onChange={function(e){ updIdpItem(bucket, it.id, "topic", e.target.value); }} placeholder="หัวข้อ Competency ที่ยังขาดอยู่" style={{ width: "100%", padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", fontWeight: 700, marginBottom: 5 }} />
+              <textarea value={it.method || ""} onChange={function(e){ updIdpItem(bucket, it.id, "method", e.target.value); }} placeholder="รูปแบบ / แนวทาง / วิธีการพัฒนา" rows={2} style={{ width: "100%", padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none", marginBottom: 5, resize: "vertical" }} />
+              <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 5, marginBottom: 5 }}>
+                <input value={it.result || ""} onChange={function(e){ updIdpItem(bucket, it.id, "result", e.target.value); }} placeholder="ผลคาดหวังที่เป็นรูปธรรม" style={{ padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none" }} />
+                <input value={it.period || ""} onChange={function(e){ updIdpItem(bucket, it.id, "period", e.target.value); }} placeholder="ระยะเวลา (เช่น Q1-Q3)" style={{ padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none" }} />
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "2fr 2fr 1fr", gap: 5 }}>
+                <input value={it.measure || ""} onChange={function(e){ updIdpItem(bucket, it.id, "measure", e.target.value); }} placeholder="การวัด / ประเมินผล" style={{ padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none" }} />
+                <input value={it.who || ""} onChange={function(e){ updIdpItem(bucket, it.id, "who", e.target.value); }} placeholder="ผู้ที่เกี่ยวข้อง" style={{ padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none" }} />
+                <input type="number" value={it.budget || 0} onChange={function(e){ updIdpItem(bucket, it.id, "budget", Number(e.target.value)); }} placeholder="งบ" style={{ padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none", textAlign: "right" }} />
+              </div>
+            </div>); })}
+          </div>);
+        }
+        return (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setIdpOpen(false); }}>
+          <div style={{ background: "#fff", borderRadius: 12, width: "100%", maxWidth: 1100, maxHeight: "94vh", display: "flex", flexDirection: "column", fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
+            {/* Header */}
+            <div style={{ padding: "14px 18px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div>
+                <div style={{ fontSize: 16, fontWeight: 800, color: C.g }}>🎯 IDP Editor — {emp.name}</div>
+                <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>IDP-{cur.year}-{emp.ec || emp.id} · {cur.version} · ปี {cur.year}{cur.updatedAt ? " · บันทึก " + new Date(cur.updatedAt).toLocaleString("th-TH") : ""}</div>
+              </div>
+              <button onClick={function(){ setIdpOpen(false); }} style={{ background: "none", border: "none", fontSize: 20, color: C.txM, cursor: "pointer" }}>✕</button>
+            </div>
+            {/* Stats row */}
+            <div style={{ padding: "10px 18px", background: C.bL, borderBottom: "1px solid " + C.border, display: "flex", gap: 14, alignItems: "center", fontSize: 11 }}>
+              <div><b style={{ color: C.g, fontSize: 14 }}>{totalItems}</b> <span style={{ color: C.txM }}>หัวข้อรวม</span></div>
+              <div><b style={{ color: "#10B981", fontSize: 14 }}>{doneItems}</b> <span style={{ color: C.txM }}>เสร็จแล้ว</span></div>
+              <div style={{ flex: 1, maxWidth: 250 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, marginBottom: 2 }}><span style={{ color: C.txM }}>Progress</span><b style={{ color: C.g }}>{pctDone}%</b></div>
+                <div style={{ height: 7, background: "#E5E7EB", borderRadius: 4, overflow: "hidden" }}><div style={{ width: pctDone + "%", height: "100%", background: pctDone >= 80 ? C.g : pctDone >= 40 ? "#F59E0B" : "#EF4444", transition: "width 0.3s" }}></div></div>
+              </div>
+              <div><b style={{ color: "#107C41", fontSize: 14 }}>฿{totalBudget.toLocaleString()}</b> <span style={{ color: C.txM }}>งบรวม</span></div>
+              <div style={{ marginLeft: "auto" }}>
+                <span style={{ color: C.txM, marginRight: 6 }}>Status:</span>
+                <select value={cur.status || "draft"} onChange={function(e){ saveIdp(Object.assign({}, cur, { status: e.target.value })); }} style={{ padding: "5px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, background: "#fff", cursor: "pointer", fontWeight: 700 }}>
+                  <option value="draft">📝 Draft</option>
+                  <option value="in_progress">🔄 In-progress</option>
+                  <option value="approved">✅ Approved</option>
+                  <option value="completed">🏆 Completed</option>
+                </select>
+              </div>
+            </div>
+            {/* Tabs */}
+            <div style={{ padding: "8px 18px", borderBottom: "1px solid " + C.border, display: "flex", gap: 4, background: "#FAFAF7" }}>
+              {[["goal","🎯 เป้าหมาย"],["k","📚 K"],["s","🛠️ S"],["a","💪 A"],["approval","✍️ Approval"],["history","📜 History"]].map(function(t){
+                var active = idpTab === t[0];
+                return (<button key={t[0]} onClick={function(){ setIdpTab(t[0]); }} style={{ padding: "8px 14px", border: "none", borderRadius: 6, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? C.tx : C.txS, fontFamily: ff, fontSize: 12, fontWeight: active ? 700 : 500, boxShadow: active ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>);
+              })}
+              <div style={{ flex: 1 }}></div>
+              <button onClick={autoFillIdpFromCatalog} style={{ padding: "5px 11px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>🪄 Auto-fill จาก Catalog</button>
+            </div>
+            {/* Body */}
+            <div style={{ padding: 18, overflowY: "auto", flex: 1 }}>
+              {cur.status === "approved" && idpTab !== "approval" && idpTab !== "history" && <div style={{ padding: 10, background: "#FEE2E2", borderRadius: 6, fontSize: 11.5, color: "#7F1D1D", marginBottom: 12, fontWeight: 600 }}>🔒 IDP นี้ได้รับการอนุมัติแล้ว — กำลังแสดงในโหมดอ่านอย่างเดียว หากต้องการแก้ไข กรุณายกเลิกการลงนามก่อนที่แท็บ Approval</div>}
+              {idpTab === "goal" && (<div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: C.g, marginBottom: 10 }}>🎯 เป้าหมายอาชีพ (Career Goal)</div>
+                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เป้าหมายระยะสั้น (1 ปี)</label>
+                <textarea value={cur.goal1y || ""} onChange={function(e){ saveIdp(Object.assign({}, cur, { goal1y: e.target.value })); }} placeholder="เช่น เลื่อนเป็น HR Asst.Manager — ได้ Certified First-time Manager" rows={2} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 4, marginBottom: 12 }} />
+                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เป้าหมายระยะกลาง (3 ปี)</label>
+                <textarea value={cur.goal3y || ""} onChange={function(e){ saveIdp(Object.assign({}, cur, { goal3y: e.target.value })); }} placeholder="เช่น HR Manager — รับผิดชอบ Strategic HR" rows={2} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 4, marginBottom: 12 }} />
+                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เป้าหมายระยะยาว (5+ ปี)</label>
+                <textarea value={cur.goal5y || ""} onChange={function(e){ saveIdp(Object.assign({}, cur, { goal5y: e.target.value })); }} placeholder="เช่น HR Director — กำกับ HR Strategy ของ Synergy Group ทั้งระบบ" rows={2} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 4, marginBottom: 12 }} />
+              </div>)}
+              {idpTab === "k" && renderItemTable("kItems", "#1565C0", "#DBEAFE", "K — Knowledge (ความรู้)")}
+              {idpTab === "s" && renderItemTable("sItems", "#E65100", "#FED7AA", "S — Skill (ทักษะ)")}
+              {idpTab === "a" && renderItemTable("aItems", "#7B3FA0", "#E9D5FF", "A — Ability (ความสามารถ)")}
+              {idpTab === "approval" && (function(){
+                var sigs = cur.signatures || {};
+                var locked = cur.status === "approved";
+                function SigCard(role, label, defaultName) {
+                  var s = sigs[role];
+                  var color = role === "employee" ? "#1565C0" : role === "supervisor" ? "#E65100" : "#0F5132";
+                  var bg = role === "employee" ? "#DBEAFE" : role === "supervisor" ? "#FED7AA" : "#D1FAE5";
+                  return (<div style={{ padding: 16, background: s ? bg : "#fff", borderRadius: 8, border: "2px solid " + (s ? color : C.border), textAlign: "center", minHeight: 180 }}>
+                    <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, letterSpacing: "0.05em", textTransform: "uppercase" }}>{label}</div>
+                    <div style={{ fontSize: 13, fontWeight: 800, color: C.tx, marginTop: 8 }}>{defaultName}</div>
+                    {s ? (<div style={{ marginTop: 14 }}>
+                      <div style={{ fontSize: 32, color: color }}>✅</div>
+                      <div style={{ fontSize: 11, color: color, fontWeight: 700, marginTop: 4 }}>ลงนามเรียบร้อย</div>
+                      <div style={{ fontSize: 10, color: C.txM, marginTop: 4 }}>โดย: {s.name || s.by}</div>
+                      <div style={{ fontSize: 10, color: C.txM }}>{new Date(s.ts).toLocaleString("th-TH")}</div>
+                      {!locked && <button onClick={function(){ unsignIdp(role); }} style={{ marginTop: 8, padding: "4px 10px", background: "transparent", color: C.r, border: "1px solid " + C.r, borderRadius: 5, fontSize: 10, fontFamily: ff, cursor: "pointer" }}>ยกเลิกลงนาม</button>}
+                    </div>) : (<div style={{ marginTop: 14 }}>
+                      <div style={{ fontSize: 32, color: C.txM }}>📝</div>
+                      <div style={{ fontSize: 11, color: C.txM, marginTop: 4 }}>ยังไม่ได้ลงนาม</div>
+                      <button onClick={function(){ if (confirm("ลงนามเป็น " + label + "?")) signIdp(role); }} style={{ marginTop: 8, padding: "8px 18px", background: color, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontFamily: ff, fontWeight: 700, cursor: "pointer" }}>✍️ ลงนาม</button>
+                    </div>)}
+                  </div>);
+                }
+                var nSigned = (sigs.employee && sigs.employee.signed ? 1 : 0) + (sigs.supervisor && sigs.supervisor.signed ? 1 : 0) + (sigs.hr && sigs.hr.signed ? 1 : 0);
+                return (<div>
+                  <div style={{ padding: 12, background: locked ? "#D1FAE5" : C.bL, borderRadius: 8, marginBottom: 14, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div>
+                      <div style={{ fontSize: 13, fontWeight: 700, color: locked ? "#065F46" : C.tx }}>{locked ? "🔒 IDP ได้รับอนุมัติแล้ว — ปิดการแก้ไข" : "⏳ รอลงนาม " + (3 - nSigned) + " คน"}</div>
+                      <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>ลงนามแล้ว {nSigned}/3 คน · {locked ? "ห้ามแก้ไขเนื้อหา IDP จนกว่าจะยกเลิกการอนุมัติ" : "เมื่อทุกคนลงนามครบ Status จะเปลี่ยนเป็น Approved อัตโนมัติ"}</div>
+                    </div>
+                    {!sigs.supervisor && sigs.employee && <button onClick={notifySupervisor} style={{ padding: "8px 16px", background: "#F59E0B", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontFamily: ff, fontWeight: 700, cursor: "pointer" }}>📧 ส่งแจ้งหัวหน้า</button>}
+                  </div>
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+                    {SigCard("employee", "พนักงาน (Employee)", emp.name || "—")}
+                    {SigCard("supervisor", "หัวหน้างาน (Supervisor)", emp.spv || emp.mgr || "—")}
+                    {SigCard("hr", "HR Manager", "HR Department")}
+                  </div>
+                  <div style={{ marginTop: 16, padding: 12, background: "#FFFBEB", border: "1px dashed " + "#F59E0B", borderRadius: 6, fontSize: 11, color: "#92400E" }}>
+                    💡 <b>ขั้นตอนการอนุมัติ:</b> 1) พนักงานลงนามก่อน → 2) ส่งแจ้งหัวหน้า → หัวหน้าลงนาม → 3) HR Manager ลงนามสุดท้าย → status = Approved อัตโนมัติ
+                  </div>
+                </div>);
+              })()}
+              {idpTab === "history" && (function(){
+                var hist = (cur.history || []).slice().reverse();
+                var actionMeta = {
+                  signed_employee: { l: "✍️ พนักงานลงนาม", c: "#1565C0" },
+                  signed_supervisor: { l: "✍️ หัวหน้าลงนาม", c: "#E65100" },
+                  signed_hr: { l: "✍️ HR ลงนาม", c: "#0F5132" },
+                  unsigned_employee: { l: "↩️ พนักงานยกเลิกลงนาม", c: "#EF4444" },
+                  unsigned_supervisor: { l: "↩️ หัวหน้ายกเลิกลงนาม", c: "#EF4444" },
+                  unsigned_hr: { l: "↩️ HR ยกเลิกลงนาม", c: "#EF4444" },
+                  notified_supervisor: { l: "📧 ส่งแจ้งหัวหน้า", c: "#F59E0B" },
+                  status_changed: { l: "🔄 เปลี่ยนสถานะ", c: "#6B7280" },
+                  exported: { l: "📥 Export Excel", c: "#107C41" },
+                  autofilled: { l: "🪄 Auto-fill จาก Catalog", c: "#7B3FA0" }
+                };
+                return (<div>
+                  <div style={{ fontSize: 13, fontWeight: 700, color: C.g, marginBottom: 12 }}>📜 ประวัติการเปลี่ยนแปลง — {hist.length} เหตุการณ์</div>
+                  {hist.length === 0 && <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12, background: C.bL, borderRadius: 6 }}>ยังไม่มีประวัติ</div>}
+                  <div style={{ position: "relative", paddingLeft: 24 }}>
+                    {hist.length > 0 && <div style={{ position: "absolute", left: 9, top: 6, bottom: 6, width: 2, background: C.border }}></div>}
+                    {hist.map(function(h, i){
+                      var m = actionMeta[h.action] || { l: h.action, c: "#6B7280" };
+                      return (<div key={i} style={{ marginBottom: 14, position: "relative" }}>
+                        <div style={{ position: "absolute", left: -19, top: 4, width: 14, height: 14, borderRadius: 7, background: "#fff", border: "2px solid " + m.c }}></div>
+                        <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
+                          <span style={{ fontSize: 12, fontWeight: 700, color: m.c }}>{m.l}</span>
+                          <span style={{ fontSize: 10, color: C.txM }}>{new Date(h.ts).toLocaleString("th-TH")}</span>
+                        </div>
+                        <div style={{ fontSize: 11, color: C.txS }}>โดย: {h.by || "—"}{h.detail ? " · " + h.detail : ""}</div>
+                      </div>);
+                    })}
+                  </div>
+                </div>);
+              })()}
+            </div>
+            {/* Footer */}
+            <div style={{ padding: "12px 18px", borderTop: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center", background: "#FAFAF7" }}>
+              <div style={{ fontSize: 10, color: C.txM }}>💾 บันทึกอัตโนมัติทุกการแก้ไข · ข้อมูลเก็บใน localStorage</div>
+              <div style={{ display: "flex", gap: 8 }}>
+                <button onClick={genIdpExcel} style={{ padding: "9px 18px", background: "#107C41", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>📥 Export Excel</button>
+                <button onClick={function(){ setIdpOpen(false); }} style={{ padding: "9px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>✓ เสร็จสิ้น</button>
+              </div>
+            </div>
+          </div>
+        </div>);
+      })()}
+
     </div>);
   }
 
@@ -4665,7 +5277,7 @@ export default function App() {
       effective.forEach(function(b){
         var c = b.cat || "perks"; if (!byCat[c]) byCat[c] = []; byCat[c].push(b);
       });
-      var canEditCatalog = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "faMgr");
+      var canEditCatalog = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
       return (<Crd style={{ marginTop: 12 }}>
         <CH right={canEditCatalog ? (<button onClick={function(){ setView("compDash"); }} title="เปิดหน้า Compensation Dashboard เพื่อจัดการ catalog" style={{ padding: "5px 12px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>⚙️ จัดการ Catalog →</button>) : null}>🛡️ สวัสดิการ / Welfare & Benefits ({effective.length} รายการที่ได้รับ จาก {companyBenefits.length} ทั้งหมด)</CH>
         <div style={{ padding: 12 }}>
@@ -6731,7 +7343,7 @@ export default function App() {
         return;
       }
       // Local mode (fallback)
-      var u = USERS.find(function(x){ return x.un === unVal && x.pw === pwVal; });
+      var u = userList.find(function(x){ return x.un === unVal && x.pw === pwVal; }) || USERS.find(function(x){ return x.un === unVal && x.pw === pwVal; });
       if (!u) { setLgErr("❌ Username หรือ Password ไม่ถูกต้อง"); return; }
       setLgErr(""); setCurrentUser(u);
       var r2 = ROLES[u.role] || ROLES.employee;
@@ -7290,6 +7902,240 @@ export default function App() {
   }
 
   /* ═══ APPROVAL QUEUE — สำหรับ HR Manager / HR Staff ═══ */
+  // ═══════════════════════════════════════════════════════════════
+  // TUserMgmt — User Management view (Phase 6)
+  // ═══════════════════════════════════════════════════════════════
+  function TUserMgmt() {
+    var _addO = useState(false); var addOpen = _addO[0]; var setAddOpen = _addO[1];
+    var _newU = useState({ un: "", pw: "", name: "", role: "officer", empCode: "", dept: "" });
+    var newU = _newU[0]; var setNewU = _newU[1];
+
+    function updateUser(un, field, val) {
+      var newList = userList.map(function(u){
+        if (u.un !== un) return u;
+        var upd = Object.assign({}, u); upd[field] = val;
+        // If linking to emp, auto-fill name + depts
+        if (field === "empCode" && val) {
+          var linked = emps.find(function(e){ return e.ec === val; });
+          if (linked) {
+            upd.name = linked.name || upd.name;
+            // Only auto-set depts if it was empty (don't overwrite existing multi-dept)
+            var curDepts = (upd.depts && Array.isArray(upd.depts) && upd.depts.length > 0) ? upd.depts : (upd.dept ? [upd.dept] : []);
+            if (curDepts.length === 0 && linked.dept) {
+              upd.depts = [linked.dept];
+              upd.dept = linked.dept;
+            }
+          }
+        }
+        // If setting depts (array), also sync .dept for legacy fallback
+        if (field === "depts" && Array.isArray(val)) {
+          upd.dept = val[0] || "";
+        }
+        return upd;
+      });
+      saveUserList(newList);
+    }
+    function removeUser(un) {
+      if (!confirm("ลบ user '" + un + "' ออกจากระบบ?")) return;
+      saveUserList(userList.filter(function(u){ return u.un !== un; }));
+    }
+    function addUser() {
+      if (!newU.un || !newU.pw) { alert("กรุณากรอก Username + Password"); return; }
+      if (userList.some(function(u){ return u.un === newU.un; })) { alert("Username นี้มีอยู่แล้ว"); return; }
+      var u = Object.assign({}, newU);
+      // Convert comma-separated dept string → depts array
+      if (u.dept) {
+        var deptList = u.dept.split(",").map(function(s){ return s.trim(); }).filter(Boolean);
+        if (deptList.length > 0) { u.depts = deptList; u.dept = deptList[0]; }
+      }
+      if (u.empCode) {
+        var linked = emps.find(function(e){ return e.ec === u.empCode; });
+        if (linked) {
+          if (!u.name) u.name = linked.name || "";
+          if (!u.depts || u.depts.length === 0) {
+            u.dept = linked.dept || "";
+            u.depts = linked.dept ? [linked.dept] : [];
+          }
+        }
+      }
+      saveUserList(userList.concat([u]));
+      setNewU({ un: "", pw: "", name: "", role: "officer", empCode: "", dept: "" });
+      setAddOpen(false);
+    }
+    function resetToDefault() {
+      if (!confirm("คืนค่า User list กลับเป็น default (ลบที่แก้ทั้งหมด)?")) return;
+      saveUserList(USERS.slice());
+    }
+    function autoGenMgrs() {
+      var deptSet = {};
+      emps.forEach(function(e){ if (e.dept) deptSet[e.dept] = true; });
+      var allD = Object.keys(deptSet).sort();
+      if (allD.length === 0) { alert("⚠️ ไม่พบแผนกใน data — กรุณาเพิ่มพนักงานก่อน"); return; }
+      function slug(d){ return d.toLowerCase().replace(/[^a-z0-9ก-๙]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 20); }
+      var existing = {}; userList.forEach(function(u){ existing[u.un] = true; });
+      var newUsers = []; var skipped = [];
+      allD.forEach(function(d){
+        var s = slug(d);
+        var mgrUn = "mgr_" + s; var astUn = "ast_" + s;
+        if (!existing[mgrUn]) { newUsers.push({ un: mgrUn, pw: mgrUn, name: "Manager — " + d, role: "manager", empCode: "", dept: d, depts: [d] }); } else { skipped.push(mgrUn); }
+        if (!existing[astUn]) { newUsers.push({ un: astUn, pw: astUn, name: "Asst. Manager — " + d, role: "asstMgr", empCode: "", dept: d, depts: [d] }); } else { skipped.push(astUn); }
+      });
+      if (newUsers.length === 0) { alert("ℹ️ มี Manager/Asst.Manager ครบทุกแผนกแล้ว"); return; }
+      var msg = "🪄 จะสร้าง " + newUsers.length + " users:\n\n" +
+                newUsers.map(function(u){ return "  • " + u.un + " (" + u.role + ") → " + u.dept; }).join("\n") +
+                (skipped.length > 0 ? "\n\n⏭️ ข้าม " + skipped.length + " ที่มีอยู่แล้ว" : "") +
+                "\n\n⚠️ Password = username (กรุณาเปลี่ยนหลังสร้าง)\n\nยืนยันสร้าง?";
+      if (!confirm(msg)) return;
+      saveUserList(userList.concat(newUsers));
+      alert("✅ สร้าง " + newUsers.length + " users สำเร็จ — เลื่อนดูในตาราง");
+    }
+
+    var roleColors = { admin:"#C0392B", ceo:"#1D6B35", coceo:"#1D6B35", hrMgr:"#0F5132", cmo:"#E65100", cto:"#E65100", manager:"#1565C0", asstMgr:"#1565C0", officer:"#6B7280" };
+    var allDepts = (function(){
+      var s = {}; emps.forEach(function(e){ if (e.dept) s[e.dept] = true; });
+      return Object.keys(s).sort();
+    })();
+
+    return (<div style={{ padding: 16, fontFamily: ff }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
+        <div>
+          <div style={{ fontSize: 18, fontWeight: 800, color: C.g }}>👥 จัดการ User</div>
+          <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>เพิ่ม/แก้/ลบ user ที่ login เข้าระบบ + ผูกกับพนักงานเพื่อกำหนดแผนกอัตโนมัติ ({userList.length} users)</div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={resetToDefault} style={{ padding: "8px 14px", background: "#fff", color: C.txS, border: "1.5px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>↩️ คืนค่า Default</button>
+          <button onClick={autoGenMgrs} style={{ padding: "8px 14px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>🪄 Auto-generate Manager ทุกแผนก</button>
+          <button onClick={function(){ setAddOpen(true); }} style={{ padding: "8px 14px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>+ เพิ่ม User</button>
+        </div>
+      </div>
+
+      {/* Add User Modal */}
+      {addOpen && (<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setAddOpen(false); }}>
+        <div style={{ background: "#fff", borderRadius: 12, padding: 24, width: "100%", maxWidth: 480, fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
+          <div style={{ fontSize: 16, fontWeight: 800, color: C.g, marginBottom: 14 }}>+ เพิ่ม User ใหม่</div>
+          <div style={{ display: "grid", gap: 10 }}>
+            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Username *</label><input value={newU.un} onChange={function(e){ setNewU(Object.assign({}, newU, { un: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
+            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Password *</label><input value={newU.pw} onChange={function(e){ setNewU(Object.assign({}, newU, { pw: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
+            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>ชื่อ-นามสกุล</label><input value={newU.name} onChange={function(e){ setNewU(Object.assign({}, newU, { name: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
+            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Role</label>
+              <select value={newU.role} onChange={function(e){ setNewU(Object.assign({}, newU, { role: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, background: "#fff", cursor: "pointer" }}>
+                <option value="admin">⚙️ Admin (L1)</option><option value="ceo">👑 CEO (L1)</option><option value="coceo">👑 Co-CEO (L1)</option><option value="hrMgr">👔 HR Manager (L1)</option>
+                <option value="cmo">💼 CMO (L2)</option><option value="cto">💼 CTO (L2)</option>
+                <option value="manager">🏢 Manager (L3)</option><option value="asstMgr">🏢 Asst. Manager (L3)</option>
+                <option value="officer">👤 Officer (L4)</option>
+              </select>
+            </div>
+            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>ผูกกับพนักงาน (ใส่ Employee Code)</label>
+              <input value={newU.empCode} onChange={function(e){ setNewU(Object.assign({}, newU, { empCode: e.target.value })); }} placeholder="เช่น SYN-001 (ระบบจะ auto-fill ชื่อ + แผนก)" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} />
+            </div>
+            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>แผนก (กรอกหลายแผนกคั่นด้วย , คอมม่า)</label>
+              <input value={newU.dept} onChange={function(e){ setNewU(Object.assign({}, newU, { dept: e.target.value })); }} list="userMgmtDepts" placeholder="เช่น MKT, HR & Admin, Incubation" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} />
+              <datalist id="userMgmtDepts">{allDepts.map(function(d){ return <option key={d} value={d} />; })}</datalist>
+              <div style={{ fontSize: 10, color: C.txM, marginTop: 3 }}>💡 หลังเพิ่มแล้ว สามารถจัดการแผนกหลายตัวเป็น chips ในตารางได้</div>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
+            <button onClick={function(){ setAddOpen(false); }} style={{ padding: "8px 16px", background: "#fff", color: C.txS, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 12, cursor: "pointer" }}>ยกเลิก</button>
+            <button onClick={addUser} style={{ padding: "8px 16px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ เพิ่ม</button>
+          </div>
+        </div>
+      </div>)}
+
+      {/* User table */}
+      <Crd>
+        <div style={{ overflowX: "auto" }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+            <thead><tr style={{ background: C.bL }}>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>Username</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>Password</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>ชื่อ-นามสกุล</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>Role / Level</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>ผูกกับพนักงาน (emp code)</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700 }}>แผนก</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700, width: 140 }}>📁 Scope Override</th>
+              <th style={{ padding: "10px 12px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM, fontWeight: 700, width: 60 }}>Action</th>
+            </tr></thead>
+            <tbody>{userList.map(function(u){
+              var r = ROLES[u.role] || {};
+              var col = roleColors[u.role] || "#6B7280";
+              var linkedEmp = u.empCode ? emps.find(function(e){ return e.ec === u.empCode; }) : null;
+              var effectiveDept = u.dept || (linkedEmp ? linkedEmp.dept : "");
+              return (<tr key={u.un} style={{ borderBottom: "1px solid " + C.bL }}>
+                <td style={{ padding: "8px 12px", fontWeight: 700, color: C.tx }}>{u.un}</td>
+                <td style={{ padding: "8px 12px" }}><input type="text" value={u.pw || ""} onChange={function(e){ updateUser(u.un, "pw", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: "monospace", outline: "none", width: 120 }} /></td>
+                <td style={{ padding: "8px 12px" }}><input value={u.name || ""} onChange={function(e){ updateUser(u.un, "name", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none", width: "100%", maxWidth: 200 }} /></td>
+                <td style={{ padding: "8px 12px" }}>
+                  <select value={u.role} onChange={function(e){ updateUser(u.un, "role", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + col, background: col + "15", color: col, fontSize: 11.5, fontFamily: ff, fontWeight: 700, cursor: "pointer", outline: "none" }}>
+                    <option value="admin">⚙️ Admin (L1)</option><option value="ceo">👑 CEO (L1)</option><option value="coceo">👑 Co-CEO (L1)</option><option value="hrMgr">👔 HR Manager (L1)</option>
+                    <option value="cmo">💼 CMO (L2)</option><option value="cto">💼 CTO (L2)</option>
+                    <option value="manager">🏢 Manager (L3)</option><option value="asstMgr">🏢 Asst. Manager (L3)</option>
+                    <option value="officer">👤 Officer (L4)</option>
+                  </select>
+                  <div style={{ fontSize: 9, color: C.txM, marginTop: 2 }}>
+                    scope: <b>{r.scope || "—"}</b>
+                    {r && r.canViewSalary === false && <span style={{ marginLeft: 6, padding: "1px 5px", background: "#FEE2E2", color: "#7F1D1D", borderRadius: 3, fontSize: 8.5, fontWeight: 700 }}>🚫 ไม่เห็นเงินเดือน</span>}
+                    {r && r.canViewSalary && <span style={{ marginLeft: 6, padding: "1px 5px", background: "#D1FAE5", color: "#065F46", borderRadius: 3, fontSize: 8.5, fontWeight: 700 }}>💰 เห็นเงินเดือน</span>}
+                  </div>
+                </td>
+                <td style={{ padding: "8px 12px" }}>
+                  <input value={u.empCode || ""} onChange={function(e){ updateUser(u.un, "empCode", e.target.value); }} list="empCodesUM" placeholder="—" style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: "monospace", outline: "none", width: 100 }} />
+                  {linkedEmp && <div style={{ fontSize: 9, color: C.g, marginTop: 2 }}>✓ {linkedEmp.name}</div>}
+                </td>
+                <td style={{ padding: "8px 12px", minWidth: 220 }}>
+                  {(function(){
+                    var depts = (u.depts && Array.isArray(u.depts) && u.depts.length > 0) ? u.depts : (u.dept ? [u.dept] : []);
+                    function addDept(v){
+                      if (!v) return;
+                      if (depts.indexOf(v) >= 0) return;
+                      var newDepts = depts.concat([v]);
+                      updateUser(u.un, "depts", newDepts);
+                    }
+                    function removeDept(v){
+                      var newDepts = depts.filter(function(x){ return x !== v; });
+                      updateUser(u.un, "depts", newDepts);
+                    }
+                    return (<div>
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 4 }}>
+                        {depts.map(function(d){ return (<span key={d} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 6px 2px 8px", background: C.gL, color: C.g, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>
+                          {d}
+                          <button onClick={function(){ removeDept(d); }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 11, padding: 0, lineHeight: 1 }}>×</button>
+                        </span>); })}
+                        {depts.length === 0 && <span style={{ fontSize: 10, color: C.txM, fontStyle: "italic" }}>{linkedEmp ? "auto: " + linkedEmp.dept : "ยังไม่ได้ตั้ง"}</span>}
+                      </div>
+                      <select value="" onChange={function(e){ addDept(e.target.value); e.target.value = ""; }} style={{ padding: "4px 6px", borderRadius: 4, border: "1px dashed " + C.border, fontSize: 10.5, fontFamily: ff, background: "#fff", cursor: "pointer", outline: "none", width: "100%" }}>
+                        <option value="">+ เพิ่มแผนก…</option>
+                        {allDepts.filter(function(d){ return depts.indexOf(d) < 0; }).map(function(d){ return <option key={d} value={d}>{d}</option>; })}
+                      </select>
+                    </div>);
+                  })()}
+                </td>
+                <td style={{ padding: "8px 12px" }}>
+                  <select value={u.scopeOverride || "default"} onChange={function(e){ updateUser(u.un, "scopeOverride", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff, background: "#fff", cursor: "pointer", outline: "none", width: "100%" }}>
+                    <option value="default">⚙️ Default ({r.scope || "—"})</option>
+                    <option value="all">🌐 ทั้งบริษัท (all)</option>
+                    <option value="dept">🏢 ทั้งแผนก (dept)</option>
+                    <option value="team">👥 ลูกน้องตัวเอง (team)</option>
+                    <option value="self">👤 เฉพาะตัวเอง (self)</option>
+                  </select>
+                  {u.scopeOverride && u.scopeOverride !== "default" && <div style={{ fontSize: 9, color: "#E65100", marginTop: 2, fontWeight: 700 }}>⚠️ Override active</div>}
+                </td>
+                <td style={{ padding: "8px 12px", textAlign: "center" }}>
+                  <button onClick={function(){ removeUser(u.un); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 14 }}>🗑️</button>
+                </td>
+              </tr>);
+            })}</tbody>
+          </table>
+          <datalist id="empCodesUM">{emps.map(function(e){ return <option key={e.id} value={e.ec || ""}>{e.name}</option>; })}</datalist>
+          <datalist id="userMgmtDepts2">{allDepts.map(function(d){ return <option key={d} value={d} />; })}</datalist>
+        </div>
+      </Crd>
+
+      <div style={{ marginTop: 14, padding: 12, background: "#FFFBEB", border: "1px dashed #F59E0B", borderRadius: 6, fontSize: 11.5, color: "#92400E" }}>
+        💡 <b>วิธีใช้:</b> 1) <b>ผูก user กับพนักงาน</b> โดยใส่ Employee Code → ระบบจะดึงชื่อ + แผนกอัตโนมัติ &nbsp; 2) <b>กำหนดแผนกตรงๆ</b> ในช่อง "แผนก" ถ้าไม่ผูก emp &nbsp; 3) Role ระบุ <b>ระดับสิทธิ์ (Level 1-4)</b> ที่กำหนดว่าใครเห็นข้อมูลใคร &nbsp; 4) <b>📁 Scope Override</b> = บังคับขอบเขตที่เห็น (Team = ลูกน้องตรง+ทอด ตาม Org Chart) &nbsp; 5) บันทึกอัตโนมัติทุกการเปลี่ยนแปลง — เก็บใน localStorage
+      </div>
+    </div>);
+  }
+
   function TApprovals() {
     // Aggregate all pending changes from all employees
     var allPending = [];
@@ -7729,7 +8575,7 @@ export default function App() {
             {/* View Toggles */}
             <div style={{ display: "flex", gap: 2, background: C.bL, padding: 3, borderRadius: 7 }}>
               {(function(){
-                var canSeeResignations = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "hrStaff");
+                var canSeeResignations = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
                 var tabs = [
                   { k: "main", l: t.employees },
                   { k: "execDashboard", l: t.dashboard, visible: (role.canViewSalary || role.canApprove) },
@@ -7737,12 +8583,13 @@ export default function App() {
                   { k: "resignations", l: lang === "en" ? "📉 Resignations" : "📉 ลาออก", visible: canSeeResignations },
                   { k: "trainingCenter", l: lang === "en" ? "📚 Training" : "📚 อบรม", visible: canSeeResignations },
                   { k: "careerFramework", l: lang === "en" ? "🎯 Career" : "🎯 Career", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
-                  { k: "compDash", l: lang === "en" ? "💰 Comp & Welfare" : "💰 เงินเดือน+สวัสดิการ", visible: (role.canViewSalary && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "faMgr")) },
+                  { k: "compDash", l: lang === "en" ? "💰 Comp & Welfare" : "💰 เงินเดือน+สวัสดิการ", visible: (role.canViewSalary && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "cmo" || effectiveRoleKey === "cto")) },
                   { k: "hrStrategic", l: lang === "en" ? "📋 HR Strategic" : "📋 HR Strategic", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
                   { k: "orgChart", l: t.orgChart, visible: true },
                   { k: "daily", l: t.daily, visible: true },
+                  { k: "userMgmt", l: lang === "en" ? "👥 Users" : "👥 จัดการ User", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
                 ];
-                var approvers = (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "hrStaff" || currentUser.role === "admin");
+                var approvers = (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo");
                 var pendingCount = 0;
                 emps.forEach(function(e){ pendingCount += (e.pendingChanges || []).filter(function(pc){return pc.st==="pending";}).length; });
                 if (approvers) tabs.push({ k: "approvals", l: t.approvals, badge: pendingCount });
@@ -7808,14 +8655,15 @@ export default function App() {
                 borderRadius: 5, fontFamily: ff, marginLeft: 4, cursor: "pointer", outline: "none",
               }}>
                 <option value="">👁 {lang === "en" ? "Preview as..." : "Preview as..."}</option>
-                <option value="employee">👤 Employee</option>
-                <option value="supervisor">👮 Supervisor</option>
-                <option value="deptMgr">🏢 Dept Manager</option>
-                <option value="ceo">👑 CEO/C-Level</option>
-                <option value="hrStaff">📋 HR Staff</option>
-                <option value="hrMgr">👔 HR Manager</option>
-                <option value="faMgr">💰 F&A Manager</option>
-                <option value="auditor">🔎 Auditor</option>
+                <option value="admin">⚙️ System Admin (L1)</option>
+                <option value="ceo">👑 CEO (L1)</option>
+                <option value="coceo">👑 Co-CEO (L1)</option>
+                <option value="hrMgr">👔 HR Manager (L1)</option>
+                <option value="cmo">💼 CMO (L2)</option>
+                <option value="cto">💼 CTO (L2)</option>
+                <option value="manager">🏢 Manager (L3)</option>
+                <option value="asstMgr">🏢 Asst. Manager (L3)</option>
+                <option value="officer">👤 Officer (L4)</option>
               </select>)}
               {/* Language toggle TH/EN */}
               <button onClick={function(){ flipLang(lang === "en" ? "th" : "en"); }} title={lang === "en" ? "Switch to Thai" : "เปลี่ยนเป็นอังกฤษ"} style={{
@@ -7849,6 +8697,9 @@ export default function App() {
               <b style={{ color: "#7C5C0C" }}>{prv.icon} {prv.name}</b>
               {" — "}
               <span style={{ fontSize: 11, color: "#A47917" }}>{prv.desc || ""}</span>
+              {effectiveCtx && (prv.scope === "dept" || prv.scope === "self" || prv.scope === "team") && <span style={{ marginLeft: 8, padding: "2px 8px", background: "#fff", border: "1px solid #D4761A", borderRadius: 4, fontSize: 10, color: "#7C5C0C" }}>
+                🔍 Scope: {prv.scope === "self" ? ("ตัวเอง: " + (effectiveCtx.empCode || "—")) : (prv.scope === "team" ? ("ทีม: " + (effectiveCtx.name || "—") + " + ลูกน้อง") : ("แผนก: " + ((effectiveCtx.depts && effectiveCtx.depts.length > 0 ? effectiveCtx.depts.join(", ") : effectiveCtx.dept) || "—")))}
+              </span>}
             </span>
           </div>
           <button onClick={function(){ applyPreviewRole(null); }} style={{
@@ -7863,7 +8714,8 @@ export default function App() {
       {view === "daily" && <TDailyStatus />}
 
       {/* ═══ APPROVALS VIEW (HR only) ═══ */}
-      {view === "approvals" && (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "hrStaff" || currentUser.role === "admin") && <TApprovals />}
+      {view === "approvals" && (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo") && <TApprovals />}
+      {view === "userMgmt" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && <TUserMgmt />}
 
       {/* ═══ PAYROLL BACKOFFICE VIEW ═══ */}
       {view === "payrollBO" && role.canPayroll && <TPayrollBO />}
@@ -9216,7 +10068,7 @@ export default function App() {
 
       {/* ═══ RESIGNATION DASHBOARD — บันทึกการลาออกครบทุกราย ═══ */}
       {view === "resignations" && (function(){
-        var canSeeRsg = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "hrStaff");
+        var canSeeRsg = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
         if (!canSeeRsg) {
           return (<div style={{ maxWidth: "100%", margin: "40px auto", padding: 30, textAlign: "center", color: C.txM, fontSize: 13 }}>
             🔒 {lang === "en" ? "You don't have permission to view this page." : "คุณไม่มีสิทธิ์เข้าหน้านี้"}
@@ -9575,7 +10427,7 @@ export default function App() {
 
           <div style={{ marginTop: 14, fontSize: 10.5, color: C.txM, textAlign: "center", fontStyle: "italic" }}>
             {lang === "en"
-              ? "Click any row to expand exit interview details · Names visible to admin/hrMgr/CEO/hrStaff only"
+              ? "Click any row to expand exit interview details · Names visible to admin/CEO/Co-CEO/HR Manager only"
               : "กดที่แถวเพื่อขยายดู Exit Interview · ข้อมูลเห็นได้เฉพาะ admin / HR Mgr / CEO / HR Staff"}
           </div>
         </div>);
@@ -9585,7 +10437,7 @@ export default function App() {
 
       {/* ═══ TRAINING CENTER — ประวัติการอบรมส่วนกลาง ═══ */}
       {view === "trainingCenter" && (function(){
-        var canSee = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "hrStaff");
+        var canSee = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
         if (!canSee) {
           return (<div style={{ maxWidth: "100%", margin: "40px auto", padding: 30, textAlign: "center", color: C.txM, fontSize: 13 }}>
             🔒 คุณไม่มีสิทธิ์เข้าหน้านี้
@@ -9820,7 +10672,7 @@ export default function App() {
       })()}
 
       {view === "compDash" && (function(){
-        var canSeeC = (role.canViewSalary && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "faMgr"));
+        var canSeeC = (role.canViewSalary && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "cmo" || effectiveRoleKey === "cto"));
         if (!canSeeC) return (<div style={{ maxWidth: "100%", margin: "40px auto", padding: 30, textAlign: "center", color: C.txM, fontSize: 13 }}>🔒 {lang === "en" ? "No permission" : "ไม่มีสิทธิ์เข้าหน้านี้"}</div>);
 
         var active = emps.filter(function(e){ return !(e.resign && e.resign.date); });
