@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy Profile — New Design Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body {
+    font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    background: #E8EBEF;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Container */
+  .app {
+    max-width: 1280px;
+    margin: 24px auto;
+    background: #FAFBFC;
+    box-shadow: 0 20px 60px rgba(15, 35, 50, 0.12);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  /* Top bar */
+  .topbar {
+    background: white;
+    padding: 12px 24px;
+    border-bottom: 1px solid #ECEFF2;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .topbar-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-mark {
+    width: 32px;
+    height: 32px;
+    background: #0F6E56;
+    color: white;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  .logo-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0A2A22;
+    letter-spacing: 1px;
+  }
+
+  .logo-sub {
+    font-size: 11px;
+    color: #5F6770;
+    margin-left: 6px;
+  }
+
+  .topbar-search {
+    flex: 1;
+    max-width: 420px;
+    background: #F4F6F8;
+    border: 1px solid #ECEFF2;
+    border-radius: 20px;
+    padding: 7px 16px;
+    color: #5F6770;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .topbar-search-icon {
+    width: 14px;
+    height: 14px;
+    border: 1.5px solid #5F6770;
+    border-radius: 50%;
+    position: relative;
+  }
+
+  .topbar-search-icon::after {
+    content: '';
+    position: absolute;
+    width: 5px;
+    height: 1.5px;
+    background: #5F6770;
+    transform: rotate(45deg);
+    bottom: -2px;
+    right: -3px;
+  }
+
+  .topbar-nav {
+    margin-left: auto;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+
+  .topbar-nav button {
+    background: transparent;
+    border: none;
+    color: #5F6770;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+
+  .topbar-nav button:hover {
+    background: #F4F6F8;
+    color: #0A2A22;
+  }
+
+  .topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 10px;
+    padding-left: 14px;
+    border-left: 1px solid #ECEFF2;
+  }
+
+  .topbar-user-avatar {
+    width: 32px;
+    height: 32px;
+    background: #534AB7;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  .topbar-user-info {
+    line-height: 1.2;
+  }
+
+  .topbar-user-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: #0A2A22;
+  }
+
+  .topbar-user-role {
+    font-size: 10px;
+    color: #5F6770;
+  }
+
+  /* Main layout */
+  .main {
+    display: grid;
+    grid-template-columns: 88px 1fr;
+    min-height: 720px;
+  }
+
+  /* Side nav */
+  .sidenav {
+    background: #FAFBFC;
+    border-right: 1px solid #ECEFF2;
+    padding: 18px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidenav-item {
+    padding: 12px 6px;
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: #5F6770;
+    transition: background 0.15s;
+  }
+
+  .sidenav-item:hover {
+    background: #F4F6F8;
+  }
+
+  .sidenav-item.active {
+    background: #DDF0E8;
+    color: #08503D;
+  }
+
+  .sidenav-icon {
+    width: 22px;
+    height: 22px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .sidenav-label {
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .sidenav-divider {
+    height: 1px;
+    background: #ECEFF2;
+    margin: 6px 8px;
+  }
+
+  /* Content area */
+  .content {
+    padding: 24px 32px;
+    overflow: hidden;
+  }
+
+  /* Page header */
+  .page-header {
+    margin-bottom: 18px;
+  }
+
+  .breadcrumb {
+    font-size: 11px;
+    color: #5F6770;
+    margin-bottom: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .breadcrumb .sep {
+    margin: 0 6px;
+    color: #C8CFD5;
+  }
+
+  .breadcrumb .active {
+    color: #0F6E56;
+    font-weight: 600;
+  }
+
+  .page-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0A2A22;
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .page-title .pill {
+    font-size: 10px;
+    font-weight: 600;
+    background: #DDF0E8;
+    color: #08503D;
+    padding: 3px 10px;
+    border-radius: 12px;
+    letter-spacing: 0.5px;
+  }
+
+  /* Hero strip */
+  .hero {
+    background: linear-gradient(135deg, #FAFBFC 0%, #F4F8F6 100%);
+    border: 1px solid #ECEFF2;
+    border-radius: 8px;
+    padding: 18px 22px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+
+  .hero-avatar {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: #534AB7;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    font-weight: 600;
+    position: relative;
+  }
+
+  .hero-avatar::after {
+    content: '';
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 14px;
+    height: 14px;
+    background: #1D9E75;
+    border: 2px solid white;
+    border-radius: 50%;
+  }
+
+  .hero-info-stack {
+    line-height: 1.4;
+  }
+
+  .hero-name {
+    font-size: 20px;
+    font-weight: 700;
+    color: #0A2A22;
+    margin-bottom: 4px;
+  }
+
+  .hero-name .nick {
+    font-size: 13px;
+    color: #5F6770;
+    font-weight: 500;
+    margin-left: 8px;
+  }
+
+  .hero-position {
+    font-size: 13px;
+    color: #5F6770;
+    margin-bottom: 6px;
+  }
+
+  .hero-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .hero-meta .chip {
+    padding: 3px 10px;
+    border-radius: 4px;
+    background: white;
+    border: 1px solid #ECEFF2;
+    font-size: 11px;
+    color: #5F6770;
+    font-weight: 500;
+  }
+
+  .hero-meta .chip strong {
+    color: #0A2A22;
+    font-weight: 600;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 9px 16px;
+    border-radius: 6px;
+    border: none;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-primary {
+    background: #0F6E56;
+    color: white;
+  }
+
+  .btn-secondary {
+    background: white;
+    border: 1px solid #D8DDE2;
+    color: #0A2A22;
+  }
+
+  /* KPI rings strip */
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    background: white;
+    border: 1px solid #ECEFF2;
+    border-radius: 8px;
+    padding: 16px 18px;
+    display: grid;
+    grid-template-columns: 72px 1fr;
+    gap: 14px;
+    align-items: center;
+  }
+
+  .kpi-ring {
+    position: relative;
+    width: 72px;
+    height: 72px;
+  }
+
+  .kpi-ring svg { transform: rotate(-90deg); }
+
+  .kpi-ring .bg {
+    fill: none;
+    stroke: #ECEFF2;
+    stroke-width: 6;
+  }
+
+  .kpi-ring .fg {
+    fill: none;
+    stroke-width: 6;
+    stroke-linecap: round;
+  }
+
+  .kpi-card.green .fg { stroke: #0F6E56; }
+  .kpi-card.blue .fg { stroke: #185FA5; }
+  .kpi-card.amber .fg { stroke: #BA7517; }
+
+  .kpi-ring-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 17px;
+    font-weight: 700;
+    color: #0A2A22;
+  }
+
+  .kpi-content { line-height: 1.4; }
+
+  .kpi-label {
+    font-size: 11px;
+    color: #5F6770;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+
+  .kpi-value {
+    font-size: 13px;
+    font-weight: 600;
+    color: #0A2A22;
+  }
+
+  .kpi-trend {
+    font-size: 11px;
+    margin-top: 4px;
+  }
+
+  .kpi-trend.up { color: #1D9E75; }
+  .kpi-trend.down { color: #B84545; }
+
+  /* Tabs (Profile sub-nav) */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid #ECEFF2;
+    margin-bottom: 18px;
+  }
+
+  .tab {
+    padding: 10px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #5F6770;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+  }
+
+  .tab.active {
+    color: #0F6E56;
+    font-weight: 700;
+    border-bottom-color: #0F6E56;
+  }
+
+  /* 2-column dashboard */
+  .dashboard {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .card {
+    background: white;
+    border: 1px solid #ECEFF2;
+    border-radius: 8px;
+    padding: 16px 18px;
+  }
+
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0A2A22;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .card-title .legend {
+    display: flex;
+    gap: 12px;
+    font-size: 10px;
+    font-weight: 400;
+    color: #5F6770;
+  }
+
+  .legend span {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .legend i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+
+  .legend .cur { background: #185FA5; }
+  .legend .tgt { background: #5BA88A; opacity: 0.5; }
+
+  /* Radar */
+  .radar-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 240px;
+  }
+
+  /* POSSIBLE bars */
+  .possible-row {
+    display: grid;
+    grid-template-columns: 24px 1fr 100px 40px 16px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .p-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .p-badge.b1 { background: #534AB7; }
+  .p-badge.b2 { background: #185FA5; }
+  .p-badge.b3 { background: #1D9E75; }
+  .p-badge.b4 { background: #BA7517; }
+  .p-badge.b5 { background: #534AB7; }
+  .p-badge.b6 { background: #185FA5; }
+  .p-badge.b7 { background: #1D9E75; }
+  .p-badge.b8 { background: #BA7517; }
+
+  .p-label {
+    font-size: 12px;
+    font-weight: 500;
+    color: #0A2A22;
+  }
+
+  .p-bar {
+    height: 8px;
+    background: #ECEFF2;
+    border-radius: 4px;
+    position: relative;
+    overflow: visible;
+  }
+
+  .p-bar .fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.4s;
+  }
+
+  .p-bar .target {
+    position: absolute;
+    top: -2px;
+    width: 2px;
+    height: 12px;
+    background: #5BA88A;
+    border-radius: 1px;
+  }
+
+  .p-pct {
+    font-size: 11px;
+    font-weight: 600;
+    color: #0A2A22;
+    text-align: right;
+  }
+
+  .p-status {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    font-weight: 700;
+    color: white;
+  }
+
+  .ps-ok { background: #1D9E75; }
+  .ps-warn { background: #BA7517; }
+  .ps-bad { background: #B84545; }
+
+  /* Bottom info strip */
+  .info-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+
+  .info-card {
+    background: white;
+    border: 1px solid #ECEFF2;
+    border-radius: 8px;
+    padding: 14px 18px;
+  }
+
+  .info-card-title {
+    font-size: 11px;
+    font-weight: 700;
+    color: #5F6770;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+
+  .info-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px dashed #ECEFF2;
+    font-size: 12.5px;
+  }
+
+  .info-row:last-child { border-bottom: none; }
+
+  .info-row .lab {
+    color: #5F6770;
+  }
+
+  .info-row .val {
+    color: #0A2A22;
+    font-weight: 600;
+  }
+
+  /* Compare banner */
+  .compare-banner {
+    background: #DDF0E8;
+    border: 1px solid #B7DDCC;
+    color: #08503D;
+    padding: 14px 20px;
+    border-radius: 8px;
+    margin: 20px 24px;
+    font-size: 13px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .compare-banner .label {
+    background: #0F6E56;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+  }
+
+  /* Page title above app */
+  .demo-header {
+    max-width: 1280px;
+    margin: 30px auto 0;
+    padding: 0 24px;
+  }
+
+  .demo-header h1 {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0A2A22;
+    margin-bottom: 6px;
+  }
+
+  .demo-header p {
+    font-size: 14px;
+    color: #5F6770;
+    margin-bottom: 16px;
+  }
+
+  .demo-header .badges {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .demo-header .badges span {
+    padding: 4px 12px;
+    background: #DDF0E8;
+    color: #08503D;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-header">
+  <div class="badges">
+    <span>📐 NEW DESIGN PROPOSAL</span>
+    <span>👤 Profile: นาย นิติ เมฆหมอก (CEO)</span>
+    <span>🎨 Insight-driven Dashboard</span>
+  </div>
+  <h1>หน้า Profile พนักงาน — แบบใหม่</h1>
+  <p>ออกแบบตามแนวคิด <strong>Insight-driven Dashboard</strong> — ลด tab จาก 23 → focus 1 หน้า · KPI rings + Skills Radar + POSSIBLE Culture bars · Sidebar แนวตั้งสะอาดตา</p>
+</div>
+
+<div class="app">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">
+      <div class="logo-mark">S</div>
+      <div>
+        <div class="logo-text">SYNERGY</div>
+        <span class="logo-sub">Employee Database</span>
+      </div>
+    </div>
+    <div class="topbar-search">
+      <div class="topbar-search-icon"></div>
+      ค้นหาพนักงาน, แผนก, รหัส...
+    </div>
+    <div class="topbar-nav">
+      <button>🏠 หน้าแรก</button>
+      <button style="background:#DDF0E8;color:#08503D;">👥 พนักงาน</button>
+      <button>📊 รายงาน ▾</button>
+      <button>🎯 พัฒนาคน ▾</button>
+      <button>⚙️ ตั้งค่า ▾</button>
+    </div>
+    <div class="topbar-user">
+      <div class="topbar-user-avatar">บญ</div>
+      <div class="topbar-user-info">
+        <div class="topbar-user-name">คุณเบญจวรรณ</div>
+        <div class="topbar-user-role">⚙️ System Admin</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- SIDE NAV -->
+    <div class="sidenav">
+      <div class="sidenav-item active">
+        <div class="sidenav-icon">👤</div>
+        <div class="sidenav-label">Profile</div>
+      </div>
+      <div class="sidenav-item">
+        <div class="sidenav-icon">📚</div>
+        <div class="sidenav-label">Develop</div>
+      </div>
+      <div class="sidenav-item">
+        <div class="sidenav-icon">💰</div>
+        <div class="sidenav-label">Comp</div>
+      </div>
+      <div class="sidenav-item">
+        <div class="sidenav-icon">📋</div>
+        <div class="sidenav-label">HR Ops</div>
+      </div>
+      <div class="sidenav-item">
+        <div class="sidenav-icon">📊</div>
+        <div class="sidenav-label">Reports</div>
+      </div>
+      <div class="sidenav-divider"></div>
+      <div class="sidenav-item">
+        <div class="sidenav-icon">🔍</div>
+        <div class="sidenav-label">ค้นหา</div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- Page header -->
+      <div class="page-header">
+        <div class="breadcrumb">พนักงาน <span class="sep">/</span> Management <span class="sep">/</span> <span class="active">นาย นิติ เมฆหมอก</span></div>
+        <div class="page-title">โปรไฟล์พนักงาน <span class="pill">ทำงานอยู่</span></div>
+      </div>
+
+      <!-- HERO -->
+      <div class="hero">
+        <div class="hero-avatar">นต</div>
+        <div class="hero-info-stack">
+          <div class="hero-name">นาย นิติ เมฆหมอก <span class="nick">(Den · Mr. Niti Mekmok)</span></div>
+          <div class="hero-position">CEO · Management · SYNTECH</div>
+          <div class="hero-meta">
+            <span class="chip">รหัส: <strong>2008001</strong></span>
+            <span class="chip">PG: <strong>Unclassified</strong></span>
+            <span class="chip">อายุงาน: <strong>17.9 ปี</strong></span>
+            <span class="chip">📍 Head Office</span>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-secondary">📥 Export</button>
+          <button class="btn btn-primary">✏️ แก้ไข</button>
+        </div>
+      </div>
+
+      <!-- KPI RINGS -->
+      <div class="kpis">
+        <div class="kpi-card green">
+          <div class="kpi-ring">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle class="bg" cx="36" cy="36" r="30"/>
+              <circle class="fg" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="28.3"/>
+            </svg>
+            <div class="kpi-ring-center">85%</div>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-label">ค่าเฉลี่ย KPI</div>
+            <div class="kpi-value">ผลงานยอดเยี่ยม (Grade A)</div>
+            <div class="kpi-trend up">↑ +5% จากปีก่อน</div>
+          </div>
+        </div>
+
+        <div class="kpi-card blue">
+          <div class="kpi-ring">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle class="bg" cx="36" cy="36" r="30"/>
+              <circle class="fg" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="30.4"/>
+            </svg>
+            <div class="kpi-ring-center">4.2</div>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-label">ความผูกพัน Engagement</div>
+            <div class="kpi-value">ระดับสูง (จาก 5.0)</div>
+            <div class="kpi-trend up">↑ +0.3 จากรอบก่อน</div>
+          </div>
+        </div>
+
+        <div class="kpi-card amber">
+          <div class="kpi-ring">
+            <svg width="72" height="72" viewBox="0 0 72 72">
+              <circle class="bg" cx="36" cy="36" r="30"/>
+              <circle class="fg" cx="36" cy="36" r="30" stroke-dasharray="188.5" stroke-dashoffset="41.5"/>
+            </svg>
+            <div class="kpi-ring-center">78%</div>
+          </div>
+          <div class="kpi-content">
+            <div class="kpi-label">วัฒนธรรม POSSIBLE</div>
+            <div class="kpi-value">มาตรฐาน (3 ข้อต่ำกว่าเป้า)</div>
+            <div class="kpi-trend down">↓ -2% ต้องพัฒนา</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABS -->
+      <div class="tabs">
+        <div class="tab active">📋 ภาพรวม</div>
+        <div class="tab">📇 ข้อมูลส่วนตัว</div>
+        <div class="tab">📜 Resume</div>
+        <div class="tab">🧠 ทักษะ</div>
+        <div class="tab">📚 Training</div>
+      </div>
+
+      <!-- DASHBOARD: Skills Radar + POSSIBLE -->
+      <div class="dashboard">
+
+        <!-- SKILLS RADAR -->
+        <div class="card">
+          <div class="card-title">
+            🧠 การวิเคราะห์ทักษะ (Skills Radar)
+            <div class="legend">
+              <span><i class="cur"></i>ปัจจุบัน</span>
+              <span><i class="tgt"></i>เป้าหมาย</span>
+            </div>
+          </div>
+          <div class="radar-wrap">
+            <svg viewBox="0 0 240 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+              <!-- Grid rings -->
+              <g fill="none" stroke="#ECEFF2" stroke-width="0.8">
+                <polygon points="120,30 196.5,75 196.5,165 120,210 43.5,165 43.5,75"/>
+                <polygon points="120,60 170.5,90 170.5,150 120,180 69.5,150 69.5,90"/>
+                <polygon points="120,90 145.2,105 145.2,135 120,150 94.8,135 94.8,105"/>
+              </g>
+              <!-- Axes -->
+              <g stroke="#ECEFF2" stroke-width="0.8">
+                <line x1="120" y1="120" x2="120" y2="30"/>
+                <line x1="120" y1="120" x2="196.5" y2="75"/>
+                <line x1="120" y1="120" x2="196.5" y2="165"/>
+                <line x1="120" y1="120" x2="120" y2="210"/>
+                <line x1="120" y1="120" x2="43.5" y2="165"/>
+                <line x1="120" y1="120" x2="43.5" y2="75"/>
+              </g>
+              <!-- Target polygon -->
+              <polygon points="120,42 186,82 186,158 120,198 54,158 54,82"
+                       fill="#B7DDCC" fill-opacity="0.3" stroke="#5BA88A" stroke-width="1.2" stroke-dasharray="3,3"/>
+              <!-- Current polygon -->
+              <polygon points="120,58 180,90 168,150 120,182 65,158 72,82"
+                       fill="#185FA5" fill-opacity="0.2" stroke="#185FA5" stroke-width="1.8"/>
+              <!-- Data points -->
+              <g fill="#185FA5">
+                <circle cx="120" cy="58" r="3.5"/>
+                <circle cx="180" cy="90" r="3.5"/>
+                <circle cx="168" cy="150" r="3.5"/>
+                <circle cx="120" cy="182" r="3.5"/>
+                <circle cx="65" cy="158" r="3.5"/>
+                <circle cx="72" cy="82" r="3.5"/>
+              </g>
+              <!-- Labels -->
+              <g font-size="11" font-family="IBM Plex Sans Thai, sans-serif" fill="#0A2A22" text-anchor="middle" font-weight="500">
+                <text x="120" y="20">ทักษะเทคนิค</text>
+                <text x="210" y="75">การสื่อสาร</text>
+                <text x="212" y="170">ความเป็นผู้นำ</text>
+                <text x="120" y="222">การแก้ปัญหา</text>
+                <text x="28" y="170">การทำงานเป็นทีม</text>
+                <text x="30" y="75">การปรับตัว</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- POSSIBLE Culture -->
+        <div class="card">
+          <div class="card-title">
+            ❤️ POSSIBLE Culture Deep Dive
+            <span style="font-size: 10px; color: #888780; font-weight: 400;">P · O · S · S · I · B · L · E</span>
+          </div>
+          <div>
+            <div class="possible-row">
+              <div class="p-badge b1">P</div>
+              <div class="p-label">Possibility</div>
+              <div class="p-bar"><div class="fill" style="width: 80%; background: #1D9E75;"></div><div class="target" style="left: 75%;"></div></div>
+              <div class="p-pct">80%</div>
+              <div class="p-status ps-ok">✓</div>
+            </div>
+            <div class="possible-row">
+              <div class="p-badge b2">O</div>
+              <div class="p-label">Ownership</div>
+              <div class="p-bar"><div class="fill" style="width: 97%; background: #1D9E75;"></div><div class="target" style="left: 80%;"></div></div>
+              <div class="p-pct">97%</div>
+              <div class="p-status ps-ok">✓</div>
+            </div>
+            <div class="possible-row">
+              <div class="p-badge b3">S</div>
+              <div class="p-label">Successor</div>
+              <div class="p-bar"><div class="fill" style="width: 80%; background: #1D9E75;"></div><div class="target" style="left: 75%;"></div></div>
+              <div class="p-pct">80%</div>
+              <div class="p-status ps-ok">✓</div>
+            </div>
+            <div class="possible-row">
+              <div class="p-badge b4">S</div>
+              <div class="p-label">Sincere</div>
+              <div class="p-bar"><div class="fill" style="width: 53%; background: #B84545;"></div><div class="target" style="left: 75%;"></div></div>
+              <div class="p-pct">53%</div>
+              <div class="p-status ps-bad">!</div>
+            </div>
+            <div class="possible-row">
+              <div class="p-badge b5">I</div>
+              <div class="p-label">Ideation</div>
+              <div class="p-bar"><div class="fill" style="width: 58%; background: #BA7517;"></div><div class="target" style="left: 75%;"></div></div>
+              <div class="p-pct">58%</div>
+              <div class="p-status ps-warn">i</div>
+            </div>
+            <div class="possible-row">
+              <div class="p-badge b6">B</div>
+              <div class="p-label">Be Better</div>
+              <div class="p-bar"><div class="fill" style="width: 58%; background: #BA7517;"></div><div class="target" style="left: 75%;"></div></div>
+              <div class="p-pct">58%</div>
+              <div class="p-status ps-warn">i</div>
+            </div>
+            <div class="possible-row">
+              <div class="p-badge b7">L</div>
+              <div class="p-label">Learner</div>
+              <div class="p-bar"><div class="fill" style="width: 86%; background: #1D9E75;"></div><div class="target" style="left: 80%;"></div></div>
+              <div class="p-pct">86%</div>
+              <div class="p-status ps-ok">✓</div>
+            </div>
+            <div class="possible-row">
+              <div class="p-badge b8">E</div>
+              <div class="p-label">Excellence</div>
+              <div class="p-bar"><div class="fill" style="width: 86%; background: #1D9E75;"></div><div class="target" style="left: 80%;"></div></div>
+              <div class="p-pct">86%</div>
+              <div class="p-status ps-ok">✓</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- INFO STRIP -->
+      <div class="info-strip">
+        <div class="info-card">
+          <div class="info-card-title">📇 ข้อมูลส่วนตัว</div>
+          <div class="info-row"><span class="lab">วันเกิด</span><span class="val">27 มี.ค. 2514</span></div>
+          <div class="info-row"><span class="lab">ปีนักษัตร</span><span class="val">กุน</span></div>
+          <div class="info-row"><span class="lab">ศาสนา</span><span class="val">พุทธ</span></div>
+          <div class="info-row"><span class="lab">เบอร์โทร</span><span class="val">096-879-9965</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">💼 ข้อมูลงาน</div>
+          <div class="info-row"><span class="lab">รหัสพนักงาน</span><span class="val">2008001</span></div>
+          <div class="info-row"><span class="lab">ตำแหน่ง</span><span class="val">CEO</span></div>
+          <div class="info-row"><span class="lab">แผนก</span><span class="val">Management</span></div>
+          <div class="info-row"><span class="lab">บริษัท</span><span class="val">SYNTECH</span></div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-title">📚 การพัฒนา</div>
+          <div class="info-row"><span class="lab">Training ที่ผ่าน</span><span class="val">12 หลักสูตร</span></div>
+          <div class="info-row"><span class="lab">IDP Status</span><span class="val" style="color:#1D9E75;">✅ Approved</span></div>
+          <div class="info-row"><span class="lab">Career Path</span><span class="val">Executive Track</span></div>
+          <div class="info-row"><span class="lab">หัวหน้างาน</span><span class="val">Board of Director</span></div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Compare banner -->
+  <div class="compare-banner">
+    <span class="label">PROPOSAL</span>
+    <span>เปลี่ยนจาก <strong>23 tabs แนวนอน + sidebar 12 ปุ่ม</strong> → <strong>5 tabs + Sidebar 6 icons + Dashboard 3 zones</strong> · ลด cognitive load ~60% · เห็นภาพรวมพนักงาน 1 หน้า</span>
+  </div>
+
+</div>
+
+</body>
+</html>

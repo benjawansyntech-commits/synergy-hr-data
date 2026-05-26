@@ -182,6 +182,7 @@ function defaultReqLevel(family, pg) {
 }
 const TABS = [
   { id: "home", l: "Home", g: "home" },
+  { id: "summary", l: "📋 ภาพรวม", g: "profile" },
   { id: "info", l: "Info", tk: "info", g: "profile" },
   { id: "resume", l: "Resume", g: "profile" },
   { id: "skill", l: "Skills", g: "profile" },
@@ -200,7 +201,6 @@ const TABS = [
   { id: "files", l: "Files", g: "ops" },
   { id: "assets", l: "Assets", g: "ops" },
   { id: "hist", l: "History", g: "reports" },
-  { id: "summary", l: "Summary", g: "reports" },
 ];
 
 /* ═══ TAB GROUPS — รวม 19 แท็บเป็น 6 กลุ่ม (Option A) ═══ */
@@ -7252,8 +7252,159 @@ export default function App() {
   function THist() { return (<Crd><CH right={<div style={{ display: "flex", gap: 4 }}><Tag color={C.g} bg={C.gL}>{hist.length} รายการ</Tag><Btn v="danger" onClick={function () { if (confirm("ล้าง?")) setHist([]); }}>🗑️ ล้าง</Btn></div>}>📜 ประวัติแก้ไข</CH><div style={{ padding: 8, maxHeight: 450, overflowY: "auto" }}>{hist.length === 0 ? <div style={{ padding: 30, textAlign: "center", color: C.txM }}>ยังไม่มี</div> : hist.map(function (h) { return (<div key={h.id} style={{ display: "flex", gap: 6, padding: "5px 8px", borderBottom: "1px solid " + C.bL, fontSize: 11, alignItems: "center" }}><span style={{ color: C.txM, minWidth: 100, flexShrink: 0 }}>{h.t}</span><Tag color={C.b} bg={C.bL2} style={{ fontSize: 9, flexShrink: 0 }}>{(h.who || "").split(" ")[0]}</Tag><span style={{ color: C.txS, fontWeight: 600, minWidth: 70 }}>{h.f}</span>{h.fr && <span style={{ color: C.r, textDecoration: "line-through" }}>{(h.fr || "").slice(0, 25)}</span>}<span style={{ color: C.txM }}>→</span><span style={{ color: C.g, fontWeight: 600 }}>{(h.to || "").slice(0, 35)}</span></div>); })}</div></Crd>); }
 
   function TSummary() { if (!emp) return null; var cAvg = emp.cs ? emp.cs.reduce(function (a, b) { return a + b; }, 0) / emp.cs.length : 0; var hG2 = (emp.hs || []).filter(function (s) { return s.lv < s.rq; }).length; var sG2 = (emp.ss || []).filter(function (s) { return s.lv < s.rq; }).length; var tc = ((emp.sal || 0) + (emp.pa || 0) + (emp.dil || 0)) * 12; var R = function (props) { return (<div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>{props.l}</span><span style={{ fontWeight: 600 }}>{props.v || "—"}</span></div>); }; return (<div>
-    {/* ═══ HEADER ═══ */}
-    <Crd style={{ marginBottom: 10, padding: 18 }}><div style={{ display: "flex", alignItems: "center", gap: 14 }}><Av n={emp.name} sz={60} pic={emp.pic} /><div style={{ flex: 1 }}><div style={{ fontSize: 20, fontWeight: 800 }}>{emp.name}</div>{emp.nameEn && <div style={{ fontSize: 14, color: C.txS }}>{emp.nameEn}</div>}<div style={{ fontSize: 13, color: C.txM }}>{emp.pos} · {emp.dept} · {emp.lv}</div><div style={{ display: "flex", gap: 5, marginTop: 4, flexWrap: "wrap" }}><Tag color={C.g} bg={C.gL}>{emp.ec}</Tag><Tag color={C.t} bg={C.tL}>อายุงาน {yrsF(emp.sd)} ปี</Tag>{emp.mbti && <Tag color={C.b} bg={C.bL2}>{emp.mbti}</Tag>}{emp.disc && <Tag color={C.o} bg={C.oL}>{emp.disc}</Tag>}</div></div><div style={{ display: "flex", gap: 8 }}>{[["KPI", emp.tk, (emp.tk || 0) >= 80 ? C.g : C.y], ["Engage", ((emp.egs || 0) / 5) * 100, C.t], ["Culture", (cAvg / 10) * 100, "#2e7d32"]].map(function (x) { return (<div key={x[0]} style={{ textAlign: "center" }}><Ring pct={x[1] || 0} sz={50} sw={4} color={x[2]}><span style={{ fontSize: 11, fontWeight: 800, color: x[2] }}>{x[0] === "KPI" ? Math.round(emp.tk || 0) : x[0] === "Engage" ? Number(emp.egs || 0).toFixed(1) : cAvg.toFixed(1)}</span></Ring><div style={{ fontSize: 9, color: C.txM, marginTop: 1 }}>{x[0]}</div></div>); })}</div></div></Crd>
+    {/* ═══ HERO STRIP (Redesigned) ═══ */}
+    <div style={{ background: "linear-gradient(135deg, #FAFBFC 0%, #F4F8F6 100%)", border: "1px solid " + C.border, borderRadius: 10, padding: "20px 24px", marginBottom: 14, display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 22, alignItems: "center" }}>
+      <Av n={emp.name} sz={78} pic={emp.pic} />
+      <div>
+        <div style={{ fontSize: 22, fontWeight: 800, color: C.tx, lineHeight: 1.3 }}>{emp.name} {emp.nick && <span style={{ fontSize: 14, color: C.txS, fontWeight: 500, marginLeft: 8 }}>({emp.nick}{emp.nameEn ? " · " + emp.nameEn : ""})</span>}</div>
+        <div style={{ fontSize: 14, color: C.txS, marginTop: 4 }}>{emp.pos || "—"} · {emp.dept || "—"} · {emp.company || ""}</div>
+        <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
+          <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>รหัส: <b style={{ color: C.tx }}>{emp.ec || "—"}</b></span>
+          <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>PG: <b style={{ color: C.tx }}>{emp.lv || "—"}</b></span>
+          <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>อายุงาน: <b style={{ color: C.tx }}>{yrsF(emp.sd)} ปี</b></span>
+          {emp.loc && <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>📍 {emp.loc}</span>}
+          {emp.mbti && <span style={{ padding: "4px 10px", borderRadius: 4, background: C.bL2, color: C.b, fontSize: 11, fontWeight: 700 }}>MBTI: {emp.mbti}</span>}
+          {emp.disc && <span style={{ padding: "4px 10px", borderRadius: 4, background: C.oL, color: C.o, fontSize: 11, fontWeight: 700 }}>DISC: {emp.disc}</span>}
+        </div>
+      </div>
+      <div style={{ display: "flex", gap: 16 }}>
+        {[
+          { l: "KPI", v: Math.round(emp.tk || 0), unit: "%", pct: emp.tk || 0, color: (emp.tk || 0) >= 80 ? C.g : (emp.tk || 0) >= 60 ? "#F59E0B" : "#EF4444", label: "ค่าเฉลี่ย KPI" },
+          { l: "Engagement", v: Number(emp.egs || 0).toFixed(1), unit: "/5", pct: ((emp.egs || 0) / 5) * 100, color: "#1565C0", label: "ความผูกพัน" },
+          { l: "Culture", v: cAvg.toFixed(1), unit: "/10", pct: (cAvg / 10) * 100, color: cAvg >= 7 ? "#0F5132" : cAvg >= 5 ? "#F59E0B" : "#EF4444", label: "POSSIBLE" }
+        ].map(function(x){
+          return (<div key={x.l} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 8, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, minWidth: 150 }}>
+            <Ring pct={x.pct} sz={56} sw={5} color={x.color}>
+              <div style={{ fontSize: 13, fontWeight: 800, color: x.color, lineHeight: 1 }}>{x.v}<span style={{ fontSize: 9, color: C.txM, marginLeft: 1 }}>{x.unit}</span></div>
+            </Ring>
+            <div>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase" }}>{x.l}</div>
+              <div style={{ fontSize: 11, color: C.txS, marginTop: 2 }}>{x.label}</div>
+            </div>
+          </div>);
+        })}
+      </div>
+    </div>
+
+    {/* ═══ Skills Radar + POSSIBLE Quick View (NEW Dashboard layout) ═══ */}
+    {(function(){
+      var hs = emp.hs || [];
+      var ss = emp.ss || [];
+      var cats = [
+        { name: "ทักษะเทคนิค", icon: "⚙️", items: hs.slice(0, Math.ceil(hs.length/2)) },
+        { name: "การสื่อสาร",    icon: "💬", items: ss.filter(function(s){ return /สื่อสาร|communic|present/i.test(s.nm || ""); }) },
+        { name: "ความเป็นผู้นำ",  icon: "👑", items: ss.filter(function(s){ return /leader|ผู้นำ|coach|จัดการ|manag/i.test(s.nm || ""); }) },
+        { name: "การแก้ปัญหา",   icon: "🧩", items: ss.filter(function(s){ return /problem|แก้ปัญหา|วิเคราะห์|analyt/i.test(s.nm || ""); }) },
+        { name: "การทำงานเป็นทีม", icon: "🤝", items: ss.filter(function(s){ return /team|ทีม|collab|ร่วมงาน/i.test(s.nm || ""); }) },
+        { name: "การปรับตัว",     icon: "🔄", items: ss.filter(function(s){ return /adapt|ปรับตัว|flex|เรียนรู้|learn/i.test(s.nm || ""); }) }
+      ];
+      // คำนวณค่าเฉลี่ยของแต่ละหมวด — ถ้าไม่มีข้อมูล → fallback ใช้ค่ารวมของ hs/ss
+      var hasAnySkill = hs.length > 0 || ss.length > 0;
+      if (!hasAnySkill) return null;
+      cats.forEach(function(c){
+        if (c.items.length === 0) {
+          c.cur = 0; c.tgt = 4;
+        } else {
+          var sumL = c.items.reduce(function(a, b){ return a + (b.lv || 0); }, 0);
+          var sumR = c.items.reduce(function(a, b){ return a + (b.rq || 4); }, 0);
+          c.cur = sumL / c.items.length;
+          c.tgt = sumR / c.items.length;
+        }
+      });
+      // หมวดที่ไม่มี item ใช้ค่าเฉลี่ยรวม
+      var allLv = (hs.concat(ss)).reduce(function(a, b){ return a + (b.lv || 0); }, 0) / Math.max(1, hs.length + ss.length);
+      cats.forEach(function(c){ if (c.cur === 0 && hasAnySkill) c.cur = allLv; });
+
+      // Compute hexagon points (max 5 = full radius)
+      var cx = 140, cy = 140, R = 100;
+      function angle(i){ return (Math.PI * 2 / 6) * i - Math.PI / 2; }
+      function point(r, i){ return [cx + r * Math.cos(angle(i)), cy + r * Math.sin(angle(i))]; }
+      var curPoints = cats.map(function(c, i){ return point((c.cur / 5) * R, i); }).map(function(p){ return p[0] + "," + p[1]; }).join(" ");
+      var tgtPoints = cats.map(function(c, i){ return point((c.tgt / 5) * R, i); }).map(function(p){ return p[0] + "," + p[1]; }).join(" ");
+      var gridLevels = [0.25, 0.5, 0.75, 1.0].map(function(r){
+        return cats.map(function(c, i){ return point(R * r, i); }).map(function(p){ return p[0] + "," + p[1]; }).join(" ");
+      });
+
+      return (<Crd style={{ marginBottom: 10 }}>
+        <CH right={<span style={{ fontSize: 11, color: C.txM }}>{hs.length + ss.length} ทักษะรวม · เฉลี่ย {allLv.toFixed(1)}/5</span>}>🎯 Skills Radar — การวิเคราะห์ทักษะ</CH>
+        <div style={{ padding: 16, display: "grid", gridTemplateColumns: "auto 1fr", gap: 20, alignItems: "center" }}>
+          <svg width="280" height="280" viewBox="0 0 280 280" style={{ flexShrink: 0 }}>
+            {/* Grid rings */}
+            {gridLevels.map(function(pts, i){ return <polygon key={i} points={pts} fill="none" stroke="#ECEFF2" strokeWidth="0.8" />; })}
+            {/* Axes */}
+            {cats.map(function(c, i){ var p = point(R, i); return <line key={i} x1={cx} y1={cy} x2={p[0]} y2={p[1]} stroke="#ECEFF2" strokeWidth="0.8" />; })}
+            {/* Target polygon */}
+            <polygon points={tgtPoints} fill="#B7DDCC" fillOpacity="0.3" stroke="#5BA88A" strokeWidth="1.2" strokeDasharray="3,3" />
+            {/* Current polygon */}
+            <polygon points={curPoints} fill="#185FA5" fillOpacity="0.2" stroke="#185FA5" strokeWidth="1.8" />
+            {/* Data points */}
+            {cats.map(function(c, i){ var p = point((c.cur / 5) * R, i); return <circle key={i} cx={p[0]} cy={p[1]} r="4" fill="#185FA5" stroke="#fff" strokeWidth="1.5" />; })}
+            {/* Labels */}
+            {cats.map(function(c, i){
+              var lp = point(R + 22, i);
+              var anc = i === 0 || i === 3 ? "middle" : (i === 1 || i === 2 ? "start" : "end");
+              return <text key={i} x={lp[0]} y={lp[1]} fontSize="11" fontFamily="Sarabun, sans-serif" fill={C.tx} textAnchor={anc} fontWeight="600" dominantBaseline="middle">{c.icon} {c.name}</text>;
+            })}
+          </svg>
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: C.tx, marginBottom: 10 }}>📊 สรุปทักษะแต่ละด้าน</div>
+            {cats.map(function(c, i){
+              var pct = (c.cur / 5) * 100;
+              var tpct = (c.tgt / 5) * 100;
+              var diff = c.cur - c.tgt;
+              var col = diff >= 0 ? "#1D9E75" : (diff >= -1 ? "#F59E0B" : "#EF4444");
+              return (<div key={i} style={{ display: "grid", gridTemplateColumns: "24px 1fr 80px 50px", alignItems: "center", gap: 8, marginBottom: 7, fontSize: 12 }}>
+                <span style={{ fontSize: 16 }}>{c.icon}</span>
+                <span style={{ color: C.tx, fontWeight: 500 }}>{c.name}</span>
+                <div style={{ height: 6, background: "#ECEFF2", borderRadius: 3, position: "relative", overflow: "visible" }}>
+                  <div style={{ height: "100%", borderRadius: 3, background: col, width: pct + "%" }}></div>
+                  <div style={{ position: "absolute", top: -2, width: 2, height: 10, background: "#5BA88A", borderRadius: 1, left: "calc(" + tpct + "% - 1px)" }}></div>
+                </div>
+                <span style={{ fontSize: 11, fontWeight: 700, color: col, textAlign: "right" }}>{c.cur.toFixed(1)}/{c.tgt.toFixed(1)}</span>
+              </div>);
+            })}
+            <div style={{ marginTop: 10, padding: 8, background: C.bL, borderRadius: 5, fontSize: 10, color: C.txS, display: "flex", gap: 12 }}>
+              <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#185FA5", marginRight: 4, verticalAlign: "middle" }}></span>ระดับปัจจุบัน</span>
+              <span><span style={{ display: "inline-block", width: 10, height: 2, background: "#5BA88A", marginRight: 4, verticalAlign: "middle" }}></span>เป้าหมาย</span>
+            </div>
+          </div>
+        </div>
+      </Crd>);
+    })()}
+
+    {/* ═══ Info Strip — 3 Cards (ตาม mockup) ═══ */}
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 10 }}>
+      <Crd><CH>📇 ข้อมูลส่วนตัว</CH><div style={{ padding: "10px 14px" }}>
+        {[["วันเกิด", fmtDate(emp.dob)], ["ปีนักษัตร", emp.zodiac], ["ศาสนา", emp.rel], ["เบอร์โทร", emp.ph], ["อีเมล", emp.em]].filter(function(x){ return x[1]; }).map(function(x, i){
+          return (<div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: i === 4 ? "none" : "1px dashed " + C.border, fontSize: 12.5 }}>
+            <span style={{ color: C.txS }}>{x[0]}</span>
+            <span style={{ color: C.tx, fontWeight: 600 }}>{x[1]}</span>
+          </div>);
+        })}
+      </div></Crd>
+      <Crd><CH>💼 ข้อมูลงาน</CH><div style={{ padding: "10px 14px" }}>
+        {[["รหัสพนักงาน", emp.ec], ["ตำแหน่ง", emp.pos], ["แผนก", emp.dept], ["บริษัท", emp.company], ["เริ่มงาน", fmtDate(emp.sd)]].filter(function(x){ return x[1]; }).map(function(x, i, arr){
+          return (<div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: i === arr.length - 1 ? "none" : "1px dashed " + C.border, fontSize: 12.5 }}>
+            <span style={{ color: C.txS }}>{x[0]}</span>
+            <span style={{ color: C.tx, fontWeight: 600 }}>{x[1]}</span>
+          </div>);
+        })}
+      </div></Crd>
+      <Crd><CH>📚 การพัฒนา</CH><div style={{ padding: "10px 14px" }}>
+        {[
+          ["Training ที่ผ่าน", (emp.trn || []).length + " หลักสูตร"],
+          ["IDP Status", emp.idp && emp.idp.status ? (emp.idp.status === "approved" ? "✅ Approved" : emp.idp.status === "in_progress" ? "🔄 In-progress" : emp.idp.status === "completed" ? "🏆 Completed" : "📝 Draft") : "—"],
+          ["Career Path", (emp.cp || []).length > 0 ? (emp.cp || []).find(function(c){ return c.st === "next"; }) ? "→ " + ((emp.cp || []).find(function(c){ return c.st === "next"; })).ti : "—" : "—"],
+          ["หัวหน้างาน", emp.spv || emp.mgr || "—"],
+          ["KPI ล่าสุด", emp.tk ? emp.tk + "% (" + ((emp.tk >= 80) ? "Grade A" : (emp.tk >= 70 ? "Grade B" : "Grade C")) + ")" : "—"]
+        ].map(function(x, i, arr){
+          return (<div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: i === arr.length - 1 ? "none" : "1px dashed " + C.border, fontSize: 12.5 }}>
+            <span style={{ color: C.txS }}>{x[0]}</span>
+            <span style={{ color: x[1] && x[1].toString().indexOf("Approved") >= 0 ? "#1D9E75" : C.tx, fontWeight: 600 }}>{x[1]}</span>
+          </div>);
+        })}
+      </div></Crd>
+    </div>
 
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
     {/* ═══ LEFT COLUMN ═══ */}
@@ -7358,16 +7509,54 @@ export default function App() {
 
     {/* ═══ RIGHT COLUMN ═══ */}
     <div>
-      {/* Personality */}
-      <Crd style={{ marginBottom: 10 }}><CH>🧠 Personality</CH><div style={{ padding: "6px 16px" }}><R l="MBTI" v={emp.mbti} /><R l="DISC" v={emp.disc} /></div></Crd>
+      {/* Personality — ซ่อนถ้าไม่มีข้อมูล */}
+      {(emp.mbti || emp.disc) && <Crd style={{ marginBottom: 10 }}><CH>🧠 Personality</CH><div style={{ padding: "10px 16px", display: "flex", gap: 10 }}>{emp.mbti && <div style={{ padding: "8px 14px", background: C.bL2, borderRadius: 6, flex: 1 }}><div style={{ fontSize: 10, color: C.txM }}>MBTI</div><div style={{ fontSize: 18, fontWeight: 800, color: C.b }}>{emp.mbti}</div></div>}{emp.disc && <div style={{ padding: "8px 14px", background: C.oL, borderRadius: 6, flex: 1 }}><div style={{ fontSize: 10, color: C.txM }}>DISC</div><div style={{ fontSize: 18, fontWeight: 800, color: C.o }}>{emp.disc}</div></div>}</div></Crd>}
 
-      {/* Skills */}
-      <Crd style={{ marginBottom: 10 }}><CH right={hG2 + sG2 > 0 ? <Tag color={C.r} bg={C.rL}>Gap {hG2 + sG2}</Tag> : <Tag color={C.g} bg={C.gL}>✓ ครบ</Tag>}>🔧 Hard Skills ({(emp.hs || []).length})</CH><div style={{ padding: "6px 16px" }}>{(emp.hs || []).length === 0 ? <R l="" v="ไม่มี" /> : (emp.hs || []).map(function (s, i) { return (<div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: "1px solid " + C.bL }}><span>{s.nm}</span><span style={{ fontWeight: 700, color: SCLR[s.lv] }}>{SLV[s.lv]} {s.rq > 0 && s.lv < s.rq ? "⚠ +" + (s.rq - s.lv) : s.rq > 0 ? "✓" : ""}</span></div>); })}</div></Crd>
+      {/* Skills — ซ่อนถ้าว่าง */}
+      {(emp.hs || []).length > 0 && <Crd style={{ marginBottom: 10 }}><CH right={hG2 > 0 ? <Tag color={C.r} bg={C.rL}>Gap {hG2}</Tag> : <Tag color={C.g} bg={C.gL}>✓ ครบ</Tag>}>🔧 Hard Skills ({(emp.hs || []).length})</CH><div style={{ padding: "6px 16px" }}>{(emp.hs || []).map(function (s, i) { return (<div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: "1px solid " + C.bL }}><span>{s.nm}</span><span style={{ fontWeight: 700, color: SCLR[s.lv] }}>{SLV[s.lv]} {s.rq > 0 && s.lv < s.rq ? "⚠ +" + (s.rq - s.lv) : s.rq > 0 ? "✓" : ""}</span></div>); })}</div></Crd>}
 
-      <Crd style={{ marginBottom: 10 }}><CH>💡 Soft Skills ({(emp.ss || []).length})</CH><div style={{ padding: "6px 16px" }}>{(emp.ss || []).length === 0 ? <R l="" v="ไม่มี" /> : (emp.ss || []).map(function (s, i) { return (<div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: "1px solid " + C.bL }}><span>{s.nm}</span><span style={{ fontWeight: 700, color: SCLR[s.lv] }}>{SLV[s.lv]} {s.rq > 0 && s.lv < s.rq ? "⚠ +" + (s.rq - s.lv) : s.rq > 0 ? "✓" : ""}</span></div>); })}</div></Crd>
+      {(emp.ss || []).length > 0 && <Crd style={{ marginBottom: 10 }}><CH right={sG2 > 0 ? <Tag color={C.r} bg={C.rL}>Gap {sG2}</Tag> : <Tag color={C.g} bg={C.gL}>✓ ครบ</Tag>}>💡 Soft Skills ({(emp.ss || []).length})</CH><div style={{ padding: "6px 16px" }}>{(emp.ss || []).map(function (s, i) { return (<div key={i} style={{ display: "flex", justifyContent: "space-between", fontSize: 12, padding: "3px 0", borderBottom: "1px solid " + C.bL }}><span>{s.nm}</span><span style={{ fontWeight: 700, color: SCLR[s.lv] }}>{SLV[s.lv]} {s.rq > 0 && s.lv < s.rq ? "⚠ +" + (s.rq - s.lv) : s.rq > 0 ? "✓" : ""}</span></div>); })}</div></Crd>}
 
-      {/* POSSIBLE Culture with mini radar */}
-      <Crd style={{ marginBottom: 10 }}><CH right={<Tag color="#2e7d32" bg="#2e7d3212">เฉลี่ย {cAvg.toFixed(1)}/10</Tag>}>🌟 POSSIBLE Culture</CH><div style={{ padding: "6px 16px" }}>{POS.map(function (pv, i) { var sc = (emp.cs || [])[i] || 0; var gap = pv.rq - sc; return (<div key={i} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 12, padding: "3px 0", borderBottom: "1px solid " + C.bL }}><div style={{ display: "flex", alignItems: "center", gap: 5 }}><div style={{ width: 18, height: 18, borderRadius: 4, background: pv.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 9, fontWeight: 900, color: "#fff" }}>{pv.k}</div><span>{pv.n}</span></div><span style={{ fontWeight: 700, color: gap > 0 ? C.o : C.g }}>{sc}/10 {gap > 0 ? "⚠" : "✓"}</span></div>); })}</div></Crd>
+      {/* Empty Skills state — แสดง prompt ให้กรอก */}
+      {(emp.hs || []).length === 0 && (emp.ss || []).length === 0 && (<Crd style={{ marginBottom: 10 }}><CH>🧠 ทักษะ (Skills)</CH><div style={{ padding: "30px 16px", textAlign: "center", color: C.txM }}>
+        <div style={{ fontSize: 36 }}>🎯</div>
+        <div style={{ fontSize: 13, marginTop: 8, fontWeight: 600, color: C.tx }}>ยังไม่มีข้อมูลทักษะ</div>
+        <div style={{ fontSize: 11, marginTop: 4 }}>ไปกรอกที่แท็บ <b>Profile → Skills</b> เพื่อสร้าง Skills Radar</div>
+      </div></Crd>)}
+
+      {/* POSSIBLE Culture — Bar chart with target line + status (Redesigned) */}
+      <Crd style={{ marginBottom: 10 }}><CH right={<Tag color={cAvg >= 7 ? "#0F5132" : cAvg >= 5 ? "#F59E0B" : "#EF4444"} bg={cAvg >= 7 ? "#D1FAE5" : cAvg >= 5 ? "#FEF3C7" : "#FEE2E2"}>เฉลี่ย {cAvg.toFixed(1)}/10</Tag>}>🌟 POSSIBLE Culture Deep Dive</CH>
+        <div style={{ padding: "12px 16px" }}>{POS.map(function (pv, i) {
+          var sc = (emp.cs || [])[i] || 0;
+          var rq = pv.rq || 7;
+          var pct = (sc / 10) * 100;
+          var rqPct = (rq / 10) * 100;
+          var gap = rq - sc;
+          var status = sc >= rq ? "ok" : (sc >= rq - 2 ? "warn" : "bad");
+          var fillColor = status === "ok" ? "#1D9E75" : (status === "warn" ? "#F59E0B" : "#EF4444");
+          var statusBg = status === "ok" ? "#1D9E75" : (status === "warn" ? "#F59E0B" : "#EF4444");
+          var statusIcon = status === "ok" ? "✓" : (status === "warn" ? "i" : "!");
+          return (<div key={i} style={{ display: "grid", gridTemplateColumns: "26px 1fr 100px 38px 18px", alignItems: "center", gap: 10, marginBottom: 8 }}>
+            <div style={{ width: 26, height: 26, borderRadius: 13, background: pv.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 800, color: "#fff" }}>{pv.k}</div>
+            <div style={{ fontSize: 12.5, fontWeight: 500, color: C.tx }}>{pv.n}</div>
+            <div style={{ height: 8, background: "#ECEFF2", borderRadius: 4, position: "relative" }}>
+              <div style={{ height: "100%", borderRadius: 4, background: fillColor, width: pct + "%", transition: "width 0.4s" }}></div>
+              <div style={{ position: "absolute", top: -2, width: 2, height: 12, background: "#5BA88A", borderRadius: 1, left: "calc(" + rqPct + "% - 1px)" }} title={"เป้าหมาย " + rq + "/10"}></div>
+            </div>
+            <div style={{ fontSize: 11.5, fontWeight: 700, color: C.tx, textAlign: "right" }}>{sc}/{rq}</div>
+            <div style={{ width: 18, height: 18, borderRadius: 9, background: statusBg, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 800 }} title={status === "ok" ? "ตามเป้า" : (status === "warn" ? "ใกล้เคียง" : "ต่ำกว่าเป้า " + gap + " คะแนน")}>{statusIcon}</div>
+          </div>);
+        })}
+          <div style={{ marginTop: 10, padding: 8, background: C.bL, borderRadius: 6, fontSize: 10.5, color: C.txS, display: "flex", justifyContent: "space-between" }}>
+            <span>💡 เส้นเขียวเล็ก = ค่าเป้าหมาย</span>
+            <span style={{ display: "flex", gap: 10 }}>
+              <span><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#1D9E75", marginRight: 4 }}></span>ตามเป้า</span>
+              <span><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#F59E0B", marginRight: 4 }}></span>ใกล้เคียง</span>
+              <span><span style={{ display: "inline-block", width: 8, height: 8, borderRadius: 4, background: "#EF4444", marginRight: 4 }}></span>ต่ำกว่าเป้า</span>
+            </span>
+          </div>
+        </div>
+      </Crd>
 
       {/* KPI */}
       <Crd style={{ marginBottom: 10 }}><CH>📊 KPI</CH><div style={{ padding: "6px 16px" }}><R l="Corporate (75%)" v={emp.ck} /><R l="Individual (25%)" v={emp.ik} /><R l="Total" v={emp.tk} />
