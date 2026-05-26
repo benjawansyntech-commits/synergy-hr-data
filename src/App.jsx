@@ -2243,7 +2243,7 @@ export default function App() {
   var _cpN = useState(""); var cpNew = _cpN[0]; var setCpNew = _cpN[1];
   var _cpC = useState(""); var cpConfirm = _cpC[0]; var setCpConfirm = _cpC[1];
   var _cpM = useState(""); var cpMsg = _cpM[0]; var setCpMsg = _cpM[1];
-  var _vw = useState("main"); var view = _vw[0]; var setView = _vw[1]; // main | payrollBO | daily | approvals | files
+  var _vw = useState("home"); var view = _vw[0]; var setView = _vw[1]; // home | main | payrollBO | daily | approvals | files | userMgmt
   // ═══ UX: Top menu dropdown state ═══
   var _omG = useState(null); var openMenuGroup = _omG[0]; var setOpenMenuGroup = _omG[1];
   // ═══ UX: Welcome banner (first-time user) ═══
@@ -2256,6 +2256,93 @@ export default function App() {
     try { localStorage.setItem("synergy-welcomed", "1"); } catch(_){}
   }
   function reopenWelcome(){ setShowWelcome(true); }
+
+  // ═══ UX Phase 6: Eye Comfort mode (ลด glare หน้าจอ) ═══
+  var _eye = useState(function(){
+    try { return localStorage.getItem("synergy-eye-comfort") === "1"; } catch(_){ return false; }
+  });
+  var eyeComfort = _eye[0]; var setEyeComfort = _eye[1];
+  function toggleEyeComfort(){
+    var nv = !eyeComfort;
+    setEyeComfort(nv);
+    try { localStorage.setItem("synergy-eye-comfort", nv ? "1" : "0"); } catch(_){}
+  }
+
+  // ═══ UX Phase 5: Mobile-responsive detection ═══
+  var _isM = useState(typeof window !== "undefined" && window.innerWidth < 768);
+  var isMobile = _isM[0]; var setIsMobile = _isM[1];
+  useEffect(function(){
+    function handle(){ setIsMobile(window.innerWidth < 768); }
+    window.addEventListener("resize", handle);
+    return function(){ window.removeEventListener("resize", handle); };
+  }, []);
+
+  // ═══ UX Phase 6: Inject CSS for Eye Comfort mode ═══
+  useEffect(function(){
+    var styleId = "synergy-eye-comfort-style";
+    var existing = document.getElementById(styleId);
+    if (existing) existing.remove();
+    if (eyeComfort) {
+      var st = document.createElement("style");
+      st.id = styleId;
+      st.textContent = "html { filter: brightness(0.92) sepia(0.06) hue-rotate(-5deg); transition: filter 0.3s; }";
+      document.head.appendChild(st);
+    }
+    return function(){
+      var e = document.getElementById(styleId);
+      if (e) e.remove();
+    };
+  }, [eyeComfort]);
+
+  // ═══ UX Phase 5: Inject CSS for mobile responsiveness ═══
+  useEffect(function(){
+    var styleId = "synergy-mobile-css";
+    if (document.getElementById(styleId)) return;
+    var st = document.createElement("style");
+    st.id = styleId;
+    st.textContent = [
+      "@media (max-width: 768px) {",
+      "  [data-menu-group] { font-size: 12px !important; }",
+      "  button[title] { min-height: 36px; }",
+      "  input, select, textarea { font-size: 16px !important; }",  // prevent zoom on iOS
+      "  table { font-size: 11px !important; }",
+      "}",
+      "@media (min-width: 769px) and (max-width: 1024px) {",
+      "  body { font-size: 13px; }",
+      "}",
+      // High-contrast focus indicator for keyboard nav
+      "button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {",
+      "  outline: 3px solid #0F5132 !important;",
+      "  outline-offset: 2px;",
+      "}",
+    ].join(" ");
+    document.head.appendChild(st);
+    return function(){ var e = document.getElementById(styleId); if (e) e.remove(); };
+  }, []);
+
+  // ═══ UX Phase 7: Keyboard shortcuts (Ctrl+K, Ctrl+/, Esc) ═══
+  useEffect(function(){
+    function onKey(e){
+      // Ctrl+K → focus search
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        var s = document.querySelector("input[placeholder*='ค้นหา'], input[placeholder*='Search']");
+        if (s) { s.focus(); s.select && s.select(); }
+      }
+      // Ctrl+/ → toggle help
+      if ((e.ctrlKey || e.metaKey) && e.key === "/") {
+        e.preventDefault();
+        setShowWelcome(function(p){ return !p; });
+      }
+      // Esc → close modals
+      if (e.key === "Escape") {
+        if (showWelcome) setShowWelcome(false);
+        if (openMenuGroup) setOpenMenuGroup(null);
+      }
+    }
+    document.addEventListener("keydown", onKey);
+    return function(){ document.removeEventListener("keydown", onKey); };
+  }, [showWelcome, openMenuGroup]);
   // Close menu on click outside (using effect)
   useEffect(function(){
     if (!openMenuGroup) return;
@@ -7922,6 +8009,173 @@ export default function App() {
 
   /* ═══ APPROVAL QUEUE — สำหรับ HR Manager / HR Staff ═══ */
   // ═══════════════════════════════════════════════════════════════
+  // THomeLanding — Landing page (default after login)
+  // ═══════════════════════════════════════════════════════════════
+  function THomeLanding() {
+    // Compute live stats from current data
+    var totalEmps = emps.length;
+    var activeEmps = emps.filter(function(e){ return !(e.resign && e.resign.date); }).length;
+    var resignedEmps = totalEmps - activeEmps;
+    var pendingCount = 0;
+    emps.forEach(function(e){ pendingCount += (e.pendingChanges || []).filter(function(pc){return pc.st==="pending";}).length; });
+    // Training sessions this month
+    var now = new Date();
+    var thisMonth = now.getFullYear() + "-" + String(now.getMonth()+1).padStart(2,"0");
+    var trainingThisMonth = (trainingSessions || []).filter(function(s){
+      if (!s.date) return false;
+      var mo = "";
+      if (s.date.indexOf("-") >= 0) mo = s.date.slice(0,7);
+      else if (s.date.indexOf("/") >= 0) { var p = s.date.split("/"); if (p.length===3) mo = p[2] + "-" + String(p[1]).padStart(2,"0"); }
+      return mo === thisMonth;
+    }).length;
+    // Last month for comparison
+    var lastMonthDate = new Date(now.getFullYear(), now.getMonth()-1, 1);
+    // For trend: count emps with sd in this month (proxy: new joiners)
+    var newThisMonth = emps.filter(function(e){
+      if (!e.sd) return false;
+      var sd = String(e.sd);
+      return sd.indexOf(thisMonth) === 0;
+    }).length;
+
+    // Recent activities: combine training sessions + new emps + pending approvals
+    var activities = [];
+    // New employees (recent 3)
+    emps.slice(-3).reverse().forEach(function(e){
+      activities.push({
+        type: "new_emp",
+        icon: "+", iconBg: "#D1FAE5", iconColor: "#065F46",
+        text: <span>เพิ่มพนักงานใหม่: <b>{e.name}</b></span>,
+        sub: (e.pos || "—") + (e.sd ? " · เริ่ม " + e.sd : ""),
+        ts: e.sd || ""
+      });
+    });
+    // Recent training sessions
+    (trainingSessions || []).slice(-3).reverse().forEach(function(s){
+      activities.push({
+        type: "training",
+        icon: "📚", iconBg: "#DBEAFE", iconColor: "#1E40AF",
+        text: <span>บันทึก Training: <b>{s.topic || "—"}</b></span>,
+        sub: (s.date || "—") + " · " + ((s.attendees || []).length) + " คนเข้าร่วม",
+        ts: s.date || ""
+      });
+    });
+    // Pending approvals (top 2)
+    var pendingList = [];
+    emps.forEach(function(e){
+      (e.pendingChanges || []).forEach(function(pc){
+        if (pc.st === "pending") pendingList.push({ emp: e, pc: pc });
+      });
+    });
+    pendingList.slice(0, 2).forEach(function(item){
+      activities.push({
+        type: "approval",
+        icon: "⏰", iconBg: "#FEF3C7", iconColor: "#92400E",
+        text: <span>รออนุมัติ: <b>{item.emp.name}</b></span>,
+        sub: (item.pc.field || "การเปลี่ยนแปลง") + " — " + (item.pc.ts ? new Date(item.pc.ts).toLocaleString("th-TH") : ""),
+        ts: item.pc.ts || ""
+      });
+    });
+    activities = activities.slice(0, 6);
+
+    // Greeting based on time
+    var hr = now.getHours();
+    var greeting = hr < 12 ? "สวัสดีตอนเช้า" : (hr < 17 ? "สวัสดีตอนบ่าย" : "สวัสดีตอนเย็น");
+    var beDate = now.getDate() + " " + ["มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"][now.getMonth()] + " " + (now.getFullYear()+543);
+    var dayName = ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"][now.getDay()];
+    var userName = (currentUser && currentUser.name) || "ทีม HR";
+
+    return (<div style={{ padding: 0, fontFamily: ff, maxWidth: 1200, margin: "0 auto" }}>
+      {/* Greeting header */}
+      <div style={{ padding: "32px 32px 18px", background: "linear-gradient(135deg, #FAFAF7 0%, #fff 100%)", borderBottom: "1px solid " + C.border }}>
+        <div style={{ fontSize: 28, fontWeight: 800, color: C.tx, lineHeight: 1.2 }}>{greeting}คุณ{userName.replace(/^(นาย|นาง|นางสาว|น\.ส\.|Mr\.|Mrs\.|Ms\.|Miss)\s*/i, "").split(" ")[0]} 👋</div>
+        <div style={{ fontSize: 14, color: C.txS, marginTop: 6 }}>วัน{dayName}ที่ {beDate} · ระบบ HR Synergy Group</div>
+      </div>
+
+      {/* Stat cards */}
+      <div style={{ padding: "20px 32px 0", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ setView("main"); }}>
+          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>👥 พนักงานทั้งหมด</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: C.g, lineHeight: 1 }}>{totalEmps}</div>
+          <div style={{ fontSize: 11, color: newThisMonth > 0 ? "#10B981" : C.txM, marginTop: 8 }}>
+            {newThisMonth > 0 ? "↑ " + newThisMonth + " คนเข้าใหม่เดือนนี้" : "ไม่มีคนเข้าใหม่เดือนนี้"}
+          </div>
+        </div>
+        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ setView("main"); }}>
+          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>✅ ทำงานอยู่</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: "#1565C0", lineHeight: 1 }}>{activeEmps}</div>
+          <div style={{ fontSize: 11, color: C.txM, marginTop: 8 }}>{resignedEmps > 0 ? "ลาออก " + resignedEmps + " คน" : "ไม่มีคนลาออก"}</div>
+        </div>
+        <div style={{ background: "#fff", border: "1px solid " + (pendingCount > 0 ? "#F59E0B40" : C.border), borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ if ((role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo")) setView("approvals"); }}>
+          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>⏳ รออนุมัติ</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: pendingCount > 0 ? "#F59E0B" : C.txM, lineHeight: 1 }}>{pendingCount}</div>
+          <div style={{ fontSize: 11, color: pendingCount > 0 ? "#F59E0B" : C.txM, marginTop: 8 }}>{pendingCount > 0 ? "⚠️ ต้องดำเนินการ" : "ไม่มีคำขอ"}</div>
+        </div>
+        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ setView("trainingCenter"); }}>
+          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>📚 อบรมเดือนนี้</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: "#7B3FA0", lineHeight: 1 }}>{trainingThisMonth}</div>
+          <div style={{ fontSize: 11, color: C.txM, marginTop: 8 }}>คลาส</div>
+        </div>
+      </div>
+
+      {/* Quick actions */}
+      <div style={{ padding: "28px 32px 0" }}>
+        <div style={{ fontSize: 17, fontWeight: 700, color: C.tx, marginBottom: 12 }}>🚀 ทำต่อจากที่ค้าง</div>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
+          <div onClick={function(){ setView("main"); }} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer", transition: "transform 0.1s, box-shadow 0.15s" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.08)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ fontSize: 32, marginBottom: 10 }}>👥</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>เปิดรายชื่อพนักงาน</div>
+            <div style={{ fontSize: 12, color: C.txS, marginTop: 5 }}>ค้นหา / แก้ไข / เพิ่มข้อมูล</div>
+          </div>
+          {(role.canViewSalary || role.canApprove) && <div onClick={function(){ setView("execDashboard"); }} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.08)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ fontSize: 32, marginBottom: 10 }}>📊</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>Dashboard ผู้บริหาร</div>
+            <div style={{ fontSize: 12, color: C.txS, marginTop: 5 }}>สรุปภาพรวมบริษัท</div>
+          </div>}
+          <div onClick={function(){ setView("trainingCenter"); }} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.08)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ fontSize: 32, marginBottom: 10 }}>📚</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>ศูนย์อบรม</div>
+            <div style={{ fontSize: 12, color: C.txS, marginTop: 5 }}>จัดการ Training & Catalog</div>
+          </div>
+          {(role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo") && pendingCount > 0 && <div onClick={function(){ setView("approvals"); }} style={{ background: "#FFFBEB", border: "1px solid #F59E0B40", borderRadius: 12, padding: 18, cursor: "pointer" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(245,158,11,0.15)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ fontSize: 32, marginBottom: 10 }}>✅</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>อนุมัติคำขอ ({pendingCount})</div>
+            <div style={{ fontSize: 12, color: "#F59E0B", marginTop: 5, fontWeight: 600 }}>รอดำเนินการ</div>
+          </div>}
+        </div>
+      </div>
+
+      {/* Recent activities */}
+      <div style={{ padding: "28px 32px 32px" }}>
+        <div style={{ fontSize: 17, fontWeight: 700, color: C.tx, marginBottom: 12 }}>📌 กิจกรรมล่าสุด</div>
+        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, overflow: "hidden" }}>
+          {activities.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>
+            ยังไม่มีกิจกรรม — เริ่มต้นด้วยการเพิ่มพนักงานคนแรก
+          </div>}
+          {activities.map(function(act, i){ return (<div key={i} style={{
+            padding: "14px 18px",
+            borderBottom: i < activities.length - 1 ? "1px solid " + C.bL : "none",
+            display: "flex", gap: 12, alignItems: "center"
+          }}>
+            <div style={{ width: 36, height: 36, borderRadius: 18, background: act.iconBg, color: act.iconColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, flexShrink: 0 }}>{act.icon}</div>
+            <div style={{ flex: 1 }}>
+              <div style={{ fontSize: 13.5, color: C.tx }}>{act.text}</div>
+              <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{act.sub}</div>
+            </div>
+          </div>); })}
+        </div>
+      </div>
+
+      {/* Help footer */}
+      <div style={{ padding: "0 32px 32px" }}>
+        <div style={{ padding: 16, background: "#EFF6FF", border: "1px solid #3B82F640", borderRadius: 10, fontSize: 13, color: "#1E40AF", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div>💡 <b>เริ่มต้นใช้งาน?</b> กดปุ่ม <b>❓ ที่มุมขวาบน</b> เพื่อเปิดคู่มือใช้งาน 4 ขั้นตอน</div>
+          <button onClick={reopenWelcome} style={{ padding: "8px 16px", background: "#3B82F6", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>เปิดคู่มือ</button>
+        </div>
+      </div>
+    </div>);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
   // TUserMgmt — User Management view (Phase 6)
   // ═══════════════════════════════════════════════════════════════
   function TUserMgmt() {
@@ -8606,6 +8860,7 @@ export default function App() {
                 // ═══ Grouped menu — 5 groups for cleaner UX (CEO/50+ friendly) ═══
                 var groups = [
                   // Direct buttons (most-used)
+                  { id: "_home", icon: "🏠", label: lang === "en" ? "Home" : "หน้าแรก", view: "home", direct: true },
                   { id: "_emp", icon: "👥", label: lang === "en" ? "Employees" : "พนักงาน", view: "main", direct: true },
                   // Analytics & Reports
                   { id: "reports", icon: "📊", label: lang === "en" ? "Reports" : "รายงาน", items: [
@@ -8751,7 +9006,8 @@ export default function App() {
                 borderRadius: 5, fontFamily: ff, marginLeft: 4,
               }}>{lang === "en" ? "🇬🇧 EN" : "🇹🇭 TH"}</button>
               {SUPABASE_ACTIVE && <button onClick={function(){ setCpOpen(true); setCpOld(""); setCpNew(""); setCpConfirm(""); setCpMsg(""); }} title={lang === "en" ? "Change password" : "เปลี่ยนรหัสผ่าน"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>🔑</button>}
-              <button onClick={reopenWelcome} title={lang === "en" ? "Help / Quick start" : "ช่วยเหลือ / คู่มือใช้งาน"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>❓</button>
+              <button onClick={toggleEyeComfort} title={eyeComfort ? "ปิด Eye Comfort (โหมดสบายตา)" : "เปิด Eye Comfort (ลด glare หน้าจอ)"} style={{ background: eyeComfort ? "#FEF3C7" : "none", border: eyeComfort ? "1px solid #F59E0B" : "none", borderRadius: 4, cursor: "pointer", color: eyeComfort ? "#92400E" : C.txS, fontSize: 14, padding: "2px 6px" }}>{eyeComfort ? "☀️" : "🌙"}</button>
+              <button onClick={reopenWelcome} title={lang === "en" ? "Help / Quick start (Ctrl+/)" : "ช่วยเหลือ / คู่มือใช้งาน (Ctrl+/)"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>❓</button>
               <button onClick={function(){ if (confirm(lang === "en" ? "Sign out?" : "ออกจากระบบ?")) { authLogout(); setCurrentUser(null); setLgUn(""); setLgPw(""); setView("main"); } }} title={lang === "en" ? "Sign out" : "ออกจากระบบ"} style={{ background: "none", border: "none", cursor: "pointer", color: C.r, fontSize: 14, padding: "0 4px" }}>🚪</button>
             </div>
           </div>
@@ -8794,6 +9050,7 @@ export default function App() {
       {view === "daily" && <TDailyStatus />}
 
       {/* ═══ APPROVALS VIEW (HR only) ═══ */}
+      {view === "home" && <THomeLanding />}
       {view === "approvals" && (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo") && <TApprovals />}
       {view === "userMgmt" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && <TUserMgmt />}
 
@@ -10754,6 +11011,165 @@ export default function App() {
             </div>
           </Crd>
           </div>)}
+
+          {/* ═══ Session Detail Modal — edit/delete training session ═══ */}
+          {selectedTS && (function(){
+            var s = (trainingSessions || []).find(function(x){ return x.id === selectedTS; });
+            if (!s) return null;
+            function updateS(field, val){
+              setTrainingSessions(function(prev){
+                return (prev||[]).map(function(x){
+                  if (x.id !== selectedTS) return x;
+                  var n = {}; n[field] = val;
+                  return Object.assign({}, x, n);
+                });
+              });
+            }
+            function removeS(){
+              if (!confirm("ลบ Training Session นี้?\n\nหัวข้อ: " + (s.topic || "—") + "\nวันที่: " + (s.date || "—") + "\n\nการลบไม่สามารถย้อนกลับได้")) return;
+              setTrainingSessions(function(prev){ return (prev||[]).filter(function(x){ return x.id !== selectedTS; }); });
+              setSelectedTS(null);
+            }
+            function toggleAttendee(empId){
+              var arr = (s.attendees || []).slice();
+              var idx = arr.indexOf(empId);
+              if (idx >= 0) arr.splice(idx, 1); else arr.push(empId);
+              updateS("attendees", arr);
+            }
+            return (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setSelectedTS(null); }}>
+              <div style={{ background: "#fff", borderRadius: 12, width: "100%", maxWidth: 920, maxHeight: "92vh", display: "flex", flexDirection: "column", fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
+                {/* Header */}
+                <div style={{ padding: "16px 22px", borderBottom: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                  <div>
+                    <div style={{ fontSize: 17, fontWeight: 800, color: C.g }}>📋 Training Session Detail</div>
+                    <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>ID: {s.id} · สร้างเมื่อ: {s.createdAt ? new Date(s.createdAt).toLocaleString("th-TH") : "—"}</div>
+                  </div>
+                  <button onClick={function(){ setSelectedTS(null); }} style={{ background: "none", border: "none", fontSize: 22, color: C.txM, cursor: "pointer" }}>✕</button>
+                </div>
+                {/* Tabs */}
+                <div style={{ padding: "8px 22px", borderBottom: "1px solid " + C.border, display: "flex", gap: 4, background: "#FAFAF7" }}>
+                  {[["info","📝 ข้อมูลคลาส"],["attendees","👥 ผู้เข้าร่วม (" + ((s.attendees||[]).length) + ")"],["files","📎 ไฟล์แนบ (" + ((s.attachments||[]).length) + ")"],["eval","⭐ ผลประเมิน FM 11"]].map(function(t){
+                    var act = tsTab === t[0];
+                    return (<button key={t[0]} onClick={function(){ setTsTab(t[0]); }} style={{ padding: "8px 14px", border: "none", borderRadius: 6, cursor: "pointer", background: act ? "#fff" : "transparent", color: act ? C.g : C.txS, fontFamily: ff, fontSize: 12, fontWeight: act ? 700 : 500, boxShadow: act ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>);
+                  })}
+                </div>
+                {/* Body */}
+                <div style={{ padding: 22, overflowY: "auto", flex: 1 }}>
+                  {tsTab === "info" && (<div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>หัวข้อ *</label>
+                        <input value={s.topic || ""} onChange={function(e){ updateS("topic", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>วิทยากร</label>
+                        <input value={s.instructor || ""} onChange={function(e){ updateS("instructor", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>สถานที่</label>
+                        <input value={s.location || ""} onChange={function(e){ updateS("location", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+                        <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>วันที่</label>
+                          <input value={s.date || ""} onChange={function(e){ updateS("date", e.target.value); }} placeholder="dd/mm/yyyy" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                        </div>
+                        <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เวลา</label>
+                          <input value={s.time || ""} onChange={function(e){ updateS("time", e.target.value); }} placeholder="13:30-16:00" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                        </div>
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>จำนวนชั่วโมง</label>
+                        <input type="number" value={s.hours || 0} onChange={function(e){ updateS("hours", Number(e.target.value)); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>บริษัท</label>
+                        <select value={s.company || "SYNTECH"} onChange={function(e){ updateS("company", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, background: "#fff", cursor: "pointer", outline: "none" }}>
+                          <option value="SYNTECH">SYNTECH</option><option value="SYNINNO">SYNINNO</option>
+                        </select>
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>สถานะ</label>
+                        <select value={s.status || "scheduled"} onChange={function(e){ updateS("status", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, background: "#fff", cursor: "pointer", outline: "none" }}>
+                          <option value="scheduled">📋 รออบรม</option><option value="completed">✅ เสร็จสิ้น</option><option value="archived">📦 ปิด</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>💵 ค่าวิทยากร (฿)</label>
+                        <input type="number" value={(s.cost && s.cost.instructorFee) || 0} onChange={function(e){ updateS("cost", Object.assign({}, s.cost || {}, { instructorFee: Number(e.target.value) })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>🏢 ค่าสถานที่ (฿)</label>
+                        <input type="number" value={(s.cost && s.cost.venue) || 0} onChange={function(e){ updateS("cost", Object.assign({}, s.cost || {}, { venue: Number(e.target.value) })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>📚 ค่าเอกสาร (฿)</label>
+                        <input type="number" value={(s.cost && s.cost.material) || 0} onChange={function(e){ updateS("cost", Object.assign({}, s.cost || {}, { material: Number(e.target.value) })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
+                      </div>
+                    </div>
+                    <div style={{ marginTop: 14 }}>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>📝 หมายเหตุ</label>
+                      <textarea value={s.note || ""} onChange={function(e){ updateS("note", e.target.value); }} rows={3} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none", resize: "vertical" }} />
+                    </div>
+                  </div>)}
+                  {tsTab === "attendees" && (<div>
+                    <div style={{ fontSize: 12, color: C.txS, marginBottom: 10 }}>เลือกพนักงานที่เข้าร่วมอบรม — รวม {(s.attendees||[]).length} คน</div>
+                    <div style={{ maxHeight: 420, overflowY: "auto", border: "1px solid " + C.bL, borderRadius: 6 }}>
+                      {emps.map(function(e){
+                        var checked = (s.attendees || []).indexOf(e.id) >= 0;
+                        return (<label key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 12px", borderBottom: "1px solid " + C.bL, cursor: "pointer", background: checked ? C.gL : "#fff" }}>
+                          <input type="checkbox" checked={checked} onChange={function(){ toggleAttendee(e.id); }} />
+                          <div style={{ flex: 1 }}>
+                            <div style={{ fontSize: 12.5, fontWeight: 600, color: C.tx }}>{e.name}</div>
+                            <div style={{ fontSize: 10.5, color: C.txM }}>{e.ec} · {e.dept} · {e.pos}</div>
+                          </div>
+                          <span style={{ fontSize: 10, color: C.txM }}>{e.company}</span>
+                        </label>);
+                      })}
+                    </div>
+                  </div>)}
+                  {tsTab === "files" && (<div>
+                    <div style={{ fontSize: 12, color: C.txS, marginBottom: 10 }}>📎 แนบไฟล์เอกสาร เช่น ใบรายชื่อ FM 14 ที่เซ็น สแกน, ใบประกาศ, รูปถ่ายอบรม</div>
+                    <input type="file" multiple onChange={function(ev){
+                      var files = Array.from(ev.target.files || []);
+                      var promises = files.map(function(f){ return new Promise(function(res){
+                        var r = new FileReader();
+                        r.onload = function(){ res({ id: uid(), nm: f.name, size: f.size, type: f.type, data: r.result, uploadDt: new Date().toISOString(), uploader: (currentUser && currentUser.name) || "" }); };
+                        r.readAsDataURL(f);
+                      });});
+                      Promise.all(promises).then(function(newFiles){
+                        updateS("attachments", (s.attachments || []).concat(newFiles));
+                        ev.target.value = "";
+                      });
+                    }} style={{ marginBottom: 12 }} />
+                    {(s.attachments || []).length === 0 && <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12, background: C.bL, borderRadius: 6 }}>ยังไม่มีไฟล์แนบ</div>}
+                    {(s.attachments || []).map(function(f){ return (<div key={f.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: 10, background: C.bL, borderRadius: 6, marginBottom: 6 }}>
+                      <div style={{ fontSize: 24 }}>📄</div>
+                      <div style={{ flex: 1 }}>
+                        <div style={{ fontSize: 12.5, fontWeight: 600, color: C.tx }}>{f.nm}</div>
+                        <div style={{ fontSize: 10, color: C.txM }}>{(f.size/1024).toFixed(1)} KB · อัพโดย {f.uploader || "—"} · {f.uploadDt ? new Date(f.uploadDt).toLocaleString("th-TH") : "—"}</div>
+                      </div>
+                      <a href={f.data} download={f.nm} style={{ padding: "5px 10px", background: "#fff", color: C.g, border: "1px solid " + C.g, borderRadius: 5, fontSize: 11, fontWeight: 600, textDecoration: "none", fontFamily: ff }}>⬇ ดาวน์โหลด</a>
+                      <button onClick={function(){ if(confirm("ลบไฟล์ " + f.nm + "?")) updateS("attachments", (s.attachments||[]).filter(function(x){ return x.id !== f.id; })); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 14 }}>✕</button>
+                    </div>); })}
+                  </div>)}
+                  {tsTab === "eval" && (<div>
+                    <div style={{ fontSize: 12, color: C.txS, marginBottom: 12 }}>⭐ ผลประเมิน FM 11 — คะแนนเฉลี่ยจากผู้เข้าอบรม (กรอกหลังอบรมเสร็จ)</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>คะแนนเฉลี่ยรวม (0-5)</label>
+                        <input type="number" min="0" max="5" step="0.1" value={(s.fm11 && s.fm11.overallAvg) || 0} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { overallAvg: Number(e.target.value) })); }} style={{ width: "100%", padding: "10px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 16, fontFamily: ff, marginTop: 4, fontWeight: 700, outline: "none" }} />
+                      </div>
+                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>จำนวนแบบประเมินที่ได้รับ</label>
+                        <input type="number" min="0" value={(s.fm11 && s.fm11.responseCount) || 0} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { responseCount: Number(e.target.value) })); }} style={{ width: "100%", padding: "10px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 16, fontFamily: ff, marginTop: 4, fontWeight: 700, outline: "none" }} />
+                      </div>
+                    </div>
+                    <div style={{ marginTop: 12 }}>
+                      <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>💭 ข้อคิดเห็น / สรุปผล</label>
+                      <textarea value={(s.fm11 && s.fm11.summary) || ""} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { summary: e.target.value })); }} rows={4} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none", resize: "vertical" }} />
+                    </div>
+                  </div>)}
+                </div>
+                {/* Footer */}
+                <div style={{ padding: "14px 22px", borderTop: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center", background: "#FAFAF7" }}>
+                  <button onClick={removeS} style={{ padding: "9px 16px", background: "#fff", color: C.r, border: "1.5px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🗑️ ลบ Session</button>
+                  <div style={{ fontSize: 10, color: C.txM }}>💾 บันทึกอัตโนมัติทุกการแก้ไข</div>
+                  <button onClick={function(){ setSelectedTS(null); }} style={{ padding: "9px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>✓ เสร็จสิ้น</button>
+                </div>
+              </div>
+            </div>);
+          })()}
         </div>);
       })()}
 
@@ -13844,6 +14260,15 @@ export default function App() {
             })}
             <div style={{ marginTop: 16, padding: 14, background: "#FFFBEB", border: "1px solid #F59E0B40", borderRadius: 8, fontSize: 13, color: "#92400E" }}>
               💡 <b>ทิป:</b> สามารถกดปุ่ม ❓ ที่มุมขวาบนเพื่อเปิดคู่มือนี้อีกครั้งได้ทุกเวลา
+            </div>
+            <div style={{ marginTop: 12, padding: 14, background: "#EFF6FF", border: "1px solid #3B82F640", borderRadius: 8, fontSize: 13, color: "#1E40AF" }}>
+              ⌨️ <b>Keyboard Shortcuts (สำหรับคนใช้ keyboard):</b>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8, fontSize: 12 }}>
+                <div><kbd style={{ padding: "2px 6px", background: "#fff", border: "1px solid #3B82F6", borderRadius: 4, fontFamily: "monospace" }}>Ctrl + K</kbd> ค้นหาพนักงาน</div>
+                <div><kbd style={{ padding: "2px 6px", background: "#fff", border: "1px solid #3B82F6", borderRadius: 4, fontFamily: "monospace" }}>Ctrl + /</kbd> เปิด/ปิดคู่มือ</div>
+                <div><kbd style={{ padding: "2px 6px", background: "#fff", border: "1px solid #3B82F6", borderRadius: 4, fontFamily: "monospace" }}>Esc</kbd> ปิด modal/menu</div>
+                <div>🌙 ปุ่มมุมขวาบน = Eye Comfort</div>
+              </div>
             </div>
           </div>
           <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end" }}>
