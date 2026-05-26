@@ -2163,6 +2163,235 @@ export default function App() {
     setUserList(newList);
     try { localStorage.setItem("synergy-users-v1", JSON.stringify(newList)); } catch(_){}
   }
+
+  // ═══════════════════════════════════════════════════════════════
+  // PDPA Phase A — Sensitive Data Protection System
+  // ═══════════════════════════════════════════════════════════════
+
+  // PIN state — stored hashed in localStorage per user
+  var _pin = useState(function(){
+    try { return localStorage.getItem("synergy-pdpa-pin-" + (currentUser && currentUser.un)) || null; } catch(_){ return null; }
+  });
+  var userPin = _pin[0]; var setUserPin = _pin[1];
+
+  // Unlocked employees — { empId: timestamp } unlock 15 min
+  var _unlocked = useState({});
+  var unlockedEmps = _unlocked[0]; var setUnlockedEmps = _unlocked[1];
+  var UNLOCK_DURATION_MS = 15 * 60 * 1000; // 15 min
+
+  // PIN unlock modal state
+  var _pinMode = useState(null); // null | "setup" | "unlock" | "change"
+  var pinMode = _pinMode[0]; var setPinMode = _pinMode[1];
+  var _pinTarget = useState(null); // empId being unlocked
+  var pinTarget = _pinTarget[0]; var setPinTarget = _pinTarget[1];
+  var _pinInput = useState(""); var pinInput = _pinInput[0]; var setPinInput = _pinInput[1];
+  var _pinInput2 = useState(""); var pinInput2 = _pinInput2[0]; var setPinInput2 = _pinInput2[1];
+  var _pinError = useState(""); var pinError = _pinError[0]; var setPinError = _pinError[1];
+  var _pinLockedUntil = useState(0); // timestamp - block PIN after 3 failed
+  var pinLockedUntil = _pinLockedUntil[0]; var setPinLockedUntil = _pinLockedUntil[1];
+
+  // Audit log — stored in localStorage
+  var _audit = useState(function(){
+    try { var raw = localStorage.getItem("synergy-audit-log"); return raw ? JSON.parse(raw) : []; } catch(_){ return []; }
+  });
+  var auditLog = _audit[0]; var setAuditLog = _audit[1];
+  function logAudit(action, target, detail) {
+    var entry = {
+      ts: new Date().toISOString(),
+      user: (currentUser && currentUser.un) || "—",
+      userName: (currentUser && currentUser.name) || "",
+      role: (currentUser && currentUser.role) || "",
+      action: action,
+      target: target || "",
+      detail: detail || ""
+    };
+    setAuditLog(function(prev){
+      var next = [entry].concat(prev || []);
+      // Keep only last 1000 entries (or 90 days)
+      var cutoff = Date.now() - 90 * 24 * 60 * 60 * 1000;
+      next = next.filter(function(e){ return new Date(e.ts).getTime() > cutoff; }).slice(0, 1000);
+      try { localStorage.setItem("synergy-audit-log", JSON.stringify(next)); } catch(_){}
+      return next;
+    });
+  }
+
+  // PIN hashing (simple — for browser-only context)
+  function hashPin(pin) {
+    var s = "synergy-salt-" + pin;
+    var h = 0;
+    for (var i = 0; i < s.length; i++) { h = ((h << 5) - h) + s.charCodeAt(i); h |= 0; }
+    return "pdpa$" + Math.abs(h).toString(36) + "$" + pin.length;
+  }
+  function verifyPin(pin, hash) {
+    if (!hash || !pin) return false;
+    return hashPin(pin) === hash;
+  }
+
+  // Check if employee data is unlocked for current user
+  function isUnlocked(empId) {
+    if (!empId) return false;
+    var ts = unlockedEmps[empId];
+    if (!ts) return false;
+    return (Date.now() - ts) < UNLOCK_DURATION_MS;
+  }
+  function unlockEmp(empId) {
+    setUnlockedEmps(function(prev){
+      var next = Object.assign({}, prev);
+      next[empId] = Date.now();
+      return next;
+    });
+  }
+
+  // Masking helpers
+  function maskIdCard(s) {
+    if (!s) return "—";
+    var str = String(s).replace(/[^0-9]/g, "");
+    if (str.length < 5) return "•".repeat(str.length);
+    return str.slice(0, 1) + " ••••  •••••  " + str.slice(-3, -1) + " " + str.slice(-1);
+  }
+  function maskMoney(n) {
+    if (!n && n !== 0) return "—";
+    return "฿••••••";
+  }
+  function maskPhone(s) {
+    if (!s) return "—";
+    var str = String(s);
+    if (str.length < 7) return "•".repeat(str.length);
+    return str.slice(0, 3) + "-•••-" + str.slice(-4);
+  }
+  function maskEmail(s) {
+    if (!s) return "—";
+    var parts = String(s).split("@");
+    if (parts.length !== 2) return "•••";
+    return parts[0].slice(0, 1) + "•••@" + parts[1];
+  }
+  function maskAddress(s) {
+    if (!s) return "—";
+    var str = String(s);
+    if (str.length < 8) return "•".repeat(str.length);
+    return str.slice(0, 6) + " ••••••••••";
+  }
+  function maskName(s) {
+    if (!s) return "—";
+    var parts = String(s).split(" ");
+    return parts.map(function(p){ return p.length > 0 ? p.slice(0, 1) + "•".repeat(Math.max(1, p.length - 1)) : ""; }).join(" ");
+  }
+  function maskGeneric(s) {
+    if (!s) return "—";
+    return "••••";
+  }
+
+  // SensitiveValue component (defined here for use in JSX)
+  function SV(props) {
+    var empId = props.empId;
+    var value = props.value;
+    var mask = props.mask || maskGeneric;
+    var label = props.label || "";
+    var unlocked = isUnlocked(empId);
+    if (unlocked) {
+      return (<span>{value || "—"} <span title="ข้อมูลถูก unlock 15 นาที" style={{ fontSize: 9, color: C.txM, marginLeft: 4 }}>🔓</span></span>);
+    }
+    return (<span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
+      <span style={{ fontFamily: "monospace", color: C.txS }}>{mask(value)}</span>
+      <button onClick={function(e){ e.stopPropagation(); e.preventDefault(); setPinTarget(empId); setPinMode("unlock"); setPinInput(""); setPinError(""); }} style={{ background: "#FEF3C7", color: "#92400E", border: "1px solid #F59E0B40", borderRadius: 4, padding: "2px 7px", fontSize: 10, fontWeight: 600, cursor: "pointer", fontFamily: ff }}>🔓 ดู</button>
+    </span>);
+  }
+
+  // Consent state
+  var _consent = useState(function(){
+    try { return localStorage.getItem("synergy-pdpa-consent-" + (currentUser && currentUser.un)) === "1"; } catch(_){ return false; }
+  });
+  var consentGiven = _consent[0]; var setConsentGiven = _consent[1];
+  function giveConsent() {
+    setConsentGiven(true);
+    try { localStorage.setItem("synergy-pdpa-consent-" + (currentUser && currentUser.un), "1"); } catch(_){}
+    try { localStorage.setItem("synergy-pdpa-consent-ts-" + (currentUser && currentUser.un), new Date().toISOString()); } catch(_){}
+    logAudit("pdpa_consent_given", currentUser && currentUser.un, "ยอมรับ Privacy Notice");
+    // Auto-open PIN setup if no PIN yet
+    setTimeout(function(){
+      var hasPin = false;
+      try { hasPin = !!localStorage.getItem("synergy-pdpa-pin-" + (currentUser && currentUser.un)); } catch(_){}
+      if (!hasPin) {
+        setPinMode("setup"); setPinInput(""); setPinInput2(""); setPinError("");
+      }
+    }, 300);
+  }
+
+  // Reload PIN + consent when currentUser changes
+  useEffect(function(){
+    if (currentUser && currentUser.un) {
+      try { setUserPin(localStorage.getItem("synergy-pdpa-pin-" + currentUser.un) || null); } catch(_){}
+      try { setConsentGiven(localStorage.getItem("synergy-pdpa-consent-" + currentUser.un) === "1"); } catch(_){}
+      logAudit("login", currentUser.un, "Login เข้าระบบ");
+    }
+  }, [currentUser && currentUser.un]);
+
+  // Session Timeout — 15 min idle
+  var SESSION_TIMEOUT_MS = 15 * 60 * 1000;
+  var _idleAt = useState(Date.now());
+  var idleAt = _idleAt[0]; var setIdleAt = _idleAt[1];
+  var _sessionWarn = useState(false);
+  var sessionWarn = _sessionWarn[0]; var setSessionWarn = _sessionWarn[1];
+  useEffect(function(){
+    if (!currentUser) return;
+    function activity(){ setIdleAt(Date.now()); if (sessionWarn) setSessionWarn(false); }
+    ["mousedown","keydown","scroll","touchstart"].forEach(function(ev){ document.addEventListener(ev, activity, { passive: true }); });
+    var iv = setInterval(function(){
+      var idle = Date.now() - idleAt;
+      if (idle > SESSION_TIMEOUT_MS) {
+        // Auto logout
+        logAudit("auto_logout", "system", "Session timeout " + Math.round(idle/60000) + " min idle");
+        try { authLogout && authLogout(); } catch(_){}
+        setCurrentUser(null); setView("home"); setSessionWarn(false);
+      } else if (idle > SESSION_TIMEOUT_MS - 60 * 1000 && !sessionWarn) {
+        setSessionWarn(true);
+      }
+    }, 15000); // check every 15 sec
+    return function(){
+      ["mousedown","keydown","scroll","touchstart"].forEach(function(ev){ document.removeEventListener(ev, activity); });
+      clearInterval(iv);
+    };
+  }, [currentUser, idleAt, sessionWarn]);
+
+  function submitPin() {
+    if (pinMode === "setup") {
+      if (pinInput.length < 4 || pinInput.length > 6) { setPinError("PIN ต้องเป็น 4-6 หลัก"); return; }
+      if (!/^[0-9]+$/.test(pinInput)) { setPinError("PIN ต้องเป็นตัวเลขเท่านั้น"); return; }
+      if (pinInput !== pinInput2) { setPinError("PIN ทั้งสองครั้งไม่ตรงกัน"); return; }
+      var h = hashPin(pinInput);
+      setUserPin(h);
+      try { localStorage.setItem("synergy-pdpa-pin-" + (currentUser && currentUser.un), h); } catch(_){}
+      logAudit("pin_setup", currentUser && currentUser.un, "ตั้ง PIN ครั้งแรก");
+      setPinMode(null); setPinInput(""); setPinInput2(""); setPinError("");
+    } else if (pinMode === "unlock") {
+      if (pinLockedUntil > Date.now()) {
+        var sec = Math.ceil((pinLockedUntil - Date.now()) / 1000);
+        setPinError("PIN ถูก lock อยู่ กรุณารอ " + sec + " วินาที");
+        return;
+      }
+      if (!verifyPin(pinInput, userPin)) {
+        var fails = (parseInt(localStorage.getItem("synergy-pin-fails") || "0", 10)) + 1;
+        try { localStorage.setItem("synergy-pin-fails", String(fails)); } catch(_){}
+        if (fails >= 3) {
+          var until = Date.now() + 5 * 60 * 1000;
+          setPinLockedUntil(until);
+          try { localStorage.setItem("synergy-pin-fails", "0"); } catch(_){}
+          logAudit("pin_locked", currentUser && currentUser.un, "PIN ผิด 3 ครั้ง — lock 5 นาที");
+          setPinError("PIN ผิด 3 ครั้ง — Lock 5 นาที");
+        } else {
+          setPinError("PIN ไม่ถูกต้อง (เหลือ " + (3 - fails) + " ครั้ง)");
+        }
+        return;
+      }
+      try { localStorage.setItem("synergy-pin-fails", "0"); } catch(_){}
+      var targetEmp = emps.find(function(x){ return x.id === pinTarget; });
+      unlockEmp(pinTarget);
+      logAudit("unlock_sensitive", targetEmp ? targetEmp.name : pinTarget, "Unlock ข้อมูล sensitive 15 นาที");
+      setPinMode(null); setPinInput(""); setPinError("");
+    }
+  }
+
+
   var _s2 = useState(null); var selId = _s2[0]; var setSelId = _s2[1];
   var _s3 = useState("info"); var tab = _s3[0]; var setTab = _s3[1];
   var _s4 = useState(""); var search = _s4[0]; var setSearch = _s4[1];
@@ -7374,11 +7603,20 @@ export default function App() {
 
     {/* ═══ Info Strip — 3 Cards (ตาม mockup) ═══ */}
     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 10 }}>
-      <Crd><CH>📇 ข้อมูลส่วนตัว</CH><div style={{ padding: "10px 14px" }}>
-        {[["วันเกิด", fmtDate(emp.dob)], ["ปีนักษัตร", emp.zodiac], ["ศาสนา", emp.rel], ["เบอร์โทร", emp.ph], ["อีเมล", emp.em]].filter(function(x){ return x[1]; }).map(function(x, i){
-          return (<div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: i === 4 ? "none" : "1px dashed " + C.border, fontSize: 12.5 }}>
-            <span style={{ color: C.txS }}>{x[0]}</span>
-            <span style={{ color: C.tx, fontWeight: 600 }}>{x[1]}</span>
+      <Crd><CH right={isUnlocked(emp.id) ? <span style={{ fontSize: 9, color: "#F59E0B", fontWeight: 700 }}>🔓 Unlocked 15 นาที</span> : null}>📇 ข้อมูลส่วนตัว</CH><div style={{ padding: "10px 14px" }}>
+        {[
+          { l: "วันเกิด", v: fmtDate(emp.dob), sensitive: false },
+          { l: "ปีนักษัตร", v: emp.zodiac, sensitive: false },
+          { l: "ศาสนา", v: emp.rel, sensitive: true, mask: maskGeneric },
+          { l: "เลขบัตรประชาชน", v: emp.idc, sensitive: true, mask: maskIdCard },
+          { l: "กรุ๊ปเลือด", v: emp.blood, sensitive: true, mask: maskGeneric },
+          { l: "เบอร์โทร", v: emp.ph, sensitive: true, mask: maskPhone },
+          { l: "อีเมล", v: emp.em, sensitive: true, mask: maskEmail },
+          { l: "ที่อยู่", v: emp.addr1, sensitive: true, mask: maskAddress }
+        ].filter(function(x){ return x.v; }).map(function(x, i, arr){
+          return (<div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "6px 0", borderBottom: i === arr.length - 1 ? "none" : "1px dashed " + C.border, fontSize: 12.5 }}>
+            <span style={{ color: C.txS }}>{x.l}{x.sensitive && <span title="ข้อมูล Sensitive ตาม PDPA" style={{ fontSize: 9, marginLeft: 4 }}>🔒</span>}</span>
+            <span style={{ color: C.tx, fontWeight: 600 }}>{x.sensitive ? <SV empId={emp.id} value={x.v} mask={x.mask} /> : x.v}</span>
           </div>);
         })}
       </div></Crd>
@@ -7409,14 +7647,42 @@ export default function App() {
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
     {/* ═══ LEFT COLUMN ═══ */}
     <div>
-      {/* ข้อมูลส่วนตัว */}
-      <Crd style={{ marginBottom: 10 }}><CH>👤 ข้อมูลส่วนตัว</CH><div style={{ padding: "6px 16px" }}><R l="ชื่อ (ไทย)" v={emp.name} /><R l="ชื่อ (EN)" v={emp.nameEn} /><R l="ชื่อเล่น" v={emp.nick} /><R l="เพศ" v={emp.sex} /><R l="เลขบัตร" v={emp.idc} /><R l="วันเกิด" v={fmtDate(emp.dob)} /><R l="ปีนักษัตร" v={emp.zodiac} /><R l="กรุ๊ปเลือด" v={emp.blood} /><R l="เบอร์โทร" v={emp.ph} /><R l="Email" v={emp.em} /><R l="LINE" v={emp.line} /><R l="ที่อยู่ (บัตร)" v={emp.addr1} /><R l="ที่อยู่ปัจจุบัน" v={emp.addr2} /><R l="สถานภาพ" v={emp.ms} /><R l="ศาสนา" v={emp.rel} /><R l="ไซต์เสื้อ" v={emp.shirt} /><R l="ยานพาหนะ" v={emp.car} /><R l="แพ้/โรคประจำตัว" v={emp.alg} /></div></Crd>
+      {/* ข้อมูลส่วนตัว — Sensitive fields ใช้ SV (mask + unlock) */}
+      <Crd style={{ marginBottom: 10 }}><CH right={isUnlocked(emp.id) ? <span style={{ fontSize: 10, color: "#F59E0B", fontWeight: 700 }}>🔓 Unlocked</span> : <span style={{ fontSize: 10, color: C.txM }}>🔒 PDPA Protected</span>}>👤 ข้อมูลส่วนตัว</CH><div style={{ padding: "6px 16px" }}>
+        <R l="ชื่อ (ไทย)" v={emp.name} />
+        <R l="ชื่อ (EN)" v={emp.nameEn} />
+        <R l="ชื่อเล่น" v={emp.nick} />
+        <R l="เพศ" v={emp.sex} />
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 เลขบัตร</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.idc} mask={maskIdCard} /></span></div>
+        <R l="วันเกิด" v={fmtDate(emp.dob)} />
+        <R l="ปีนักษัตร" v={emp.zodiac} />
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 กรุ๊ปเลือด</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.blood} mask={maskGeneric} /></span></div>
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 เบอร์โทร</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.ph} mask={maskPhone} /></span></div>
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 Email</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.em} mask={maskEmail} /></span></div>
+        <R l="LINE" v={emp.line} />
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 ที่อยู่ (บัตร)</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.addr1} mask={maskAddress} /></span></div>
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 ที่อยู่ปัจจุบัน</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.addr2} mask={maskAddress} /></span></div>
+        <R l="สถานภาพ" v={emp.ms} />
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 ศาสนา</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.rel} mask={maskGeneric} /></span></div>
+        <R l="ไซต์เสื้อ" v={emp.shirt} />
+        <R l="ยานพาหนะ" v={emp.car} />
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 แพ้/โรค</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.alg} mask={maskGeneric} /></span></div>
+      </div></Crd>
 
       {/* การทำงาน */}
       <Crd style={{ marginBottom: 10 }}><CH>💼 การทำงาน</CH><div style={{ padding: "6px 16px" }}><R l="แผนก" v={emp.dept} /><R l="ตำแหน่ง" v={emp.pos} /><R l="ระดับ" v={emp.lv} /><R l="สถานที่" v={emp.loc} /><R l="ประเภท" v={emp.et} /><R l="เริ่มงาน" v={fmtDate(emp.sd)} /><R l="อายุงาน" v={yrsF(emp.sd) + " ปี"} /><R l="ทดลอง 60 วัน" v={fmtDate(emp.p60)} /><R l="ทดลอง 119 วัน" v={fmtDate(emp.p119)} /></div></Crd>
 
-      {/* ครอบครัว */}
-      <Crd style={{ marginBottom: 10 }}><CH>👨‍👩‍👧 ครอบครัว & ฉุกเฉิน</CH><div style={{ padding: "6px 16px" }}><R l="บิดา" v={emp.fa} /><R l="มารดา" v={emp.mo} /><R l="คู่สมรส" v={emp.sp} /><R l="เบอร์คู่สมรส" v={emp.spp} /><R l="จำนวนบุตร" v={emp.ch} /><R l="ผู้ติดต่อฉุกเฉิน" v={emp.ecn} /><R l="ความสัมพันธ์" v={emp.ecr} /><R l="เบอร์ฉุกเฉิน" v={emp.ecp} /></div></Crd>
+      {/* ครอบครัว — PDPA: ข้อมูลบุคคลที่ 3 ต้องได้ consent */}
+      <Crd style={{ marginBottom: 10 }}><CH right={<span style={{ fontSize: 10, color: C.txM }}>🔒 ม.24 PDPA</span>}>👨‍👩‍👧 ครอบครัว & ฉุกเฉิน</CH><div style={{ padding: "6px 16px" }}>
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 บิดา</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.fa} mask={maskName} /></span></div>
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 มารดา</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.mo} mask={maskName} /></span></div>
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 คู่สมรส</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.sp} mask={maskName} /></span></div>
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 เบอร์คู่สมรส</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.spp} mask={maskPhone} /></span></div>
+        <R l="จำนวนบุตร" v={emp.ch} />
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 ผู้ติดต่อฉุกเฉิน</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.ecn} mask={maskName} /></span></div>
+        <R l="ความสัมพันธ์" v={emp.ecr} />
+        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 เบอร์ฉุกเฉิน</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.ecp} mask={maskPhone} /></span></div>
+      </div></Crd>
 
       {/* การศึกษา */}
       <Crd style={{ marginBottom: 10 }}><CH>🎓 การศึกษา</CH><div style={{ padding: "6px 16px" }}>{(emp.edu || []).length === 0 ? <R l="" v="ไม่มีข้อมูล" /> : (emp.edu || []).map(function (ed, i) { return (<div key={i} style={{ padding: "6px 0", borderBottom: "1px solid " + C.bL }}><div style={{ fontSize: 13, fontWeight: 700 }}>{ed.deg} {ed.mj}</div><div style={{ fontSize: 12, color: C.txM }}>{ed.lv} · {ed.ins} {ed.gpa ? "· GPA " + ed.gpa : ""} {ed.yr ? "· จบปี " + ed.yr : ""}</div></div>); })}</div></Crd>
@@ -8365,6 +8631,168 @@ export default function App() {
   }
 
   // ═══════════════════════════════════════════════════════════════
+  // TAuditLog — PDPA Audit Log viewer
+  // ═══════════════════════════════════════════════════════════════
+  function TAuditLog() {
+    var _f = useState({ user: "", action: "", from: "", to: "" });
+    var filter = _f[0]; var setFilter = _f[1];
+    var filtered = (auditLog || []).filter(function(e){
+      if (filter.user && (e.userName || e.user).toLowerCase().indexOf(filter.user.toLowerCase()) < 0) return false;
+      if (filter.action && e.action.toLowerCase().indexOf(filter.action.toLowerCase()) < 0) return false;
+      if (filter.from && e.ts < filter.from) return false;
+      if (filter.to && e.ts > filter.to + "T23:59:59") return false;
+      return true;
+    });
+    function exportLog(){
+      var rows = [["Timestamp","User","Role","Action","Target","Detail"]];
+      filtered.forEach(function(e){ rows.push([new Date(e.ts).toLocaleString("th-TH"), e.userName || e.user, e.role, e.action, e.target, e.detail]); });
+      var ws = XLSX.utils.aoa_to_sheet(rows);
+      var wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, "AuditLog");
+      XLSX.writeFile(wb, "PDPA_AuditLog_" + new Date().toISOString().slice(0,10) + ".xlsx");
+      logAudit("audit_export", "—", "Export Audit Log " + filtered.length + " entries");
+    }
+    function clearLog(){
+      if (!confirm("ลบ Audit Log ทั้งหมด? (ไม่สามารถย้อนกลับได้)")) return;
+      setAuditLog([]);
+      try { localStorage.removeItem("synergy-audit-log"); } catch(_){}
+    }
+    var actionMeta = {
+      login: { l: "🔑 Login", c: "#1565C0" },
+      auto_logout: { l: "🚪 Auto-logout", c: "#6B7280" },
+      pin_setup: { l: "🔐 ตั้ง PIN", c: "#0F5132" },
+      pin_locked: { l: "🔒 PIN Locked", c: "#EF4444" },
+      unlock_sensitive: { l: "🔓 Unlock ข้อมูล Sensitive", c: "#F59E0B" },
+      pdpa_consent_given: { l: "✅ ยอมรับ Privacy Notice", c: "#10B981" },
+      audit_export: { l: "📥 Export Audit Log", c: "#7B3FA0" },
+      data_edit: { l: "✏️ แก้ไขข้อมูล", c: "#1E40AF" },
+      data_export: { l: "📥 Export ข้อมูล", c: "#7B3FA0" },
+    };
+    return (<div style={{ padding: 24, fontFamily: ff, maxWidth: 1200, margin: "0 auto" }}>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+        <div>
+          <div style={{ fontSize: 22, fontWeight: 800, color: C.g }}>🔍 Audit Log (PDPA)</div>
+          <div style={{ fontSize: 13, color: C.txS, marginTop: 4 }}>บันทึกการเข้าถึง/แก้ไข/Export ข้อมูล Sensitive ทั้งหมด · เก็บ 90 วัน · {filtered.length} รายการ</div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={exportLog} style={{ padding: "9px 16px", background: "#107C41", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>📥 Export Excel</button>
+          <button onClick={clearLog} style={{ padding: "9px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🗑️ ลบ Log</button>
+        </div>
+      </div>
+      <Crd style={{ marginBottom: 12 }}>
+        <div style={{ padding: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+          <input value={filter.user} onChange={function(e){ setFilter(Object.assign({}, filter, { user: e.target.value })); }} placeholder="🔍 ค้นหา user" style={{ padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, width: 180 }} />
+          <input value={filter.action} onChange={function(e){ setFilter(Object.assign({}, filter, { action: e.target.value })); }} placeholder="🎯 action" style={{ padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, width: 160 }} />
+          <span style={{ fontSize: 11, color: C.txM }}>วันที่:</span>
+          <input type="date" value={filter.from} onChange={function(e){ setFilter(Object.assign({}, filter, { from: e.target.value })); }} style={{ padding: "7px 9px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 11.5, fontFamily: ff }} />
+          <span>→</span>
+          <input type="date" value={filter.to} onChange={function(e){ setFilter(Object.assign({}, filter, { to: e.target.value })); }} style={{ padding: "7px 9px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 11.5, fontFamily: ff }} />
+          <button onClick={function(){ setFilter({ user: "", action: "", from: "", to: "" }); }} style={{ padding: "7px 12px", background: "#fff", color: C.txS, border: "1px solid " + C.border, borderRadius: 6, fontSize: 11.5, cursor: "pointer", fontFamily: ff }}>ล้าง filter</button>
+        </div>
+      </Crd>
+      <Crd>
+        <div style={{ overflowY: "auto", maxHeight: 600 }}>
+          <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
+            <thead><tr style={{ background: C.bL, position: "sticky", top: 0 }}>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>⏰ เวลา</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>👤 ผู้ใช้</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>🏷️ Role</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>🎯 Action</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>📍 Target</th>
+              <th style={{ padding: "10px 12px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 11, color: C.txM }}>📝 รายละเอียด</th>
+            </tr></thead>
+            <tbody>{filtered.length === 0 && <tr><td colSpan="6" style={{ padding: 40, textAlign: "center", color: C.txM }}>ไม่มีบันทึก</td></tr>}
+              {filtered.map(function(e, i){
+                var meta = actionMeta[e.action] || { l: e.action, c: "#6B7280" };
+                return (<tr key={i} style={{ borderBottom: "1px solid " + C.bL }}>
+                  <td style={{ padding: "8px 12px", fontFamily: "monospace", fontSize: 11, color: C.txS, whiteSpace: "nowrap" }}>{new Date(e.ts).toLocaleString("th-TH")}</td>
+                  <td style={{ padding: "8px 12px", fontWeight: 600 }}>{e.userName || e.user}</td>
+                  <td style={{ padding: "8px 12px" }}><span style={{ padding: "2px 6px", background: C.bL, borderRadius: 4, fontSize: 10, fontWeight: 700, color: C.txS }}>{e.role}</span></td>
+                  <td style={{ padding: "8px 12px" }}><span style={{ padding: "2px 8px", background: meta.c + "15", color: meta.c, borderRadius: 4, fontSize: 10.5, fontWeight: 700 }}>{meta.l}</span></td>
+                  <td style={{ padding: "8px 12px", fontSize: 11.5 }}>{e.target}</td>
+                  <td style={{ padding: "8px 12px", color: C.txS, fontSize: 11 }}>{e.detail}</td>
+                </tr>);
+              })}
+            </tbody>
+          </table>
+        </div>
+      </Crd>
+    </div>);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
+  // TPdpaSettings — ตั้งค่า PIN + Privacy preferences
+  // ═══════════════════════════════════════════════════════════════
+  function TPdpaSettings() {
+    var hasPin = !!userPin;
+    function reopenConsent(){
+      try { localStorage.removeItem("synergy-pdpa-consent-" + (currentUser && currentUser.un)); } catch(_){}
+      setConsentGiven(false);
+    }
+    function resetPin(){
+      if (!confirm("Reset PIN? คุณจะต้องตั้งใหม่")) return;
+      try { localStorage.removeItem("synergy-pdpa-pin-" + (currentUser && currentUser.un)); } catch(_){}
+      setUserPin(null);
+      logAudit("pin_reset", currentUser && currentUser.un, "Reset PIN");
+    }
+    return (<div style={{ padding: 24, fontFamily: ff, maxWidth: 800, margin: "0 auto" }}>
+      <div style={{ fontSize: 22, fontWeight: 800, color: C.g, marginBottom: 4 }}>🔐 ตั้งค่าความปลอดภัย (PDPA)</div>
+      <div style={{ fontSize: 13, color: C.txS, marginBottom: 20 }}>จัดการ PIN ส่วนตัว + ความยินยอม Privacy Notice</div>
+      <Crd style={{ marginBottom: 14 }}>
+        <CH>🔑 PIN รหัสปลดล็อกข้อมูล Sensitive</CH>
+        <div style={{ padding: 18 }}>
+          <div style={{ fontSize: 13, color: C.tx, marginBottom: 14 }}>
+            <b style={{ color: hasPin ? "#10B981" : "#F59E0B" }}>สถานะ:</b> {hasPin ? "✅ ตั้ง PIN แล้ว" : "⚠️ ยังไม่ได้ตั้ง PIN"}
+          </div>
+          <div style={{ fontSize: 12, color: C.txS, marginBottom: 14, lineHeight: 1.6 }}>
+            • PIN ใช้สำหรับ <b>ปลดล็อกข้อมูล sensitive</b> เช่น เลขบัตรประชาชน, เงินเดือน, ที่อยู่<br/>
+            • ใส่ PIN 1 ครั้ง → unlock ข้อมูลพนักงานคนนั้น <b>15 นาที</b><br/>
+            • ใส่ PIN ผิด 3 ครั้ง → ระบบจะ lock 5 นาที + บันทึก audit log<br/>
+            • PIN ต่างจาก Password Login — ความปลอดภัย 2 ชั้น
+          </div>
+          <div style={{ display: "flex", gap: 8 }}>
+            <button onClick={function(){ setPinMode("setup"); setPinInput(""); setPinInput2(""); setPinError(""); }} style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{hasPin ? "🔁 เปลี่ยน PIN" : "+ ตั้ง PIN"}</button>
+            {hasPin && <button onClick={resetPin} style={{ padding: "10px 18px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>🗑️ Reset PIN</button>}
+          </div>
+        </div>
+      </Crd>
+      <Crd style={{ marginBottom: 14 }}>
+        <CH>📄 Privacy Notice & Consent</CH>
+        <div style={{ padding: 18 }}>
+          <div style={{ fontSize: 13, color: C.tx, marginBottom: 10 }}>
+            <b style={{ color: consentGiven ? "#10B981" : "#F59E0B" }}>สถานะ:</b> {consentGiven ? "✅ ยอมรับ Privacy Notice แล้ว" : "⚠️ ยังไม่ได้ยอมรับ"}
+          </div>
+          <button onClick={reopenConsent} style={{ padding: "10px 18px", background: "#fff", color: C.g, border: "1px solid " + C.g, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>📖 อ่าน Privacy Notice อีกครั้ง</button>
+        </div>
+      </Crd>
+      <Crd>
+        <CH>📊 สรุปการใช้งาน (24 ชม. ที่ผ่านมา)</CH>
+        <div style={{ padding: 18 }}>
+          {(function(){
+            var cutoff = Date.now() - 24 * 60 * 60 * 1000;
+            var recent = (auditLog || []).filter(function(e){ return new Date(e.ts).getTime() > cutoff && e.user === (currentUser && currentUser.un); });
+            var counts = {};
+            recent.forEach(function(e){ counts[e.action] = (counts[e.action] || 0) + 1; });
+            return (<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
+              <div style={{ padding: 12, background: C.bL, borderRadius: 6 }}>
+                <div style={{ fontSize: 11, color: C.txM }}>กิจกรรมทั้งหมด</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: C.g, marginTop: 4 }}>{recent.length}</div>
+              </div>
+              <div style={{ padding: 12, background: "#FEF3C7", borderRadius: 6 }}>
+                <div style={{ fontSize: 11, color: "#92400E" }}>🔓 Unlock Sensitive</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: "#F59E0B", marginTop: 4 }}>{counts.unlock_sensitive || 0}</div>
+              </div>
+              <div style={{ padding: 12, background: "#DBEAFE", borderRadius: 6 }}>
+                <div style={{ fontSize: 11, color: "#1E40AF" }}>🔑 Login</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: "#1565C0", marginTop: 4 }}>{counts.login || 0}</div>
+              </div>
+            </div>);
+          })()}
+        </div>
+      </Crd>
+    </div>);
+  }
+
+  // ═══════════════════════════════════════════════════════════════
   // TUserMgmt — User Management view (Phase 6)
   // ═══════════════════════════════════════════════════════════════
   function TUserMgmt() {
@@ -9074,6 +9502,8 @@ export default function App() {
                   // Settings
                   { id: "settings", icon: "⚙️", label: lang === "en" ? "Settings" : "ตั้งค่า", items: [
                     { k: "userMgmt", l: lang === "en" ? "👤 User Management" : "👤 จัดการ User", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+                    { k: "auditLog", l: lang === "en" ? "🔍 Audit Log (PDPA)" : "🔍 บันทึกการเข้าถึง (PDPA)", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+                    { k: "pdpaSettings", l: lang === "en" ? "🔐 PDPA Settings" : "🔐 ตั้งค่าความปลอดภัย", visible: true },
                   ]},
                 ];
                 // Filter out groups with no visible items
@@ -9242,6 +9672,8 @@ export default function App() {
       {view === "home" && <THomeLanding />}
       {view === "approvals" && (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo") && <TApprovals />}
       {view === "userMgmt" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && <TUserMgmt />}
+      {view === "auditLog" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && <TAuditLog />}
+      {view === "pdpaSettings" && <TPdpaSettings />}
 
       {/* ═══ PAYROLL BACKOFFICE VIEW ═══ */}
       {view === "payrollBO" && role.canPayroll && <TPayrollBO />}
@@ -14415,6 +14847,91 @@ export default function App() {
         </main>
       </div>}
 
+
+      {/* ═══════════════════════════════════════════════════════════════
+           PDPA Modals — PIN Setup / Unlock / Privacy / Session Timeout
+           ═══════════════════════════════════════════════════════════════ */}
+
+      {/* PIN Modal (setup/unlock) */}
+      {pinMode && (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2500, padding: 20 }} onClick={function(){ if (pinMode !== "setup") { setPinMode(null); setPinInput(""); setPinError(""); }}}>
+        <div style={{ background: "#fff", borderRadius: 12, padding: 28, maxWidth: 420, width: "100%", fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
+          <div style={{ textAlign: "center", marginBottom: 20 }}>
+            <div style={{ fontSize: 48, marginBottom: 8 }}>{pinMode === "setup" ? "🔐" : "🔓"}</div>
+            <div style={{ fontSize: 18, fontWeight: 800, color: C.tx }}>{pinMode === "setup" ? "ตั้ง PIN ครั้งแรก" : "ปลดล็อกข้อมูล Sensitive"}</div>
+            <div style={{ fontSize: 12, color: C.txS, marginTop: 6 }}>{pinMode === "setup" ? "PIN 4-6 หลัก สำหรับปลดล็อกข้อมูล sensitive" : "ใส่ PIN เพื่อดูข้อมูลของพนักงานคนนี้ 15 นาที"}</div>
+          </div>
+          <input type="password" value={pinInput} onChange={function(e){ setPinInput(e.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setPinError(""); }} placeholder="••••" maxLength={6} autoFocus style={{ width: "100%", padding: "14px 18px", borderRadius: 8, border: "2px solid " + C.border, fontSize: 24, fontFamily: "monospace", textAlign: "center", letterSpacing: 8, outline: "none", marginBottom: 10 }} onKeyDown={function(e){ if (e.key === "Enter" && pinMode !== "setup") submitPin(); }} />
+          {pinMode === "setup" && <input type="password" value={pinInput2} onChange={function(e){ setPinInput2(e.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setPinError(""); }} placeholder="ยืนยัน PIN" maxLength={6} style={{ width: "100%", padding: "14px 18px", borderRadius: 8, border: "2px solid " + C.border, fontSize: 24, fontFamily: "monospace", textAlign: "center", letterSpacing: 8, outline: "none", marginBottom: 10 }} onKeyDown={function(e){ if (e.key === "Enter") submitPin(); }} />}
+          {pinError && <div style={{ padding: 10, background: "#FEE2E2", color: "#7F1D1D", borderRadius: 6, fontSize: 12, marginBottom: 12 }}>⚠️ {pinError}</div>}
+          <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+            {pinMode !== "setup" && <button onClick={function(){ setPinMode(null); setPinInput(""); setPinError(""); }} style={{ padding: "10px 18px", background: "#fff", color: C.txS, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, cursor: "pointer" }}>ยกเลิก</button>}
+            <button onClick={submitPin} style={{ padding: "10px 24px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{pinMode === "setup" ? "✓ ตั้ง PIN" : "🔓 ปลดล็อก"}</button>
+          </div>
+          <div style={{ marginTop: 14, fontSize: 10, color: C.txM, textAlign: "center", lineHeight: 1.6 }}>🔒 ทุกการ unlock จะถูกบันทึกใน Audit Log<br/>(PDPA Compliance · มาตรา 37)</div>
+        </div>
+      </div>)}
+
+      {/* Privacy Notice Modal */}
+      {currentUser && !consentGiven && (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3000, padding: 20 }}>
+        <div style={{ background: "#fff", borderRadius: 14, padding: 0, maxWidth: 720, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
+          <div style={{ padding: "22px 28px", background: "linear-gradient(135deg, #0F5132 0%, #1D6B35 100%)", color: "#fff", borderRadius: "14px 14px 0 0" }}>
+            <div style={{ fontSize: 13, fontWeight: 600, opacity: 0.9, letterSpacing: "0.04em" }}>PDPA — PERSONAL DATA PROTECTION ACT พ.ศ. 2562</div>
+            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 6 }}>📄 Privacy Notice — ประกาศความเป็นส่วนตัว</div>
+          </div>
+          <div style={{ padding: 24, fontSize: 13, color: C.tx, lineHeight: 1.7 }}>
+            <p><b>เรียน คุณ {currentUser.name}</b></p>
+            <p style={{ marginTop: 10 }}>บริษัท Synergy Group ขอแจ้งให้ทราบว่าระบบ HR Database นี้เก็บและประมวลผลข้อมูลส่วนบุคคลของพนักงานตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)</p>
+            <div style={{ background: C.bL, padding: 14, borderRadius: 8, marginTop: 14 }}>
+              <b style={{ color: C.g }}>📌 ข้อมูลที่เก็บ:</b>
+              <ul style={{ marginLeft: 20, marginTop: 6 }}>
+                <li>ข้อมูลพื้นฐาน (ชื่อ, นามสกุล, เลขบัตรประชาชน, วันเกิด)</li>
+                <li>ข้อมูลติดต่อ (ที่อยู่, เบอร์โทร, อีเมล)</li>
+                <li>ข้อมูลงาน (ตำแหน่ง, แผนก, เงินเดือน, สวัสดิการ)</li>
+                <li>ข้อมูล Sensitive (กรุ๊ปเลือด, ศาสนา, สุขภาพ) — ปกป้องพิเศษ ม.26</li>
+              </ul>
+            </div>
+            <div style={{ background: "#FEF3C7", padding: 14, borderRadius: 8, marginTop: 12 }}>
+              <b style={{ color: "#92400E" }}>🎯 วัตถุประสงค์:</b>
+              <ul style={{ marginLeft: 20, marginTop: 6 }}>
+                <li>บริหารจัดการบุคลากรในองค์กร</li>
+                <li>คำนวณเงินเดือน + สวัสดิการ + ภาษี + ประกันสังคม</li>
+                <li>วางแผนการพัฒนา (Training + IDP)</li>
+                <li>ปฏิบัติตามข้อกฎหมายแรงงาน</li>
+              </ul>
+            </div>
+            <div style={{ background: "#DBEAFE", padding: 14, borderRadius: 8, marginTop: 12 }}>
+              <b style={{ color: "#1E40AF" }}>⚖️ สิทธิของคุณ (Data Subject Rights):</b>
+              <ul style={{ marginLeft: 20, marginTop: 6 }}>
+                <li>สิทธิเข้าถึง/ขอสำเนาข้อมูลของตนเอง</li>
+                <li>สิทธิแก้ไขข้อมูลให้ถูกต้อง</li>
+                <li>สิทธิขอลบ/ระงับ/คัดค้านการใช้ข้อมูล</li>
+                <li>สิทธิถอนความยินยอม (ต้องแจ้งผลกระทบ)</li>
+              </ul>
+            </div>
+            <div style={{ background: "#D1FAE5", padding: 14, borderRadius: 8, marginTop: 12 }}>
+              <b style={{ color: "#065F46" }}>🛡️ มาตรการความปลอดภัย:</b>
+              <ul style={{ marginLeft: 20, marginTop: 6 }}>
+                <li>ข้อมูล Sensitive ถูก Mask โดย Default — ต้องใส่ PIN ก่อนเห็น</li>
+                <li>บันทึก Audit Log ทุกการเข้าถึงข้อมูล (เก็บ 90 วัน)</li>
+                <li>Auto-logout เมื่อไม่ active 15 นาที</li>
+                <li>จำกัดสิทธิ์การเข้าถึงตาม Role (RBAC 4-tier)</li>
+              </ul>
+            </div>
+            <p style={{ marginTop: 14, fontSize: 12, color: C.txS }}>💡 <b>ติดต่อ DPO:</b> ฝ่ายทรัพยากรบุคคล Synergy Group · เบอร์โทร 02-XXX-XXXX · อีเมล dpo@synergy.com</p>
+          </div>
+          <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end", background: "#FAFAF7", borderRadius: "0 0 14px 14px" }}>
+            <button onClick={function(){ if (confirm("ไม่ยอมรับ Privacy Notice = ออกจากระบบ\n\nยืนยัน?")) { try { authLogout && authLogout(); } catch(_){} setCurrentUser(null); }}} style={{ padding: "11px 22px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>❌ ไม่ยอมรับ (ออก)</button>
+            <button onClick={giveConsent} style={{ padding: "11px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 6px rgba(15,81,50,0.3)" }}>✅ ยอมรับและเข้าใช้งาน</button>
+          </div>
+        </div>
+      </div>)}
+
+      {/* Session Timeout Warning */}
+      {sessionWarn && currentUser && (<div style={{ position: "fixed", bottom: 20, right: 20, background: "#FEF3C7", border: "2px solid #F59E0B", borderRadius: 10, padding: "14px 20px", fontFamily: ff, boxShadow: "0 10px 30px rgba(0,0,0,0.2)", zIndex: 2900, maxWidth: 340 }}>
+        <div style={{ fontSize: 14, fontWeight: 800, color: "#92400E", marginBottom: 4 }}>⏰ Session กำลังหมด</div>
+        <div style={{ fontSize: 12, color: "#92400E", marginBottom: 10 }}>ระบบจะออกอัตโนมัติใน <b>1 นาที</b> หากไม่มีกิจกรรม</div>
+        <button onClick={function(){ setIdleAt(Date.now()); setSessionWarn(false); }} style={{ padding: "8px 16px", background: "#F59E0B", color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🔄 ต่ออายุ Session</button>
+      </div>)}
 
       {rsgOpen && emp && (<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setRsgOpen(false); }}>
         <div style={{ background: "#fff", borderRadius: 12, padding: 28, maxWidth: 520, fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
