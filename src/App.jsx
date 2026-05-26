@@ -7481,38 +7481,153 @@ export default function App() {
   function THist() { return (<Crd><CH right={<div style={{ display: "flex", gap: 4 }}><Tag color={C.g} bg={C.gL}>{hist.length} รายการ</Tag><Btn v="danger" onClick={function () { if (confirm("ล้าง?")) setHist([]); }}>🗑️ ล้าง</Btn></div>}>📜 ประวัติแก้ไข</CH><div style={{ padding: 8, maxHeight: 450, overflowY: "auto" }}>{hist.length === 0 ? <div style={{ padding: 30, textAlign: "center", color: C.txM }}>ยังไม่มี</div> : hist.map(function (h) { return (<div key={h.id} style={{ display: "flex", gap: 6, padding: "5px 8px", borderBottom: "1px solid " + C.bL, fontSize: 11, alignItems: "center" }}><span style={{ color: C.txM, minWidth: 100, flexShrink: 0 }}>{h.t}</span><Tag color={C.b} bg={C.bL2} style={{ fontSize: 9, flexShrink: 0 }}>{(h.who || "").split(" ")[0]}</Tag><span style={{ color: C.txS, fontWeight: 600, minWidth: 70 }}>{h.f}</span>{h.fr && <span style={{ color: C.r, textDecoration: "line-through" }}>{(h.fr || "").slice(0, 25)}</span>}<span style={{ color: C.txM }}>→</span><span style={{ color: C.g, fontWeight: 600 }}>{(h.to || "").slice(0, 35)}</span></div>); })}</div></Crd>); }
 
   function TSummary() { if (!emp) return null; var cAvg = emp.cs ? emp.cs.reduce(function (a, b) { return a + b; }, 0) / emp.cs.length : 0; var hG2 = (emp.hs || []).filter(function (s) { return s.lv < s.rq; }).length; var sG2 = (emp.ss || []).filter(function (s) { return s.lv < s.rq; }).length; var tc = ((emp.sal || 0) + (emp.pa || 0) + (emp.dil || 0)) * 12; var R = function (props) { return (<div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>{props.l}</span><span style={{ fontWeight: 600 }}>{props.v || "—"}</span></div>); }; return (<div>
-    {/* ═══ HERO STRIP (Redesigned) ═══ */}
-    <div style={{ background: "linear-gradient(135deg, #FAFBFC 0%, #F4F8F6 100%)", border: "1px solid " + C.border, borderRadius: 10, padding: "20px 24px", marginBottom: 14, display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 22, alignItems: "center" }}>
-      <Av n={emp.name} sz={78} pic={emp.pic} />
+    {/* ═══ HERO STRIP v2 — Avatar ใหญ่ + Tags + Buttons (BambooHR style) ═══ */}
+    <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: "24px 28px", marginBottom: 14, display: "grid", gridTemplateColumns: "auto 1fr auto", gap: 24, alignItems: "center" }}>
+      <Av n={emp.name} sz={88} pic={emp.pic} />
       <div>
-        <div style={{ fontSize: 22, fontWeight: 800, color: C.tx, lineHeight: 1.3 }}>{emp.name} {emp.nick && <span style={{ fontSize: 14, color: C.txS, fontWeight: 500, marginLeft: 8 }}>({emp.nick}{emp.nameEn ? " · " + emp.nameEn : ""})</span>}</div>
-        <div style={{ fontSize: 14, color: C.txS, marginTop: 4 }}>{emp.pos || "—"} · {emp.dept || "—"} · {emp.company || ""}</div>
-        <div style={{ display: "flex", gap: 6, marginTop: 8, flexWrap: "wrap" }}>
-          <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>รหัส: <b style={{ color: C.tx }}>{emp.ec || "—"}</b></span>
-          <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>PG: <b style={{ color: C.tx }}>{emp.lv || "—"}</b></span>
-          <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>อายุงาน: <b style={{ color: C.tx }}>{yrsF(emp.sd)} ปี</b></span>
-          {emp.loc && <span style={{ padding: "4px 10px", borderRadius: 4, background: "#fff", border: "1px solid " + C.border, fontSize: 11, color: C.txS, fontWeight: 500 }}>📍 {emp.loc}</span>}
-          {emp.mbti && <span style={{ padding: "4px 10px", borderRadius: 4, background: C.bL2, color: C.b, fontSize: 11, fontWeight: 700 }}>MBTI: {emp.mbti}</span>}
-          {emp.disc && <span style={{ padding: "4px 10px", borderRadius: 4, background: C.oL, color: C.o, fontSize: 11, fontWeight: 700 }}>DISC: {emp.disc}</span>}
+        <div style={{ fontSize: 26, fontWeight: 800, color: C.tx, lineHeight: 1.2 }}>{emp.name}</div>
+        {(emp.nick || emp.nameEn) && <div style={{ fontSize: 13, color: C.txM, marginTop: 3 }}>{emp.nick && "(" + emp.nick + ")"} {emp.nameEn && "· " + emp.nameEn}</div>}
+        <div style={{ fontSize: 14, color: C.txS, marginTop: 6 }}>{emp.pos || "—"} · {emp.dept || "—"} · {emp.company || ""} · อายุงาน {yrsF(emp.sd)} ปี</div>
+        <div style={{ display: "flex", gap: 6, marginTop: 10, flexWrap: "wrap" }}>
+          <span style={{ padding: "3px 10px", borderRadius: 12, background: "#DDF0E8", color: "#08503D", fontSize: 11, fontWeight: 700 }}>● Active</span>
+          <span style={{ padding: "3px 10px", borderRadius: 12, background: C.bL, color: C.txS, fontSize: 11, fontWeight: 600 }}>PG: {emp.lv || "—"}</span>
+          <span style={{ padding: "3px 10px", borderRadius: 12, background: C.bL, color: C.txS, fontSize: 11, fontWeight: 600 }}>ID: {emp.ec || "—"}</span>
+          {emp.mbti && <span style={{ padding: "3px 10px", borderRadius: 12, background: "#DBEAFE", color: "#1E40AF", fontSize: 11, fontWeight: 700 }}>MBTI: {emp.mbti}</span>}
         </div>
       </div>
-      <div style={{ display: "flex", gap: 16 }}>
-        {[
-          { l: "KPI", v: Math.round(emp.tk || 0), unit: "%", pct: emp.tk || 0, color: (emp.tk || 0) >= 80 ? C.g : (emp.tk || 0) >= 60 ? "#F59E0B" : "#EF4444", label: "ค่าเฉลี่ย KPI" },
-          { l: "Engagement", v: Number(emp.egs || 0).toFixed(1), unit: "/5", pct: ((emp.egs || 0) / 5) * 100, color: "#1565C0", label: "ความผูกพัน" },
-          { l: "Culture", v: cAvg.toFixed(1), unit: "/10", pct: (cAvg / 10) * 100, color: cAvg >= 7 ? "#0F5132" : cAvg >= 5 ? "#F59E0B" : "#EF4444", label: "POSSIBLE" }
-        ].map(function(x){
-          return (<div key={x.l} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 8, padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, minWidth: 150 }}>
-            <Ring pct={x.pct} sz={56} sw={5} color={x.color}>
-              <div style={{ fontSize: 13, fontWeight: 800, color: x.color, lineHeight: 1 }}>{x.v}<span style={{ fontSize: 9, color: C.txM, marginLeft: 1 }}>{x.unit}</span></div>
-            </Ring>
-            <div>
-              <div style={{ fontSize: 10, color: C.txM, fontWeight: 600, letterSpacing: "0.04em", textTransform: "uppercase" }}>{x.l}</div>
-              <div style={{ fontSize: 11, color: C.txS, marginTop: 2 }}>{x.label}</div>
-            </div>
-          </div>);
-        })}
+      <div style={{ display: "flex", gap: 8, flexDirection: "column" }}>
+        <button style={{ padding: "9px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>📥 Export</button>
+        <button style={{ padding: "9px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>✏️ แก้ไข</button>
       </div>
+    </div>
+
+    {/* ═══ KPI CARDS — 3 cards ใหญ่ๆ (แทน rings เล็กๆ ในเดิม) ═══ */}
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 14, marginBottom: 14 }}>
+      {[
+        { l: "🎯 KPI ปัจจุบัน", v: Math.round(emp.tk || 0), unit: "%", color: (emp.tk || 0) >= 80 ? "#0F6E56" : (emp.tk || 0) >= 60 ? "#F59E0B" : "#EF4444", bg: (emp.tk || 0) >= 80 ? "#DDF0E8" : (emp.tk || 0) >= 60 ? "#FEF3C7" : "#FEE2E2", icon: "🎯", trend: emp.tk ? ((emp.tk >= 80) ? "Grade A · ผลงานยอดเยี่ยม" : (emp.tk >= 70 ? "Grade B · ผลงานดี" : "ต้องพัฒนา")) : "ยังไม่มีข้อมูล" },
+        { l: "❤️ Engagement", v: Number(emp.egs || 0).toFixed(1), unit: "/5", color: "#1565C0", bg: "#DBEAFE", icon: "❤️", trend: (emp.egs || 0) >= 4 ? "ความผูกพันสูง" : (emp.egs || 0) >= 3 ? "ปานกลาง" : "ยังไม่มีข้อมูล" },
+        { l: "🌟 POSSIBLE", v: cAvg.toFixed(1), unit: "/10", color: cAvg >= 7 ? "#0F6E56" : cAvg >= 5 ? "#F59E0B" : "#EF4444", bg: cAvg >= 7 ? "#DDF0E8" : cAvg >= 5 ? "#FEF3C7" : "#FEE2E2", icon: "🌟", trend: cAvg >= 7 ? "วัฒนธรรมแข็งแกร่ง" : "ต้องเสริม" }
+      ].map(function(x){
+        return (<div key={x.l} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: "18px 22px", display: "grid", gridTemplateColumns: "1fr auto", gap: 14, alignItems: "center" }}>
+          <div>
+            <div style={{ fontSize: 11, color: C.txM, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.3px", marginBottom: 4 }}>{x.l}</div>
+            <div style={{ fontSize: 32, fontWeight: 800, color: C.tx, lineHeight: 1 }}>{x.v}<span style={{ fontSize: 16, color: C.txM, marginLeft: 2 }}>{x.unit}</span></div>
+            <div style={{ fontSize: 11, color: C.txS, marginTop: 6 }}>{x.trend}</div>
+          </div>
+          <div style={{ width: 56, height: 56, borderRadius: 14, background: x.bg, color: x.color, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24 }}>{x.icon}</div>
+        </div>);
+      })}
+    </div>
+
+    {/* ═══ Activity Timeline + Action Items (MOVED UP — เห็นทันที) ═══ */}
+    <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 10, marginBottom: 10 }}>
+
+      {/* Activity Timeline (BambooHR-style) */}
+      <Crd>
+        <CH right={<span style={{ fontSize: 10, color: C.txM, fontStyle: "italic" }}>อัพเดทล่าสุด</span>}>📌 กิจกรรมล่าสุดของพนักงาน</CH>
+        <div style={{ padding: 10 }}>
+          {(function(){
+            var acts = [];
+            // จาก IDP
+            if (emp.idp && emp.idp.status) {
+              var statusMeta = { draft: { ic: "📝", c: "#6B7280", bg: "#F3F4F6", l: "IDP เริ่มจัดทำ (Draft)" }, in_progress: { ic: "🔄", c: "#F59E0B", bg: "#FEF3C7", l: "IDP อยู่ระหว่างดำเนินการ" }, approved: { ic: "✅", c: "#10B981", bg: "#D1FAE5", l: "IDP ได้รับการอนุมัติ" }, completed: { ic: "🏆", c: "#0F5132", bg: "#D1FAE5", l: "IDP ดำเนินการเสร็จสิ้น" }};
+              var sm = statusMeta[emp.idp.status];
+              if (sm) acts.push({ ic: sm.ic, bg: sm.bg, c: sm.c, text: sm.l, sub: "IDP " + (emp.idp.year || ""), ts: emp.idp.updatedAt || "" });
+            }
+            // จาก training ล่าสุด
+            (emp.trn || []).slice(-2).reverse().forEach(function(t){
+              acts.push({ ic: "📚", bg: "#DBEAFE", c: "#1E40AF", text: "ผ่าน Training: " + (t.nm || "—"), sub: (t.hr ? t.hr + " ชม. · " : "") + (t.tp || "") + (t.trn ? " · " + t.trn : ""), ts: t.dt || "" });
+            });
+            // จาก KPI history
+            (emp.kH || []).slice(-1).forEach(function(k){
+              acts.push({ ic: "📈", bg: "#D1FAE5", c: "#065F46", text: "KPI ปี " + k.yr + " ได้คะแนน " + k.sc + " (" + (k.gr || "—") + ")", sub: k.sc >= 80 ? "ผลงานยอดเยี่ยม" : (k.sc >= 70 ? "ผลงานดี" : "ต้องพัฒนา"), ts: k.yr ? k.yr + "-12-31" : "" });
+            });
+            // จาก ER ล่าสุด
+            (emp.er || []).slice(-2).reverse().forEach(function(r){
+              var ico = r.tp === "รางวัล" ? "🏆" : r.tp === "ใบเตือน" || r.tp === "ตักเตือน" ? "⚠️" : "💬";
+              var col = r.tp === "รางวัล" ? "#065F46" : r.tp === "ใบเตือน" ? "#7F1D1D" : "#1E40AF";
+              var bgCol = r.tp === "รางวัล" ? "#D1FAE5" : r.tp === "ใบเตือน" ? "#FEE2E2" : "#DBEAFE";
+              acts.push({ ic: ico, bg: bgCol, c: col, text: r.tp + (r.det ? ": " + r.det : ""), sub: "Employee Relations", ts: r.dt || "" });
+            });
+            // ครบรอบงาน
+            if (emp.sd) {
+              var sdY = parseInt(String(emp.sd).slice(0, 4), 10);
+              var yrs = new Date().getFullYear() - sdY;
+              if (yrs > 0) acts.push({ ic: "🎉", bg: "#FEF3C7", c: "#92400E", text: "ทำงานครบ " + yrs + " ปีกับ Synergy", sub: "เริ่มงาน " + fmtDate(emp.sd), ts: emp.sd });
+            }
+            acts.sort(function(a, b){ return (b.ts || "").localeCompare(a.ts || ""); });
+            acts = acts.slice(0, 5);
+            if (acts.length === 0) {
+              return (<div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12 }}>
+                <div style={{ fontSize: 36 }}>📭</div>
+                <div style={{ marginTop: 8 }}>ยังไม่มีกิจกรรม</div>
+              </div>);
+            }
+            return acts.map(function(a, i){ return (<div key={i} style={{ display: "grid", gridTemplateColumns: "44px 1fr auto", gap: 12, padding: "11px 6px", borderBottom: i === acts.length - 1 ? "none" : "1px solid " + C.bL, alignItems: "center" }}>
+              <div style={{ width: 44, height: 44, borderRadius: 22, background: a.bg, color: a.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18 }}>{a.ic}</div>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 600, color: C.tx, lineHeight: 1.3 }}>{a.text}</div>
+                <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{a.sub}</div>
+              </div>
+              <div style={{ fontSize: 10.5, color: C.txM, whiteSpace: "nowrap" }}>{a.ts ? fmtDate(a.ts) : "—"}</div>
+            </div>); });
+          })()}
+        </div>
+      </Crd>
+
+      {/* Action Items / Pending Tasks (Personio-style) */}
+      <Crd>
+        <CH right={(function(){
+          var n = 0;
+          n += (emp.pendingChanges || []).filter(function(pc){ return pc.st === "pending"; }).length;
+          n += (emp.leaves || []).filter(function(lv){ return lv.st === "pending"; }).length;
+          n += (emp.docReq || []).filter(function(dc){ return dc.st === "pending"; }).length;
+          if (emp.idp && emp.idp.status === "draft") n++;
+          return n > 0 ? <span style={{ background: "#F59E0B", color: "#fff", padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{n} รายการ</span> : <span style={{ fontSize: 10, color: "#10B981" }}>✓ ครบ</span>;
+        })()}>📋 ที่ต้องดำเนินการ</CH>
+        <div style={{ padding: 10 }}>
+          {(function(){
+            var tasks = [];
+            // Pending changes
+            (emp.pendingChanges || []).filter(function(pc){ return pc.st === "pending"; }).forEach(function(pc){
+              tasks.push({ ic: "✏️", bg: "#FEF3C7", c: "#92400E", text: "รออนุมัติ: " + (pc.field || "การเปลี่ยนแปลง"), sub: "ส่งโดย " + (pc.requester || "—"), pill: "ด่วน", pillBg: "#FEF3C7", pillC: "#92400E" });
+            });
+            // Pending leaves
+            (emp.leaves || []).filter(function(lv){ return lv.st === "pending"; }).forEach(function(lv){
+              tasks.push({ ic: "🏖️", bg: "#DBEAFE", c: "#1E40AF", text: "รออนุมัติลา: " + (lv.tp || "—") + " " + (lv.days || 0) + " วัน", sub: lv.reason || "—", pill: "รออนุมัติ", pillBg: "#DBEAFE", pillC: "#1E40AF" });
+            });
+            // Pending doc requests
+            (emp.docReq || []).filter(function(dc){ return dc.st === "pending"; }).forEach(function(dc){
+              tasks.push({ ic: "📄", bg: "#E9D5FF", c: "#7B3FA0", text: "ขอเอกสาร: " + (dc.tp || "—"), sub: dc.purpose || "—", pill: "ขอเอกสาร", pillBg: "#E9D5FF", pillC: "#7B3FA0" });
+            });
+            // IDP draft
+            if (emp.idp && emp.idp.status === "draft") {
+              tasks.push({ ic: "🎯", bg: "#FEF3C7", c: "#92400E", text: "IDP รอลงนามอนุมัติ", sub: "ยังเป็น Draft - ดำเนินการต่อ", pill: "Draft", pillBg: "#FEF3C7", pillC: "#92400E" });
+            }
+            // Training roadmap pending
+            (emp.trm || []).filter(function(t){ return t.st === "รออบรม"; }).slice(0, 2).forEach(function(t){
+              tasks.push({ ic: "📚", bg: "#DDF0E8", c: "#065F46", text: "Training รออบรม: " + (t.nm || "—"), sub: t.rq ? "จำเป็นต้องผ่าน" : "Optional", pill: "รออบรม", pillBg: "#DDF0E8", pillC: "#065F46" });
+            });
+            // Empty state
+            if (tasks.length === 0) {
+              return (<div style={{ padding: 30, textAlign: "center", color: "#065F46" }}>
+                <div style={{ fontSize: 36 }}>✅</div>
+                <div style={{ marginTop: 8, fontWeight: 600, fontSize: 12.5 }}>ไม่มีงานค้าง</div>
+                <div style={{ marginTop: 4, fontSize: 11, color: C.txM }}>พนักงานคนนี้ไม่มีรายการที่ต้องดำเนินการ</div>
+              </div>);
+            }
+            return tasks.slice(0, 6).map(function(t, i){ return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 6px", borderBottom: i === Math.min(tasks.length, 6) - 1 ? "none" : "1px solid " + C.bL, fontSize: 12.5 }}>
+              <div style={{ width: 32, height: 32, borderRadius: 16, background: t.bg, color: t.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, flexShrink: 0 }}>{t.ic}</div>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ fontWeight: 600, color: C.tx, lineHeight: 1.3 }}>{t.text}</div>
+                <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{t.sub}</div>
+              </div>
+              <span style={{ padding: "2px 8px", borderRadius: 10, background: t.pillBg, color: t.pillC, fontSize: 10, fontWeight: 700, whiteSpace: "nowrap" }}>{t.pill}</span>
+            </div>); });
+          })()}
+        </div>
+      </Crd>
+
     </div>
 
     {/* ═══ Skills Radar + POSSIBLE Quick View (NEW Dashboard layout) ═══ */}
@@ -7644,30 +7759,27 @@ export default function App() {
       </div></Crd>
     </div>
 
+
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
     {/* ═══ LEFT COLUMN ═══ */}
     <div>
-      {/* ข้อมูลส่วนตัว — Sensitive fields ใช้ SV (mask + unlock) */}
-      <Crd style={{ marginBottom: 10 }}><CH right={isUnlocked(emp.id) ? <span style={{ fontSize: 10, color: "#F59E0B", fontWeight: 700 }}>🔓 Unlocked</span> : <span style={{ fontSize: 10, color: C.txM }}>🔒 PDPA Protected</span>}>👤 ข้อมูลส่วนตัว</CH><div style={{ padding: "6px 16px" }}>
-        <R l="ชื่อ (ไทย)" v={emp.name} />
-        <R l="ชื่อ (EN)" v={emp.nameEn} />
-        <R l="ชื่อเล่น" v={emp.nick} />
-        <R l="เพศ" v={emp.sex} />
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 เลขบัตร</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.idc} mask={maskIdCard} /></span></div>
-        <R l="วันเกิด" v={fmtDate(emp.dob)} />
-        <R l="ปีนักษัตร" v={emp.zodiac} />
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 กรุ๊ปเลือด</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.blood} mask={maskGeneric} /></span></div>
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 เบอร์โทร</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.ph} mask={maskPhone} /></span></div>
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 Email</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.em} mask={maskEmail} /></span></div>
-        <R l="LINE" v={emp.line} />
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 ที่อยู่ (บัตร)</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.addr1} mask={maskAddress} /></span></div>
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 ที่อยู่ปัจจุบัน</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.addr2} mask={maskAddress} /></span></div>
-        <R l="สถานภาพ" v={emp.ms} />
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 ศาสนา</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.rel} mask={maskGeneric} /></span></div>
-        <R l="ไซต์เสื้อ" v={emp.shirt} />
-        <R l="ยานพาหนะ" v={emp.car} />
-        <div style={{ display: "flex", gap: 6, padding: "4px 0", fontSize: 12, borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM, minWidth: 105, flexShrink: 0 }}>🔒 แพ้/โรค</span><span style={{ fontWeight: 600 }}><SV empId={emp.id} value={emp.alg} mask={maskGeneric} /></span></div>
-      </div></Crd>
+      {/* ข้อมูลส่วนตัวเต็ม — เก็บ Crd นี้ไว้สำหรับคนที่ต้องการดูฉบับเต็ม (collapse-able) */}
+      <Crd style={{ marginBottom: 10 }}>
+        <CH right={<span style={{ fontSize: 10, color: C.txS, cursor: "pointer" }} onClick={function(){ setTab("info"); }}>เปิดแท็บ Info →</span>}>👤 ข้อมูลส่วนตัวเพิ่มเติม</CH>
+        <div style={{ padding: "10px 16px" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4, fontSize: 12 }}>
+            {emp.nameEn && <div style={{ padding: "4px 0", borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM }}>ชื่อ EN: </span><b>{emp.nameEn}</b></div>}
+            {emp.sex && <div style={{ padding: "4px 0", borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM }}>เพศ: </span><b>{emp.sex}</b></div>}
+            {emp.ms && <div style={{ padding: "4px 0", borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM }}>สถานภาพ: </span><b>{emp.ms}</b></div>}
+            {emp.line && <div style={{ padding: "4px 0", borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM }}>LINE: </span><b>{emp.line}</b></div>}
+            {emp.shirt && <div style={{ padding: "4px 0", borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM }}>ไซต์เสื้อ: </span><b>{emp.shirt}</b></div>}
+            {emp.car && <div style={{ padding: "4px 0", borderBottom: "1px solid " + C.bL }}><span style={{ color: C.txM }}>ยานพาหนะ: </span><b>{emp.car}</b></div>}
+          </div>
+          <div style={{ marginTop: 10, padding: 8, background: "#FFFBEB", borderRadius: 6, fontSize: 11, color: "#92400E" }}>
+            💡 ข้อมูล Sensitive (เลขบัตร/ที่อยู่/เบอร์/email/ศาสนา/สุขภาพ) ดูได้ที่ <b>Info Strip ด้านบน</b> หรือแท็บ <b>Info</b> · ใส่ PIN เพื่อปลดล็อก
+          </div>
+        </div>
+      </Crd>
 
       {/* การทำงาน */}
       <Crd style={{ marginBottom: 10 }}><CH>💼 การทำงาน</CH><div style={{ padding: "6px 16px" }}><R l="แผนก" v={emp.dept} /><R l="ตำแหน่ง" v={emp.pos} /><R l="ระดับ" v={emp.lv} /><R l="สถานที่" v={emp.loc} /><R l="ประเภท" v={emp.et} /><R l="เริ่มงาน" v={fmtDate(emp.sd)} /><R l="อายุงาน" v={yrsF(emp.sd) + " ปี"} /><R l="ทดลอง 60 วัน" v={fmtDate(emp.p60)} /><R l="ทดลอง 119 วัน" v={fmtDate(emp.p119)} /></div></Crd>
