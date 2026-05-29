@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Onboarding Tools Preview — เลือก tool ลด manual entry</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+  background: #f1f5f9; color: #1a1d1f; font-size: 14px; line-height: 1.6;
+  padding: 24px;
+}
+.container { max-width: 1280px; margin: 0 auto; }
+.hero {
+  background: linear-gradient(135deg, #0F5132 0%, #1D6B35 100%);
+  color: #fff; padding: 24px 28px; border-radius: 14px; margin-bottom: 28px;
+}
+.hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.hero p { font-size: 14px; opacity: 0.92; }
+
+.tool-card {
+  background: #fff; border-radius: 14px; padding: 0; margin-bottom: 24px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden;
+}
+.tool-header {
+  padding: 18px 24px; border-bottom: 1px solid #e4e4e7;
+  display: flex; align-items: center; justify-content: space-between;
+  background: linear-gradient(180deg, #fafafa, #fff);
+}
+.tool-title { font-size: 19px; font-weight: 800; color: #0F5132; }
+.tool-subtitle { font-size: 12px; color: #71717a; margin-top: 2px; }
+.tool-meta {
+  display: flex; gap: 8px; flex-wrap: wrap;
+}
+.chip {
+  padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+.chip-time { background: #DBEAFE; color: #1E40AF; }
+.chip-impact { background: #D1FAE5; color: #065F46; }
+.chip-effort { background: #FEF3C7; color: #92400E; }
+
+.tool-body {
+  padding: 24px; background: #fcfcfc;
+}
+.mockup-frame {
+  background: #fff; border: 2px solid #e4e4e7; border-radius: 10px;
+  padding: 20px; box-shadow: inset 0 1px 3px rgba(0,0,0,0.04);
+  margin-bottom: 14px;
+}
+.mockup-label {
+  font-size: 10px; font-weight: 800; color: #71717a; letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* ── 1. Wizard Mockup ── */
+.wiz-steps { display: flex; gap: 8px; margin-bottom: 20px; }
+.wiz-step {
+  flex: 1; padding: 10px; text-align: center;
+  border: 2px solid #e4e4e7; border-radius: 8px;
+  font-size: 12px; color: #71717a;
+}
+.wiz-step.done { background: #D1FAE5; border-color: #10B981; color: #065F46; font-weight: 700; }
+.wiz-step.active { background: #DBEAFE; border-color: #2563EB; color: #1E40AF; font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,0.2); }
+.wiz-form { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.wiz-field label {
+  display: block; font-size: 11px; font-weight: 700; color: #52525b; margin-bottom: 4px;
+}
+.wiz-field input, .wiz-field select {
+  width: 100%; padding: 9px 12px; border: 1.5px solid #d4d4d8;
+  border-radius: 6px; font-size: 13px; font-family: inherit; outline: none;
+}
+.wiz-field input:focus { border-color: #2563EB; }
+.wiz-actions {
+  display: flex; gap: 8px; justify-content: space-between; margin-top: 20px;
+  padding-top: 14px; border-top: 1px solid #e4e4e7;
+}
+.btn {
+  padding: 10px 22px; border-radius: 6px; border: none; font-family: inherit;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.btn-primary { background: #0F5132; color: #fff; }
+.btn-secondary { background: #fff; color: #0F5132; border: 1.5px solid #0F5132; }
+.btn-ghost { background: transparent; color: #71717a; }
+
+/* ── 2. Excel Mockup ── */
+.excel-table {
+  width: 100%; border-collapse: collapse; font-size: 11px;
+  background: #fff; border: 1px solid #d4d4d8;
+}
+.excel-table th {
+  background: #16a34a; color: #fff; padding: 6px 8px;
+  font-weight: 700; border: 1px solid #15803d; text-align: left;
+}
+.excel-table td {
+  padding: 5px 8px; border: 1px solid #e4e4e7; background: #fff;
+}
+.excel-table tr:nth-child(even) td { background: #fafafa; }
+.excel-table .req { background: #FEF3C7 !important; }
+.excel-table .invalid { background: #FEE2E2 !important; color: #991B1B; }
+.excel-help {
+  background: #EFF6FF; border-left: 4px solid #2563EB; padding: 10px 14px;
+  font-size: 12px; color: #1E40AF; border-radius: 4px; margin-top: 10px;
+}
+
+/* ── 3. Dashboard Mockup ── */
+.dash-summary {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;
+}
+.dash-metric {
+  background: #fff; padding: 14px; border-radius: 8px; border: 1px solid #e4e4e7;
+  text-align: center;
+}
+.dash-metric-label { font-size: 10px; color: #71717a; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+.dash-metric-value { font-size: 26px; font-weight: 800; margin-top: 4px; }
+.dash-list { background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; }
+.dash-row {
+  display: grid; grid-template-columns: 32px 1fr 100px 1fr 80px;
+  gap: 10px; padding: 10px 14px; border-bottom: 1px solid #e4e4e7; align-items: center;
+}
+.dash-row:last-child { border-bottom: none; }
+.completion-bar {
+  height: 8px; background: #f4f4f5; border-radius: 4px; overflow: hidden; flex: 1;
+}
+.completion-fill { height: 100%; border-radius: 4px; }
+.missing-tags {
+  display: flex; flex-wrap: wrap; gap: 4px;
+}
+.missing-tag {
+  background: #FEE2E2; color: #991B1B; padding: 2px 7px; border-radius: 999px;
+  font-size: 10px; font-weight: 600;
+}
+
+/* ── 4. Self-Service Mockup ── */
+.email-preview {
+  background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; padding: 18px;
+  font-family: -apple-system, Segoe UI, sans-serif; margin-bottom: 12px;
+}
+.email-header {
+  border-bottom: 1px solid #e4e4e7; padding-bottom: 10px; margin-bottom: 14px;
+  font-size: 11px; color: #71717a;
+}
+.email-body { font-size: 13px; line-height: 1.7; }
+.portal-link {
+  display: inline-block; background: #0F5132; color: #fff !important;
+  padding: 12px 24px; border-radius: 7px; text-decoration: none;
+  font-weight: 700; margin: 12px 0;
+}
+.portal-mockup {
+  background: linear-gradient(180deg, #fff 0%, #fafafa 100%);
+  border: 1.5px solid #d4d4d8; border-radius: 10px; padding: 0;
+  margin-top: 14px; overflow: hidden;
+}
+.portal-header {
+  background: #0F5132; color: #fff; padding: 16px 22px;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.portal-content { padding: 22px; }
+.portal-progress {
+  height: 6px; background: rgba(255,255,255,0.3); border-radius: 3px; margin-top: 10px;
+}
+.portal-progress > div { height: 100%; background: #FCD34D; width: 35%; border-radius: 3px; }
+.portal-section {
+  background: #f4f4f5; padding: 12px 16px; border-radius: 6px;
+  margin-bottom: 10px; display: flex; align-items: center; gap: 12px;
+}
+.section-icon {
+  width: 36px; height: 36px; border-radius: 50%; display: flex;
+  align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0;
+}
+.section-icon.done { background: #10B981; color: #fff; }
+.section-icon.pending { background: #FCD34D; color: #92400E; }
+.section-icon.locked { background: #d4d4d8; color: #71717a; }
+.section-title { font-size: 13px; font-weight: 700; color: #1a1d1f; }
+.section-desc { font-size: 11px; color: #71717a; }
+
+/* ── Comparison Table ── */
+.compare-table {
+  width: 100%; border-collapse: collapse; background: #fff;
+  border-radius: 10px; overflow: hidden; margin-top: 14px;
+}
+.compare-table th {
+  background: #0F5132; color: #fff; padding: 12px 16px;
+  font-weight: 700; font-size: 13px; text-align: left;
+}
+.compare-table td {
+  padding: 12px 16px; border-bottom: 1px solid #e4e4e7; font-size: 13px;
+}
+.compare-table tr:last-child td { border-bottom: none; }
+.recommend {
+  background: linear-gradient(135deg, #FEF3C7, #FFFBEB);
+  padding: 18px 22px; border-radius: 10px; border: 2px dashed #F59E0B;
+  margin-top: 20px;
+}
+.recommend h3 { color: #92400E; font-size: 16px; margin-bottom: 8px; }
+.recommend p { color: #78350F; font-size: 13px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <h1>🎯 4 Tools ลด Manual Entry — ภาพรวมก่อนตัดสินใจ</h1>
+    <p>Synergy HR System v18 · เปรียบเทียบ Quick Start Wizard / Bulk Import / What's Missing / Self-Service Portal</p>
+  </div>
+
+  <!-- ════ TOOL 1: QUICK START WIZARD ════ -->
+  <div class="tool-card">
+    <div class="tool-header">
+      <div>
+        <div class="tool-title">📋 Tool 1: Quick Start Wizard</div>
+        <div class="tool-subtitle">หน้าจอกรอกแบบลำดับขั้น — โฟกัสที่ Tier 1 เท่านั้น (10 ฟิลด์)</div>
+      </div>
+      <div class="tool-meta">
+        <span class="chip chip-time">⏱ 3 นาที/คน</span>
+        <span class="chip chip-impact">🎯 Day 1 Ready</span>
+        <span class="chip chip-effort">💪 กรอกเอง</span>
+      </div>
+    </div>
+    <div class="tool-body">
+      <div class="mockup-frame">
+        <div class="mockup-label">📐 Mockup — Quick Start Wizard (Step 2 of 3)</div>
+
+        <div class="wiz-steps">
+          <div class="wiz-step done">✓ 1. ข้อมูลพื้นฐาน</div>
+          <div class="wiz-step active">▶ 2. ตำแหน่งงาน</div>
+          <div class="wiz-step">3. ติดต่อ</div>
+        </div>
+
+        <div class="wiz-form">
+          <div class="wiz-field">
+            <label>🏢 บริษัท *</label>
+            <select><option>SYNTECH (Synergy Technology)</option><option>SYNHUB</option><option>KUSTO</option></select>
+          </div>
+          <div class="wiz-field">
+            <label>🏛 แผนก *</label>
+            <select><option>HR & Admin</option><option>MKT</option><option>Production</option></select>
+          </div>
+          <div class="wiz-field">
+            <label>💼 ตำแหน่ง *</label>
+            <input value="HR Officer" />
+          </div>
+          <div class="wiz-field">
+            <label>📊 Level (PG) *</label>
+            <select><option>PG 4</option></select>
+          </div>
+          <div class="wiz-field">
+            <label>📅 วันเริ่มงาน *</label>
+            <input type="date" value="2026-05-15" />
+          </div>
+          <div class="wiz-field">
+            <label>👔 หัวหน้า (Manager)</label>
+            <select><option>คุณกัณฑ์อนัส (Gag) — HR Mgr</option></select>
+          </div>
+        </div>
+
+        <div class="wiz-actions">
+          <button class="btn btn-ghost">← Step ก่อน</button>
+          <div style="font-size:11px;color:#71717a;align-self:center">Step 2 of 3 · เหลืออีก 1 step</div>
+          <button class="btn btn-primary">Next →</button>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:#52525b;margin-top:10px">
+        ✅ <b>ข้อดี:</b> Guided UI · ไม่หลง · มี progress · บังคับฟิลด์สำคัญด้วย <code>*</code><br>
+        ⚠ <b>ข้อจำกัด:</b> ยังต้องกรอกทีละคน (แค่เร็วขึ้นจาก 60→3 นาที) · เหมาะกับ <b>คนใหม่ที่เพิ่งเข้า</b>
+      </p>
+    </div>
+  </div>
+
+  <!-- ════ TOOL 2: BULK IMPORT TEMPLATE ════ -->
+  <div class="tool-card">
+    <div class="tool-header">
+      <div>
+        <div class="tool-title">📊 Tool 2: Bulk Import Excel Template</div>
+        <div class="tool-subtitle">Download Template → กรอกใน Excel → Upload ทีเดียวจบ — เร็วกว่า Wizard 10 เท่า</div>
+      </div>
+      <div class="tool-meta">
+        <span class="chip chip-time">⏱ 2 ชม. · 58 คน</span>
+        <span class="chip chip-impact">⚡ 10× faster</span>
+        <span class="chip chip-effort">🥇 Recommended</span>
+      </div>
+    </div>
+    <div class="tool-body">
+      <div class="mockup-frame">
+        <div class="mockup-label">📐 Mockup — Excel Template (Synergy_Template.xlsx)</div>
+
+        <table class="excel-table">
+          <tr>
+            <th style="width:40px">#</th>
+            <th>Emp Code *</th>
+            <th>คำนำหน้า *</th>
+            <th>ชื่อ-นามสกุล *</th>
+            <th>Nickname</th>
+            <th>แผนก *</th>
+            <th>ตำแหน่ง *</th>
+            <th>Level *</th>
+            <th>วันเริ่มงาน *</th>
+            <th>Email</th>
+            <th>โทรศัพท์</th>
+          </tr>
+          <tr><td>1</td><td class="req">SYN-001</td><td class="req">นาง</td><td class="req">เบญจวรรณ ชอกขมิ้น</td><td>—</td><td class="req">HR & Admin</td><td class="req">HR Manager</td><td class="req">PG 7</td><td class="req">2018-03-15</td><td>benjawan@synergy.com</td><td>081-xxx-xxxx</td></tr>
+          <tr><td>2</td><td class="req">SYN-002</td><td class="req">นาย</td><td class="req">สมชาย ใจดี</td><td>เอ</td><td class="req">MKT</td><td class="req">Marketing Mgr</td><td class="req">PG 7</td><td class="req">2020-01-10</td><td>somchai@synergy.com</td><td>082-xxx-xxxx</td></tr>
+          <tr><td>3</td><td class="invalid">— ขาด!</td><td>นาง</td><td class="req">สุดา รักดี</td><td>ปุ้ย</td><td class="invalid">XXX (invalid)</td><td>Officer</td><td class="req">PG 3</td><td class="req">2021-06-01</td><td>suda@synergy.com</td><td>—</td></tr>
+          <tr><td colspan="11" style="background:#FEF3C7;text-align:center;font-weight:700;color:#92400E">⬇ ... + 55 rows เพิ่ม ... ⬇</td></tr>
+        </table>
+
+        <div class="excel-help">
+          💡 <b>คอลัมน์เหลือง = บังคับกรอก</b> · 🔴 <b>แดง = ข้อมูลไม่ถูกต้อง</b> (validation warning)<br>
+          📥 <b>Download Template:</b> ระบบให้ Excel ที่มี header + dropdown ของ Department/Level ครบ + ตัวอย่าง 3 rows<br>
+          📤 <b>Upload กลับ:</b> ระบบเช็ค validation → แสดง preview → confirm → Import 58 คนพร้อมกัน (5 วินาที)
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:#52525b;margin-top:10px">
+        ✅ <b>ข้อดี:</b> เร็วที่สุด · มี validation · ดู preview ก่อน save · undo ได้ · ใช้กับข้อมูลจากระบบเดิมได้<br>
+        ⚠ <b>ข้อจำกัด:</b> ต้องคุ้นกับ Excel · ถ้ามี typo จะมาตามแก้ภายหลัง
+      </p>
+    </div>
+  </div>
+
+  <!-- ════ TOOL 3: WHAT'S MISSING DASHBOARD ════ -->
+  <div class="tool-card">
+    <div class="tool-header">
+      <div>
+        <div class="tool-title">🎯 Tool 3: "What's Missing" Dashboard</div>
+        <div class="tool-subtitle">ดู % completeness ของแต่ละคน + รู้ว่าฟิลด์ไหนหาย — จัดลำดับความสำคัญได้</div>
+      </div>
+      <div class="tool-meta">
+        <span class="chip chip-time">⏱ ทันที</span>
+        <span class="chip chip-impact">👁 Visibility</span>
+        <span class="chip chip-effort">🎯 Smart</span>
+      </div>
+    </div>
+    <div class="tool-body">
+      <div class="mockup-frame">
+        <div class="mockup-label">📐 Mockup — Data Completeness Dashboard</div>
+
+        <div class="dash-summary">
+          <div class="dash-metric">
+            <div class="dash-metric-label">Avg Completeness</div>
+            <div class="dash-metric-value" style="color:#B45309">42%</div>
+          </div>
+          <div class="dash-metric">
+            <div class="dash-metric-label">ครบ 100%</div>
+            <div class="dash-metric-value" style="color:#0F5132">3</div>
+          </div>
+          <div class="dash-metric">
+            <div class="dash-metric-label">ต่ำกว่า 30%</div>
+            <div class="dash-metric-value" style="color:#991B1B">17</div>
+          </div>
+          <div class="dash-metric">
+            <div class="dash-metric-label">ฟิลด์ที่ขาดบ่อยสุด</div>
+            <div class="dash-metric-value" style="font-size:14px;color:#52525b;line-height:1.3">📚 Education<br>🧠 MBTI · 🩸 Blood</div>
+          </div>
+        </div>
+
+        <div class="dash-list">
+          <div class="dash-row" style="background:#fafafa;font-weight:700;font-size:11px;color:#71717a;text-transform:uppercase">
+            <span></span><span>พนักงาน</span><span>Completion</span><span>ฟิลด์ที่ขาด (อย่างน้อย 5 อันแรก)</span><span>Action</span>
+          </div>
+          <div class="dash-row">
+            <span style="font-size:18px">👤</span>
+            <div><b>คุณเบญจวรรณ ชอกขมิ้น</b><br><span style="font-size:11px;color:#71717a">HR Manager · SYN-001</span></div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="color:#0F5132;font-weight:700">95%</span>
+              <div class="completion-bar"><div class="completion-fill" style="width:95%;background:#10B981"></div></div></div>
+            </div>
+            <div class="missing-tags">
+              <span class="missing-tag">🧠 MBTI</span>
+              <span class="missing-tag">📚 Cert</span>
+            </div>
+            <button class="btn btn-secondary" style="padding:5px 10px;font-size:11px">📝 กรอกเลย</button>
+          </div>
+          <div class="dash-row">
+            <span style="font-size:18px">👤</span>
+            <div><b>คุณอารีจิตต์</b><br><span style="font-size:11px;color:#71717a">Marketing Community · SYN-045</span></div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="color:#B45309;font-weight:700">62%</span>
+              <div class="completion-bar"><div class="completion-fill" style="width:62%;background:#B45309"></div></div></div>
+            </div>
+            <div class="missing-tags">
+              <span class="missing-tag">🩸 Blood</span>
+              <span class="missing-tag">🆘 ฉุกเฉิน</span>
+              <span class="missing-tag">📚 Edu</span>
+              <span class="missing-tag">🎓 Cert</span>
+              <span class="missing-tag">🤖 AI</span>
+            </div>
+            <button class="btn btn-secondary" style="padding:5px 10px;font-size:11px">📝 กรอกเลย</button>
+          </div>
+          <div class="dash-row" style="background:#FEE2E2">
+            <span style="font-size:18px">👤</span>
+            <div><b>คุณสมชาย ใหม่</b><br><span style="font-size:11px;color:#71717a">Engineer · SYN-058 · 🆕 พึ่งเข้า</span></div>
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;font-size:11px"><span style="color:#991B1B;font-weight:700">18%</span>
+              <div class="completion-bar"><div class="completion-fill" style="width:18%;background:#991B1B"></div></div></div>
+            </div>
+            <div class="missing-tags">
+              <span class="missing-tag">📅 Birthday</span>
+              <span class="missing-tag">🆔 ID</span>
+              <span class="missing-tag">🩸 Blood</span>
+              <span class="missing-tag">📞 Phone</span>
+              <span class="missing-tag">📚 Edu</span>
+              <span class="missing-tag">+ อีก 38</span>
+            </div>
+            <button class="btn btn-primary" style="padding:5px 10px;font-size:11px">⚠ กรอกด่วน</button>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:#52525b;margin-top:10px">
+        ✅ <b>ข้อดี:</b> เห็นภาพรวม · จัดลำดับความสำคัญ · ติดตาม progress ได้รายวัน · gamification motivate ทีม<br>
+        ⚠ <b>ข้อจำกัด:</b> ไม่ได้ช่วยกรอก แค่บอกว่าอะไรขาด (ใช้ร่วมกับ Tool อื่น)
+      </p>
+    </div>
+  </div>
+
+  <!-- ════ TOOL 4: SELF-SERVICE PORTAL ════ -->
+  <div class="tool-card">
+    <div class="tool-header">
+      <div>
+        <div class="tool-title">📧 Tool 4: Self-Service Portal (พนักงานกรอกเอง)</div>
+        <div class="tool-subtitle">ส่งลิงก์เฉพาะคน → พนักงานเข้ามากรอก Resume/Skills/Family/AI เอง → HR แค่ approve</div>
+      </div>
+      <div class="tool-meta">
+        <span class="chip chip-time">⏱ 0 ชม. (HR)</span>
+        <span class="chip chip-impact">🏆 80% Workload Off</span>
+        <span class="chip chip-effort">⭐ Best ROI</span>
+      </div>
+    </div>
+    <div class="tool-body">
+
+      <div class="mockup-frame">
+        <div class="mockup-label">📐 Mockup — อีเมลที่พนักงานได้รับ</div>
+        <div class="email-preview">
+          <div class="email-header">
+            <div><b>From:</b> hr@synergy.com</div>
+            <div><b>To:</b> areejit@synergy.com</div>
+            <div><b>Subject:</b> 🌟 อัพเดทข้อมูลส่วนตัวของคุณในระบบ Synergy HR — ใช้เวลา ~15 นาที</div>
+          </div>
+          <div class="email-body">
+            <p>สวัสดีค่ะ <b>คุณอารีจิตต์</b>,</p>
+            <p>ทาง HR กำลังอัพเดทระบบ HR ใหม่ทั้งหมด ขอความร่วมมือจากคุณช่วยกรอกข้อมูลส่วนตัวเพิ่มเติม เช่น:</p>
+            <ul style="margin:8px 0 8px 24px;font-size:12px">
+              <li>การศึกษา · ประสบการณ์ทำงาน · ใบรับรอง</li>
+              <li>ทักษะ (Hard + Soft Skills)</li>
+              <li>MBTI / DISC self-assessment</li>
+              <li>ข้อมูลครอบครัว + ผู้ติดต่อฉุกเฉิน</li>
+              <li>🤖 AI Adoption Survey (ใหม่!)</li>
+            </ul>
+            <p>คลิกลิงก์ด้านล่างเพื่อเข้ากรอก ลิงก์นี้ใช้ได้ <b>7 วัน</b> และเป็นของคุณคนเดียว 🔐</p>
+            <center>
+              <a href="#" class="portal-link">📝 เปิดหน้ากรอกข้อมูล →</a>
+            </center>
+            <p style="font-size:11px;color:#71717a;margin-top:14px">หากมีปัญหา ติดต่อ HR ที่ ext 1234 หรือตอบกลับเมล์นี้</p>
+          </div>
+        </div>
+
+        <div class="mockup-label">📐 Mockup — หน้า Portal ที่พนักงานเข้าไปเห็น</div>
+        <div class="portal-mockup">
+          <div class="portal-header">
+            <div>
+              <div style="font-size:11px;opacity:0.8">SYNERGY HR · MY PROFILE</div>
+              <div style="font-size:17px;font-weight:700">👋 สวัสดี คุณอารีจิตต์</div>
+              <div style="font-size:11px;opacity:0.9">ความสมบูรณ์ข้อมูล: <b>35%</b> · เหลืออีก ~10 นาที</div>
+              <div class="portal-progress"><div></div></div>
+            </div>
+            <div style="text-align:right;font-size:11px;opacity:0.85">SYN-045<br>Marketing Community</div>
+          </div>
+          <div class="portal-content">
+            <div class="portal-section">
+              <div class="section-icon done">✓</div>
+              <div style="flex:1">
+                <div class="section-title">ข้อมูลพื้นฐาน</div>
+                <div class="section-desc">ชื่อ · เพศ · วันเกิด · กรุ๊ปเลือด — กรอกแล้ว</div>
+              </div>
+              <button class="btn btn-ghost" style="font-size:11px">แก้ไข</button>
+            </div>
+            <div class="portal-section">
+              <div class="section-icon pending">📞</div>
+              <div style="flex:1">
+                <div class="section-title">ที่อยู่ · ติดต่อ · ผู้ติดต่อฉุกเฉิน</div>
+                <div class="section-desc"><span style="color:#92400E;font-weight:600">⚠ ขาด: ที่อยู่ปัจจุบัน · ผู้ติดต่อฉุกเฉิน · LINE ID</span></div>
+              </div>
+              <button class="btn btn-primary" style="font-size:11px">▶ กรอกตอนนี้</button>
+            </div>
+            <div class="portal-section">
+              <div class="section-icon pending">🎓</div>
+              <div style="flex:1">
+                <div class="section-title">การศึกษา · ประสบการณ์ · ใบรับรอง</div>
+                <div class="section-desc"><span style="color:#92400E;font-weight:600">⚠ ยังไม่ได้กรอก — ใช้เวลา ~5 นาที</span></div>
+              </div>
+              <button class="btn btn-primary" style="font-size:11px">▶ กรอกตอนนี้</button>
+            </div>
+            <div class="portal-section">
+              <div class="section-icon pending">💪</div>
+              <div style="flex:1">
+                <div class="section-title">ทักษะ + MBTI + DISC</div>
+                <div class="section-desc">เลือกจาก dropdown · ใช้เวลา ~3 นาที</div>
+              </div>
+              <button class="btn btn-primary" style="font-size:11px">▶ กรอกตอนนี้</button>
+            </div>
+            <div class="portal-section">
+              <div class="section-icon pending">🤖</div>
+              <div style="flex:1">
+                <div class="section-title">AI Adoption Self-Assessment</div>
+                <div class="section-desc">10 ข้อ · 2 นาที · ดูระดับการใช้ AI ของคุณ</div>
+              </div>
+              <button class="btn btn-primary" style="font-size:11px">▶ กรอกตอนนี้</button>
+            </div>
+            <div class="portal-section">
+              <div class="section-icon locked">🔒</div>
+              <div style="flex:1">
+                <div class="section-title">เงินเดือน · บัญชีธนาคาร</div>
+                <div class="section-desc">HR กรอกให้แล้ว — ติดต่อ HR หากต้องแก้</div>
+              </div>
+              <button class="btn btn-ghost" style="font-size:11px">ดู</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <p style="font-size:13px;color:#52525b;margin-top:10px">
+        ✅ <b>ข้อดี:</b> ลด HR work ลง <b>80%</b> · ข้อมูล accurate กว่า (เจ้าตัวรู้ดี) · พนักงาน engagement สูงขึ้น · scale ได้ดี (10/100/1000 คน)<br>
+        ⚠ <b>ข้อจำกัด:</b> ต้องมีอีเมลแต่ละคน · พนักงานอาจไม่กรอก (ต้อง follow up) · ต้องมี approve workflow (เรามีแล้ว!)
+      </p>
+    </div>
+  </div>
+
+  <!-- ════ COMPARISON TABLE ════ -->
+  <div class="tool-card">
+    <div class="tool-header">
+      <div>
+        <div class="tool-title">⚖️ เปรียบเทียบ 4 Tools — เลือกใช้ Combo ไหน?</div>
+      </div>
+    </div>
+    <div class="tool-body">
+      <table class="compare-table">
+        <tr>
+          <th style="width:25%">Tool</th>
+          <th>HR เวลา</th>
+          <th>คลอบคลุม</th>
+          <th>เหมาะกับ</th>
+          <th>ROI</th>
+        </tr>
+        <tr>
+          <td><b>📋 Quick Start Wizard</b></td>
+          <td>3 นาที/คน × 58 = <b>~3 ชม.</b></td>
+          <td>Tier 1 (10 ฟิลด์)</td>
+          <td>คนใหม่เข้า · คนที่กรอกผ่าน Excel ไม่ไหว</td>
+          <td>⭐⭐⭐</td>
+        </tr>
+        <tr style="background:#FEFCE8">
+          <td><b>📊 Bulk Import Template ⭐</b></td>
+          <td>2 ชม. แค่ครั้งเดียว</td>
+          <td>Tier 1+2 (30+ ฟิลด์)</td>
+          <td>58 คน batch · ดึงจากระบบเดิม</td>
+          <td>⭐⭐⭐⭐⭐</td>
+        </tr>
+        <tr>
+          <td><b>🎯 What's Missing Dashboard</b></td>
+          <td>0 (แค่ดู)</td>
+          <td>ทุก Tier (วิเคราะห์)</td>
+          <td>ใช้คู่กับ tool อื่น · ติดตาม progress</td>
+          <td>⭐⭐⭐⭐</td>
+        </tr>
+        <tr style="background:#F0FDF4">
+          <td><b>📧 Self-Service Portal ⭐⭐</b></td>
+          <td>0 ชม. (พนักงานทำเอง)</td>
+          <td>Tier 4 (~80 ฟิลด์/คน)</td>
+          <td>ลด workload 80% · ข้อมูล accurate</td>
+          <td>⭐⭐⭐⭐⭐</td>
+        </tr>
+      </table>
+
+      <div class="recommend">
+        <h3>💡 ผมแนะนำ — Combo "2+3+4" (ข้าม Tool 1)</h3>
+        <p>
+          <b>Week 1:</b> ใช้ <b>📊 Bulk Import</b> ดึงข้อมูล Tier 1+2 จาก Excel เก่า → upload ทีเดียวเสร็จ 58 คน (2 ชม.)<br>
+          <b>Week 2:</b> เปิด <b>🎯 What's Missing Dashboard</b> → ดูใครยังขาดอะไร → ส่งลิงก์ Self-Service<br>
+          <b>Week 3-4:</b> <b>📧 Self-Service Portal</b> ให้พนักงานกรอก Resume/Skills/Family/AI เอง → HR แค่ approve<br>
+          <b>Ongoing:</b> Discipline/Appraisal/IDP/Promotion → กรอกเฉพาะเมื่อมี event จริง (lazy fill)<br><br>
+          <b>📈 ผลลัพธ์:</b> HR ใช้เวลารวม <b>~5 ชม.</b> (ไม่ใช่ 50 ชม.) · พนักงาน engaged · ข้อมูล quality สูงกว่า
+        </p>
+      </div>
+
+      <div style="margin-top:18px;padding:14px 18px;background:#EFF6FF;border-radius:8px;font-size:13px;color:#1E40AF">
+        <b>📌 หมายเหตุ:</b> ทุก tool สร้างได้ทั้งหมดในระบบเดียว (Synergy-Employee-DB.html) ไม่ต้องไฟล์แยก · ใช้ workflow "ขอแก้ไขข้อมูล" + Audit Log + RBAC ที่มีอยู่แล้ว
+      </div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
+</content>

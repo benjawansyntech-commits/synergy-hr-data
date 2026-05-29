@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>KPI Individual System — Design</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+  background: #f1f5f9; color: #1a1d1f; font-size: 14px; line-height: 1.6; padding: 24px;
+}
+.container { max-width: 1400px; margin: 0 auto; }
+.hero {
+  background: linear-gradient(135deg, #0F5132 0%, #1D6B35 100%);
+  color: #fff; padding: 24px 28px; border-radius: 14px; margin-bottom: 24px;
+}
+.hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.section {
+  background: #fff; border-radius: 12px; padding: 0; margin-bottom: 22px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden;
+}
+.sec-head { padding: 16px 22px; border-bottom: 1px solid #e4e4e7; background: linear-gradient(180deg, #fafafa, #fff); }
+.sec-head h2 { font-size: 18px; font-weight: 800; color: #0F5132; }
+.sec-head .sub { font-size: 12px; color: #71717a; margin-top: 2px; }
+.sec-body { padding: 22px; }
+
+/* Analysis */
+.analysis {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+}
+.analyze-card {
+  padding: 14px; border-radius: 8px; border-left: 4px solid;
+}
+.analyze-card h3 { font-size: 14px; font-weight: 800; margin-bottom: 6px; }
+.analyze-card.found { background: #ECFDF5; border-color: #10B981; }
+.analyze-card.found h3 { color: #065F46; }
+.analyze-card.miss { background: #FEE2E2; border-color: #DC2626; }
+.analyze-card.miss h3 { color: #991B1B; }
+
+/* Mock data table */
+.kpi-sheet {
+  border: 2px solid #0F5132; border-radius: 10px; overflow: hidden;
+}
+.kpi-header {
+  background: #0F5132; color: #fff; padding: 14px 18px; display: flex; justify-content: space-between;
+}
+.kpi-header h3 { font-size: 16px; font-weight: 800; }
+.kpi-header .meta { display: flex; gap: 12px; font-size: 12px; }
+.persp-tab {
+  display: flex; background: #FAFAF7; border-bottom: 1px solid #d4d4d8;
+}
+.persp-tab > div {
+  padding: 12px 24px; font-size: 13px; font-weight: 700;
+  border-right: 1px solid #d4d4d8; cursor: pointer; color: #52525b;
+}
+.persp-tab > div.active { background: #fff; color: #0F5132; border-bottom: 3px solid #0F5132; }
+.persp-tab > div .weight { color: #71717a; font-weight: 500; margin-left: 6px; font-size: 11px; }
+
+.kpi-card {
+  border: 1px solid #d4d4d8; border-radius: 8px; margin: 12px;
+  overflow: hidden;
+}
+.kpi-card-head {
+  padding: 12px 16px; background: #f9fafb;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.kpi-cat-chip {
+  padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 800;
+}
+.kpi-card-body {
+  padding: 14px; display: grid; grid-template-columns: 1fr 1.3fr; gap: 14px;
+}
+.kpi-targets {
+  background: #FFFBEB; padding: 10px 14px; border-radius: 6px;
+  border-left: 3px solid #F59E0B;
+}
+.kpi-targets h4 { font-size: 11px; font-weight: 800; color: #92400E; text-transform: uppercase; margin-bottom: 5px; }
+.kpi-targets li { font-size: 12px; color: #78350F; margin: 2px 0 2px 14px; }
+.kpi-rubric {
+  background: #EFF6FF; padding: 10px 14px; border-radius: 6px;
+  border-left: 3px solid #2563EB;
+}
+.kpi-rubric h4 { font-size: 11px; font-weight: 800; color: #1E40AF; text-transform: uppercase; margin-bottom: 5px; }
+.rubric-row {
+  display: grid; grid-template-columns: 1fr 50px;
+  padding: 3px 0; font-size: 12px; border-bottom: 1px dashed #d4d4d8;
+}
+.rubric-row span:first-child { color: #1E40AF; }
+.rubric-row span:last-child { color: #1E40AF; font-weight: 800; text-align: right; }
+.rubric-row.hit { background: #DBEAFE; padding: 4px; margin: 1px -4px; border-radius: 3px; }
+
+/* Monthly tracker */
+.month-table {
+  margin-top: 12px; width: 100%; border-collapse: collapse; font-size: 11px;
+  background: #fff; border: 1px solid #e4e4e7;
+}
+.month-table th { background: #1F2937; color: #fff; padding: 6px 4px; font-weight: 700; text-align: center; }
+.month-table th.h1 { background: #2563EB; }
+.month-table th.h2 { background: #B45309; }
+.month-table td {
+  padding: 5px 4px; border: 1px solid #e4e4e7; text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.month-table .row-label {
+  text-align: left; padding-left: 8px; font-weight: 700; color: #71717a;
+  background: #fafafa;
+}
+.month-table .fc { background: #FFFBEB; color: #92400E; }
+.month-table .actual { background: #ECFDF5; color: #065F46; font-weight: 700; }
+.month-table .total { background: #DBEAFE; color: #1E40AF; font-weight: 800; }
+
+/* Score badge */
+.score-row {
+  margin-top: 10px; padding: 12px 16px; background: #f9fafb;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.score-badge {
+  padding: 4px 14px; border-radius: 999px; font-size: 16px; font-weight: 800;
+}
+.score-badge.good { background: #D1FAE5; color: #065F46; }
+.score-badge.warn { background: #FEF3C7; color: #92400E; }
+.score-badge.bad { background: #FEE2E2; color: #991B1B; }
+.weight-chip {
+  padding: 3px 10px; background: #f4f4f5; color: #52525b;
+  border-radius: 4px; font-size: 11px; font-weight: 700;
+}
+
+/* Summary footer */
+.kpi-summary {
+  background: #1F2937; color: #fff; padding: 16px 22px;
+  display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 14px;
+}
+.kpi-summary .stat label {
+  font-size: 11px; opacity: 0.7; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.kpi-summary .stat .v { font-size: 22px; font-weight: 800; margin-top: 4px; }
+
+/* Approval block */
+.approvals {
+  background: #fafafa; padding: 16px 22px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
+}
+.appr-box {
+  padding: 12px; background: #fff; border: 1px solid #e4e4e7; border-radius: 6px;
+}
+.appr-box .nm { font-size: 13px; font-weight: 700; color: #1a1d1f; }
+.appr-box .role { font-size: 11px; color: #71717a; margin: 3px 0; }
+.appr-box .sign-line { height: 30px; border-bottom: 1px dotted #999; margin: 8px 0 4px; }
+.appr-box .date { font-size: 10px; color: #71717a; }
+
+/* Implementation plan */
+.phases {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px;
+}
+.phase {
+  background: #fff; border: 2px solid; border-radius: 10px; padding: 16px;
+}
+.phase.p1 { border-color: #10B981; }
+.phase.p1 h3 { color: #065F46; }
+.phase.p2 { border-color: #F59E0B; }
+.phase.p2 h3 { color: #92400E; }
+.phase.p3 { border-color: #7C3AED; }
+.phase.p3 h3 { color: #5B21B6; }
+.phase h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.phase ul { list-style: none; padding: 0; font-size: 12px; }
+.phase li { padding: 4px 0; padding-left: 20px; position: relative; color: #1a1d1f; }
+.phase li::before { content: "✓"; position: absolute; left: 0; color: #10B981; font-weight: 800; }
+
+/* Decision tree */
+.decisions {
+  background: linear-gradient(135deg, #FEF3C7, #FFFBEB);
+  padding: 18px 22px; border-radius: 10px; border: 2px dashed #F59E0B;
+  margin-top: 16px;
+}
+.decisions h3 { color: #92400E; font-size: 16px; margin-bottom: 8px; }
+.decisions p { color: #78350F; font-size: 13px; }
+.decisions ul { margin-top: 8px; padding-left: 20px; }
+.decisions li { color: #78350F; font-size: 13px; margin: 4px 0; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <h1>📊 Individual KPI System — Design</h1>
+    <p>วิเคราะห์จาก CSV ที่ส่งมา · เปรียบเทียบกับระบบปัจจุบัน · เสนอ data model + UI mockup</p>
+  </div>
+
+  <!-- ════ 1. ANALYSIS ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>🔍 1. วิเคราะห์ KPI ของจริง vs ระบบปัจจุบัน</h2>
+    </div>
+    <div class="sec-body">
+      <div class="analysis">
+        <div class="analyze-card found">
+          <h3>✅ ระบบปัจจุบันมีแล้ว</h3>
+          <ul style="font-size:12px;color:#065F46;margin-top:6px;padding-left:18px">
+            <li>KPI Scorecard 6 KPIs (F1/F2/C1/C2/P1/L1)</li>
+            <li>Target + Actual แบบ single value</li>
+            <li>4 Perspectives (Financial/Customer/Process/Learning)</li>
+            <li>เปอร์เซ็นต์ achievement</li>
+            <li>Status badges (✓ ถึงเป้า / ⚠ ใกล้เป้า / ! เสี่ยง)</li>
+            <li>KPI History ราย Quarter</li>
+          </ul>
+        </div>
+        <div class="analyze-card miss">
+          <h3>❌ ของจริงต้องเพิ่ม</h3>
+          <ul style="font-size:12px;color:#991B1B;margin-top:6px;padding-left:18px">
+            <li><b>Weighted scoring</b> (15% / 20% / 30% / 10% / 2.5%)</li>
+            <li><b>Multi-tier Rubric</b> (≥180=10, 175-180=9, 170-175=8...)</li>
+            <li><b>Monthly tracker</b> 12 เดือน × 2 fields (F/C + Actual)</li>
+            <li><b>H1 Goal + H2 Goal</b> แยกครึ่งปี + Cumulative</li>
+            <li><b>Sub-targets</b> ใต้ KPI หลัก (เช่น Revenue แยก 4 บริษัท)</li>
+            <li><b>2 Perspectives</b>: Corporate (75%) + Individual (25%)</li>
+            <li><b>Multi-level Sign-off</b> 3 ผู้อนุมัติ + วันที่</li>
+            <li><b>Auto-score</b> จาก rubric เมื่อกรอก Actual</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 2. PROPOSED KPI SHEET ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>📋 2. เสนอ KPI Sheet — Mockup</h2>
+      <div class="sub">แสดงตัวอย่างของจริง: HR & Admin Officer 2026 (จาก CSV ที่ส่งมา)</div>
+    </div>
+    <div class="sec-body">
+
+      <div class="kpi-sheet">
+        <!-- Header -->
+        <div class="kpi-header">
+          <div>
+            <h3>📊 KPI Scorecard — HR & Admin Officer 2026</h3>
+            <div style="font-size:12px;opacity:0.9;margin-top:4px">นาง.ส. ธัญพิชชา ภาคเกษ (Som) · SYN-XXX · HR Officer · Level 4</div>
+          </div>
+          <div class="meta">
+            <div>📅 Year: 2026</div>
+            <div>📊 Total Weight: 100%</div>
+            <div>⭐ Current Score: <b>7.65 / 10</b></div>
+          </div>
+        </div>
+
+        <!-- Perspective tabs -->
+        <div class="persp-tab">
+          <div class="active">🏢 Corporate <span class="weight">(75%)</span></div>
+          <div>👤 Individual <span class="weight">(25%)</span></div>
+          <div>📊 Summary</div>
+        </div>
+
+        <!-- ── KPI 1: Revenue ── -->
+        <div class="kpi-card">
+          <div class="kpi-card-head">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="kpi-cat-chip" style="background:#DBEAFE;color:#1E40AF">💰 Revenue</span>
+              <span style="font-size:14px;font-weight:700">Revenue 181 M</span>
+              <span class="weight-chip">Weight 15%</span>
+              <span style="font-size:11px;color:#71717a">Yearly · Unit: M฿</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:11px;color:#71717a">Score:</span>
+              <span class="score-badge good">9.0 / 10</span>
+            </div>
+          </div>
+          <div class="kpi-card-body">
+            <div class="kpi-targets">
+              <h4>🎯 Sub-Targets</h4>
+              <ul>
+                <li>Smart Electronics = 80M</li>
+                <li>SYNEXTA & Services = 70M</li>
+                <li>SYNHUB = 20M</li>
+                <li>KUSTO = 11M</li>
+              </ul>
+              <div style="margin-top:6px;padding-top:6px;border-top:1px dashed #F59E0B;font-size:11px;color:#92400E">
+                <b>H1 Goal:</b> Revenue 181M (cumulative)<br>
+                <b>H2 Goal:</b> Revenue 181M (cumulative)
+              </div>
+            </div>
+            <div class="kpi-rubric">
+              <h4>📏 Scoring Rubric</h4>
+              <div class="rubric-row hit"><span>≥ 180 M</span><span>10</span></div>
+              <div class="rubric-row"><span>175-180 M</span><span>9</span></div>
+              <div class="rubric-row"><span>170-175 M</span><span>8</span></div>
+              <div class="rubric-row"><span>160-170 M</span><span>7</span></div>
+              <div class="rubric-row"><span>150-160 M</span><span>6</span></div>
+              <div class="rubric-row"><span>≤ 150 M</span><span>5</span></div>
+            </div>
+          </div>
+
+          <!-- Monthly tracker -->
+          <table class="month-table">
+            <tr>
+              <th></th>
+              <th class="h1" colspan="6">H1 (Jan-Jun)</th>
+              <th class="total">Total H1</th>
+              <th class="h2" colspan="6">H2 (Jul-Dec)</th>
+              <th class="total">Total H2</th>
+              <th class="total">Cumulative</th>
+            </tr>
+            <tr>
+              <th></th>
+              <th class="h1">Jan</th><th class="h1">Feb</th><th class="h1">Mar</th><th class="h1">Apr</th><th class="h1">May</th><th class="h1">Jun</th>
+              <th class="total">—</th>
+              <th class="h2">Jul</th><th class="h2">Aug</th><th class="h2">Sep</th><th class="h2">Oct</th><th class="h2">Nov</th><th class="h2">Dec</th>
+              <th class="total">—</th>
+              <th class="total">2026</th>
+            </tr>
+            <tr>
+              <td class="row-label">F/C</td>
+              <td class="fc">15</td><td class="fc">15</td><td class="fc">15</td><td class="fc">15</td><td class="fc">15</td><td class="fc">15</td>
+              <td class="total">90</td>
+              <td class="fc">15</td><td class="fc">15</td><td class="fc">15</td><td class="fc">15</td><td class="fc">15</td><td class="fc">16</td>
+              <td class="total">91</td>
+              <td class="total">181</td>
+            </tr>
+            <tr>
+              <td class="row-label">Actual</td>
+              <td class="actual">16</td><td class="actual">14</td><td class="actual">15</td><td class="actual">17</td><td class="actual">16</td><td class="actual">15</td>
+              <td class="total">93</td>
+              <td class="actual"></td><td class="actual"></td><td class="actual"></td><td class="actual"></td><td class="actual"></td><td class="actual"></td>
+              <td class="total">—</td>
+              <td class="total">93</td>
+            </tr>
+          </table>
+
+          <div class="score-row">
+            <div style="font-size:11px;color:#71717a">
+              💡 <b>Auto-Score Logic:</b> Cumulative Actual 93M (H1 only) · projected to 186M → fall in "≥180" band → Score = 10
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px">
+              Weighted Score: <b>9.0 × 15% = 1.35</b>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── KPI 2: GP — compact ── -->
+        <div class="kpi-card">
+          <div class="kpi-card-head">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="kpi-cat-chip" style="background:#D1FAE5;color:#065F46">💵 GP</span>
+              <span style="font-size:14px;font-weight:700">GP 35%</span>
+              <span class="weight-chip">Weight 20%</span>
+            </div>
+            <span class="score-badge warn">8.0 / 10</span>
+          </div>
+          <div style="padding:10px 14px;font-size:12px;color:#52525b">
+            Rubric: ≥35%=10 · 33-35%=9 · 30-33%=8 · 27-30%=7 · 24-27%=6 · ≤24%=5 — <b>Actual: 32% → Score 8</b>
+          </div>
+        </div>
+
+        <!-- ── KPI 3: Innovation — compact ── -->
+        <div class="kpi-card">
+          <div class="kpi-card-head">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="kpi-cat-chip" style="background:#F3E8FF;color:#5B21B6">💡 Innovation</span>
+              <span style="font-size:14px;font-weight:700">Innovation 3 Projects (SYNEXTA.AI · SYN MES · SYNHUB Platform)</span>
+              <span class="weight-chip">Weight 10%</span>
+            </div>
+            <span class="score-badge good">10 / 10</span>
+          </div>
+        </div>
+
+        <!-- ── KPI 4: Satisfaction — compact ── -->
+        <div class="kpi-card">
+          <div class="kpi-card-head">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="kpi-cat-chip" style="background:#FFE4E6;color:#9F1239">😊 Satisfaction</span>
+              <span style="font-size:14px;font-weight:700">Company & Customer Sat ≥90%</span>
+              <span class="weight-chip">Weight 30%</span>
+            </div>
+            <span class="score-badge good">9.0 / 10</span>
+          </div>
+        </div>
+
+        <!-- Summary footer -->
+        <div class="kpi-summary">
+          <div class="stat">
+            <label>Corporate Score</label>
+            <div class="v">8.97 / 10</div>
+          </div>
+          <div class="stat">
+            <label>Individual Score</label>
+            <div class="v">7.50 / 10</div>
+          </div>
+          <div class="stat">
+            <label>Weighted Total</label>
+            <div class="v">8.60 / 10</div>
+          </div>
+          <div class="stat">
+            <label>Grade</label>
+            <div class="v">A</div>
+          </div>
+        </div>
+
+        <!-- Approvals -->
+        <div class="approvals">
+          <div class="appr-box">
+            <div class="nm">Yuthana P.</div>
+            <div class="role">หัวหน้างาน</div>
+            <div class="sign-line"></div>
+            <div class="date">📅 Date: 15 ก.ค. 2569</div>
+          </div>
+          <div class="appr-box">
+            <div class="nm">Rassamee S.</div>
+            <div class="role">Co-CEO</div>
+            <div class="sign-line"></div>
+            <div class="date">📅 Date: ___________</div>
+          </div>
+          <div class="appr-box">
+            <div class="nm">Niti M.</div>
+            <div class="role">CEO</div>
+            <div class="sign-line"></div>
+            <div class="date">📅 Date: ___________</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 3. DATA MODEL ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>🗄 3. Data Model — โครงสร้างข้อมูล</h2>
+    </div>
+    <div class="sec-body">
+      <pre style="background:#1F2937;color:#10B981;padding:14px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.5;overflow-x:auto">
+e.kpiSheet = {
+  year: 2026,
+  position: "HR &amp; Admin Officer",
+  perspectives: [
+    {
+      id: "corp", name: "Corporate", weight: 75,
+      kpis: [
+        {
+          id: "rev", category: "Revenue", name: "Revenue 181 M",
+          subTargets: [
+            { name: "Smart Electronics", target: 80 },
+            { name: "SYNEXTA &amp; Services", target: 70 },
+            { name: "SYNHUB", target: 20 },
+            { name: "KUSTO", target: 11 },
+          ],
+          unit: "M฿", period: "yearly", weight: 15,
+          h1Goal: "Revenue 181M", h2Goal: "Revenue 181M",
+          rubric: [
+            { op: "≥", threshold: 180, score: 10 },
+            { op: "range", from: 175, to: 180, score: 9 },
+            { op: "range", from: 170, to: 175, score: 8 },
+            { op: "range", from: 160, to: 170, score: 7 },
+            { op: "range", from: 150, to: 160, score: 6 },
+            { op: "≤", threshold: 150, score: 5 },
+          ],
+          monthly: {
+            jan: { forecast: 15, actual: 16 },
+            feb: { forecast: 15, actual: 14 },
+            // ... mar-dec
+          },
+          autoScore: 9.0,    // computed from rubric
+          weightedScore: 1.35,  // = autoScore * weight%
+        },
+        // ... GP, Innovation, Satisfaction
+      ]
+    },
+    {
+      id: "indiv", name: "Individual", weight: 25,
+      kpis: [
+        // Development (10%), Culture &amp; Eng (10%), Talent (2.5%), Org Eff (2.5%)
+      ]
+    }
+  ],
+  approvers: [
+    { role: "หัวหน้างาน", name: "Yuthana P.", signedDate: "" },
+    { role: "Co-CEO",     name: "Rassamee S.", signedDate: "" },
+    { role: "CEO",        name: "Niti M.",     signedDate: "" },
+  ],
+  status: "draft",  // draft / approved / closed
+  totalScore: 8.60,  // sum of all weightedScore
+  grade: "A",        // A+/A/B+/B/C+/C
+  createdAt, updatedAt
+}
+      </pre>
+    </div>
+  </div>
+
+  <!-- ════ 4. INPUT METHODS ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>📥 4. วิธีกรอกข้อมูล KPI — 3 ทาง</h2>
+    </div>
+    <div class="sec-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+
+        <div style="padding:16px;background:#EFF6FF;border-left:4px solid #2563EB;border-radius:6px">
+          <h3 style="color:#1E40AF;font-size:15px;margin-bottom:6px">📋 A. Template Library</h3>
+          <p style="font-size:12px;color:#1E40AF;margin-bottom:10px"><b>HR สร้าง template ครั้งเดียว ใช้ซ้ำได้</b></p>
+          <ul style="font-size:11.5px;color:#1E40AF;padding-left:18px">
+            <li>สร้างต่อ <b>ตำแหน่ง</b> (เช่น "HR Officer Template")</li>
+            <li>ตั้ง KPI categories + weights + rubric ครั้งเดียว</li>
+            <li>Assign → พนักงาน → year ใหม่</li>
+            <li>Clone จาก template เก่า → ปีต่อไป</li>
+          </ul>
+          <div style="margin-top:10px;padding:8px;background:#fff;border-radius:5px;font-size:11px;color:#1E40AF">
+            ✅ <b>Best for:</b> ตำแหน่งที่มีหลายคนทำ (Officer, Mgr) — สร้าง 1 ครั้ง assign 10 คน
+          </div>
+        </div>
+
+        <div style="padding:16px;background:#ECFDF5;border-left:4px solid #10B981;border-radius:6px">
+          <h3 style="color:#065F46;font-size:15px;margin-bottom:6px">📊 B. Import from CSV</h3>
+          <p style="font-size:12px;color:#065F46;margin-bottom:10px"><b>Upload ไฟล์ Excel/CSV format เดียวกับที่ส่งมา</b></p>
+          <ul style="font-size:11.5px;color:#065F46;padding-left:18px">
+            <li>Parse header → ดึง Position + Name + Year</li>
+            <li>ดึง KPI: Category · Weight · Rubric · Sub-targets</li>
+            <li>ดึง Monthly F/C + Actual</li>
+            <li>ดึง Approvers</li>
+            <li>Validation + preview ก่อน save</li>
+          </ul>
+          <div style="margin-top:10px;padding:8px;background:#fff;border-radius:5px;font-size:11px;color:#065F46">
+            ⭐ <b>Best for:</b> มีไฟล์ KPI เดิมอยู่แล้ว — Upload เข้ามาเลย ไม่ต้องกรอกใหม่
+          </div>
+        </div>
+
+        <div style="padding:16px;background:#FEF3C7;border-left:4px solid #F59E0B;border-radius:6px">
+          <h3 style="color:#92400E;font-size:15px;margin-bottom:6px">✏️ C. Manual Form</h3>
+          <p style="font-size:12px;color:#92400E;margin-bottom:10px"><b>กรอกในระบบทีละ KPI แบบ Wizard</b></p>
+          <ul style="font-size:11.5px;color:#92400E;padding-left:18px">
+            <li>Step 1: ตั้ง Year + Position</li>
+            <li>Step 2: เพิ่ม KPI ทีละข้อ + Sub-targets</li>
+            <li>Step 3: กรอก Rubric แต่ละ tier</li>
+            <li>Step 4: ตั้ง Weight + Approvers</li>
+            <li>Step 5: กรอก Monthly รายเดือนตอนทำงานจริง</li>
+          </ul>
+          <div style="margin-top:10px;padding:8px;background:#fff;border-radius:5px;font-size:11px;color:#92400E">
+            ✓ <b>Best for:</b> ตำแหน่งใหม่ที่ไม่มี template + ไม่มีไฟล์เก่า
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 5. IMPLEMENTATION PLAN ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>🚀 5. Implementation Plan — 3 Phases</h2>
+    </div>
+    <div class="sec-body">
+      <div class="phases">
+        <div class="phase p1">
+          <h3>Phase 1: Core (MVP)</h3>
+          <ul>
+            <li>Data model + storage</li>
+            <li>KPI Sheet view (read-only)</li>
+            <li>Manual form (Option C)</li>
+            <li>Monthly entry table</li>
+            <li>Auto-score from rubric</li>
+            <li>Weighted total</li>
+          </ul>
+          <div style="margin-top:10px;font-size:11px;color:#065F46;font-weight:700">→ ใช้ได้ทันที 1 คน</div>
+        </div>
+
+        <div class="phase p2">
+          <h3>Phase 2: Scale</h3>
+          <ul>
+            <li>Template Library (Option A)</li>
+            <li>Clone template → multi-employee</li>
+            <li>Import CSV (Option B)</li>
+            <li>Approval workflow (3-level)</li>
+            <li>Edit history + audit</li>
+            <li>Export PDF เหมือนของจริง</li>
+          </ul>
+          <div style="margin-top:10px;font-size:11px;color:#92400E;font-weight:700">→ HR ทำ batch หลายคน</div>
+        </div>
+
+        <div class="phase p3">
+          <h3>Phase 3: Smart</h3>
+          <ul>
+            <li>Dashboard ภาพรวม org</li>
+            <li>Quarterly review reminders</li>
+            <li>Auto-link KPI ↔ Compensation</li>
+            <li>Comparison: คนเดียวปีต่อปี / ทีมกับทีม</li>
+            <li>Trend forecast</li>
+            <li>Mobile entry (monthly)</li>
+          </ul>
+          <div style="margin-top:10px;font-size:11px;color:#5B21B6;font-weight:700">→ Strategic HR</div>
+        </div>
+      </div>
+
+      <div class="decisions">
+        <h3>💡 ผมแนะนำ — เริ่มจาก Phase 1 + ส่วนของ Phase 2 (Import CSV)</h3>
+        <p>เพราะคุณมีไฟล์ KPI ของจริงอยู่แล้ว — Import เข้ามาเลยจะเร็วที่สุด</p>
+        <ul>
+          <li><b>สัปดาห์ 1:</b> Build data model + KPI Sheet view + Import CSV parser</li>
+          <li><b>สัปดาห์ 2:</b> Manual form (สำหรับ KPI ใหม่ที่ไม่มีไฟล์) + Monthly entry + Auto-score</li>
+          <li><b>สัปดาห์ 3:</b> Approval workflow + Export PDF</li>
+          <li><b>ต่อยอด:</b> Template Library + Dashboard</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 6. UI MOCKUP — INPUT FORM ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>📝 6. Mockup — Manual Input Form (Option C)</h2>
+    </div>
+    <div class="sec-body" style="background:#fafafa">
+      <div style="background:#fff;padding:20px;border-radius:10px;border:1px solid #e4e4e7">
+        <div style="font-size:15px;font-weight:800;color:#0F5132;margin-bottom:14px">➕ เพิ่ม KPI ใหม่ — ทีละข้อ</div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:10px;margin-bottom:10px">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#52525b;display:block;margin-bottom:3px">หมวด (Category)</label>
+            <select style="width:100%;padding:7px;border:1.5px solid #d4d4d8;border-radius:5px;font-family:inherit"><option>Revenue</option><option>GP</option><option>Innovation</option><option>Satisfaction</option><option>Development</option></select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#52525b;display:block;margin-bottom:3px">Perspective</label>
+            <select style="width:100%;padding:7px;border:1.5px solid #d4d4d8;border-radius:5px;font-family:inherit"><option>Corporate (75%)</option><option>Individual (25%)</option></select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#52525b;display:block;margin-bottom:3px">Weight (%)</label>
+            <input type="number" value="15" style="width:100%;padding:7px;border:1.5px solid #d4d4d8;border-radius:5px;font-family:inherit">
+          </div>
+        </div>
+
+        <div style="margin-bottom:10px">
+          <label style="font-size:11px;font-weight:700;color:#52525b;display:block;margin-bottom:3px">ชื่อ KPI</label>
+          <input value="Revenue 181 M" style="width:100%;padding:7px;border:1.5px solid #d4d4d8;border-radius:5px;font-family:inherit">
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#52525b;display:block;margin-bottom:3px">Unit</label>
+            <input value="M฿" style="width:100%;padding:7px;border:1.5px solid #d4d4d8;border-radius:5px;font-family:inherit">
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#52525b;display:block;margin-bottom:3px">Time period</label>
+            <select style="width:100%;padding:7px;border:1.5px solid #d4d4d8;border-radius:5px;font-family:inherit"><option>Yearly</option><option>Quarterly</option><option>Monthly</option></select>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:700;color:#52525b;display:block;margin-bottom:3px">Target Type</label>
+            <select style="width:100%;padding:7px;border:1.5px solid #d4d4d8;border-radius:5px;font-family:inherit"><option>Number</option><option>Percentage</option><option>Count</option></select>
+          </div>
+        </div>
+
+        <!-- Sub-targets -->
+        <div style="padding:12px;background:#FFFBEB;border-radius:6px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <b style="font-size:12px;color:#92400E">🎯 Sub-Targets</b>
+            <button style="padding:3px 10px;background:#F59E0B;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer">+ เพิ่ม</button>
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;font-size:12px;margin-bottom:4px">
+            <input value="Smart Electronics" style="padding:5px 8px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit">
+            <input value="80" style="padding:5px 8px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit">
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;font-size:12px;margin-bottom:4px">
+            <input value="SYNEXTA & Services" style="padding:5px 8px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit">
+            <input value="70" style="padding:5px 8px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit">
+          </div>
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:6px;font-size:12px;margin-bottom:4px">
+            <input value="SYNHUB" style="padding:5px 8px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit">
+            <input value="20" style="padding:5px 8px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit">
+          </div>
+        </div>
+
+        <!-- Rubric -->
+        <div style="padding:12px;background:#EFF6FF;border-radius:6px;margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:8px">
+            <b style="font-size:12px;color:#1E40AF">📏 Scoring Rubric (กรอกตามจริงในไฟล์)</b>
+            <button style="padding:3px 10px;background:#2563EB;color:#fff;border:none;border-radius:4px;font-size:11px;font-weight:700;cursor:pointer">+ เพิ่ม tier</button>
+          </div>
+          <div style="display:grid;grid-template-columns:80px 1fr 1fr 60px 30px;gap:6px;font-size:11px;font-weight:700;color:#1E40AF;margin-bottom:4px">
+            <div>Operator</div><div>From</div><div>To</div><div>Score</div><div></div>
+          </div>
+          <div style="display:grid;grid-template-columns:80px 1fr 1fr 60px 30px;gap:6px;margin-bottom:4px">
+            <select style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit;font-size:11px"><option>≥</option></select>
+            <input value="180" style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit;font-size:11px">
+            <input disabled style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;background:#f4f4f5;font-size:11px">
+            <input value="10" style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit;font-size:11px">
+            <button style="background:none;border:none;color:#DC2626;cursor:pointer">✕</button>
+          </div>
+          <div style="display:grid;grid-template-columns:80px 1fr 1fr 60px 30px;gap:6px;margin-bottom:4px">
+            <select style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit;font-size:11px"><option>range</option></select>
+            <input value="175" style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit;font-size:11px">
+            <input value="180" style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit;font-size:11px">
+            <input value="9" style="padding:5px;border:1px solid #d4d4d8;border-radius:4px;font-family:inherit;font-size:11px">
+            <button style="background:none;border:none;color:#DC2626;cursor:pointer">✕</button>
+          </div>
+          <div style="font-size:10px;color:#71717a;margin-top:6px">💡 ระบบจะคำนวณ Score อัตโนมัติเมื่อกรอก Actual</div>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;padding-top:14px;border-top:1px solid #e4e4e7">
+          <button style="padding:10px 18px;background:#fff;color:#0F5132;border:1.5px solid #0F5132;border-radius:6px;font-family:inherit;font-size:13px;font-weight:700;cursor:pointer">ยกเลิก</button>
+          <button style="padding:10px 22px;background:#0F5132;color:#fff;border:none;border-radius:6px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer">💾 บันทึก KPI</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div style="padding:24px;background:#1F2937;color:#fff;border-radius:12px;text-align:center">
+    <div style="font-size:16px;font-weight:700;margin-bottom:8px">🎯 พร้อมให้สร้าง?</div>
+    <div style="font-size:13px;opacity:0.85">บอกผมว่าจะเริ่ม Phase 1 ทันที (Manual + Sheet View) หรือ Phase 2 (Import CSV ของจริง) ก่อน — ผม implement ให้ได้เลย</div>
+  </div>
+
+</div>
+</body>
+</html>
+</content>

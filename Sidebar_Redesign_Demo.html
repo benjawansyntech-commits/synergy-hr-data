@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Sidebar Redesign — Synergy v17</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'IBM Plex Sans Thai',sans-serif;background:#E8EBEF;padding:24px;color:#0A2A22}
+  h1{font-size:22px;font-weight:700;margin-bottom:6px;text-align:center}
+  .sub{text-align:center;color:#5F6770;font-size:13px;margin-bottom:24px}
+  .grid{max-width:1400px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+  .col{background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,0.06)}
+  .badge{padding:6px 14px;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;text-align:center;color:#fff}
+  .b1{background:#888780}.b2{background:#1D9E75}.b3{background:#185FA5}.b4{background:#534AB7}
+  .col h2{padding:12px 16px;font-size:14px;font-weight:700;border-bottom:1px solid #ECEFF2}
+  .col h2 small{color:#5F6770;font-weight:400;font-size:11px;display:block;margin-top:2px}
+
+  /* Sidebar mockup base */
+  .sb{width:100%;background:#FAFBFC;border-right:1px solid #ECEFF2;padding:14px;min-height:680px}
+
+  /* OLD style */
+  .old .row-btns{display:flex;gap:6px;margin-bottom:10px;flex-wrap:wrap}
+  .old .btn-old{padding:7px 12px;background:#0F6E56;color:#fff;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+  .old .btn-sec{background:#F4F6F8;color:#0A2A22;border:1px solid #ECEFF2}
+  .old .drop{padding:8px 12px;background:#fff;border:1px solid #ECEFF2;border-radius:6px;font-size:12px;color:#0A2A22;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+  .old .tabs{display:flex;gap:4px;margin-bottom:10px}
+  .old .tab-pill{flex:1;padding:8px 4px;background:#fff;border:1px solid #ECEFF2;border-radius:6px;text-align:center;font-size:11px;font-weight:600;color:#5F6770;cursor:pointer}
+  .old .tab-pill.active{background:#0F6E56;color:#fff;border-color:#0F6E56}
+  .old .search-old{width:100%;padding:8px 12px;border:1px solid #ECEFF2;border-radius:6px;font-size:12px;background:#fff;margin-bottom:10px;font-family:inherit;color:#5F6770}
+  .old .user-box{padding:10px;background:#FFF7E1;border:1px solid #F0D6A0;border-radius:6px;margin-bottom:10px}
+  .old .user-box .uname{font-size:11px;font-weight:700;color:#854F0B}
+  .old .user-box .udesc{font-size:9px;color:#5F6770;margin-top:3px;line-height:1.3}
+  .old .emp-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:6px;cursor:pointer;margin-bottom:3px}
+  .old .emp-row:hover{background:#F4F6F8}
+  .old .emp-row.active{background:#DDF0E8}
+  .old .av-old{width:36px;height:36px;border-radius:50%;background:#534AB7;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:12px;flex-shrink:0}
+  .old .emp-meta{font-size:12px;font-weight:600;color:#0A2A22}
+  .old .emp-meta small{display:block;font-size:10px;color:#5F6770;font-weight:400;margin-top:2px}
+  .old .dot-status{display:none}
+
+  /* NEW Variant A — BambooHR/Personio (recommended) */
+  .a .search-wrap{position:relative;margin-bottom:14px}
+  .a .search-wrap input{width:100%;padding:10px 14px 10px 36px;background:#fff;border:1.5px solid #ECEFF2;border-radius:8px;font-size:13px;font-family:inherit;outline:none;color:#0A2A22}
+  .a .search-wrap input:focus{border-color:#0F6E56;box-shadow:0 0 0 3px #0F6E5615}
+  .a .search-wrap::before{content:"⌕";position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#888780;font-size:14px;font-weight:700}
+  .a .filter-row{display:flex;gap:6px;margin-bottom:10px;align-items:center}
+  .a .chip{padding:4px 10px;background:#F4F6F8;color:#5F6770;border-radius:12px;font-size:11px;font-weight:600;cursor:pointer;border:none;font-family:inherit}
+  .a .chip.active{background:#0A2A22;color:#fff}
+  .a .chip-count{margin-left:4px;opacity:0.6;font-size:10px}
+  .a .chip.active .chip-count{opacity:0.8}
+  .a .quick-actions{display:flex;gap:6px;margin-bottom:14px;align-items:center;padding-bottom:14px;border-bottom:1px solid #ECEFF2}
+  .a .ico-btn{flex:1;height:36px;background:#fff;border:1px solid #ECEFF2;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#5F6770;font-size:15px;cursor:pointer;font-family:inherit}
+  .a .ico-btn:hover{background:#F4F6F8;color:#0A2A22}
+  .a .ico-btn.primary{background:#0F6E56;color:#fff;border-color:#0F6E56;flex:1.5;font-size:13px;font-weight:600;gap:5px}
+  .a .ico-btn.primary span{font-size:14px}
+  .a .group-hdr{display:flex;align-items:center;gap:6px;padding:8px 4px;font-size:10px;color:#888780;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;cursor:pointer;margin-top:6px}
+  .a .group-hdr .chev{transition:transform 0.2s;font-size:10px}
+  .a .group-hdr .group-count{margin-left:auto;color:#0F6E56;background:#DDF0E8;padding:1px 7px;border-radius:8px;font-weight:700;font-size:9.5px;letter-spacing:0}
+  .a .emp-list{display:flex;flex-direction:column;gap:2px}
+  .a .emp-card{display:flex;align-items:center;gap:9px;padding:7px 9px;border-radius:7px;cursor:pointer;position:relative}
+  .a .emp-card:hover{background:#F4F6F8}
+  .a .emp-card.active{background:#DDF0E8}
+  .a .emp-card.active::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:3px;background:#0F6E56;border-radius:0 2px 2px 0}
+  .a .av-new{width:28px;height:28px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:10.5px;flex-shrink:0;position:relative}
+  .a .av-new::after{content:"";position:absolute;bottom:-1px;right:-1px;width:8px;height:8px;border-radius:50%;border:2px solid #FAFBFC}
+  .a .av-new.active::after{background:#1D9E75}
+  .a .av-new.leave::after{background:#BA7517}
+  .a .av-new.offline::after{background:#888780}
+  .a .av-1{background:#534AB7}.a .av-2{background:#185FA5}.a .av-3{background:#1D9E75}.a .av-4{background:#BA7517}.a .av-5{background:#993556}.a .av-6{background:#0F6E56}
+  .a .emp-info{flex:1;min-width:0}
+  .a .emp-name{font-size:12.5px;font-weight:600;color:#0A2A22;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .a .emp-pos{font-size:10.5px;color:#888780;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .a .emp-meta-r{font-size:9px;color:#888780;font-weight:600;text-align:right;text-transform:uppercase;letter-spacing:0.3px}
+
+  /* NEW Variant B — Slack-style channels */
+  .b .top-bar{padding-bottom:12px;border-bottom:1px solid #ECEFF2;margin-bottom:10px}
+  .b .h-title{font-size:14px;font-weight:700;color:#0A2A22;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+  .b .h-title .c{color:#888780;font-weight:400;font-size:11px;margin-left:auto;background:#F4F6F8;padding:1px 7px;border-radius:8px}
+  .b .quick{display:flex;gap:4px}
+  .b .qb{flex:1;height:30px;background:#F4F6F8;border:none;border-radius:5px;color:#5F6770;font-size:12px;cursor:pointer;font-family:inherit}
+  .b .search-b{width:100%;padding:7px 11px;background:#F4F6F8;border:none;border-radius:5px;font-size:12px;font-family:inherit;color:#5F6770;margin-bottom:14px}
+  .b .channel-h{display:flex;align-items:center;gap:5px;padding:4px 6px;font-size:11px;font-weight:700;color:#888780;cursor:pointer;text-transform:uppercase;letter-spacing:0.5px;margin-top:10px}
+  .b .channel-h:hover{color:#0A2A22}
+  .b .channel-h .ch{font-size:8px}
+  .b .channel-h .c{margin-left:auto;color:#888780;font-weight:600;font-size:10px;letter-spacing:0}
+  .b .ch-list{padding-left:6px}
+  .b .ch-item{display:flex;align-items:center;gap:8px;padding:5px 8px;border-radius:5px;cursor:pointer;font-size:12.5px;color:#5F6770;margin-bottom:1px}
+  .b .ch-item:hover{background:#F4F6F8;color:#0A2A22}
+  .b .ch-item.active{background:#DDF0E8;color:#08503D;font-weight:600}
+  .b .ch-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+  .b .ch-name{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .b .ch-badge{font-size:9px;background:#fff;border:1px solid #ECEFF2;padding:1px 5px;border-radius:7px;color:#5F6770}
+
+  /* compare strip */
+  .compare{max-width:1400px;margin:24px auto 0;background:#fff;padding:18px 24px;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,0.06)}
+  .compare h3{font-size:14px;margin-bottom:12px}
+  .compare table{width:100%;border-collapse:collapse;font-size:12px}
+  .compare th,.compare td{padding:8px 10px;text-align:left;border-bottom:1px solid #ECEFF2}
+  .compare th{background:#FAFBFC;color:#5F6770;font-weight:600;font-size:11px}
+  .compare td.win{color:#1D9E75;font-weight:600}
+  .compare td.lose{color:#B84545;font-weight:600}
+</style>
+</head>
+<body>
+
+<h1>🎨 Sidebar Redesign — เปรียบเทียบ 3 Variants</h1>
+<p class="sub">เลือก variant ที่ชอบ — ผมจะ implement ให้ทันที</p>
+
+<div class="grid">
+
+  <!-- CURRENT (Old) -->
+  <div class="col">
+    <div class="badge b1">ตอนนี้ · CURRENT</div>
+    <h2>Sidebar ปัจจุบัน <small>ปัญหา: รก, action กระจาย, ไม่ group</small></h2>
+    <div class="sb old">
+      <input class="search-old" placeholder="🔍 Search name, code, dept..." />
+      <div class="drop">▼ Sort & Filter</div>
+      <div class="drop">📊 Dashboard Summary</div>
+      <div class="tabs">
+        <div class="tab-pill active">Active (57)</div>
+        <div class="tab-pill">Resigned (1)</div>
+        <div class="tab-pill">All (58)</div>
+      </div>
+      <div class="row-btns">
+        <button class="btn-old" style="flex:1">+ เพิ่ม</button>
+        <button class="btn-old btn-sec" style="flex:1">📥 Import</button>
+      </div>
+      <button class="btn-old btn-sec" style="width:100%;margin-bottom:6px">📤 Export Excel</button>
+      <div class="row-btns">
+        <button class="btn-old" style="flex:1;background:#FAEEDA;color:#854F0B;border:none">EzyHR Attend.</button>
+        <button class="btn-old" style="flex:1;background:#EDEBFB;color:#534AB7;border:none">EzyHR Leave</button>
+      </div>
+      <div class="row-btns">
+        <button class="btn-old" style="flex:1;background:#fff;color:#5F6770;border:1px solid #ECEFF2">📋 Import Survey</button>
+        <button class="btn-old btn-sec" style="background:#FBE9E9;color:#8B2E2E;border:1px solid #F4C5C5">🗑 Clear</button>
+      </div>
+      <div class="user-box">
+        <div class="uname">⚙️ System Admin (IT)</div>
+        <div class="udesc">L1 — ดูทุกอย่าง แก้ไขทั้งระบบ จัดการ Backup/Restore/User</div>
+      </div>
+      <div class="emp-row active">
+        <div class="av-old" style="background:#534AB7">นต</div>
+        <div class="emp-meta">นาย นิติ เมฆหมอก<small>CEO · Unclassified</small></div>
+      </div>
+      <div class="emp-row">
+        <div class="av-old" style="background:#1D9E75">รต</div>
+        <div class="emp-meta">นางสาว รัตมี สืบชมภู<small>CO-CEO · Unclassified</small></div>
+      </div>
+      <div class="emp-row">
+        <div class="av-old" style="background:#BA7517">ธ</div>
+        <div class="emp-meta">น.ส. ธัญพิชชา ทาราศรี<small>Senior Project Manage...</small></div>
+      </div>
+      <div class="emp-row">
+        <div class="av-old" style="background:#993556">พ</div>
+        <div class="emp-meta">นาย พรชัย ภู่ต้องหลง<small>Senior Store Officer · PG 5</small></div>
+      </div>
+      <div class="emp-row">
+        <div class="av-old" style="background:#185FA5">ว</div>
+        <div class="emp-meta">น.ส. วันวิสา ปาสะนัม<small>QA Leader · PG 3</small></div>
+      </div>
+      <div class="emp-row">
+        <div class="av-old" style="background:#534AB7">จ</div>
+        <div class="emp-meta">นาย จิรวัฒน์ คงทรัพย์<small>Asst. QA Manager · PG 6</small></div>
+      </div>
+      <div style="padding:20px 0;text-align:center;color:#888780;font-size:11px">... เห็น 6/58 คน, ต้อง scroll ...</div>
+    </div>
+  </div>
+
+  <!-- VARIANT A — RECOMMENDED -->
+  <div class="col" style="border:2px solid #1D9E75;position:relative">
+    <div style="position:absolute;top:-10px;right:14px;background:#1D9E75;color:#fff;font-size:10px;font-weight:700;padding:3px 10px;border-radius:10px">★ แนะนำ</div>
+    <div class="badge b2">VARIANT A · BambooHR/Personio</div>
+    <h2>Clean + Grouped <small>Search ใหญ่ + Filter chips + Group by Dept + Status dot</small></h2>
+    <div class="sb a">
+      <div class="search-wrap">
+        <input placeholder="ค้นหาพนักงาน, แผนก, รหัส..." />
+      </div>
+      <div class="filter-row">
+        <button class="chip active">Active<span class="chip-count">57</span></button>
+        <button class="chip">Resigned<span class="chip-count">1</span></button>
+        <button class="chip">All<span class="chip-count">58</span></button>
+      </div>
+      <div class="quick-actions">
+        <button class="ico-btn primary"><span>+</span> เพิ่ม</button>
+        <button class="ico-btn" title="Import / Export / EzyHR / Survey">⋮</button>
+        <button class="ico-btn" title="Sort & Filter">⇅</button>
+        <button class="ico-btn" title="Group / Settings">⚙</button>
+      </div>
+
+      <div class="group-hdr">
+        <span class="chev">▼</span> Management
+        <span class="group-count">2</span>
+      </div>
+      <div class="emp-list">
+        <div class="emp-card active">
+          <div class="av-new av-1 active">นต</div>
+          <div class="emp-info">
+            <div class="emp-name">นาย นิติ เมฆหมอก</div>
+            <div class="emp-pos">CEO · Unclassified</div>
+          </div>
+          <div class="emp-meta-r" style="color:#1D9E75">KPI<br>0</div>
+        </div>
+        <div class="emp-card">
+          <div class="av-new av-3 active">รต</div>
+          <div class="emp-info">
+            <div class="emp-name">นางสาว รัตมี สืบชมภู</div>
+            <div class="emp-pos">CO-CEO</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-hdr">
+        <span class="chev">▼</span> PMO
+        <span class="group-count">1</span>
+      </div>
+      <div class="emp-list">
+        <div class="emp-card">
+          <div class="av-new av-4 active">ธ</div>
+          <div class="emp-info">
+            <div class="emp-name">น.ส. ธัญพิชชา ทาราศรี</div>
+            <div class="emp-pos">Sr. Project Mgr</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-hdr">
+        <span class="chev">▼</span> SCM & Operations
+        <span class="group-count">3</span>
+      </div>
+      <div class="emp-list">
+        <div class="emp-card">
+          <div class="av-new av-5 active">พ</div>
+          <div class="emp-info">
+            <div class="emp-name">นาย พรชัย ภู่ต้องหลง</div>
+            <div class="emp-pos">Sr. Store Officer · PG 5</div>
+          </div>
+        </div>
+        <div class="emp-card">
+          <div class="av-new av-2 leave">ว</div>
+          <div class="emp-info">
+            <div class="emp-name">น.ส. วันวิสา ปาสะนัม</div>
+            <div class="emp-pos">QA Leader · PG 3</div>
+          </div>
+        </div>
+        <div class="emp-card">
+          <div class="av-new av-1 active">จ</div>
+          <div class="emp-info">
+            <div class="emp-name">นาย จิรวัฒน์ คงทรัพย์</div>
+            <div class="emp-pos">Asst. QA Mgr · PG 6</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="group-hdr">
+        <span class="chev">▶</span> R&D & Engineering
+        <span class="group-count">8</span>
+      </div>
+      <div class="group-hdr">
+        <span class="chev">▶</span> Marketing
+        <span class="group-count">5</span>
+      </div>
+      <div class="group-hdr">
+        <span class="chev">▶</span> HR & Admin
+        <span class="group-count">4</span>
+      </div>
+      <div style="padding:14px 4px 0;font-size:10px;color:#888780;text-align:center;border-top:1px solid #ECEFF2;margin-top:12px">เห็น 6/58 · กดที่กลุ่มเพื่อขยาย</div>
+    </div>
+  </div>
+
+  <!-- VARIANT B — SLACK -->
+  <div class="col">
+    <div class="badge b3">VARIANT B · Slack-style</div>
+    <h2>Channel List <small>Dense, sections collapsible, hover actions</small></h2>
+    <div class="sb b">
+      <div class="top-bar">
+        <div class="h-title">👥 Employees <span class="c">58</span></div>
+        <input class="search-b" placeholder="⌕ ค้นหา..." />
+        <div class="quick">
+          <button class="qb">+ เพิ่ม</button>
+          <button class="qb">⇅ Sort</button>
+          <button class="qb">⋮ More</button>
+        </div>
+      </div>
+
+      <div class="channel-h"><span class="ch">▼</span>Management<span class="c">2</span></div>
+      <div class="ch-list">
+        <div class="ch-item active">
+          <div class="ch-dot" style="background:#1D9E75"></div>
+          <div class="ch-name">นาย นิติ เมฆหมอก</div>
+          <span class="ch-badge">CEO</span>
+        </div>
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#1D9E75"></div>
+          <div class="ch-name">นางสาว รัตมี สืบชมภู</div>
+          <span class="ch-badge">CO-CEO</span>
+        </div>
+      </div>
+
+      <div class="channel-h"><span class="ch">▼</span>PMO<span class="c">1</span></div>
+      <div class="ch-list">
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#1D9E75"></div>
+          <div class="ch-name">ธัญพิชชา ทาราศรี</div>
+          <span class="ch-badge">PM</span>
+        </div>
+      </div>
+
+      <div class="channel-h"><span class="ch">▼</span>SCM & Operations<span class="c">3</span></div>
+      <div class="ch-list">
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#1D9E75"></div>
+          <div class="ch-name">พรชัย ภู่ต้องหลง</div>
+          <span class="ch-badge">PG 5</span>
+        </div>
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#BA7517"></div>
+          <div class="ch-name">วันวิสา ปาสะนัม</div>
+          <span class="ch-badge">PG 3</span>
+        </div>
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#1D9E75"></div>
+          <div class="ch-name">จิรวัฒน์ คงทรัพย์</div>
+          <span class="ch-badge">PG 6</span>
+        </div>
+      </div>
+
+      <div class="channel-h"><span class="ch">▼</span>R&D · Engineering<span class="c">8</span></div>
+      <div class="ch-list">
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#1D9E75"></div>
+          <div class="ch-name">สมชาย ใจดี</div>
+          <span class="ch-badge">PG 5</span>
+        </div>
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#1D9E75"></div>
+          <div class="ch-name">มาลี รุ่งโรจน์</div>
+          <span class="ch-badge">PG 4</span>
+        </div>
+        <div class="ch-item">
+          <div class="ch-dot" style="background:#888780"></div>
+          <div class="ch-name">วิภา ศรีสุข</div>
+          <span class="ch-badge">PG 4</span>
+        </div>
+      </div>
+
+      <div class="channel-h"><span class="ch">▶</span>Marketing<span class="c">5</span></div>
+      <div class="channel-h"><span class="ch">▶</span>HR & Admin<span class="c">4</span></div>
+      <div class="channel-h"><span class="ch">▶</span>Finance<span class="c">3</span></div>
+      <div class="channel-h" style="opacity:0.5"><span class="ch">▶</span>Resigned<span class="c">1</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="compare">
+  <h3>📊 เปรียบเทียบ 3 Designs</h3>
+  <table>
+    <thead>
+      <tr><th>ลักษณะ</th><th>Current</th><th>🅰️ BambooHR Style</th><th>🅱️ Slack Style</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Search ใหญ่/เด่น</td><td class="lose">✗ เล็ก</td><td class="win">✓ Primary action</td><td>กลาง</td></tr>
+      <tr><td>Action buttons</td><td class="lose">7 ปุ่ม รก</td><td class="win">1 primary + 3 icons</td><td class="win">3 ปุ่ม compact</td></tr>
+      <tr><td>Filter chips</td><td>Pill เก่า</td><td class="win">Pill + count modern</td><td class="win">Inline</td></tr>
+      <tr><td>Group by Dept</td><td class="lose">✗ ไม่มี</td><td class="win">✓ Collapsible</td><td class="win">✓ Like channels</td></tr>
+      <tr><td>Status indicator</td><td class="lose">✗ ไม่มี</td><td class="win">✓ Dot บน avatar</td><td class="win">✓ Dot ด้านหน้า</td></tr>
+      <tr><td>Avatar size</td><td>36px ใหญ่</td><td>28px พอดี</td><td class="win">7px dot only</td></tr>
+      <tr><td>เห็นกี่คน/viewport</td><td class="lose">6-8</td><td>12-15 + groups</td><td class="win">20+</td></tr>
+      <tr><td>User box (admin)</td><td class="lose">ใหญ่ ซ้ำกับ topbar</td><td class="win">ย้ายไป topbar</td><td class="win">ย้ายไป topbar</td></tr>
+      <tr><td>เหมาะกับ</td><td>—</td><td class="win">HR · ดูสบาย</td><td>Power user · density</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</body>
+</html>

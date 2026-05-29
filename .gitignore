@@ -26,8 +26,37 @@ src/App.jsx.bak.broken
 .cache/
 .tmp/
 
+# Build helper Python scripts (scratch — not deliverables)
+add_3_modules.py
+expand_export.py
+expand_export_v2.py
+insert_doclib.py
+insert_email_composer.py
+insert_tkpisheet.py
+insert_training_catalog.py
+pdpa_2x2_compact.py
+pdpa_fit_1page.py
+pdpa_force_4col.py
+phase_a_presets.py
+phase_b_filters.py
+phase_c_chips.py
+phase_d_generation.py
+sidebar_v16.py
+split_incub.py
+
+# PDPA — sensitive data exports (NEVER commit!)
+Synergy_Employees_Full_*.xlsx
+backup_*.json
+*.backup
+uploads/
+
+# Git lock files
+.git/index.lock
+
 # Note: Keep these IN git (they are deliverables):
 # - Synergy-Employee-DB.html (the standalone built HTML)
+# - Synergy-Document-Generator.html (Contract/PDPA generator)
 # - Synergy_Competency_Framework_Draft_v1.docx
 # - Synergy_Competency_Framework_Draft_v1.pdf
 # - training-records/
+# - Design mockup HTMLs (Onboarding_Tools_Preview, Sidebar_Redesign_Demo, etc.)

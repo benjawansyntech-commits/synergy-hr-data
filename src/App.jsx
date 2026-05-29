@@ -41,6 +41,85 @@ const C = {
   oL: "#9A34120F",
 };
 const ff = "'Inter','Sarabun','Noto Sans Thai',-apple-system,BlinkMacSystemFont,sans-serif";
+
+/* ═══ DOCUMENT LIBRARY — IndexedDB storage for ISO/Policy/Procedure files ═══ */
+var DOCLIB_DB = "synergy-doclib";
+var DOCLIB_STORE = "files";
+var DOCLIB_VERSION = 1;
+function openDocLib() {
+  return new Promise(function(resolve, reject){
+    var req = indexedDB.open(DOCLIB_DB, DOCLIB_VERSION);
+    req.onupgradeneeded = function(e){
+      var db = e.target.result;
+      if (!db.objectStoreNames.contains(DOCLIB_STORE)) {
+        var s = db.createObjectStore(DOCLIB_STORE, { keyPath: "id" });
+        s.createIndex("category", "category", { unique: false });
+        s.createIndex("dept", "dept", { unique: false });
+        s.createIndex("uploadedAt", "uploadedAt", { unique: false });
+      }
+    };
+    req.onsuccess = function(e){ resolve(e.target.result); };
+    req.onerror = function(e){ reject(e.target.error); };
+  });
+}
+function docLibList() {
+  return openDocLib().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(DOCLIB_STORE, "readonly");
+      var st = tx.objectStore(DOCLIB_STORE);
+      var req = st.getAll();
+      req.onsuccess = function(e){
+        // Return metadata only (strip blob from list to avoid memory load)
+        var items = (e.target.result || []).map(function(it){ return Object.assign({}, it, { blob: undefined, fileSize: it.fileSize || (it.blob && it.blob.size) || 0 }); });
+        resolve(items);
+      };
+      req.onerror = function(e){ reject(e.target.error); };
+    });
+  });
+}
+function docLibGet(id) {
+  return openDocLib().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(DOCLIB_STORE, "readonly");
+      var req = tx.objectStore(DOCLIB_STORE).get(id);
+      req.onsuccess = function(e){ resolve(e.target.result); };
+      req.onerror = function(e){ reject(e.target.error); };
+    });
+  });
+}
+function docLibAdd(rec) {
+  return openDocLib().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(DOCLIB_STORE, "readwrite");
+      var req = tx.objectStore(DOCLIB_STORE).put(rec);
+      req.onsuccess = function(){ resolve(rec); };
+      req.onerror = function(e){ reject(e.target.error); };
+    });
+  });
+}
+function docLibDelete(id) {
+  return openDocLib().then(function(db){
+    return new Promise(function(resolve, reject){
+      var tx = db.transaction(DOCLIB_STORE, "readwrite");
+      var req = tx.objectStore(DOCLIB_STORE).delete(id);
+      req.onsuccess = function(){ resolve(); };
+      req.onerror = function(e){ reject(e.target.error); };
+    });
+  });
+}
+var DOCLIB_CATEGORIES = [
+  { id: "manual",    label: "📘 Quality Manual",      color: "#0F5132" },
+  { id: "procedure", label: "📋 Procedure (QP)",       color: "#2563EB" },
+  { id: "wi",        label: "📝 Work Instruction (WI)", color: "#7C3AED" },
+  { id: "form",      label: "📄 Form (FM)",            color: "#B45309" },
+  { id: "record",    label: "🗂 Record (FR)",          color: "#0F766E" },
+  { id: "policy",    label: "⚖️ Policy",               color: "#991B1B" },
+  { id: "external",  label: "🌐 External Standard",    color: "#6B7280" },
+  { id: "other",     label: "📦 Other",               color: "#71717a" },
+];
+function fmtFileSize(b){ if (!b) return "—"; if (b < 1024) return b + " B"; if (b < 1024*1024) return (b/1024).toFixed(1) + " KB"; return (b/(1024*1024)).toFixed(2) + " MB"; }
+function fileIconFromName(nm){ var ext = String(nm||"").split(".").pop().toLowerCase(); if (ext==="pdf") return "📕"; if (["doc","docx"].indexOf(ext)>=0) return "📘"; if (["xls","xlsx","csv"].indexOf(ext)>=0) return "📗"; if (["ppt","pptx"].indexOf(ext)>=0) return "📙"; if (["png","jpg","jpeg","gif","webp"].indexOf(ext)>=0) return "🖼"; if (ext==="zip") return "🗜"; return "📄"; }
+
 const SLV = ["ไม่มี", "เริ่มต้น", "พื้นฐาน", "ปานกลาง", "ดี", "เชี่ยวชาญ"];
 const SCLR = [C.txM, C.r, C.o, C.y, C.t, C.g];
 const POS = [
@@ -190,6 +269,7 @@ const TABS = [
   { id: "comp", l: "Salary", tk: "salary", g: "comp" },
   { id: "payroll", l: "Payroll", g: "comp" },
   { id: "kpi", l: "KPI", g: "dev" },
+  { id: "kpiSheet", l: "📊 KPI Sheet", g: "dev" },
   { id: "incentive", l: "Incentive", g: "comp" },
   { id: "career", l: "Career", g: "dev" },
   { id: "er", l: "Relations", g: "ops" },
@@ -200,6 +280,9 @@ const TABS = [
   { id: "onboard", l: "Onboarding", g: "ops" },
   { id: "files", l: "Files", g: "ops" },
   { id: "assets", l: "Assets", g: "ops" },
+  { id: "discipline", l: "⚠️ Discipline", g: "ops" },
+  { id: "appraisal", l: "📋 Appraisal", g: "dev" },
+  { id: "aiAdopt", l: "🤖 AI Adoption", g: "dev" },
   { id: "hist", l: "History", g: "reports" },
 ];
 
@@ -219,7 +302,7 @@ const ROLES = {
   admin: {
     name: "System Admin (IT)", icon: "⚙️", color: "#C0392B", level: 1,
     desc: "L1 — ดูทุกอย่าง แก้ไขทั้งระบบ จัดการ Backup/Restore/User",
-    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","kpiSheet","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","discipline","appraisal","aiAdopt","hist","summary"],
     canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
     canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
     scope: "all"
@@ -227,7 +310,7 @@ const ROLES = {
   ceo: {
     name: "CEO", icon: "👑", color: "#1D6B35", level: 1,
     desc: "L1 — Chief Executive Officer / ดูทุกอย่างทุกคน รวมเงินเดือน C-Level",
-    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","kpiSheet","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","discipline","appraisal","aiAdopt","hist","summary"],
     canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
     canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
     scope: "all"
@@ -235,7 +318,7 @@ const ROLES = {
   coceo: {
     name: "Co-CEO", icon: "👑", color: "#1D6B35", level: 1,
     desc: "L1 — Co-CEO / ดูทุกอย่างเทียบเท่า CEO",
-    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","kpiSheet","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","discipline","appraisal","aiAdopt","hist","summary"],
     canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
     canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
     scope: "all"
@@ -243,7 +326,7 @@ const ROLES = {
   hrMgr: {
     name: "HR Manager", icon: "👔", color: "#0F5132", level: 1,
     desc: "L1 — บริหาร HR ทั้งระบบ ดู+แก้ทุกอย่าง รวมเงินเดือน",
-    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","kpiSheet","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","discipline","appraisal","aiAdopt","hist","summary"],
     canEdit: true, canDelete: true, canImport: true, canExport: true, canApprove: true, canPayroll: true,
     canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: true, canSeeAudit: true, canManageUsers: true,
     scope: "all"
@@ -252,7 +335,7 @@ const ROLES = {
   cmo: {
     name: "CMO (Marketing)", icon: "💼", color: "#E65100", level: 2,
     desc: "L2 — Chief Marketing Officer / ดูแผนกการตลาด + ลูกน้อง รวมเงินเดือนในแผนก",
-    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","kpiSheet","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","discipline","appraisal","aiAdopt","hist","summary"],
     canEdit: true, canDelete: false, canImport: true, canExport: true, canApprove: true, canPayroll: false,
     canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
     scope: "dept"
@@ -260,7 +343,7 @@ const ROLES = {
   cto: {
     name: "CTO (Technology)", icon: "💼", color: "#E65100", level: 2,
     desc: "L2 — Chief Technology Officer / ดูแผนกเทคโนโลยี + ลูกน้อง รวมเงินเดือนในแผนก",
-    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","hist","summary"],
+    tabs: ["home","info","resume","skill","train","comp","payroll","kpi","kpiSheet","incentive","career","er","engage","survey","leave","docs","onboard","files","assets","discipline","appraisal","aiAdopt","hist","summary"],
     canEdit: true, canDelete: false, canImport: true, canExport: true, canApprove: true, canPayroll: false,
     canViewSalary: true, canViewIncentive: true, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
     scope: "dept"
@@ -269,7 +352,7 @@ const ROLES = {
   manager: {
     name: "Manager", icon: "🏢", color: "#1565C0", level: 3,
     desc: "L3 — ดูข้อมูลลูกน้องตัวเอง (Org Chart, recursive) ยกเว้นเงินเดือน + สวัสดิการ",
-    tabs: ["home","info","resume","skill","train","kpi","career","er","engage","leave","docs","onboard","files","assets","summary"],
+    tabs: ["home","info","resume","skill","train","kpi","kpiSheet","career","er","engage","leave","docs","onboard","files","assets","appraisal","aiAdopt","summary"],
     canEdit: true, canDelete: false, canImport: false, canExport: true, canApprove: true, canPayroll: false,
     canViewSalary: false, canViewIncentive: false, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
     scope: "team"
@@ -277,7 +360,7 @@ const ROLES = {
   asstMgr: {
     name: "Asst. Manager", icon: "🏢", color: "#1565C0", level: 3,
     desc: "L3 — ดูข้อมูลทั้งแผนกตัวเอง (เลือกได้หลายแผนก) ❌ ไม่เห็นเงินเดือน + สวัสดิการ",
-    tabs: ["home","info","resume","skill","train","kpi","career","er","engage","leave","docs","onboard","files","assets","summary"],
+    tabs: ["home","info","resume","skill","train","kpi","kpiSheet","career","er","engage","leave","docs","onboard","files","assets","appraisal","aiAdopt","summary"],
     canEdit: true, canDelete: false, canImport: false, canExport: true, canApprove: true, canPayroll: false,
     canViewSalary: false, canViewIncentive: false, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
     scope: "dept"
@@ -286,7 +369,7 @@ const ROLES = {
   officer: {
     name: "Officer (PG 1-5)", icon: "👤", color: "#6B7280", level: 4,
     desc: "L4 — ดูเฉพาะข้อมูลตัวเอง รวมเงินเดือน/สลิปของตัวเอง",
-    tabs: ["home","info","resume","skill","train","comp","payroll","incentive","kpi","career","engage","leave","docs","onboard","files","assets","summary"],
+    tabs: ["home","info","resume","skill","train","comp","payroll","incentive","kpi","kpiSheet","career","engage","leave","docs","onboard","files","assets","appraisal","aiAdopt","summary"],
     canEdit: true, canDelete: false, canImport: false, canExport: false, canApprove: false, canPayroll: false,
     canViewSalary: false, canViewIncentive: false, canViewCLevelSalary: false, canSeeAudit: false, canManageUsers: false,
     scope: "self"
@@ -392,6 +475,29 @@ function addDays(dateStr, days) {
   d.setDate(d.getDate() + days);
   return d.toISOString().slice(0, 10);
 }
+
+/* ═══ THAI GENERATION FRAMEWORK (Population Demographics) ═══
+   อ้างอิงข้อมูลประชากรไทย — แบ่งตามปีเกิด (ค.ศ.) ═══ */
+var GENERATIONS = [
+  { id: "silent", l: "Silent Gen", lEn: "Silent Generation", minYear: 0,     maxYear: 1945, ageRange: "81-98",  thNote: "ก่อน พ.ศ. 2488",         c: "#6B7280", icon: "🎩" },
+  { id: "boomer", l: "Baby Boomer", lEn: "Baby Boomer",      minYear: 1946, maxYear: 1964, ageRange: "62-80",  thNote: "พ.ศ. 2489-2507",          c: "#B45309", icon: "🌻" },
+  { id: "x",      l: "Gen X",       lEn: "Generation X",     minYear: 1965, maxYear: 1980, ageRange: "46-61",  thNote: "พ.ศ. 2508-2523",          c: "#0F766E", icon: "📼" },
+  { id: "y",      l: "Gen Y",       lEn: "Millennials (Y)",  minYear: 1981, maxYear: 1996, ageRange: "30-45",  thNote: "พ.ศ. 2524-2539",          c: "#7C3AED", icon: "💻" },
+  { id: "z",      l: "Gen Z",       lEn: "Generation Z",     minYear: 1997, maxYear: 2012, ageRange: "14-29",  thNote: "พ.ศ. 2540-2555",          c: "#DB2777", icon: "📱" },
+  { id: "alpha",  l: "Gen Alpha",   lEn: "Generation Alpha", minYear: 2013, maxYear: 2022, ageRange: "4-13",   thNote: "พ.ศ. 2556-2565",          c: "#16A34A", icon: "🤖" },
+  { id: "beta",   l: "Gen Beta",    lEn: "Generation Beta",  minYear: 2023, maxYear: 9999, ageRange: "0-3",    thNote: "พ.ศ. 2566 เป็นต้นไป",     c: "#EAB308", icon: "✨" },
+];
+function getGeneration(dobStr){
+  if (!dobStr) return null;
+  var d = new Date(dobStr);
+  if (isNaN(d.getTime())) return null;
+  var yr = d.getFullYear();
+  for (var i = 0; i < GENERATIONS.length; i++) {
+    var G = GENERATIONS[i];
+    if (yr >= G.minYear && yr <= G.maxYear) return G;
+  }
+  return null;
+}
 function getGrade(score) {
   var s = parseFloat(score) || 0;
   if (s > 92.99) return "A+";
@@ -446,26 +552,16 @@ var HIRE_SOURCES = [
   "อื่น ๆ",
 ];
 
-/* คำนวณ Generation จากปีเกิด — ค.ศ. */
-function getGeneration(dobStr) {
-  if (!dobStr) return null;
-  var y = new Date(dobStr).getFullYear();
-  if (isNaN(y)) return null;
-  if (y >= 2013) return "Gen Alpha";
-  if (y >= 1997) return "Gen Z";
-  if (y >= 1981) return "Gen Y / Millennial";
-  if (y >= 1965) return "Gen X";
-  if (y >= 1946) return "Baby Boomer";
-  return "Silent Gen";
+/* Legacy helper — returns string label (now backed by canonical GENERATIONS) */
+function getGenerationLabel(dobStr) {
+  var G = getGeneration(dobStr);
+  return G ? G.l : null;
 }
-var GENERATION_COLORS = {
-  "Gen Alpha":         "#7B3FA0",
-  "Gen Z":             "#185FA5",
-  "Gen Y / Millennial":"#0F6E56",
-  "Gen X":             "#BA7517",
-  "Baby Boomer":       "#A32D2D",
-  "Silent Gen":        "#6B7280",
-};
+var GENERATION_COLORS = (function(){
+  var m = {};
+  GENERATIONS.forEach(function(G){ m[G.l] = G.c; });
+  return m;
+})();
 
 /* ═══ SKILL LIBRARIES — แนะนำ skills ที่ควรมี (เพิ่มได้ใน UI) ═══ */
 /* Soft Skills — ใช้กับทุกตำแหน่ง */
@@ -1102,7 +1198,7 @@ function parseExcelDate(v) {
 }
 
 function excelRowToEmp(row) {
-  var e = { id: uid(), ec: "", name: "", nameEn: "", nick: "", pic: "", sex: "", idc: "", dob: "", zodiac: "", blood: "", dept: "", pos: "", lv: "PG 3", loc: "", et: "ประจำ", sd: "", p60: "", p119: "", addr1: "", addr2: "", ph: "", em: "", line: "", ms: "", rel: "", ssh: "", shirt: "", car: "", alg: "", sp: "", spp: "", ch: 0, ecn: "", ecr: "", ecp: "", fa: "", mo: "", edu: [], exp: [], cert: [], lang: [], mbti: "", disc: "", hs: [], ss: [], cs: [5,5,5,5,5,5,5,5,5,5], trn: [], trm: [], sal: 0, salH: [], pa: 0, dil: 0, ot: 0, bon: [], pvd: 5, bk: "", ba: "", ins: "", ssn: "", ck: 0, ik: 0, tk: 0, kH: [], cp: [], er: [], egs: 0, egH: [], act: [], promo: [], inc: [], leaves: [], lvBal: {sick:30,personal:6,vacation:6,maternity:90,ordain:15,military:60,other:0}, timeRec: [], docReq: [], otReq: [], offsite: [], shifts: [], resign: null, licenses: [], payslips: [], payInfo: {taxId:"",ssNo:"",pvdPct:5,dependents:0,bankAcc:"",bankCode:"014 ไทยพาณิชย์",bankBranch:"0001"}, surveys: [], onboard: null, pendingChanges: [], files: [], benefits: [], buAllocations: [], group: "", recruitmentStartDate: "", hireCost: 0, hireSource: "" };
+  var e = { id: uid(), ec: "", name: "", nameEn: "", nick: "", pic: "", sex: "", idc: "", dob: "", zodiac: "", blood: "", dept: "", pos: "", lv: "PG 3", loc: "", et: "ประจำ", sd: "", p60: "", p119: "", addr1: "", addr2: "", ph: "", em: "", line: "", ms: "", rel: "", ssh: "", shirt: "", car: "", alg: "", sp: "", spp: "", ch: 0, ecn: "", ecr: "", ecp: "", fa: "", mo: "", edu: [], exp: [], cert: [], lang: [], mbti: "", disc: "", hs: [], ss: [], cs: [5,5,5,5,5,5,5,5,5,5], trn: [], trm: [], sal: 0, salH: [], pa: 0, dil: 0, ot: 0, bon: [], pvd: 5, bk: "", ba: "", ins: "", ssn: "", ck: 0, ik: 0, tk: 0, kH: [], cp: [], er: [], egs: 0, egH: [], act: [], promo: [], inc: [], leaves: [], lvBal: {sick:30,personal:6,vacation:6,maternity:90,ordain:15,military:60,other:0}, timeRec: [], docReq: [], otReq: [], offsite: [], shifts: [], resign: null, licenses: [], payslips: [], payInfo: {taxId:"",ssNo:"",pvdPct:5,dependents:0,bankAcc:"",bankCode:"014 ไทยพาณิชย์",bankBranch:"0001"}, surveys: [], onboard: null, pendingChanges: [], files: [], benefits: [], buAllocations: [], group: "", recruitmentStartDate: "", hireCost: 0, hireSource: "", discipline: [], appraisal: [], aiAns: {}, aiLevel: 0, aiTools: [], aiUseCases: [] };
   var bu_temp = { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} };  // กลุ่ม bu1, bu1_pct ฯลฯ
   var bu_raw = "";
   var eduLv = "", eduDeg = "", eduMj = "", eduIns = "", note = "";
@@ -2297,6 +2393,44 @@ export default function App() {
     </span>);
   }
 
+  // ─── SEF (Sensitive Edit Field) — มาส์กข้อมูล sensitive จนกว่าจะ unlock ด้วย PIN ───
+  // ใช้แทน <EF> สำหรับ field ที่เป็น sensitive: phone, email, address, salary, ID card, bank acc ฯลฯ
+  function SEF(props) {
+    var label = props.label;
+    var value = props.value;
+    var onChange = props.onChange;
+    var type = props.type;
+    var options = props.options;
+    var empId = props.empId || (emp && emp.id);
+    var mask = props.mask || maskGeneric;
+    // ถ้า user เป็นเจ้าของข้อมูลเอง (currentUser.empCode === emp.ec) → ไม่ต้อง mask
+    var isOwner = currentUser && emp && currentUser.empCode === emp.ec;
+    // ถ้ายังไม่ตั้ง PIN → แสดงตามปกติ (จะถูก masking หลังตั้ง PIN เท่านั้น)
+    if (!userPin || isOwner || isUnlocked(empId)) {
+      return (<div style={{ padding: "10px 12px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", gap: 14, minHeight: 44 }}>
+        <div style={{ fontSize: 11.5, fontWeight: 500, color: C.txS, letterSpacing: "-0.005em", flexShrink: 0, minWidth: 130 }}>
+          {isUnlocked(empId) && !isOwner ? "🔓 " : ""}{label}
+        </div>
+        {options ? (
+          <select value={value || ""} onChange={function (e) { onChange(e.target.value); }} style={{ flex: 1, padding: "4px 6px", border: "none", fontSize: 13, fontWeight: 500, fontFamily: ff, outline: "none", cursor: "pointer", color: C.tx, background: "transparent" }}>
+            <option value="">—</option>
+            {options.map(function(o){ return <option key={o} value={o}>{o}</option>; })}
+          </select>
+        ) : (
+          <input type={type || "text"} value={value === undefined || value === null ? "" : value}
+            onChange={function(e){ onChange(type === "number" ? Number(e.target.value) : e.target.value); }}
+            style={{ flex: 1, padding: "4px 6px", border: "none", fontSize: 13, fontWeight: 500, fontFamily: ff, outline: "none", color: C.tx, background: "transparent", minWidth: 0 }} />
+        )}
+      </div>);
+    }
+    // Locked state — แสดงข้อมูล masked + ปุ่ม unlock
+    return (<div style={{ padding: "10px 12px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", gap: 14, minHeight: 44 }}>
+      <div style={{ fontSize: 11.5, fontWeight: 500, color: C.txS, letterSpacing: "-0.005em", flexShrink: 0, minWidth: 130 }}>🔒 {label}</div>
+      <span style={{ flex: 1, fontFamily: "monospace", color: C.txM, fontSize: 13 }}>{mask(value)}</span>
+      <button onClick={function(e){ e.stopPropagation(); e.preventDefault(); setPinTarget(empId); setPinMode("unlock"); setPinInput(""); setPinError(""); }} style={{ background: "#FEF3C7", color: "#92400E", border: "1px solid #F59E0B40", borderRadius: 4, padding: "3px 9px", fontSize: 10.5, fontWeight: 700, cursor: "pointer", fontFamily: ff, flexShrink: 0 }}>🔓 ดู</button>
+    </div>);
+  }
+
   // Consent state
   var _consent = useState(function(){
     try { return localStorage.getItem("synergy-pdpa-consent-" + (currentUser && currentUser.un)) === "1"; } catch(_){ return false; }
@@ -2358,7 +2492,25 @@ export default function App() {
       if (pinInput.length < 4 || pinInput.length > 6) { setPinError("PIN ต้องเป็น 4-6 หลัก"); return; }
       if (!/^[0-9]+$/.test(pinInput)) { setPinError("PIN ต้องเป็นตัวเลขเท่านั้น"); return; }
       if (pinInput !== pinInput2) { setPinError("PIN ทั้งสองครั้งไม่ตรงกัน"); return; }
+      // ─── ป้องกัน PIN ง่ายเกินไป ───
+      if (/^(\d)\1+$/.test(pinInput)) { setPinError("PIN ห้ามเป็นเลขซ้ำทั้งหมด เช่น 1111"); return; }
+      if (["1234","12345","123456","0000","00000","000000","9876","98765","987654"].indexOf(pinInput) >= 0) { setPinError("PIN ง่ายเกินไป — กรุณาใช้ตัวเลขที่คาดเดายาก"); return; }
       var h = hashPin(pinInput);
+      // ─── ตรวจสอบ PIN unique ระหว่าง user (ห้าม 2 user มี PIN เดียวกัน) ───
+      var dupUser = null;
+      try {
+        for (var k = 0; k < localStorage.length; k++) {
+          var key = localStorage.key(k);
+          if (!key || key.indexOf("synergy-pdpa-pin-") !== 0) continue;
+          var otherUn = key.substring("synergy-pdpa-pin-".length);
+          if (currentUser && otherUn === currentUser.un) continue; // ของตัวเอง ข้าม
+          if (localStorage.getItem(key) === h) { dupUser = otherUn; break; }
+        }
+      } catch(_){}
+      if (dupUser) {
+        setPinError("⚠ PIN นี้ถูกใช้แล้วโดย user อื่น (" + dupUser + ") — กรุณาตั้งใหม่ที่ไม่ซ้ำใคร");
+        return;
+      }
       setUserPin(h);
       try { localStorage.setItem("synergy-pdpa-pin-" + (currentUser && currentUser.un), h); } catch(_){}
       logAudit("pin_setup", currentUser && currentUser.un, "ตั้ง PIN ครั้งแรก");
@@ -2411,6 +2563,38 @@ export default function App() {
   var _sf7 = useState([]); var fSex = _sf7[0]; var setFSex = _sf7[1];
   var _sf8 = useState(false); var showDash = _sf8[0]; var setShowDash = _sf8[1];
   var _sf9 = useState("dashboard"); var lvSec = _sf9[0]; var setLvSec = _sf9[1];
+  var _sam = useState(false); var showActionMenu = _sam[0]; var setShowActionMenu = _sam[1];
+  var _scd = useState({}); var collapsedDepts = _scd[0]; var setCollapsedDepts = _scd[1];
+  // KPI Sheet local UI state (hoisted to parent to satisfy React hooks rule since TKpiSheet is called as function)
+  var _kpiExp = useState({}); var kpiExpanded = _kpiExp[0]; var setKpiExpanded = _kpiExp[1];
+  var _kpiAddOpen = useState(false); var kpiAddOpen = _kpiAddOpen[0]; var setKpiAddOpen = _kpiAddOpen[1];
+  var _kpiNewK = useState(null); var kpiNewK = _kpiNewK[0]; var setKpiNewK = _kpiNewK[1];
+  var _spr = useState(""); var activePreset = _spr[0]; var setActivePreset = _spr[1];
+  var _sft = useState(""); var fTenure = _sft[0]; var setFTenure = _sft[1];
+  var _sfa = useState(""); var fAge = _sfa[0]; var setFAge = _sfa[1];
+  var _sfsr = useState(""); var fSalRange = _sfsr[0]; var setFSalRange = _sfsr[1];
+  var _sfkr = useState(""); var fKpiRange = _sfkr[0]; var setFKpiRange = _sfkr[1];
+  var _sfer = useState(""); var fEngRange = _sfer[0]; var setFEngRange = _sfer[1];
+  var _sfip = useState(""); var fIdp = _sfip[0]; var setFIdp = _sfip[1];
+  var _sfmg = useState(""); var fMgr = _sfmg[0]; var setFMgr = _sfmg[1];
+  var _sfgen = useState([]); var fGen = _sfgen[0]; var setFGen = _sfgen[1];
+  var _ssp = useState(function(){ try { return JSON.parse(localStorage.getItem("syn-saved-presets")||"[]"); } catch(_) { return []; } });
+  var savedPresets = _ssp[0]; var setSavedPresets = _ssp[1];
+  function persistPresets(arr){ try { localStorage.setItem("syn-saved-presets", JSON.stringify(arr)); } catch(_){} setSavedPresets(arr); }
+  function captureFilterState(){
+    return { filterDept:filterDept, filterLv:filterLv, sortBy:sortBy, fBlood:fBlood, fMbti:fMbti, fEmpType:fEmpType, fMarital:fMarital, fSex:fSex, fBirthM:fBirthM, fBirthDay:fBirthDay, fTrain:fTrain, fGrade:fGrade, fGap:fGap, fDisc:fDisc, fLoc:fLoc, fPos:fPos, fCompany:fCompany, fBU:fBU, fGroup:fGroup, activePreset:activePreset, fTenure:fTenure, fAge:fAge, fSalRange:fSalRange, fKpiRange:fKpiRange, fEngRange:fEngRange, fIdp:fIdp, fMgr:fMgr, fGen:fGen };
+  }
+  function applyFilterState(s){
+    if (!s) return;
+    setFilterDept(s.filterDept||[]); setFilterLv(s.filterLv||[]); setSortBy(s.sortBy||"default");
+    setFBlood(s.fBlood||[]); setFMbti(s.fMbti||[]); setFEmpType(s.fEmpType||[]); setFMarital(s.fMarital||[]);
+    setFSex(s.fSex||[]); setFBirthM(s.fBirthM||[]); setFBirthDay(s.fBirthDay||""); setFTrain(s.fTrain||[]);
+    setFGrade(s.fGrade||[]); setFGap(s.fGap||""); setFDisc(s.fDisc||[]); setFLoc(s.fLoc||[]);
+    setFPos(s.fPos||[]); setFCompany(s.fCompany||[]); setFBU(s.fBU||[]); setFGroup(s.fGroup||[]);
+    setActivePreset(s.activePreset||""); setFTenure(s.fTenure||""); setFAge(s.fAge||"");
+    setFSalRange(s.fSalRange||""); setFKpiRange(s.fKpiRange||""); setFEngRange(s.fEngRange||"");
+    setFIdp(s.fIdp||""); setFMgr(s.fMgr||""); setFGen(s.fGen||[]);
+  }
   var videoRef = useRef(null);
   var canvasRef = useRef(null);
   var _ci = useState(null); var ciState = _ci[0]; var setCiState = _ci[1];
@@ -3207,6 +3391,48 @@ export default function App() {
   });
   allBloods.sort(); allMbtis.sort(); allTrains.sort(function(a,b){return a.localeCompare(b,"th");}); allGrades.sort(); allDiscs.sort(); allLocs.sort(function(a,b){return a.localeCompare(b,"th");}); allPos2.sort(function(a,b){return a.localeCompare(b,"th");});
 
+  /* ═══ QUICK PRESETS ═══ */
+  var PRESETS = [
+    { id: "highPerf",   icon: "🌟", l: "High Performers", c: C.g },
+    { id: "newHire",    icon: "🆕", l: "New Hires",       c: C.b },
+    { id: "probation",  icon: "⚠️", l: "Probation",       c: C.y },
+    { id: "bday",       icon: "🎂", l: "วันเกิดเดือนนี้", c: C.o },
+    { id: "atRisk",     icon: "📉", l: "At Risk",         c: C.r },
+    { id: "promoReady", icon: "🚀", l: "Promotion Ready", c: "#534AB7" },
+    { id: "retire",     icon: "💼", l: "ใกล้เกษียณ",      c: "#6a1b9a" },
+    { id: "skillGap",   icon: "📚", l: "มี Skill Gap",    c: C.r },
+  ];
+  function matchPreset(e, pid){
+    if (!pid) return true;
+    if (pid === "highPerf") { var gh = getGrade(e.tk||0); return (e.tk||0) >= 85 && (gh === "A+" || gh === "A"); }
+    if (pid === "newHire") { if (!e.sd) return false; var dN = (Date.now() - new Date(e.sd).getTime())/86400000; return dN >= 0 && dN < 90; }
+    if (pid === "probation") { if (e.p119) { var pD = new Date(e.p119).getTime(); if (!isNaN(pD) && pD >= Date.now()) return true; } return false; }
+    if (pid === "bday") { if (!e.dob) return false; var dB = new Date(e.dob); return !isNaN(dB.getTime()) && dB.getMonth() === new Date().getMonth(); }
+    if (pid === "atRisk") { var atE = (e.egs||0) > 0 && e.egs < 3; var atK = (e.tk||0) > 0 && e.tk < 60; return atE || atK; }
+    if (pid === "promoReady") {
+      var gP = getGrade(e.tk||0); if (gP !== "A+" && gP !== "A") return false;
+      var lastP = 0; (e.promo||[]).forEach(function(pr){ var dP2 = pr.date ? new Date(pr.date).getTime() : 0; if (dP2 > lastP) lastP = dP2; });
+      if (lastP === 0) { if (!e.sd) return false; var yrsX = (Date.now() - new Date(e.sd).getTime())/(365.25*86400000); return yrsX >= 2; }
+      var yrsAgo = (Date.now() - lastP)/(365.25*86400000); return yrsAgo >= 2;
+    }
+    if (pid === "retire") { if (!e.dob) return false; var ageR = (Date.now() - new Date(e.dob).getTime())/(365.25*86400000); return ageR >= 55; }
+    if (pid === "skillGap") { var gcS = 0; (e.hs||[]).forEach(function(s){if(s.lv<s.rq)gcS++;}); (e.ss||[]).forEach(function(s){if(s.lv<s.rq)gcS++;}); return gcS > 0; }
+    return true;
+  }
+  // pre-compute preset counts against the in-scope, non-resigned/resigned-pool baseline
+  var presetCounts = {};
+  PRESETS.forEach(function(P){
+    var c = 0;
+    emps.forEach(function(e){
+      if (!inScope(e)) return;
+      var isR = !!(e.resign && e.resign.date);
+      if (viewResign === "active" && isR) return;
+      if (viewResign === "resigned" && !isR) return;
+      if (matchPreset(e, P.id)) c++;
+    });
+    presetCounts[P.id] = c;
+  });
+
   var filtered = emps.filter(function (e) {
     if (!inScope(e)) return false;  // ═══ RBAC scope filter ═══
     var s = search.toLowerCase();
@@ -3253,13 +3479,74 @@ export default function App() {
     else if (fGap === "noGap") { var g2=0; (e.hs||[]).forEach(function(s){if(s.lv<s.rq)g2++;}); (e.ss||[]).forEach(function(s){if(s.lv<s.rq)g2++;}); matchGap = g2===0; }
     var isResigned = !!(e.resign && e.resign.date);
     var matchResign = (viewResign === "all") || (viewResign === "active" && !isResigned) || (viewResign === "resigned" && isResigned);
-    return matchSearch&&matchDept&&matchLv&&matchBlood&&matchMbti&&matchEt&&matchMs&&matchSex&&matchBM&&matchBD&&matchTrain&&matchGrade&&matchGap&&matchDisc&&matchLoc&&matchPos&&matchCompany&&matchBU&&matchGroup&&matchResign;
+    // ─── New HR Ops filters ───
+    var matchTen = true;
+    if (fTenure) {
+      if (!e.sd) matchTen = false;
+      else {
+        var yrsT = (Date.now() - new Date(e.sd).getTime())/(365.25*86400000);
+        if (fTenure === "<1") matchTen = yrsT < 1;
+        else if (fTenure === "1-3") matchTen = yrsT >= 1 && yrsT < 3;
+        else if (fTenure === "3-5") matchTen = yrsT >= 3 && yrsT < 5;
+        else if (fTenure === "5-10") matchTen = yrsT >= 5 && yrsT < 10;
+        else if (fTenure === "10+") matchTen = yrsT >= 10;
+      }
+    }
+    var matchAge = true;
+    if (fAge) {
+      if (!e.dob) matchAge = false;
+      else {
+        var ageY = (Date.now() - new Date(e.dob).getTime())/(365.25*86400000);
+        if (fAge === "<25") matchAge = ageY < 25;
+        else if (fAge === "25-35") matchAge = ageY >= 25 && ageY < 35;
+        else if (fAge === "35-45") matchAge = ageY >= 35 && ageY < 45;
+        else if (fAge === "45-55") matchAge = ageY >= 45 && ageY < 55;
+        else if (fAge === "55+") matchAge = ageY >= 55;
+      }
+    }
+    var matchSal = true;
+    if (fSalRange) {
+      var salV = Number(e.sal)||0;
+      if (fSalRange === "<20k") matchSal = salV < 20000;
+      else if (fSalRange === "20-40k") matchSal = salV >= 20000 && salV < 40000;
+      else if (fSalRange === "40-80k") matchSal = salV >= 40000 && salV < 80000;
+      else if (fSalRange === "80-150k") matchSal = salV >= 80000 && salV < 150000;
+      else if (fSalRange === "150k+") matchSal = salV >= 150000;
+    }
+    var matchKpi = true;
+    if (fKpiRange) {
+      var kpiV = Number(e.tk)||0;
+      if (fKpiRange === "0-50") matchKpi = kpiV >= 0 && kpiV < 50;
+      else if (fKpiRange === "50-70") matchKpi = kpiV >= 50 && kpiV < 70;
+      else if (fKpiRange === "70-85") matchKpi = kpiV >= 70 && kpiV < 85;
+      else if (fKpiRange === "85-100") matchKpi = kpiV >= 85;
+    }
+    var matchEng = true;
+    if (fEngRange) {
+      var engV = Number(e.egs)||0;
+      if (fEngRange === "1-2") matchEng = engV >= 1 && engV < 2;
+      else if (fEngRange === "2-3") matchEng = engV >= 2 && engV < 3;
+      else if (fEngRange === "3-4") matchEng = engV >= 3 && engV < 4;
+      else if (fEngRange === "4-5") matchEng = engV >= 4 && engV <= 5;
+    }
+    var matchIdp = true;
+    if (fIdp === "has") matchIdp = !!(e.idp && (e.idp.k || e.idp.s || e.idp.a || e.idp.goal));
+    else if (fIdp === "none") matchIdp = !(e.idp && (e.idp.k || e.idp.s || e.idp.a || e.idp.goal));
+    var matchMgr = true;
+    if (fMgr) matchMgr = (e.mgr === fMgr) || (e.spv === fMgr);
+    var matchGen = true;
+    if (fGen && fGen.length > 0) {
+      var gObj = getGeneration(e.dob);
+      matchGen = !!gObj && fGen.indexOf(gObj.id) >= 0;
+    }
+    var matchPset = matchPreset(e, activePreset);
+    return matchSearch&&matchDept&&matchLv&&matchBlood&&matchMbti&&matchEt&&matchMs&&matchSex&&matchBM&&matchBD&&matchTrain&&matchGrade&&matchGap&&matchDisc&&matchLoc&&matchPos&&matchCompany&&matchBU&&matchGroup&&matchResign&&matchPset&&matchTen&&matchAge&&matchSal&&matchKpi&&matchEng&&matchIdp&&matchMgr&&matchGen;
   });
   filtered = sortEmps(filtered, sortBy);
   function hasF(v){ return Array.isArray(v) ? v.length > 0 : !!v; }
-  var activeFilters = (hasF(filterDept)?1:0)+(hasF(filterLv)?1:0)+(sortBy!=="default"?1:0)+(hasF(fBlood)?1:0)+(hasF(fMbti)?1:0)+(hasF(fEmpType)?1:0)+(hasF(fMarital)?1:0)+(hasF(fSex)?1:0)+(hasF(fBirthM)?1:0)+(hasF(fBirthDay)?1:0)+(hasF(fTrain)?1:0)+(hasF(fGrade)?1:0)+(hasF(fGap)?1:0)+(hasF(fDisc)?1:0)+(hasF(fLoc)?1:0)+(hasF(fPos)?1:0)+(hasF(fCompany)?1:0)+(hasF(fBU)?1:0)+(hasF(fGroup)?1:0);
+  var activeFilters = (hasF(filterDept)?1:0)+(hasF(filterLv)?1:0)+(sortBy!=="default"?1:0)+(hasF(fBlood)?1:0)+(hasF(fMbti)?1:0)+(hasF(fEmpType)?1:0)+(hasF(fMarital)?1:0)+(hasF(fSex)?1:0)+(hasF(fBirthM)?1:0)+(hasF(fBirthDay)?1:0)+(hasF(fTrain)?1:0)+(hasF(fGrade)?1:0)+(hasF(fGap)?1:0)+(hasF(fDisc)?1:0)+(hasF(fLoc)?1:0)+(hasF(fPos)?1:0)+(hasF(fCompany)?1:0)+(hasF(fBU)?1:0)+(hasF(fGroup)?1:0)+(activePreset?1:0)+(fTenure?1:0)+(fAge?1:0)+(fSalRange?1:0)+(fKpiRange?1:0)+(fEngRange?1:0)+(fIdp?1:0)+(fMgr?1:0)+(hasF(fGen)?1:0);
 
-  function clearAllFilters(){setSortBy("default");setFilterDept([]);setFilterLv([]);setFBlood([]);setFMbti([]);setFEmpType([]);setFMarital([]);setFSex([]);setFBirthM([]);setFBirthDay("");setFTrain([]);setFGrade([]);setFGap("");setFDisc([]);setFLoc([]);setFPos([]);setFCompany([]);setFBU([]);setFGroup([]);}
+  function clearAllFilters(){setSortBy("default");setFilterDept([]);setFilterLv([]);setFBlood([]);setFMbti([]);setFEmpType([]);setFMarital([]);setFSex([]);setFBirthM([]);setFBirthDay("");setFTrain([]);setFGrade([]);setFGap("");setFDisc([]);setFLoc([]);setFPos([]);setFCompany([]);setFBU([]);setFGroup([]);setActivePreset("");setFTenure("");setFAge("");setFSalRange("");setFKpiRange("");setFEngRange("");setFIdp("");setFMgr("");setFGen([]);}
 
   /* ═══ DASHBOARD SUMMARY ═══ */
   function getDashData(){
@@ -3280,7 +3567,8 @@ export default function App() {
     var avgInc=incAvgCnt>0?incAvgSum/incAvgCnt:0;
     var bdayThisMonth=[]; var thisM=new Date().getMonth(); f.forEach(function(e){if(e.dob){var d=new Date(e.dob);if(d.getMonth()===thisM)bdayThisMonth.push({name:e.nick||e.name,day:d.getDate()});}});
     bdayThisMonth.sort(function(a,b){return a.day-b.day;});
-    return {total:total,deptCount:deptCount,lvCount:lvCount,sexCount:sexCount,bloodCount:bloodCount,mbtiCount:mbtiCount,avgSal:avgSal,avgKpi:avgKpi,avgEng:avgEng,totalGap:totalGap,trainCount:trainCount,bdayThisMonth:bdayThisMonth,gradeCount:gradeCount,promoCount:promoCount,avgInc:avgInc};
+    var genCount={}; f.forEach(function(e){var G=getGeneration(e.dob); if(G) genCount[G.id]=(genCount[G.id]||0)+1; else genCount["_unknown"]=(genCount["_unknown"]||0)+1;});
+    return {total:total,deptCount:deptCount,lvCount:lvCount,sexCount:sexCount,bloodCount:bloodCount,mbtiCount:mbtiCount,avgSal:avgSal,avgKpi:avgKpi,avgEng:avgEng,totalGap:totalGap,trainCount:trainCount,bdayThisMonth:bdayThisMonth,gradeCount:gradeCount,promoCount:promoCount,avgInc:avgInc,genCount:genCount};
   }
 
   // ─── Helpers ───
@@ -3309,7 +3597,7 @@ export default function App() {
   }
   function addEmp() {
     var nid = uid(); var code = "SYN-" + String(emps.length + 1).padStart(3, "0");
-    var blank = { id: nid, ec: code, name: "พนักงานใหม่", nameEn: "", nick: "", pic: "", sex: "", idc: "", dob: "", zodiac: "", blood: "", dept: "", pos: "", lv: "PG 3", loc: "Head Office", et: "ประจำ", sd: "", p60: "", p119: "", addr1: "", addr2: "", ph: "", em: "", line: "", ms: "โสด", rel: "", ssh: "", shirt: "M", car: "", alg: "", sp: "", spp: "", ch: 0, ecn: "", ecr: "", ecp: "", fa: "", mo: "", edu: [], exp: [], cert: [], lang: [], mbti: "", disc: "", hs: [], ss: [], cs: [5,5,5,5,5,5,5,5,5,5], trn: [], trm: [], sal: 0, salH: [], pa: 0, dil: 0, ot: 0, bon: [], pvd: 5, bk: "", ba: "", ins: "", ssn: "", ck: 0, ik: 0, tk: 0, kH: [], cp: [], er: [], egs: 0, egH: [], act: [], promo: [], inc: [], leaves: [], lvBal: {sick:30,personal:6,vacation:6,maternity:90,ordain:15,military:60,other:0}, timeRec: [], docReq: [], otReq: [], offsite: [], shifts: [], resign: null, licenses: [], payslips: [], payInfo: {taxId:"",ssNo:"",pvdPct:5,dependents:0,bankAcc:"",bankCode:"014 ไทยพาณิชย์",bankBranch:"0001"}, surveys: [], onboard: null, pendingChanges: [], files: [], benefits: [], buAllocations: [], group: "", recruitmentStartDate: "", hireCost: 0, hireSource: "" };
+    var blank = { id: nid, ec: code, name: "พนักงานใหม่", nameEn: "", nick: "", pic: "", sex: "", idc: "", dob: "", zodiac: "", blood: "", dept: "", pos: "", lv: "PG 3", loc: "Head Office", et: "ประจำ", sd: "", p60: "", p119: "", addr1: "", addr2: "", ph: "", em: "", line: "", ms: "โสด", rel: "", ssh: "", shirt: "M", car: "", alg: "", sp: "", spp: "", ch: 0, ecn: "", ecr: "", ecp: "", fa: "", mo: "", edu: [], exp: [], cert: [], lang: [], mbti: "", disc: "", hs: [], ss: [], cs: [5,5,5,5,5,5,5,5,5,5], trn: [], trm: [], sal: 0, salH: [], pa: 0, dil: 0, ot: 0, bon: [], pvd: 5, bk: "", ba: "", ins: "", ssn: "", ck: 0, ik: 0, tk: 0, kH: [], cp: [], er: [], egs: 0, egH: [], act: [], promo: [], inc: [], leaves: [], lvBal: {sick:30,personal:6,vacation:6,maternity:90,ordain:15,military:60,other:0}, timeRec: [], docReq: [], otReq: [], offsite: [], shifts: [], resign: null, licenses: [], payslips: [], payInfo: {taxId:"",ssNo:"",pvdPct:5,dependents:0,bankAcc:"",bankCode:"014 ไทยพาณิชย์",bankBranch:"0001"}, surveys: [], onboard: null, pendingChanges: [], files: [], benefits: [], buAllocations: [], group: "", recruitmentStartDate: "", hireCost: 0, hireSource: "", discipline: [], appraisal: [], aiAns: {}, aiLevel: 0, aiTools: [], aiUseCases: [] };
     setEmps(function (p) { return p.concat([blank]); }); setSelId(nid); setTab("info");
   }
   function rmEmp(eid) {
@@ -3902,6 +4190,32 @@ export default function App() {
         "KPI Corporate": e.ck, "KPI Individual": e.ik, "KPI Total": e.tk,
         "Engagement Score": e.egs,
         "ประเภทพนักงาน": e.et, "อายุงาน (ปี)": yrsF(e.sd),
+        // ── เพิ่มฟิลด์สำคัญในมุมมองรวม ──
+        "Group": e.group || "",
+        "Status": (e.resign && e.resign.date) ? ("ลาออก " + e.resign.date) : "Active",
+        "Performance Grade": getGrade(e.tk||0) || "",
+        "Generation": (function(){ var g = getGenerationLabel(e.dob); return g || ""; })(),
+        "Primary Manager": (function(){
+          var ids = (e.managerIds && Array.isArray(e.managerIds)) ? e.managerIds : (e.managerId ? [e.managerId] : []);
+          if (ids.length > 0) { var m = emps.find(function(x){ return (x.ec||x.id) === ids[0]; }); return m ? (m.name || m.ec) : ids[0]; }
+          return e.mgr || "";
+        })(),
+        "Last Promotion Date": (function(){
+          var lp = 0; var lpStr = "";
+          (e.promo||[]).forEach(function(p){ var d = p.date || p.dt; if (d) { var t = new Date(d).getTime(); if (t > lp) { lp = t; lpStr = d; } } });
+          return lpStr;
+        })(),
+        "Days to Next Probation": (function(){
+          if (!e.sd) return "";
+          var sd = new Date(e.sd).getTime(); var now = Date.now();
+          var milestones = [30, 60, 90, 119];
+          for (var i = 0; i < milestones.length; i++) {
+            var t = sd + milestones[i] * 86400000;
+            if (t > now) return milestones[i] + " วัน · อีก " + Math.ceil((t - now)/86400000) + " วัน";
+          }
+          return "ผ่านทดลองงานแล้ว";
+        })(),
+        "Leaf Node": e.noAutoSub ? "Yes" : "",
       };
     });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mainRows), "1.ข้อมูลหลัก");
@@ -3998,9 +4312,253 @@ export default function App() {
     emps.forEach(function(e) { (e.docReq || []).forEach(function(dc) { docRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "ประเภทเอกสาร": dc.tp, "วัตถุประสงค์": dc.purpose, "วันที่ขอ": dc.reqDt, "สถานะ": dc.st, "ผู้อนุมัติ": dc.approver, "หมายเหตุ": dc.note }); }); });
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(docRows), "18.Documents");
 
+    // ═══ Sheet 19: Education (full list) ═══
+    var eduRows = [];
+    emps.forEach(function(e) { (e.edu || []).forEach(function(ed) { eduRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "ระดับ": ed.lv, "วุฒิ": ed.deg, "สาขา": ed.mj, "สถาบัน": ed.ins, "GPA": ed.gpa, "ปีที่จบ": ed.yr }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(eduRows), "19.Education");
+
+    // ═══ Sheet 20: IDP ═══
+    var idpRows = [];
+    emps.forEach(function(e) {
+      var idp = e.idp || {};
+      if (idp.goal || idp.k || idp.s || idp.a || idp.status) {
+        idpRows.push({
+          "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+          "Goal": idp.goal || "",
+          "Knowledge (K)": Array.isArray(idp.k) ? idp.k.map(function(x){return (x.item||"") + (x.target?" → "+x.target:"")+(x.due?" [due:"+x.due+"]":"");}).join(" | ") : (idp.k || ""),
+          "Skills (S)": Array.isArray(idp.s) ? idp.s.map(function(x){return (x.item||"") + (x.target?" → "+x.target:"")+(x.due?" [due:"+x.due+"]":"");}).join(" | ") : (idp.s || ""),
+          "Attitude (A)": Array.isArray(idp.a) ? idp.a.map(function(x){return (x.item||"") + (x.target?" → "+x.target:"")+(x.due?" [due:"+x.due+"]":"");}).join(" | ") : (idp.a || ""),
+          "สถานะ": idp.status || "draft",
+          "ผู้ประเมิน": idp.approver || "",
+          "วันที่อนุมัติ": idp.approvedAt || "",
+          "ปี": idp.year || "",
+        });
+      }
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(idpRows), "20.IDP");
+
+    // ═══ Sheet 21: Promotion History ═══
+    var promoRows = [];
+    emps.forEach(function(e) { (e.promo || []).forEach(function(p) { promoRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "วันที่": p.date || p.dt || "", "จาก ตำแหน่ง": p.fromPos || p.from || "", "ไป ตำแหน่ง": p.toPos || p.to || "", "จาก Level": p.fromLv || "", "ไป Level": p.toLv || "", "เงินเดือนใหม่": p.newSal || "", "% ปรับ": p.pct || "", "หมายเหตุ": p.note || p.nt || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(promoRows), "21.Promotion");
+
+    // ═══ Sheet 22: Resignation ═══
+    var resignRows = [];
+    emps.forEach(function(e) {
+      if (e.resign && (e.resign.date || e.resign.reason)) {
+        resignRows.push({
+          "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+          "วันที่ลาออก": e.resign.date || "",
+          "วันที่ยื่นใบลา": e.resign.submitDate || "",
+          "Notice Days": e.resign.noticeDays || "",
+          "เหตุผล": e.resign.reason || "",
+          "เหตุผลย่อย": e.resign.subReason || "",
+          "ไปที่ใหม่": e.resign.nextCompany || "",
+          "Exit Interview": e.resign.exitInterview || "",
+          "Eligible to Rehire": e.resign.rehire || "",
+          "ผู้รับเรื่อง": e.resign.processedBy || "",
+          "ประเภทการพ้นสภาพ": e.resign.type || "ลาออก",
+        });
+      }
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(resignRows), "22.Resignation");
+
+    // ═══ Sheet 23: Pay Info (Bank / Tax / PVD) ═══
+    var payInfoRows = emps.map(function(e) {
+      var pi = e.payInfo || {};
+      return {
+        "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+        "เลขประจำตัวผู้เสียภาษี": pi.taxId || "",
+        "เลข สปส.": pi.ssNo || e.ssn || "",
+        "PVD %": pi.pvdPct || e.pvd || 0,
+        "Dependents": pi.dependents || 0,
+        "ธนาคาร (Code)": pi.bankCode || "",
+        "เลขบัญชี": pi.bankAcc || e.ba || "",
+        "สาขา": pi.bankBranch || "",
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payInfoRows), "23.PayInfo");
+
+    // ═══ Sheet 24: Payslips ═══
+    var payslipRows = [];
+    emps.forEach(function(e) { (e.payslips || []).forEach(function(ps) { payslipRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "เดือน-ปี": ps.period || ps.dt || "", "Gross": ps.gross || "", "Net": ps.net || "", "Tax": ps.tax || "", "SS": ps.ss || "", "PVD": ps.pvd || "", "OT": ps.ot || "", "Bonus": ps.bonus || "", "Deduct": ps.deduct || "", "หมายเหตุ": ps.note || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(payslipRows), "24.Payslips");
+
+    // ═══ Sheet 25: Surveys (360 Feedback) ═══
+    var surveyRows = [];
+    emps.forEach(function(e) { (e.surveys || []).forEach(function(s) { surveyRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "วันที่": s.date || s.dt || "", "ประเภท": s.type || "360", "หัวข้อ": s.title || s.topic || "", "Score เฉลี่ย": s.avgScore || "", "ผู้ประเมิน": s.assessor || "", "ความสัมพันธ์": s.relation || "", "Source": s.source || "", "Comment": s.comment || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(surveyRows), "25.Surveys");
+
+    // ═══ Sheet 26: Onboarding ═══
+    var onboardRows = [];
+    emps.forEach(function(e) {
+      if (e.onboard) {
+        var ob = e.onboard;
+        onboardRows.push({
+          "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+          "วันเริ่ม Onboarding": ob.startDate || "",
+          "สถานะ": ob.status || "",
+          "Buddy": ob.buddy || "",
+          "Mentor": ob.mentor || "",
+          "Supervisor": ob.supervisor || "",
+          "Progress (%)": ob.progress || "",
+          "Checklist รวม": ob.checklist ? ob.checklist.length : 0,
+          "Completed": ob.checklist ? ob.checklist.filter(function(x){return x.done;}).length : 0,
+        });
+      }
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(onboardRows), "26.Onboarding");
+
+    // ═══ Sheet 27: File Vault ═══
+    var fileRows = [];
+    emps.forEach(function(e) { (e.files || []).forEach(function(f) { fileRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "ชื่อไฟล์": f.name || "", "ประเภท": f.type || "", "ขนาด (KB)": f.size ? Math.round(f.size/1024) : "", "วันที่ Upload": f.uploadedAt || "", "ผู้ Upload": f.uploadedBy || "", "หมวด": f.category || "", "หมายเหตุ": f.note || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(fileRows), "27.Files");
+
+    // ═══ Sheet 28: BU Allocations ═══
+    var buRows = [];
+    emps.forEach(function(e) { (e.buAllocations || []).forEach(function(a) { buRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "BU": a.bu, "% Allocation": a.pct || 0 }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(buRows), "28.BU_Allocations");
+
+    // ═══ Sheet 29: Leave Balance ═══
+    var lvBalRows = emps.map(function(e) {
+      var lb = e.lvBal || {};
+      return {
+        "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+        "ลาป่วย (sick)": lb.sick || 0,
+        "ลากิจ (personal)": lb.personal || 0,
+        "ลาพักร้อน (vacation)": lb.vacation || 0,
+        "ลาคลอด (maternity)": lb.maternity || 0,
+        "ลาบวช (ordain)": lb.ordain || 0,
+        "ลาเกณฑ์ทหาร (military)": lb.military || 0,
+        "อื่นๆ (other)": lb.other || 0,
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(lvBalRows), "29.LeaveBalance");
+
+    // ═══ Sheet 30: Recruitment ═══
+    var recRows = emps.map(function(e) {
+      return {
+        "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+        "วันที่เริ่มสรรหา": e.recruitmentStartDate || "",
+        "วันที่เริ่มงาน": e.sd || "",
+        "Time-to-Hire (วัน)": (e.recruitmentStartDate && e.sd) ? Math.max(0, Math.round((new Date(e.sd) - new Date(e.recruitmentStartDate))/86400000)) : "",
+        "ค่าใช้จ่ายสรรหา (฿)": e.hireCost || 0,
+        "ช่องทางสรรหา": e.hireSource || "",
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(recRows), "30.Recruitment");
+
+    // ═══ Sheet 31: Licenses ═══
+    var licRows = [];
+    emps.forEach(function(e) { (e.licenses || []).forEach(function(l) { licRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "ชื่อใบอนุญาต": l.name || l.nm || "", "เลขที่": l.no || "", "ออกโดย": l.issuer || l.iss || "", "วันที่ออก": l.issueDate || l.dt || "", "หมดอายุ": l.expiry || l.exp || "", "สถานะ": l.status || "active" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(licRows), "31.Licenses");
+
+    // ═══ Sheet 32: Multi-Manager (Reports-to) ═══
+    var mgrRows = emps.map(function(e) {
+      var ids = (e.managerIds && Array.isArray(e.managerIds)) ? e.managerIds : (e.managerId ? [e.managerId] : []);
+      return {
+        "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+        "Primary Manager (ec)": ids[0] || "",
+        "Secondary Manager (ec)": ids[1] || "",
+        "Tertiary Manager (ec)": ids[2] || "",
+        "Manager (legacy field)": e.mgr || "",
+        "Supervisor (legacy field)": e.spv || "",
+        "Leaf node (no subs)": e.noAutoSub ? "Yes" : "",
+        "Group": e.group || "",
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(mgrRows), "32.Reports-to");
+
+    // ═══ Sheet 33: OT Requests ═══
+    var otRows = [];
+    emps.forEach(function(e) { (e.otReq || []).forEach(function(o) { otRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "วันที่": o.date || o.dt || "", "เวลาเริ่ม": o.start || "", "เวลาเลิก": o.end || "", "จำนวนชั่วโมง": o.hours || "", "เหตุผล": o.reason || "", "สถานะ": o.status || "", "ผู้อนุมัติ": o.approver || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(otRows), "33.OT_Requests");
+
+    // ═══ Sheet 34: Offsite Requests ═══
+    var offRows = [];
+    emps.forEach(function(e) { (e.offsite || []).forEach(function(o) { offRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "วันที่เริ่ม": o.dateFrom || o.dt || "", "วันที่สิ้นสุด": o.dateTo || "", "สถานที่": o.location || "", "วัตถุประสงค์": o.purpose || "", "ยานพาหนะ": o.transport || "", "ค่าใช้จ่าย": o.cost || 0, "สถานะ": o.status || "", "ผู้อนุมัติ": o.approver || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(offRows), "34.Offsite_Requests");
+
+    // ═══ Sheet 35: Shifts ═══
+    var shiftRows = [];
+    emps.forEach(function(e) { (e.shifts || []).forEach(function(s) { shiftRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "วันที่": s.date || s.dt || "", "กะ": s.shift || s.name || "", "เริ่ม": s.start || "", "เลิก": s.end || "", "ประเภท": s.type || "", "หมายเหตุ": s.note || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(shiftRows), "35.Shifts");
+
+    // ═══ Sheet 36: Pending Changes (Approval Queue) ═══
+    var pendRows = [];
+    emps.forEach(function(e) { (e.pendingChanges || []).forEach(function(pc) { pendRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "ประเภท": pc.type || "", "ฟิลด์": pc.field || "", "ค่าเดิม": String(pc.oldValue||""), "ค่าใหม่": String(pc.newValue||""), "ผู้ขอ": pc.requestedBy || "", "วันที่ขอ": pc.requestedAt || "", "สถานะ": pc.st || pc.status || "", "ผู้อนุมัติ": pc.approvedBy || "", "วันที่อนุมัติ": pc.approvedAt || "", "เหตุผล": pc.reason || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(pendRows), "36.Pending_Changes");
+
+    // ═══ Sheet 37: Custom Benefits (per Employee) ═══
+    var benRows = [];
+    emps.forEach(function(e) { (e.benefits || []).forEach(function(b) { benRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "Benefit ID": b.id || "", "ชื่อสวัสดิการ": b.name || b.nm || "", "หมวด": b.category || b.cat || "", "วันที่เริ่ม": b.startDate || b.from || "", "วันที่หมด": b.endDate || b.to || "", "มูลค่า (฿)": b.amount || b.value || 0, "Frequency": b.freq || "", "หมายเหตุ": b.note || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(benRows), "37.Custom_Benefits");
+
+    // ═══ Sheet 38: Audit Log (PDPA — last 1000 entries) ═══
+    var auditRows = (auditLog || []).slice(0, 1000).map(function(a) {
+      return {
+        "Timestamp": a.ts || "",
+        "User": a.user || "",
+        "Action": a.action || "",
+        "Target": a.target || "",
+        "Details": a.details || "",
+        "IP": a.ip || "",
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditRows), "38.Audit_Log");
+
+    // ═══ Sheet 39: Disciplinary Records ═══
+    var discRows = [];
+    emps.forEach(function(e) { (e.discipline || []).forEach(function(d) { discRows.push({ "Emp Code": e.ec, "ชื่อพนักงาน": e.name, "วันที่": d.date || "", "ประเภท": d.type || "", "หมวด": d.category || "", "รายละเอียด": d.description || "", "การลงโทษ": d.actionTaken || "", "พยาน": d.witness || "", "พนักงานลงนาม": d.signedByEmp ? "✓" : "", "หัวหน้าลงนาม": d.signedByMgr ? "✓" : "", "บันทึกโดย": d.loggedBy || "", "บันทึกเมื่อ": d.loggedAt || "" }); }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(discRows), "39.Discipline");
+
+    // ═══ Sheet 40: Performance Appraisal ═══
+    var apprRows = [];
+    emps.forEach(function(e) { (e.appraisal || []).forEach(function(a) {
+      var js = a.jobScores || {};
+      apprRows.push({
+        "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+        "รอบ": a.period || "",
+        "ผู้ประเมิน": a.reviewer || "",
+        "คะแนนรวม (1-5)": a.rating || "",
+        "Quality": js.quality || "",
+        "Productivity": js.productivity || "",
+        "Teamwork": js.teamwork || "",
+        "Initiative": js.initiative || "",
+        "Communication": js.communication || "",
+        "จุดแข็ง": a.strengths || "",
+        "จุดต้องพัฒนา": a.improvements || "",
+        "เป้าหมาย": a.goals || "",
+        "ความเห็นพนักงาน": a.employeeComment || "",
+        "วันที่ลงนาม": a.signedDate || "",
+        "สร้างโดย": a.createdBy || "",
+      });
+    }); });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(apprRows), "40.Appraisal");
+
+    // ═══ Sheet 41: AI Adoption ═══
+    var aiRows = emps.map(function(e) {
+      var ans = e.aiAns || {};
+      var ts = 0; var qc = 0;
+      for (var i = 1; i <= 10; i++) { var v = Number(ans["q" + i]) || 0; if (v > 0) qc++; ts += v; }
+      var avg = qc > 0 ? ts / qc : 0;
+      return {
+        "Emp Code": e.ec, "ชื่อพนักงาน": e.name,
+        "AI Level": e.aiLevel || 0,
+        "คะแนนเฉลี่ย": qc > 0 ? avg.toFixed(2) : "",
+        "ตอบกี่ข้อ": qc + "/10",
+        "Q1 เอกสาร": ans.q1 || 0, "Q2 วิเคราะห์ข้อมูล": ans.q2 || 0, "Q3 Code": ans.q3 || 0,
+        "Q4 รูป/Video": ans.q4 || 0, "Q5 ลูกค้า/Chat": ans.q5 || 0, "Q6 แปล/สรุป": ans.q6 || 0,
+        "Q7 Research": ans.q7 || 0, "Q8 Workflow": ans.q8 || 0, "Q9 สอนทีม": ans.q9 || 0, "Q10 Prompt/Solution": ans.q10 || 0,
+        "เครื่องมือ": (e.aiTools || []).join(", "),
+        "Use Cases": (e.aiUseCases || []).length,
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(aiRows), "41.AI_Adoption");
+
     // Save
     XLSX.writeFile(wb, "Synergy_Employees_Full_" + new Date().toISOString().slice(0,10) + ".xlsx");
-    setHist(function (p) { return [{ id: uid(), t: thNow(), who: "ระบบ", f: "Export Excel", fr: "", to: emps.length + " คน · 18 sheets" }].concat(p).slice(0, 200); });
+    setHist(function (p) { return [{ id: uid(), t: thNow(), who: "ระบบ", f: "Export Excel", fr: "", to: emps.length + " คน · 41 sheets" }].concat(p).slice(0, 200); });
   }
 
   /* ═══ SKILL ROW ═══ */
@@ -4254,7 +4812,7 @@ export default function App() {
           <EF label="เพศ" value={emp.sex} onChange={function (v) { upd("sex", v); }} options={["ชาย", "หญิง"]} />
           <EF label="วันเกิด" value={emp.dob} onChange={function (v) { upd("dob", v); }} type="date" />
           <EF label="ปีนักษัตร" value={emp.zodiac} onChange={function (v) { upd("zodiac", v); }} />
-          <EF label="เลขบัตรประชาชน" value={emp.idc} onChange={function (v) { upd("idc", v); }} />
+          <SEF label="🔒 เลขบัตรประชาชน" value={emp.idc} onChange={function (v) { upd("idc", v); }} mask={maskIdCard} />
           <EF label="กรุ๊ปเลือด" value={emp.blood} onChange={function (v) { upd("blood", v); }} options={["A", "B", "O", "AB"]} />
           <EF label="สถานภาพ" value={emp.ms} onChange={function (v) { upd("ms", v); }} options={["โสด", "สมรส", "หย่า", "หม้าย"]} />
           <EF label="ศาสนา" value={emp.rel} onChange={function (v) { upd("rel", v); }} />
@@ -4418,12 +4976,12 @@ export default function App() {
           </div>}
         </Section>
 
-        <Section title="ช่องทางติดต่อ">
-          <EF label="โทรศัพท์" value={emp.ph} onChange={function (v) { upd("ph", v); }} />
-          <EF label="อีเมล" value={emp.em} onChange={function (v) { upd("em", v); }} />
-          <EF label="LINE ID" value={emp.line} onChange={function (v) { upd("line", v); }} />
-          <EF label="ที่อยู่ตามบัตรประชาชน" value={emp.addr1} onChange={function (v) { upd("addr1", v); }} />
-          <EF label="ที่อยู่ปัจจุบัน" value={emp.addr2} onChange={function (v) { upd("addr2", v); }} />
+        <Section title="ช่องทางติดต่อ (PDPA-protected)">
+          <SEF label="โทรศัพท์" value={emp.ph} onChange={function (v) { upd("ph", v); }} mask={maskPhone} />
+          <SEF label="อีเมล" value={emp.em} onChange={function (v) { upd("em", v); }} mask={maskEmail} />
+          <SEF label="LINE ID" value={emp.line} onChange={function (v) { upd("line", v); }} mask={maskGeneric} />
+          <SEF label="ที่อยู่ตามบัตรประชาชน" value={emp.addr1} onChange={function (v) { upd("addr1", v); }} mask={maskAddress} />
+          <SEF label="ที่อยู่ปัจจุบัน" value={emp.addr2} onChange={function (v) { upd("addr2", v); }} mask={maskAddress} />
         </Section>
 
         <Section title="ครอบครัว">
@@ -4434,10 +4992,10 @@ export default function App() {
           <EF label="จำนวนบุตร" value={emp.ch} onChange={function (v) { upd("ch", v); }} type="number" />
         </Section>
 
-        <Section title="ผู้ติดต่อฉุกเฉิน" cols={3}>
-          <EF label="ชื่อ" value={emp.ecn} onChange={function (v) { upd("ecn", v); }} />
-          <EF label="ความสัมพันธ์" value={emp.ecr} onChange={function (v) { upd("ecr", v); }} />
-          <EF label="เบอร์โทร" value={emp.ecp} onChange={function (v) { upd("ecp", v); }} />
+        <Section title="ผู้ติดต่อฉุกเฉิน (PDPA-protected)" cols={3}>
+          <SEF label="ชื่อ" value={emp.ecn} onChange={function (v) { upd("ecn", v); }} mask={maskName} />
+          <SEF label="ความสัมพันธ์" value={emp.ecr} onChange={function (v) { upd("ecr", v); }} mask={maskGeneric} />
+          <SEF label="เบอร์โทร" value={emp.ecp} onChange={function (v) { upd("ecp", v); }} mask={maskPhone} />
         </Section>
 
         <Section title="อื่น ๆ" cols={3}>
@@ -5732,7 +6290,7 @@ export default function App() {
       </div>
       <div>
         {/* ═══ ข้อมูลสวัสดิการ - บัญชี/ประกัน ═══ */}
-        <Crd style={{ marginBottom: 10 }}><CH>🏦 บัญชี / ประกัน</CH><div style={{ padding: "2px 14px" }}><EF icon="🏥" label="รพ.ประกันสังคม" value={emp.ssh} onChange={function (v) { upd("ssh", v); }} /><EF icon="🔢" label="เลข สปส." value={emp.ssn} onChange={function (v) { upd("ssn", v); }} /><EF icon="🛡️" label="ประกันกลุ่ม" value={emp.ins} onChange={function (v) { upd("ins", v); }} /><EF icon="💰" label="PVD (%)" value={emp.pvd} onChange={function (v) { upd("pvd", v); }} type="number" /><EF icon="🏦" label="ธนาคาร" value={emp.bk} onChange={function (v) { upd("bk", v); }} /><EF icon="🔢" label="เลขบัญชี" value={emp.ba} onChange={function (v) { upd("ba", v); }} /></div></Crd>
+        <Crd style={{ marginBottom: 10 }}><CH>🏦 บัญชี / ประกัน (PDPA-protected)</CH><div style={{ padding: "2px 14px" }}><EF icon="🏥" label="รพ.ประกันสังคม" value={emp.ssh} onChange={function (v) { upd("ssh", v); }} /><SEF label="🔒 เลข สปส." value={emp.ssn} onChange={function (v) { upd("ssn", v); }} mask={maskIdCard} /><EF icon="🛡️" label="ประกันกลุ่ม" value={emp.ins} onChange={function (v) { upd("ins", v); }} /><EF icon="💰" label="PVD (%)" value={emp.pvd} onChange={function (v) { upd("pvd", v); }} type="number" /><EF icon="🏦" label="ธนาคาร" value={emp.bk} onChange={function (v) { upd("bk", v); }} /><SEF label="🔒 เลขบัญชี" value={emp.ba} onChange={function (v) { upd("ba", v); }} mask={maskIdCard} /></div></Crd>
 
         {/* ═══ GRADE TABLE ═══ */}
         <Crd><CH>📋 เกณฑ์ Performance Grade</CH><div style={{ padding: 10 }}>
@@ -7136,509 +7694,304 @@ export default function App() {
   function TSurvey() {
     if (!emp) return null;
     var surveys = emp.surveys || [];
-    var ST = [{k:"pending",l:"รอตอบ",c:C.o},{k:"completed",l:"ตอบแล้ว",c:C.g},{k:"closed",l:"ปิดแล้ว",c:C.txM}];
-    var TP = [{k:"engagement",l:"Employee Engagement",c:C.g},{k:"360",l:"360° Feedback",c:C.b},{k:"wellness",l:"Workplace Wellness",c:C.o},{k:"exit",l:"Exit Interview",c:C.r},{k:"custom",l:"แบบสำรวจอื่นๆ",c:C.txM}];
+    var ST = [{k:"pending",l:"รอตอบ",c:"#BA7517",bg:"#FAEEDA"},{k:"completed",l:"ตอบแล้ว",c:"#08503D",bg:"#E3F4ED"},{k:"closed",l:"ปิดแล้ว",c:"#5F6770",bg:"#F4F6F8"}];
+    var TP = [{k:"engagement",l:"Employee Engagement",c:"#0F6E56"},{k:"360",l:"360° Feedback",c:"#185FA5"},{k:"wellness",l:"Workplace Wellness",c:"#BA7517"},{k:"exit",l:"Exit Interview",c:"#B84545"},{k:"custom",l:"อื่นๆ",c:"#534AB7"}];
 
     var avgScore = 0; var done = 0;
     surveys.forEach(function(s){if(s.st==="completed"&&s.score>0){avgScore+=s.score;done++;}});
     avgScore = done > 0 ? avgScore / done : 0;
 
-    return (<div>
-      {/* Stats */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 10 }}>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>คะแนนเฉลี่ย</div><div style={{ fontSize: 22, fontWeight: 800, color: avgScore >= 8 ? C.g : avgScore >= 6 ? C.y : C.r }}>{avgScore.toFixed(1)}/10</div></Crd>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>ตอบแล้ว</div><div style={{ fontSize: 22, fontWeight: 800, color: C.g }}>{surveys.filter(function(s){return s.st==="completed";}).length}</div></Crd>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>รอตอบ</div><div style={{ fontSize: 22, fontWeight: 800, color: C.o }}>{surveys.filter(function(s){return s.st==="pending";}).length}</div></Crd>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>ทั้งหมด</div><div style={{ fontSize: 22, fontWeight: 800, color: C.b }}>{surveys.length}</div></Crd>
+    var completedCount = surveys.filter(function(s){return s.st==="completed";}).length;
+    var pendingCount = surveys.filter(function(s){return s.st==="pending";}).length;
+    var totalCount = surveys.length;
+
+    // Aggregate question scores across all completed surveys
+    var qAgg = {};
+    surveys.forEach(function(sv){
+      if (sv.st !== "completed") return;
+      var qLabels = sv.questions || [];
+      var qMeta = sv.questionMeta || [];
+      var qScores = sv.avgPerQ || [];
+      qScores.forEach(function(s, qi){
+        var label = (qMeta[qi] && qMeta[qi].label) || qLabels[qi] || ("Q" + (qi + 1));
+        var key = (qMeta[qi] && qMeta[qi].key) || "";
+        if (!qAgg[label]) qAgg[label] = { sum: 0, n: 0, key: key };
+        qAgg[label].sum += Number(s) || 0;
+        qAgg[label].n += 1;
+      });
+    });
+    var qArr = Object.keys(qAgg).map(function(k){ return { name: k, avg: qAgg[k].sum / qAgg[k].n, key: qAgg[k].key }; });
+    qArr.sort(function(a, b){ return b.avg - a.avg; });
+    var topStrengths = qArr.slice(0, 3);
+    var devAreas = qArr.slice(-3).reverse();
+
+    // Score distribution
+    var distBuckets = { excellent: 0, good: 0, fair: 0, poor: 0 };
+    qArr.forEach(function(q){
+      if (q.avg >= 9) distBuckets.excellent++;
+      else if (q.avg >= 7.5) distBuckets.good++;
+      else if (q.avg >= 5) distBuckets.fair++;
+      else distBuckets.poor++;
+    });
+
+    return (<div style={{ background: "#FAFBFC", padding: "20px 24px 40px", fontFamily: ff }}>
+
+      {/* Insight Bar */}
+      <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#0F6E56", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700 }}>✦</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 13, fontWeight: 700, color: "#0A2A22" }}>Survey Insight</div>
+          <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>
+            คะแนนเฉลี่ย <b style={{ color: avgScore >= 8 ? "#0F6E56" : avgScore >= 6 ? "#BA7517" : "#B84545" }}>{avgScore.toFixed(1)}/10</b>
+            {topStrengths.length > 0 && <span> · จุดแข็ง: <b style={{ color: "#1D9E75" }}>{topStrengths[0].name}</b></span>}
+            {devAreas.length > 0 && <span> · จุดที่ควรพัฒนา: <b style={{ color: "#BA7517" }}>{devAreas[0].name}</b></span>}
+          </div>
+        </div>
+        <button onClick={function(){addA("surveys",{nm:"แบบสำรวจใหม่",tp:"engagement",dt:new Date().toISOString().slice(0,10),st:"pending",score:0,answers:[]});}} style={{ padding: "7px 14px", background: "#0F6E56", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: ff }}>+ สร้างแบบสำรวจ</button>
       </div>
 
-      <Crd style={{ marginBottom: 10 }}><CH right={<Btn v="primary" onClick={function(){addA("surveys",{nm:"แบบสำรวจใหม่",tp:"engagement",dt:new Date().toISOString().slice(0,10),st:"pending",score:0,answers:[]});}}>+ สร้างแบบสำรวจ</Btn>}>📋 รายการแบบสำรวจ</CH>
-        <div style={{ padding: 8, maxHeight: 500, overflowY: "auto" }}>
-          {surveys.length === 0 && <div style={{ padding: 30, textAlign: "center", color: C.txM }}>ยังไม่มีแบบสำรวจ</div>}
-          {surveys.map(function(sv) {
-            var stI = ST.find(function(s){return s.k===sv.st;}) || {l:sv.st,c:C.txM};
-            var tpI = TP.find(function(t){return t.k===sv.tp;}) || {l:sv.tp,c:C.txM};
-            return (<div key={sv.id} style={{ padding: 10, marginBottom: 6, background: C.bL, borderRadius: 8, borderLeft: "4px solid " + tpI.c }}>
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                <div style={{ display: "flex", gap: 6, alignItems: "center", flex: 1 }}>
-                  <input value={sv.nm||""} onChange={function(e){updA("surveys",sv.id,"nm",e.target.value);}} style={{ flex: 1, padding: "3px 6px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 13, fontWeight: 700, fontFamily: ff, outline: "none", background: "#fff" }} />
-                  <Tag color={tpI.c} bg={tpI.c+"15"}>{tpI.l}</Tag>
-                  <Tag color={stI.c} bg={stI.c+"15"}>{stI.l}</Tag>
-                  {sv.st === "completed" && <Tag color={sv.score>=8?C.g:sv.score>=6?C.y:C.r} bg={(sv.score>=8?C.g:sv.score>=6?C.y:C.r)+"15"} style={{ fontWeight: 800 }}>{sv.score.toFixed(1)}/10</Tag>}
-                </div>
-                <button onClick={function(){rmA("surveys",sv.id);}} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12, marginLeft: 6 }}>✕</button>
-              </div>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 4, fontSize: 10, marginBottom: 6 }}>
-                <div><span style={{ color: C.txM }}>ประเภท </span><select value={sv.tp} onChange={function(e){updA("surveys",sv.id,"tp",e.target.value);}} style={{ padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 10, fontFamily: ff }}>{TP.map(function(t){return<option key={t.k} value={t.k}>{t.l}</option>;})}</select></div>
-                <div><span style={{ color: C.txM }}>วันที่ </span><input type="date" value={sv.dt||""} onChange={function(e){updA("surveys",sv.id,"dt",e.target.value);}} style={{ padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 10, fontFamily: ff }} /></div>
-                <div><span style={{ color: C.txM }}>สถานะ </span><select value={sv.st} onChange={function(e){updA("surveys",sv.id,"st",e.target.value);}} style={{ padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 10, fontFamily: ff }}>{ST.map(function(s){return<option key={s.k} value={s.k}>{s.l}</option>;})}</select></div>
-              </div>
+      {/* Top stats */}
+      <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr 1fr 1fr", gap: 12, marginBottom: 20 }}>
+        <div style={{ position: "relative", background: "linear-gradient(135deg, #0F6E56 0%, #08503D 100%)", borderRadius: 10, padding: "20px 22px", color: "#fff", overflow: "hidden", minHeight: 140 }}>
+          <div style={{ position: "absolute", top: -40, right: -40, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}></div>
+          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 8, position: "relative" }}>คะแนนเฉลี่ยรวม</div>
+          <div style={{ position: "relative" }}>
+            <span style={{ fontSize: 38, fontWeight: 700, lineHeight: 1 }}>{avgScore.toFixed(1)}</span>
+            <span style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", marginLeft: 6 }}>/10</span>
+          </div>
+          <div style={{ fontSize: 11.5, marginTop: 8, position: "relative", color: "rgba(255,255,255,0.85)" }}>{done} แบบสำรวจ · {qArr.length} คำถาม</div>
+        </div>
+        {[
+          { l: "ตอบแล้ว", v: completedCount, u: "ฉบับ", c: "#1D9E75", sub: totalCount > 0 ? Math.round((completedCount/totalCount)*100) + "% complete" : "—" },
+          { l: "รอตอบ", v: pendingCount, u: "ฉบับ", c: pendingCount > 0 ? "#BA7517" : "#5F6770", sub: pendingCount > 0 ? "ต้องดำเนินการ" : "ครบ ✓" },
+          { l: "ทั้งหมด", v: totalCount, u: "ฉบับ", c: "#185FA5", sub: "ในระบบ" }
+        ].map(function(c, i){
+          return (<div key={i} style={{ background: "#fff", border: "1px solid #ECEFF2", borderRadius: 10, padding: "18px 20px", minHeight: 140, display: "flex", flexDirection: "column", justifyContent: "center" }}>
+            <div style={{ fontSize: 11, color: "#888780", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 10 }}>{c.l}</div>
+            <div>
+              <span style={{ fontSize: 32, fontWeight: 700, color: c.c, lineHeight: 1 }}>{c.v}</span>
+              <span style={{ fontSize: 13, color: "#5F6770", marginLeft: 6 }}>{c.u}</span>
+            </div>
+            <div style={{ fontSize: 11.5, marginTop: 8, color: "#5F6770" }}>{c.sub}</div>
+          </div>);
+        })}
+      </div>
 
-              {/* 360° Result Matrix */}
-              {sv.st === "completed" && sv.feedback && sv.feedback.length > 0 && (function(){
-                // เฉพาะ Admin / HR Mgr ดูชื่อผู้ประเมินได้ — ใช้ effective role (รองรับ Demo Preview Mode)
-                var effectiveRoleKey = (canPreview && previewRole) ? previewRole : currentUser.role;
-                var canSeeAssessor = (effectiveRoleKey === "admin" || effectiveRoleKey === "hrMgr");
-                function maskName(idx) {
-                  return lang === "en" ? ("Assessor " + (idx+1)) : ("ผู้ประเมินคนที่ " + (idx+1));
-                }
-                return (<div style={{ padding: 10, background: "#fff", borderRadius: 6, marginTop: 6, border: "1px solid " + C.border }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-                  <div style={{ fontSize: 11, fontWeight: 700, color: "#1976D2" }}>🎯 360° Result · {sv.feedback.length} {lang === "en" ? "assessors" : "ผู้ประเมิน"} · {sv.questions ? sv.questions.length : sv.avgPerQ.length} {lang === "en" ? "items" : "ข้อ"} {sv.cycle ? "· " + sv.cycle : ""}</div>
-                  {!canSeeAssessor && (<div style={{ padding: "3px 10px", background: "#FFF8E1", color: "#A47917", border: "1px solid " + C.y + "40", borderRadius: 4, fontSize: 10, fontWeight: 600 }}>
-                    🔒 {lang === "en" ? "Assessor identity hidden (anonymous mode)" : "ปกปิดชื่อผู้ประเมิน (Anonymous)"}
-                  </div>)}
-                  {canSeeAssessor && <button onClick={function(){
-                    var qLabels = (sv.questions || sv.avgPerQ.map(function(_,i){ return "Q" + (i+1); }));
-                    var qN = qLabels.length;
-                    var rows = [];
-                    // Header row 1: question numbers
-                    var hdr = ["ชื่อผู้ประเมิน", "ระยะเวลาการทำงานกับบริษัท", "ชื่อผู้ถูกประเมิน"];
-                    for (var i = 1; i <= qN; i++) {
-                      var meta = sv.questionMeta && sv.questionMeta[i-1];
-                      hdr.push(meta && meta.label ? (i + ". " + meta.label) : String(i));
-                    }
-                    hdr.push("Total"); hdr.push("คะแนนความพึงพอใจต่อคน (%)"); hdr.push("ข้อเสนอแนะ");
-                    rows.push(hdr);
-                    sv.feedback.forEach(function(fb){
-                      var r = [fb.assessor || "", fb.years || "", emp.nick || emp.name || ""];
-                      fb.scores.forEach(function(s){ r.push(s); });
-                      r.push(fb.sum); r.push(fb.pct + "%"); r.push(fb.suggestion || "");
-                      rows.push(r);
-                    });
-                    var totalRow = ["Total", "", ""]; var pctRow = ["คะแนนความพึงพอใจต่อข้อ (%)", "", ""];
-                    for (var qi = 0; qi < qN; qi++) {
-                      var sum = sv.feedback.reduce(function(s, fb){ return s + (fb.scores[qi] || 0); }, 0);
-                      var max = sv.feedback.length * 10;
-                      totalRow.push(sum); pctRow.push(max ? Math.round(sum/max*1000)/10 + "%" : "0%");
-                    }
-                    totalRow.push(""); totalRow.push(""); totalRow.push("");
-                    pctRow.push(""); pctRow.push(""); pctRow.push("");
-                    rows.push(totalRow); rows.push(pctRow);
-                    var ws = XLSX.utils.aoa_to_sheet(rows);
-                    var wb = XLSX.utils.book_new();
-                    XLSX.utils.book_append_sheet(wb, ws, "Result");
-                    XLSX.writeFile(wb, (emp.nick || emp.name || "result") + "_360_Result.xlsx");
-                  }} style={{ padding: "3px 10px", background: "#1976D2", color: "#fff", border: "none", borderRadius: 4, fontFamily: ff, fontSize: 10, fontWeight: 600, cursor: "pointer" }}>📊 Export Result Excel</button>}
-                </div>
-                {/* Matrix table */}
-                <div style={{ overflowX: "auto", marginTop: 6 }}>
-                  <table style={{ borderCollapse: "collapse", fontSize: 10, fontFamily: ff, minWidth: "100%" }}>
-                    <thead>
-                      <tr style={{ background: C.bL }}>
-                        <th style={{ padding: "5px 6px", border: "1px solid " + C.border, textAlign: "left", whiteSpace: "nowrap" }}>ผู้ประเมิน</th>
-                        <th style={{ padding: "5px 6px", border: "1px solid " + C.border, textAlign: "left", whiteSpace: "nowrap" }}>ระยะเวลา</th>
-                        {(sv.questions || sv.avgPerQ.map(function(_,i){return "Q"+(i+1);})).map(function(qText, qi){
-                          var meta = sv.questionMeta && sv.questionMeta[qi];
-                          var shortLabel = meta && meta.key ? meta.key : (qi + 1);
-                          var tooltip = meta ? (meta.label + "\n\n" + meta.full) : qText;
-                          return <th key={qi} title={tooltip} style={{ padding: "5px 6px", border: "1px solid " + C.border, textAlign: "center", minWidth: 28, cursor: "help" }}>{shortLabel}</th>;
-                        })}
-                        <th style={{ padding: "5px 6px", border: "1px solid " + C.border, textAlign: "center", background: C.gL }}>Total</th>
-                        <th style={{ padding: "5px 6px", border: "1px solid " + C.border, textAlign: "center", background: C.gL }}>%</th>
-                        <th style={{ padding: "5px 6px", border: "1px solid " + C.border, textAlign: "left", minWidth: 100 }}>ข้อเสนอแนะ</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {sv.feedback.map(function(fb, fi){
-                        // ชื่อผู้ประเมิน → ปกปิดถ้าไม่ใช่ admin/hrMgr (ความลับ)
-                        // Comments → เปิดให้ทุก role เห็น (เพื่อ self-improvement)
-                        var displayAssessor = canSeeAssessor ? (fb.assessor || "—") : maskName(fi);
-                        return (<tr key={fi}>
-                          <td style={{ padding: "4px 6px", border: "1px solid " + C.border, whiteSpace: "nowrap", fontWeight: 600, fontStyle: canSeeAssessor ? "normal" : "italic", color: canSeeAssessor ? C.tx : C.txS }}>{displayAssessor}</td>
-                          <td style={{ padding: "4px 6px", border: "1px solid " + C.border, whiteSpace: "nowrap", color: C.txS }}>{fb.years || "—"}</td>
-                          {fb.scores.map(function(s, qi){
-                            var color = s >= 9 ? C.g : s >= 7 ? "#1976D2" : s >= 5 ? C.y : C.r;
-                            return (<td key={qi} style={{ padding: "4px 6px", border: "1px solid " + C.border, textAlign: "center", color: color, fontWeight: 700 }}>{s}</td>);
-                          })}
-                          <td style={{ padding: "4px 6px", border: "1px solid " + C.border, textAlign: "center", background: C.gL, fontWeight: 800, color: C.g }}>{fb.sum}</td>
-                          <td style={{ padding: "4px 6px", border: "1px solid " + C.border, textAlign: "center", background: fb.pct >= 90 ? "#1D6B3520" : fb.pct >= 80 ? "#6BC46B25" : fb.pct >= 70 ? "#F5B01E25" : "#C0392B15", fontWeight: 800, color: fb.pct >= 90 ? "#1D6B35" : fb.pct >= 80 ? "#1D6B35" : fb.pct >= 70 ? "#A47917" : "#C0392B" }}>{fb.pct}%</td>
-                          <td style={{ padding: "4px 6px", border: "1px solid " + C.border, fontSize: 10, color: C.txS }}>{fb.suggestion || "—"}</td>
-                        </tr>);
-                      })}
-                      {/* Sum per question */}
-                      <tr style={{ background: "#FFF8E1", fontWeight: 800 }}>
-                        <td style={{ padding: "4px 6px", border: "1px solid " + C.border }} colSpan={2}>Total</td>
-                        {(sv.questions || sv.avgPerQ.map(function(_,i){return "Q"+(i+1);})).map(function(_, qi){
-                          var sum = sv.feedback.reduce(function(s, fb){ return s + (fb.scores[qi] || 0); }, 0);
-                          return <td key={qi} style={{ padding: "4px 6px", border: "1px solid " + C.border, textAlign: "center", color: C.tx }}>{sum}</td>;
-                        })}
-                        <td colSpan={3} style={{ border: "1px solid " + C.border }}></td>
-                      </tr>
-                      {/* % per question */}
-                      <tr style={{ background: "#FFF8E1", fontWeight: 800 }}>
-                        <td style={{ padding: "4px 6px", border: "1px solid " + C.border }} colSpan={2}>คะแนนความพึงพอใจต่อข้อ (%)</td>
-                        {(sv.questions || sv.avgPerQ.map(function(_,i){return "Q"+(i+1);})).map(function(_, qi){
-                          var sum = sv.feedback.reduce(function(s, fb){ return s + (fb.scores[qi] || 0); }, 0);
-                          var max = sv.feedback.length * 10;
-                          var pct = max ? Math.round(sum/max*1000)/10 : 0;
-                          return <td key={qi} style={{ padding: "4px 6px", border: "1px solid " + C.border, textAlign: "center", color: pct >= 80 ? C.g : pct >= 60 ? C.y : C.r }}>{pct}%</td>;
-                        })}
-                        <td colSpan={3} style={{ border: "1px solid " + C.border }}></td>
-                      </tr>
-                    </tbody>
-                  </table>
-                </div>
-                {/* ── 📊 Hybrid Visualization Dashboard ── */}
-                {(function(){
-                  var qN = sv.avgPerQ.length;
-                  if (qN === 0) return null;
-                  // ── Grade by Synergy criteria (% based) — Motivational tone ──
-                  function getSynergyGrade(p) {
-                    if (p >= 90) return { th: "ยอดเยี่ยม", en: "Outstanding", color: "#1D6B35", emoji: "🌟", bg: "#1D6B3515" };
-                    if (p >= 80) return { th: "เก่งมาก", en: "Excellent", color: "#6BC46B", emoji: "💪", bg: "#6BC46B20" };
-                    if (p >= 70) return { th: "พัฒนาได้อีก", en: "Growing", color: "#F5B01E", emoji: "🌱", bg: "#F5B01E20" };
-                    if (p >= 60) return { th: "ต้องพัฒนาต่อ", en: "Build Up", color: "#C0392B", emoji: "🚀", bg: "#C0392B15" };
-                    return { th: "เริ่มต้นพัฒนา", en: "Starting Up", color: "#7F1D1D", emoji: "🌿", bg: "#7F1D1D15" };
-                  }
-                  var overallPct = sv.satisfactionPct || (sv.score * 10);
-                  var grade = getSynergyGrade(overallPct);
-
-                  var avgs = sv.avgPerQ.slice();
-                  var indexed = avgs.map(function(a, i){
-                    var meta = sv.questionMeta && sv.questionMeta[i];
-                    var label = meta ? (meta.key ? meta.key + " · " + meta.title : meta.title) : (sv.questions[i] || ("Q" + (i+1)));
-                    var shortLabel = meta ? (meta.key || meta.title.split(" ")[0]) : ("Q" + (i+1));
-                    return { qi: i, avg: a, pct: (a/10)*100, label: label, short: shortLabel };
-                  });
-                  var sortedDesc = indexed.slice().sort(function(a,b){ return b.avg - a.avg; });
-                  var top3 = sortedDesc.slice(0, 3);
-                  var bottom3 = sortedDesc.slice(-3).reverse();
-
-                  // Score distribution
-                  var lowCount = 0, midCount = 0, highCount = 0;
-                  sv.feedback.forEach(function(fb){
-                    fb.scores.forEach(function(s){
-                      if (s <= 4) lowCount++;
-                      else if (s <= 7) midCount++;
-                      else highCount++;
-                    });
-                  });
-                  var totalCount = lowCount + midCount + highCount || 1;
-
-                  // Years distribution
-                  var yearsBuckets = {};
-                  sv.feedback.forEach(function(fb){ var y = fb.years || "ไม่ระบุ"; yearsBuckets[y] = (yearsBuckets[y] || 0) + 1; });
-                  var yKeys = Object.keys(yearsBuckets);
-
-                  // Radar chart calculations
-                  var radarSize = 320; var radarCx = 160; var radarCy = 160; var radarR = 110;
-                  function radarPt(i, n, r) {
-                    var a = (Math.PI * 2 * i) / n - Math.PI / 2;
-                    return [radarCx + r * Math.cos(a), radarCy + r * Math.sin(a)];
-                  }
-
-                  // Circular gauge
-                  var gaugeCirc = 2 * Math.PI * 60;
-                  var gaugeOffset = gaugeCirc - (overallPct / 100) * gaugeCirc;
-
-                  return (<details open style={{ marginTop: 10 }}>
-                    <summary style={{ cursor: "pointer", padding: 10, background: "linear-gradient(90deg, " + grade.color + "15, " + grade.color + "05)", borderRadius: 7, fontSize: 12, fontWeight: 700, color: grade.color, listStyle: "none", display: "flex", alignItems: "center", gap: 6, border: "1px solid " + grade.color + "30" }}>
-                      📊 {lang === "en" ? "Visualization Dashboard" : "Dashboard กราฟวิเคราะห์"}
-                      <span style={{ marginLeft: "auto", fontSize: 10, color: C.txM }}>▼</span>
-                    </summary>
-
-                    {/* ─── HERO: Circular Gauge + Grade ─── */}
-                    <div style={{
-                      display: "grid", gridTemplateColumns: "auto 1fr", gap: 20,
-                      padding: "18px 20px", background: "linear-gradient(135deg, " + grade.bg + ", #fff)",
-                      borderRadius: 10, marginTop: 10, border: "1.5px solid " + grade.color + "40",
-                      alignItems: "center",
-                    }}>
-                      <div style={{ position: "relative", width: 140, height: 140 }}>
-                        <svg width="140" height="140" viewBox="0 0 140 140">
-                          <circle cx={70} cy={70} r={60} fill="none" stroke="#E5E7EB" strokeWidth={12} />
-                          <circle cx={70} cy={70} r={60} fill="none"
-                            stroke={grade.color} strokeWidth={12}
-                            strokeDasharray={gaugeCirc + ""}
-                            strokeDashoffset={gaugeOffset + ""}
-                            strokeLinecap="round"
-                            transform="rotate(-90 70 70)"
-                            style={{ transition: "stroke-dashoffset 0.8s ease" }}
-                          />
-                        </svg>
-                        <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                          <div style={{ fontSize: 32, fontWeight: 800, color: grade.color, lineHeight: 1, fontFamily: "'Inter','Segoe UI',sans-serif" }}>{Math.round(overallPct)}<span style={{ fontSize: 16 }}>%</span></div>
-                          <div style={{ fontSize: 9, color: C.txM, marginTop: 3, letterSpacing: "0.06em", textTransform: "uppercase" }}>Satisfaction</div>
-                        </div>
-                      </div>
-                      <div style={{ flex: 1 }}>
-                        <div style={{ fontSize: 10, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 2 }}>{lang === "en" ? "Overall Result" : "ผลประเมินรวม"}</div>
-                        <div style={{ fontSize: 30, fontWeight: 800, color: grade.color, lineHeight: 1.1, marginBottom: 4 }}>{grade.emoji} {lang === "en" ? grade.en : grade.th}</div>
-                        <div style={{ fontSize: 12, color: C.txS, marginBottom: 10 }}>{sv.feedback.length} {lang === "en" ? "assessors" : "ผู้ประเมิน"} · {sv.questions ? sv.questions.length : avgs.length} {lang === "en" ? "items" : "ข้อ"} {sv.cycle ? "· " + sv.cycle : ""}</div>
-                        {/* Mini grade legend */}
-                        <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-                          {[
-                            { p: "90+", l: "ยอดเยี่ยม", c: "#1D6B35" },
-                            { p: "80-89", l: "เก่งมาก", c: "#6BC46B" },
-                            { p: "70-79", l: "พัฒนาได้อีก", c: "#F5B01E" },
-                            { p: "60-69", l: "ต้องพัฒนาต่อ", c: "#C0392B" },
-                          ].map(function(g){
-                            var isCurrent = g.l === grade.th;
-                            return (<div key={g.l} style={{ display: "flex", alignItems: "center", gap: 4, padding: "3px 8px", background: isCurrent ? g.c : g.c + "15", color: isCurrent ? "#fff" : g.c, borderRadius: 4, fontSize: 10, fontWeight: 700, border: "1px solid " + g.c + (isCurrent ? "" : "33") }}>
-                              <span>{g.p}</span><span>·</span><span>{g.l}</span>
-                            </div>);
-                          })}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* ─── Top/Bottom Areas ─── */}
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
-                      <div style={{ padding: 12, background: "#1D6B3508", borderRadius: 8, border: "1px solid #1D6B3530" }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: "#1D6B35", marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>💪 {lang === "en" ? "Top 3 Strengths" : "3 จุดแข็งสูงสุด"}</div>
-                        {top3.map(function(it, i){
-                          var pct = it.avg * 10;
-                          var g = getSynergyGrade(pct);
-                          return (<div key={i} style={{ padding: "6px 0", borderBottom: i < 2 ? "1px dashed " + C.border : "none" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
-                              <span style={{ fontSize: 11, fontWeight: 600, color: C.tx, flex: 1 }}>{i+1}. {it.label}</span>
-                              <span style={{ background: g.color, color: "#fff", padding: "2px 8px", borderRadius: 3, fontSize: 11, fontWeight: 700 }}>{it.avg.toFixed(1)} · {Math.round(pct)}%</span>
-                            </div>
-                            <div style={{ height: 4, background: "#E5E7EB", borderRadius: 2, overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: pct + "%", background: g.color }} />
-                            </div>
-                          </div>);
-                        })}
-                      </div>
-                      <div style={{ padding: 12, background: "#C0392B08", borderRadius: 8, border: "1px solid #C0392B30" }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: "#C0392B", marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>🚀 {lang === "en" ? "Top 3 Growth Opportunities" : "3 โอกาสพัฒนาต่อยอด"}</div>
-                        {bottom3.map(function(it, i){
-                          var pct = it.avg * 10;
-                          var g = getSynergyGrade(pct);
-                          return (<div key={i} style={{ padding: "6px 0", borderBottom: i < 2 ? "1px dashed " + C.border : "none" }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3 }}>
-                              <span style={{ fontSize: 11, fontWeight: 600, color: C.tx, flex: 1 }}>{i+1}. {it.label}</span>
-                              <span style={{ background: g.color, color: "#fff", padding: "2px 8px", borderRadius: 3, fontSize: 11, fontWeight: 700 }}>{it.avg.toFixed(1)} · {Math.round(pct)}%</span>
-                            </div>
-                            <div style={{ height: 4, background: "#E5E7EB", borderRadius: 2, overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: pct + "%", background: g.color }} />
-                            </div>
-                          </div>);
-                        })}
-                      </div>
-                    </div>
-
-                    {/* ─── Radar Chart (Spider) ─── */}
-                    <div style={{ padding: 12, background: "#fff", border: "1px solid " + C.border, borderRadius: 8, marginTop: 10 }}>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 6, letterSpacing: "0.04em", textTransform: "uppercase" }}>🕸 {lang === "en" ? "Radar — All 18 Dimensions" : "Radar Chart — ทุกมิติ 18 ข้อ"}</div>
-                      <div style={{ display: "flex", justifyContent: "center", padding: 4 }}>
-                        <svg viewBox={"0 0 " + radarSize + " " + radarSize} width={Math.min(360, radarSize)} height={Math.min(360, radarSize)}>
-                          {/* Grid circles */}
-                          {[2, 4, 6, 8, 10].map(function(lv, li){
-                            var pts = "";
-                            for (var i = 0; i < indexed.length; i++) {
-                              var p = radarPt(i, indexed.length, (radarR * lv) / 10);
-                              pts += p[0] + "," + p[1] + " ";
-                            }
-                            return <polygon key={"grid"+li} points={pts} fill="none" stroke={li === 4 ? C.txM : "#E5E7EB"} strokeWidth={li === 4 ? 1.2 : 0.6} strokeDasharray={li === 4 ? "" : "2 2"} />;
-                          })}
-                          {/* Radial lines */}
-                          {indexed.map(function(_, i){
-                            var p = radarPt(i, indexed.length, radarR);
-                            return <line key={"ln"+i} x1={radarCx} y1={radarCy} x2={p[0]} y2={p[1]} stroke="#E5E7EB" strokeWidth={0.5} />;
-                          })}
-                          {/* Benchmark polygon (8/10) */}
-                          {(function(){
-                            var pts = ""; for (var i = 0; i < indexed.length; i++) { var p = radarPt(i, indexed.length, (radarR * 8) / 10); pts += p[0] + "," + p[1] + " "; }
-                            return <polygon points={pts} fill="none" stroke="#F5B01E" strokeWidth={1} strokeDasharray="3 2" opacity={0.6} />;
-                          })()}
-                          {/* Data polygon */}
-                          {(function(){
-                            var pts = ""; for (var i = 0; i < indexed.length; i++) { var p = radarPt(i, indexed.length, (radarR * indexed[i].avg) / 10); pts += p[0] + "," + p[1] + " "; }
-                            return <polygon points={pts} fill={grade.color + "30"} stroke={grade.color} strokeWidth={2} strokeLinejoin="round" />;
-                          })()}
-                          {/* Dots */}
-                          {indexed.map(function(it, i){
-                            var p = radarPt(i, indexed.length, (radarR * it.avg) / 10);
-                            var g = getSynergyGrade(it.avg * 10);
-                            return <circle key={"dot"+i} cx={p[0]} cy={p[1]} r={3.5} fill={g.color} stroke="#fff" strokeWidth={1.5} />;
-                          })}
-                          {/* Labels */}
-                          {indexed.map(function(it, i){
-                            var p = radarPt(i, indexed.length, radarR + 16);
-                            return <text key={"lbl"+i} x={p[0]} y={p[1]} textAnchor="middle" dominantBaseline="central" fontSize={9.5} fontWeight={700} fill={C.tx} fontFamily={ff}>{it.short}</text>;
-                          })}
-                        </svg>
-                      </div>
-                      <div style={{ display: "flex", justifyContent: "center", gap: 14, fontSize: 10, color: C.txM, paddingTop: 4 }}>
-                        <span><span style={{ display: "inline-block", width: 14, height: 3, background: grade.color, borderRadius: 2, marginRight: 4, verticalAlign: "middle" }}/>{lang === "en" ? "Actual Score" : "คะแนนจริง"}</span>
-                        <span><span style={{ display: "inline-block", width: 14, height: 2, borderTop: "1.5px dashed #F5B01E", marginRight: 4, verticalAlign: "middle" }}/>{lang === "en" ? "Benchmark (8.0)" : "เป้าหมาย (8.0)"}</span>
-                      </div>
-                    </div>
-
-                    {/* ─── Bar Chart per Question ─── */}
-                    <div style={{ padding: 12, background: "#fff", border: "1px solid " + C.border, borderRadius: 8, marginTop: 10 }}>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>📊 {lang === "en" ? "Score per Question (% satisfaction)" : "คะแนนแต่ละข้อ (% ความพึงพอใจ)"}</div>
-                      <div style={{ display: "grid", gap: 4 }}>
-                        {indexed.map(function(it, i){
-                          var p = it.pct;
-                          var g = getSynergyGrade(p);
-                          return (<div key={i} style={{ display: "grid", gridTemplateColumns: "200px 1fr 70px", gap: 8, alignItems: "center" }}>
-                            <span style={{ fontSize: 10.5, color: C.txS, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={it.label}>{(i+1) + ". " + it.label}</span>
-                            <div style={{ height: 18, background: "#F3F4F6", borderRadius: 3, position: "relative", overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: p + "%", background: g.color, borderRadius: 3, transition: "width 0.6s ease" }} />
-                              {[60, 70, 80, 90].map(function(mark){
-                                return <div key={mark} style={{ position: "absolute", left: mark + "%", top: 0, bottom: 0, width: 1, background: "#fff", opacity: 0.5 }} />;
-                              })}
-                            </div>
-                            <span style={{ fontSize: 11, fontWeight: 700, color: g.color, textAlign: "right", whiteSpace: "nowrap" }}>{Math.round(p)}% · {it.avg.toFixed(1)}</span>
-                          </div>);
-                        })}
-                      </div>
-                    </div>
-
-                    {/* ─── Score Distribution + Years Distribution ─── */}
-                    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginTop: 10 }}>
-                      <div style={{ padding: 12, background: "#fff", border: "1px solid " + C.border, borderRadius: 8 }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>📈 {lang === "en" ? "Score Distribution" : "การกระจายคะแนน"}</div>
-                        {[
-                          { l: lang === "en" ? "Outstanding (8-10)" : "ยอดเยี่ยม (8-10)", v: highCount, c: "#1D6B35", emoji: "🌟" },
-                          { l: lang === "en" ? "Growing (5-7)" : "พัฒนาได้อีก (5-7)", v: midCount, c: "#F5B01E", emoji: "🌱" },
-                          { l: lang === "en" ? "Build Up (1-4)" : "ต้องพัฒนาต่อ (1-4)", v: lowCount, c: "#C0392B", emoji: "🚀" },
-                        ].map(function(b, i){
-                          var pct = (b.v / totalCount) * 100;
-                          return (<div key={i} style={{ marginBottom: 8 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: C.tx, marginBottom: 3 }}>
-                              <span style={{ fontWeight: 600 }}>{b.emoji} {b.l}</span>
-                              <span style={{ fontWeight: 700, color: b.c }}>{b.v} ({pct.toFixed(1)}%)</span>
-                            </div>
-                            <div style={{ height: 14, background: "#F3F4F6", borderRadius: 3, overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: pct + "%", background: b.c, transition: "width 0.6s ease" }} />
-                            </div>
-                          </div>);
-                        })}
-                        <div style={{ fontSize: 10, color: C.txM, marginTop: 6, textAlign: "right" }}>{lang === "en" ? "Total scores: " : "รวมคะแนนทั้งหมด: "}{totalCount}</div>
-                      </div>
-
-                      <div style={{ padding: 12, background: "#fff", border: "1px solid " + C.border, borderRadius: 8 }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>👥 {lang === "en" ? "Assessors by Experience" : "ผู้ประเมินตามอายุงาน"}</div>
-                        {yKeys.map(function(y, i){
-                          var v = yearsBuckets[y];
-                          var pct = (v / sv.feedback.length) * 100;
-                          var palette = ["#1976D2", "#7B3FA0", "#1D6B35", "#D4761A", "#0EA5E9", C.txM];
-                          var c = palette[i % palette.length];
-                          return (<div key={y} style={{ marginBottom: 7 }}>
-                            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: C.tx, marginBottom: 3 }}>
-                              <span style={{ fontWeight: 600 }}>{y}</span>
-                              <span style={{ fontWeight: 700, color: c }}>{v} {lang === "en" ? "people" : "คน"} ({pct.toFixed(0)}%)</span>
-                            </div>
-                            <div style={{ height: 12, background: "#F3F4F6", borderRadius: 3, overflow: "hidden" }}>
-                              <div style={{ height: "100%", width: pct + "%", background: c, transition: "width 0.6s ease" }} />
-                            </div>
-                          </div>);
-                        })}
-                      </div>
-                    </div>
-
-                    {/* ─── Voice from Team (Comments) ─── */}
-                    {(function(){
-                      var sugList = sv.feedback.filter(function(fb){ return fb.suggestion && String(fb.suggestion).trim() && String(fb.suggestion).trim() !== "-"; });
-                      if (sugList.length === 0) return null;
-                      return (<div style={{ padding: 12, background: "linear-gradient(135deg, #FFF8E1, #FFFAF0)", border: "1px solid #D4761A33", borderRadius: 8, marginTop: 10 }}>
-                        <div style={{ fontSize: 11, fontWeight: 700, color: "#A47917", marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>💬 {lang === "en" ? "Feedback for Growth" : "ข้อคิดเห็นเพื่อการเติบโต (Anonymous)"} · {sugList.length}</div>
-                        <div style={{ maxHeight: 220, overflowY: "auto", display: "grid", gap: 6 }}>
-                          {sugList.map(function(fb, i){
-                            return (<div key={i} style={{ padding: "8px 10px", background: "#fff", borderRadius: 6, fontSize: 11, color: C.tx, lineHeight: 1.6, borderLeft: "3px solid #D4761A" }}>
-                              <div style={{ fontSize: 10, color: "#A47917", fontWeight: 700, marginBottom: 3 }}>"{canSeeAssessor ? fb.assessor : maskName(i)}" · {fb.years || ""}</div>
-                              <div>{fb.suggestion}</div>
-                            </div>);
-                          })}
-                        </div>
-                      </div>);
-                    })()}
-
-                    {/* ─── Grade Reference (Synergy Standard) ─── */}
-                    <div style={{ marginTop: 10, padding: 10, background: "#F8FAF5", border: "1px solid " + C.border, borderRadius: 8 }}>
-                      <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 6, letterSpacing: "0.04em", textTransform: "uppercase" }}>🎯 {lang === "en" ? "Synergy Grading Criteria" : "เกณฑ์การประเมิน (มาตรฐาน Synergy)"}</div>
-                      <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 6, fontSize: 10.5 }}>
-                        {[
-                          { p: "90% ขึ้นไป", l: "ยอดเยี่ยม", th2: "(ดีมาก)", en: "Outstanding", c: "#1D6B35", emoji: "🌟" },
-                          { p: "80-89%", l: "เก่งมาก", th2: "(ดี)", en: "Excellent", c: "#6BC46B", emoji: "💪" },
-                          { p: "70-79%", l: "พัฒนาได้อีก", th2: "(ปานกลาง)", en: "Growing", c: "#F5B01E", emoji: "🌱" },
-                          { p: "60-69%", l: "ต้องพัฒนาต่อ", th2: "(ปรับปรุง)", en: "Build Up", c: "#C0392B", emoji: "🚀" },
-                        ].map(function(g){
-                          return (<div key={g.l} style={{ padding: "8px 10px", background: g.c, color: "#fff", borderRadius: 5, textAlign: "center" }}>
-                            <div style={{ fontSize: 10, fontWeight: 600, opacity: 0.9 }}>{g.emoji} {g.p}</div>
-                            <div style={{ fontSize: 13, fontWeight: 800, marginTop: 1 }}>{lang === "en" ? g.en : g.l}</div>
-                            {lang !== "en" && <div style={{ fontSize: 9, fontWeight: 500, opacity: 0.85, marginTop: 1 }}>{g.th2}</div>}
-                          </div>);
-                        })}
-                      </div>
-                    </div>
-                  </details>);
-                })()}
-
-                {/* Question legend (with rich descriptions) */}
-                {sv.questions && sv.questions.length > 0 && (<details style={{ marginTop: 10 }}>
-                  <summary style={{ cursor: "pointer", padding: 8, background: C.bL, borderRadius: 6, fontSize: 11, fontWeight: 700, color: C.txM, listStyle: "none", display: "flex", alignItems: "center", gap: 6 }}>
-                    📋 {lang === "en" ? "Question Details" : "คำอธิบาย 18 ข้อคำถาม"} ({sv.questions.length})
-                    <span style={{ marginLeft: "auto", fontSize: 10, color: C.txM }}>▼ {lang === "en" ? "Click to expand" : "กดเพื่อขยาย"}</span>
-                  </summary>
-                  <div style={{ padding: 10, background: "#FAFAF7", borderRadius: 6, marginTop: 4, fontSize: 11, color: C.txS, maxHeight: 320, overflowY: "auto", border: "1px solid " + C.border }}>
-                    {sv.questions.map(function(q, qi){
-                      var meta = sv.questionMeta && sv.questionMeta[qi];
-                      if (meta && meta.title) {
-                        return (<div key={qi} style={{ marginBottom: 8, padding: "6px 8px", background: "#fff", borderRadius: 5, borderLeft: "3px solid #1976D2" }}>
-                          <div style={{ fontSize: 12, fontWeight: 700, color: "#1976D2", marginBottom: 2 }}>
-                            {qi+1}. {meta.key ? <span style={{ background: "#1976D2", color: "#fff", padding: "1px 5px", borderRadius: 3, marginRight: 4 }}>{meta.key}</span> : ""}{meta.title}
-                          </div>
-                          <div style={{ fontSize: 11, color: C.txS, lineHeight: 1.5 }}>{meta.full}</div>
-                        </div>);
-                      }
-                      return (<div key={qi} style={{ marginBottom: 2, padding: "3px 0", borderBottom: "1px dashed " + C.bL }}><b style={{ color: C.tx }}>{qi+1}.</b> {String(q)}</div>);
-                    })}
-                  </div>
-                </details>)}
-                {/* Overall stats */}
-                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8, marginTop: 10 }}>
-                  <div style={{ padding: 8, background: C.gL, borderRadius: 6, textAlign: "center" }}>
-                    <div style={{ fontSize: 9, color: C.txM }}>คะแนนเฉลี่ย</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: C.g }}>{sv.score}/10</div>
-                  </div>
-                  <div style={{ padding: 8, background: "#E8F4FD", borderRadius: 6, textAlign: "center" }}>
-                    <div style={{ fontSize: 9, color: C.txM }}>ความพึงพอใจ %</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: "#1976D2" }}>{sv.satisfactionPct || (sv.score * 10).toFixed(1)}%</div>
-                  </div>
-                  <div style={{ padding: 8, background: "#FFF4E6", borderRadius: 6, textAlign: "center" }}>
-                    <div style={{ fontSize: 9, color: C.txM }}>ผู้ประเมิน</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: "#D4761A" }}>{sv.feedback.length} {lang === "en" ? "people" : "คน"}</div>
-                  </div>
-                </div>
-              </div>);
-              })()}
-
-              {/* Generic Answers (non-360) */}
-              {sv.st === "completed" && !sv.feedback && sv.answers && sv.answers.length > 0 && <div style={{ padding: 8, background: "#fff", borderRadius: 6, marginTop: 4 }}>
-                <div style={{ fontSize: 10, fontWeight: 700, color: C.g, marginBottom: 4 }}>📝 คำตอบ ({sv.answers.length} ข้อ)</div>
-                {sv.answers.map(function(an,i){return (<div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "3px 0", borderBottom: "1px dashed " + C.bL, fontSize: 11 }}>
-                  <span style={{ color: C.txS, flex: 1 }}>{i+1}. {an.q}</span>
-                  <span style={{ fontWeight: 800, color: an.a>=8?C.g:an.a>=6?C.y:C.r, minWidth: 40, textAlign: "right" }}>{an.a}/10</span>
-                </div>);})}
-              </div>}
-
-              {sv.st === "pending" && <Btn v="primary" style={{ fontSize: 11, padding: "4px 10px" }} onClick={function(){
-                var n = prompt("จำนวนคำถาม (1-10):", "5");
-                if (!n) return;
-                var ans = [];
-                for (var i = 0; i < Number(n); i++) {
-                  var q = prompt("คำถาม " + (i+1) + ":", "คำถามที่ " + (i+1));
-                  if (q === null) return;
-                  var a = Number(prompt("คะแนน (0-10):", "8")) || 0;
-                  ans.push({q:q,a:a});
-                }
-                var avg = ans.reduce(function(s,x){return s+x.a;},0) / ans.length;
-                var arr = (emp.surveys||[]).slice();
-                for (var j = 0; j < arr.length; j++) { if (arr[j].id === sv.id) { arr[j] = Object.assign({}, arr[j], {answers:ans, score:avg, st:"completed"}); break; } }
-                upd("surveys", arr);
-              }}>📝 ตอบแบบสำรวจ</Btn>}
+      {/* Strengths + Dev Areas (2-col) — only show if data exists */}
+      {qArr.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
+        <div style={{ background: "#fff", border: "1px solid #ECEFF2", borderRadius: 10, padding: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+            <div style={{ width: 28, height: 28, borderRadius: 7, background: "#E3F4ED", color: "#1D9E75", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>⚡</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "#0A2A22" }}>จุดแข็ง · Top 3</div>
+          </div>
+          {topStrengths.map(function(q, i){
+            return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i === topStrengths.length - 1 ? "none" : "1px dashed #ECEFF2" }}>
+              <div style={{ width: 26, height: 26, borderRadius: 13, background: "#E3F4ED", color: "#08503D", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{i + 1}</div>
+              <div style={{ flex: 1, fontSize: 12.5, color: "#0A2A22", fontWeight: 500 }}>{q.name}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#1D9E75" }}>{q.avg.toFixed(1)}</div>
             </div>);
           })}
         </div>
-      </Crd>
+        <div style={{ background: "#fff", border: "1px solid #ECEFF2", borderRadius: 10, padding: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+            <div style={{ width: 28, height: 28, borderRadius: 7, background: "#FAEEDA", color: "#BA7517", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>↗</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "#0A2A22" }}>จุดที่ควรพัฒนา · Bottom 3</div>
+          </div>
+          {devAreas.map(function(q, i){
+            return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i === devAreas.length - 1 ? "none" : "1px dashed #ECEFF2" }}>
+              <div style={{ width: 26, height: 26, borderRadius: 13, background: "#FAEEDA", color: "#854F0B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{i + 1}</div>
+              <div style={{ flex: 1, fontSize: 12.5, color: "#0A2A22", fontWeight: 500 }}>{q.name}</div>
+              <div style={{ fontSize: 14, fontWeight: 700, color: "#BA7517" }}>{q.avg.toFixed(1)}</div>
+            </div>);
+          })}
+        </div>
+      </div>}
+
+      {/* Score per question — sorted, color-coded, COMPACT 2-col */}
+      {qArr.length > 0 && <div style={{ background: "#fff", border: "1px solid #ECEFF2", borderRadius: 10, padding: 20, marginBottom: 16 }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+          <div style={{ width: 28, height: 28, borderRadius: 7, background: "#F4F8F6", color: "#0F6E56", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>📊</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "#0A2A22" }}>คะแนนแต่ละคำถาม</div>
+          <span style={{ marginLeft: "auto", fontSize: 10.5, color: "#5F6770", padding: "2px 8px", background: "#F4F6F8", borderRadius: 10 }}>{qArr.length} คำถาม · เรียงจากสูงไปต่ำ</span>
+        </div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "8px 24px" }}>
+          {qArr.map(function(q, i){
+            var pct = (q.avg / 10) * 100;
+            var c = q.avg >= 9 ? "#0F6E56" : q.avg >= 7.5 ? "#1D9E75" : q.avg >= 5 ? "#BA7517" : "#B84545";
+            return (<div key={i} style={{ display: "grid", gridTemplateColumns: "22px 1fr 60px", gap: 8, alignItems: "center", padding: "4px 0" }}>
+              <div style={{ fontSize: 10, color: "#888780", textAlign: "right", fontFamily: "monospace" }}>{i + 1}.</div>
+              <div style={{ minWidth: 0 }}>
+                <div style={{ fontSize: 11.5, color: "#0A2A22", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 3 }}>{q.key ? <span style={{ color: c, fontWeight: 700, marginRight: 4 }}>{q.key}</span> : null}{q.name}</div>
+                <div style={{ height: 5, background: "#F4F6F8", borderRadius: 2, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: pct + "%", background: c, borderRadius: 2 }}></div>
+                </div>
+              </div>
+              <div style={{ textAlign: "right", fontSize: 11.5, fontWeight: 700, color: c }}>{q.avg.toFixed(1)}<span style={{ color: "#888780", fontWeight: 400, fontSize: 10, marginLeft: 2 }}>/10</span></div>
+            </div>);
+          })}
+        </div>
+        <div style={{ marginTop: 14, paddingTop: 12, borderTop: "1px solid #ECEFF2", display: "flex", gap: 14, fontSize: 10.5, color: "#5F6770", justifyContent: "center" }}>
+          <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#0F6E56", marginRight: 4, verticalAlign: "middle" }}></span>≥ 9 ดีเยี่ยม</span>
+          <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#1D9E75", marginRight: 4, verticalAlign: "middle" }}></span>7.5-9 ดี</span>
+          <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#BA7517", marginRight: 4, verticalAlign: "middle" }}></span>5-7.5 ปานกลาง</span>
+          <span><span style={{ display: "inline-block", width: 10, height: 10, background: "#B84545", marginRight: 4, verticalAlign: "middle" }}></span>&lt; 5 ต้องพัฒนา</span>
+        </div>
+      </div>}
+
+      {/* Score Distribution + Survey List (2-col) */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 16 }}>
+        {/* Score Distribution */}
+        {qArr.length > 0 && <div style={{ background: "#fff", border: "1px solid #ECEFF2", borderRadius: 10, padding: 20 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+            <div style={{ width: 28, height: 28, borderRadius: 7, background: "#EDEBFB", color: "#534AB7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>📈</div>
+            <div style={{ fontSize: 14, fontWeight: 600, color: "#0A2A22" }}>Score Distribution</div>
+          </div>
+          {[
+            { l: "ดีเยี่ยม (≥ 9)", n: distBuckets.excellent, c: "#0F6E56", bg: "#DDF0E8" },
+            { l: "ดี (7.5-9)", n: distBuckets.good, c: "#1D9E75", bg: "#E3F4ED" },
+            { l: "ปานกลาง (5-7.5)", n: distBuckets.fair, c: "#BA7517", bg: "#FAEEDA" },
+            { l: "ต้องพัฒนา (< 5)", n: distBuckets.poor, c: "#B84545", bg: "#FBE9E9" }
+          ].map(function(d, i){
+            var pct = qArr.length > 0 ? (d.n / qArr.length) * 100 : 0;
+            return (<div key={i} style={{ marginBottom: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
+                <span style={{ color: "#0A2A22", fontWeight: 500 }}>{d.l}</span>
+                <span style={{ color: d.c, fontWeight: 700 }}>{d.n} ข้อ ({pct.toFixed(0)}%)</span>
+              </div>
+              <div style={{ height: 8, background: d.bg, borderRadius: 4, overflow: "hidden" }}>
+                <div style={{ height: "100%", width: pct + "%", background: d.c, borderRadius: 4 }}></div>
+              </div>
+            </div>);
+          })}
+        </div>}
+
+        {/* Assessors by Experience (if 360°) */}
+        {(function(){
+          var totalAssessors = 0; var assByYr = {};
+          surveys.forEach(function(sv){
+            (sv.feedback || []).forEach(function(fb){
+              totalAssessors++;
+              var y = fb.years || "Other";
+              assByYr[y] = (assByYr[y] || 0) + 1;
+            });
+          });
+          if (totalAssessors === 0) return null;
+          var keys = Object.keys(assByYr);
+          return (<div style={{ background: "#fff", border: "1px solid #ECEFF2", borderRadius: 10, padding: 20 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
+              <div style={{ width: 28, height: 28, borderRadius: 7, background: "#E1ECF7", color: "#185FA5", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>👥</div>
+              <div style={{ fontSize: 14, fontWeight: 600, color: "#0A2A22" }}>Assessors by Experience</div>
+              <span style={{ marginLeft: "auto", fontSize: 10.5, color: "#5F6770", padding: "2px 8px", background: "#F4F6F8", borderRadius: 10 }}>{totalAssessors} คน</span>
+            </div>
+            {keys.map(function(k, i){
+              var pct = (assByYr[k] / totalAssessors) * 100;
+              return (<div key={i} style={{ marginBottom: 10 }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
+                  <span style={{ color: "#0A2A22" }}>{k}</span>
+                  <span style={{ color: "#185FA5", fontWeight: 700 }}>{assByYr[k]} คน ({pct.toFixed(0)}%)</span>
+                </div>
+                <div style={{ height: 6, background: "#F4F6F8", borderRadius: 3, overflow: "hidden" }}>
+                  <div style={{ height: "100%", width: pct + "%", background: "#185FA5", borderRadius: 3 }}></div>
+                </div>
+              </div>);
+            })}
+          </div>);
+        })()}
+      </div>
+
+      {/* Survey List — compact card style */}
+      <div style={{ background: "#fff", border: "1px solid #ECEFF2", borderRadius: 10, overflow: "hidden" }}>
+        <div style={{ padding: "14px 20px", borderBottom: "1px solid #ECEFF2", display: "flex", alignItems: "center", gap: 10 }}>
+          <div style={{ width: 28, height: 28, borderRadius: 7, background: "#F4F8F6", color: "#0F6E56", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>📋</div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "#0A2A22", flex: 1 }}>รายการแบบสำรวจ</div>
+          <span style={{ fontSize: 10.5, color: "#5F6770", padding: "2px 8px", background: "#F4F6F8", borderRadius: 10 }}>{totalCount} ฉบับ</span>
+        </div>
+        <div style={{ padding: surveys.length === 0 ? 0 : 14, maxHeight: 600, overflowY: "auto" }}>
+          {surveys.length === 0 && <div style={{ padding: 50, textAlign: "center", color: "#888780" }}>
+            <div style={{ fontSize: 48, marginBottom: 8 }}>📭</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: "#0A2A22" }}>ยังไม่มีแบบสำรวจ</div>
+            <div style={{ fontSize: 11, marginTop: 4 }}>กดปุ่ม "+ สร้างแบบสำรวจ" ด้านบนเพื่อเริ่ม</div>
+          </div>}
+          {surveys.map(function(sv){
+            var stI = ST.find(function(s){return s.k===sv.st;}) || {l:sv.st, c:"#5F6770", bg:"#F4F6F8"};
+            var tpI = TP.find(function(t){return t.k===sv.tp;}) || {l:sv.tp, c:"#5F6770"};
+            var scoreC = sv.score >= 8 ? "#1D9E75" : sv.score >= 6 ? "#BA7517" : "#B84545";
+            return (<div key={sv.id} style={{ padding: 12, marginBottom: 8, background: "#FAFBFC", borderRadius: 8, borderLeft: "4px solid " + tpI.c }}>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto auto", gap: 10, alignItems: "center" }}>
+                <input value={sv.nm||""} onChange={function(e){updA("surveys",sv.id,"nm",e.target.value);}} style={{ padding: "5px 9px", borderRadius: 5, border: "1px solid #ECEFF2", fontSize: 13, fontWeight: 600, fontFamily: ff, outline: "none", background: "#fff", color: "#0A2A22" }} />
+                <span style={{ padding: "3px 10px", background: tpI.c + "15", color: tpI.c, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{tpI.l}</span>
+                <span style={{ padding: "3px 10px", background: stI.bg, color: stI.c, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{stI.l}</span>
+                {sv.st === "completed" && sv.score > 0 && <span style={{ padding: "3px 10px", background: scoreC + "15", color: scoreC, borderRadius: 10, fontSize: 11, fontWeight: 700 }}>{sv.score.toFixed(1)}/10</span>}
+                <button onClick={function(){if(confirm("ลบ?")) rmA("surveys",sv.id);}} style={{ background: "none", border: "none", color: "#B84545", cursor: "pointer", fontSize: 14 }}>✕</button>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 100px", gap: 8, marginTop: 8, fontSize: 11 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ color: "#888780" }}>ประเภท:</span>
+                  <select value={sv.tp} onChange={function(e){updA("surveys",sv.id,"tp",e.target.value);}} style={{ flex: 1, padding: "3px 6px", borderRadius: 4, border: "1px solid #ECEFF2", fontSize: 11, fontFamily: ff }}>{TP.map(function(t){return<option key={t.k} value={t.k}>{t.l}</option>;})}</select>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ color: "#888780" }}>วันที่:</span>
+                  <input type="date" value={sv.dt||""} onChange={function(e){updA("surveys",sv.id,"dt",e.target.value);}} style={{ flex: 1, padding: "3px 6px", borderRadius: 4, border: "1px solid #ECEFF2", fontSize: 11, fontFamily: ff }} />
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: 4 }}><span style={{ color: "#888780" }}>สถานะ:</span>
+                  <select value={sv.st} onChange={function(e){updA("surveys",sv.id,"st",e.target.value);}} style={{ flex: 1, padding: "3px 6px", borderRadius: 4, border: "1px solid #ECEFF2", fontSize: 11, fontFamily: ff }}>{ST.map(function(s){return<option key={s.k} value={s.k}>{s.l}</option>;})}</select>
+                </div>
+                {sv.st === "pending" && <button onClick={function(){
+                  var n = parseInt(prompt("จำนวนคำถาม:","5"))||5;
+                  if (n < 1) return;
+                  var ans = [];
+                  for (var i = 0; i < n; i++) {
+                    var q = prompt("คำถาม " + (i+1) + ":", "คำถามที่ " + (i+1));
+                    if (q === null) return;
+                    var a = Number(prompt("คะแนน (0-10):", "8")) || 0;
+                    ans.push({q:q,a:a});
+                  }
+                  var avg = ans.reduce(function(s,x){return s+x.a;},0) / ans.length;
+                  var arr = (emp.surveys||[]).slice();
+                  for (var j = 0; j < arr.length; j++) { if (arr[j].id === sv.id) { arr[j] = Object.assign({}, arr[j], {answers:ans, score:avg, st:"completed"}); break; } }
+                  upd("surveys", arr);
+                }} style={{ padding: "5px 10px", background: "#0F6E56", color: "#fff", border: "none", borderRadius: 5, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: ff }}>📝 ตอบ</button>}
+              </div>
+
+              {/* 360° Result Matrix (preserved logic, compact UI) */}
+              {sv.st === "completed" && sv.feedback && sv.feedback.length > 0 && (function(){
+                var effectiveRoleKey = (canPreview && previewRole) ? previewRole : currentUser.role;
+                var canSeeAssessor = (effectiveRoleKey === "admin" || effectiveRoleKey === "hrMgr");
+                return (<details style={{ marginTop: 10 }}>
+                  <summary style={{ cursor: "pointer", padding: "8px 10px", background: "#fff", borderRadius: 6, fontSize: 11.5, color: "#185FA5", fontWeight: 600 }}>🎯 360° Result · {sv.feedback.length} ผู้ประเมิน · {(sv.questions || sv.avgPerQ || []).length} ข้อ {sv.cycle ? "· " + sv.cycle : ""} {!canSeeAssessor && <span style={{ marginLeft: 8, padding: "2px 6px", background: "#FFF8E1", color: "#854F0B", borderRadius: 4, fontSize: 9 }}>🔒 Anonymous</span>}</summary>
+                  <div style={{ padding: 10, background: "#fff", borderRadius: 6, marginTop: 6, border: "1px solid #ECEFF2", maxHeight: 300, overflowY: "auto" }}>
+                    {canSeeAssessor && <button onClick={function(){
+                      var qLabels = (sv.questions || sv.avgPerQ.map(function(_,i){ return "Q" + (i+1); }));
+                      var qN = qLabels.length;
+                      var rows = [];
+                      var hdr = ["ชื่อผู้ประเมิน", "ระยะเวลาการทำงานกับบริษัท", "ชื่อผู้ถูกประเมิน"];
+                      for (var i = 1; i <= qN; i++) {
+                        var meta = sv.questionMeta && sv.questionMeta[i-1];
+                        hdr.push(meta && meta.label ? (i + ". " + meta.label) : String(i));
+                      }
+                      hdr.push("Total"); hdr.push("คะแนนความพึงพอใจต่อคน (%)"); hdr.push("ข้อเสนอแนะ");
+                      rows.push(hdr);
+                      sv.feedback.forEach(function(fb){
+                        var r = [fb.assessor || "", fb.years || "", emp.nick || emp.name || ""];
+                        fb.scores.forEach(function(s){ r.push(s); });
+                        r.push(fb.sum); r.push(fb.pct + "%"); r.push(fb.suggestion || "");
+                        rows.push(r);
+                      });
+                      var ws = XLSX.utils.aoa_to_sheet(rows);
+                      var wb = XLSX.utils.book_new();
+                      XLSX.utils.book_append_sheet(wb, ws, "Result");
+                      XLSX.writeFile(wb, (emp.nick || emp.name || "result") + "_360_Result.xlsx");
+                    }} style={{ padding: "5px 12px", background: "#185FA5", color: "#fff", border: "none", borderRadius: 5, fontSize: 11, fontWeight: 600, cursor: "pointer", fontFamily: ff, marginBottom: 10 }}>📊 Export Excel</button>}
+                    <div style={{ fontSize: 10.5, color: "#5F6770" }}>คะแนนเฉลี่ยรวม: <b style={{ color: "#0A2A22" }}>{sv.score.toFixed(1)}/10</b> · ผู้ประเมิน {sv.feedback.length} คน</div>
+                  </div>
+                </details>);
+              })()}
+            </div>);
+          })}
+        </div>
+      </div>
     </div>);
   }
 
+  
   /* ═══ MODULE: ONBOARDING — รับพนักงานใหม่ ═══ */
   function TOnboard() {
     if (!emp) return null;
@@ -8314,6 +8667,1893 @@ export default function App() {
             })}
           </div>
         </div>}
+      </div>
+    </div>);
+  }
+
+  /* ═══ DISCIPLINE — บันทึกการลงโทษทางวินัย (HR/Admin/Mgr only) ═══ */
+  function TDiscipline() {
+    if (!emp) return null;
+    var canEdit = effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "cmo" || effectiveRoleKey === "cto";
+    var items = (emp.discipline || []).slice().sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
+    var DISC_TYPES = [
+      { id: "verbal",      l: "🗣 ตักเตือนวาจา",     c: "#2563EB" },
+      { id: "written1",    l: "📝 ใบเตือนครั้งที่ 1", c: "#B45309" },
+      { id: "written2",    l: "📝 ใบเตือนครั้งที่ 2", c: "#9A3412" },
+      { id: "suspension",  l: "⏸️ พักงาน",          c: "#991B1B" },
+      { id: "termination", l: "🚫 เลิกจ้าง",         c: "#7F1D1D" },
+    ];
+    function typeMeta(id){ return DISC_TYPES.filter(function(t){return t.id===id;})[0] || { l: id, c: C.txM }; }
+    return (<div>
+      <Crd style={{ marginBottom: 12 }}>
+        <CH right={canEdit ? <Btn v="primary" onClick={function(){
+          addA("discipline", {
+            date: new Date().toISOString().slice(0,10),
+            type: "verbal", category: "", description: "",
+            actionTaken: "", witness: "",
+            loggedBy: (currentUser && currentUser.name) || "—",
+            loggedAt: new Date().toISOString(),
+            signedByEmp: false, signedByMgr: false,
+          });
+        }}>+ บันทึกใหม่</Btn> : null}>⚠️ บันทึกวินัย ({items.length})</CH>
+        <div style={{ padding: 14, background: "#FEF2F2", borderRadius: 6, fontSize: 11, color: "#991B1B", marginBottom: 12 }}>
+          <b>🔒 ข้อมูลความลับ — PDPA-protected</b> · บันทึกทุกการเข้าถึงใน Audit Log · ลบไม่ได้หลังบันทึก {canEdit ? "" : "(โหมดอ่านอย่างเดียว)"}
+        </div>
+        {items.length === 0 ? (
+          <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 13 }}>
+            <div style={{ fontSize: 32, marginBottom: 8, opacity: 0.4 }}>✅</div>
+            ไม่มีบันทึกวินัย — พนักงานคนนี้ไม่เคยถูกลงโทษ
+          </div>
+        ) : items.map(function(d){
+          var meta = typeMeta(d.type);
+          return (<div key={d.id} style={{ padding: 12, margin: "0 14px 10px", background: "#fff", border: "2px solid " + meta.c + "30", borderRadius: 8, borderLeft: "5px solid " + meta.c }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                <span style={{ padding: "3px 10px", background: meta.c, color: "#fff", borderRadius: 4, fontSize: 11, fontWeight: 800 }}>{meta.l}</span>
+                <span style={{ fontSize: 12, color: C.txS }}>{fmtDate(d.date)}</span>
+                {d.category && <span style={{ fontSize: 11, color: C.txM }}>· {d.category}</span>}
+              </div>
+              {canEdit && <button onClick={function(){ if (confirm("ลบบันทึกนี้? (Audit log จะเก็บไว้)")) rmA("discipline", d.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕ ลบ</button>}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 6 }}>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>วันที่</div>
+                {canEdit ? <input type="date" value={d.date||""} onChange={function(ev){ updA("discipline", d.id, "date", ev.target.value); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{fmtDate(d.date)}</div>}
+              </div>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>ประเภท</div>
+                {canEdit ? <select value={d.type||"verbal"} onChange={function(ev){ updA("discipline", d.id, "type", ev.target.value); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
+                  {DISC_TYPES.map(function(t){ return <option key={t.id} value={t.id}>{t.l}</option>; })}
+                </select> : <div>{meta.l}</div>}
+              </div>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>หมวด</div>
+                {canEdit ? <input value={d.category||""} onChange={function(ev){ updA("discipline", d.id, "category", ev.target.value); }} placeholder="เช่น ขาดงาน / มาสาย / ปฏิบัติงานบกพร่อง" style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{d.category||"—"}</div>}
+              </div>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>พยาน</div>
+                {canEdit ? <input value={d.witness||""} onChange={function(ev){ updA("discipline", d.id, "witness", ev.target.value); }} placeholder="ชื่อพยาน (ถ้ามี)" style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{d.witness||"—"}</div>}
+              </div>
+            </div>
+            <div style={{ marginBottom: 6 }}>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>รายละเอียดเหตุการณ์</div>
+              {canEdit ? <textarea value={d.description||""} onChange={function(ev){ updA("discipline", d.id, "description", ev.target.value); }} rows={3} placeholder="อธิบายเหตุการณ์ที่เกิดขึ้น..." style={{ width: "100%", padding: "6px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap" }}>{d.description||"—"}</div>}
+            </div>
+            <div style={{ marginBottom: 6 }}>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>การลงโทษ / แนวทางแก้ไข</div>
+              {canEdit ? <textarea value={d.actionTaken||""} onChange={function(ev){ updA("discipline", d.id, "actionTaken", ev.target.value); }} rows={2} placeholder="ระบุการลงโทษ / เงื่อนไข / แนวทางพัฒนา..." style={{ width: "100%", padding: "6px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap" }}>{d.actionTaken||"—"}</div>}
+            </div>
+            <div style={{ display: "flex", gap: 16, padding: "6px 0", fontSize: 11, color: C.txS, borderTop: "1px dashed " + C.border, marginTop: 6 }}>
+              <label style={{ display: "flex", alignItems: "center", gap: 4, cursor: canEdit ? "pointer" : "default" }}>
+                <input type="checkbox" checked={!!d.signedByEmp} disabled={!canEdit} onChange={function(ev){ updA("discipline", d.id, "signedByEmp", ev.target.checked); }} /> พนักงานลงนาม
+              </label>
+              <label style={{ display: "flex", alignItems: "center", gap: 4, cursor: canEdit ? "pointer" : "default" }}>
+                <input type="checkbox" checked={!!d.signedByMgr} disabled={!canEdit} onChange={function(ev){ updA("discipline", d.id, "signedByMgr", ev.target.checked); }} /> หัวหน้าลงนาม
+              </label>
+              <span style={{ marginLeft: "auto", fontSize: 10, color: C.txM }}>บันทึกโดย: {d.loggedBy||"—"} · {d.loggedAt ? new Date(d.loggedAt).toLocaleString("th-TH") : ""}</span>
+            </div>
+          </div>);
+        })}
+      </Crd>
+    </div>);
+  }
+
+  /* ═══ APPRAISAL — แบบประเมินผลการปฏิบัติงาน ═══ */
+  function TAppraisal() {
+    if (!emp) return null;
+    var canEdit = effectiveRoleKey !== "officer" || (currentUser && currentUser.empCode === emp.ec && false); // officer view-only
+    var items = (emp.appraisal || []).slice().sort(function(a,b){ return String(b.period||"").localeCompare(String(a.period||"")); });
+    var RATING_LABELS = ["", "🔴 ต่ำกว่ามาตรฐาน (1)", "🟠 พอใช้ (2)", "🟡 ตามมาตรฐาน (3)", "🟢 สูงกว่ามาตรฐาน (4)", "🌟 ยอดเยี่ยม (5)"];
+    return (<div>
+      <Crd style={{ marginBottom: 12 }}>
+        <CH right={canEdit ? <Btn v="primary" onClick={function(){
+          var y = new Date().getFullYear(); var q = Math.ceil((new Date().getMonth()+1)/3);
+          addA("appraisal", {
+            period: y + "-Q" + q,
+            reviewer: "",
+            rating: 3,
+            jobScores: { quality: 3, productivity: 3, teamwork: 3, initiative: 3, communication: 3 },
+            strengths: "",
+            improvements: "",
+            goals: "",
+            employeeComment: "",
+            signedDate: "",
+            createdBy: (currentUser && currentUser.name) || "—",
+            createdAt: new Date().toISOString(),
+          });
+        }}>+ ประเมินรอบใหม่</Btn> : null}>📋 Performance Appraisal ({items.length} รอบ)</CH>
+        {items.length === 0 ? (
+          <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 13 }}>
+            <div style={{ fontSize: 32, marginBottom: 8, opacity: 0.4 }}>📋</div>
+            ยังไม่มีการประเมิน — {canEdit ? "กด + ประเมินรอบใหม่ เพื่อเริ่ม" : "รอ HR/หัวหน้าประเมิน"}
+          </div>
+        ) : items.map(function(a){
+          var rColor = a.rating >= 4 ? C.g : a.rating >= 3 ? "#B45309" : C.r;
+          return (<div key={a.id} style={{ padding: 14, margin: "0 14px 12px", background: "#fff", border: "1px solid " + C.border, borderRadius: 10 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, paddingBottom: 8, borderBottom: "1px solid " + C.border }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <span style={{ padding: "4px 12px", background: rColor + "15", color: rColor, borderRadius: 4, fontSize: 13, fontWeight: 800 }}>📅 {a.period||"—"}</span>
+                <span style={{ fontSize: 18, fontWeight: 800, color: rColor }}>{RATING_LABELS[a.rating]||a.rating}</span>
+              </div>
+              {canEdit && <button onClick={function(){ if (confirm("ลบรอบนี้?")) rmA("appraisal", a.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕ ลบ</button>}
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>ผู้ประเมิน</div>
+                {canEdit ? <input value={a.reviewer||""} onChange={function(ev){ updA("appraisal", a.id, "reviewer", ev.target.value); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{a.reviewer||"—"}</div>}
+              </div>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>คะแนนรวม</div>
+                {canEdit ? <select value={a.rating||3} onChange={function(ev){ updA("appraisal", a.id, "rating", Number(ev.target.value)); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
+                  {[1,2,3,4,5].map(function(r){ return <option key={r} value={r}>{RATING_LABELS[r]}</option>; })}
+                </select> : <div>{RATING_LABELS[a.rating]||"—"}</div>}
+              </div>
+            </div>
+            {/* 5 job scores */}
+            <div style={{ background: C.bL, padding: 10, borderRadius: 6, marginBottom: 10 }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 6 }}>📊 คะแนนด้าน (0-5)</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 6, fontSize: 11 }}>
+                {[["quality","Quality"],["productivity","Productivity"],["teamwork","Teamwork"],["initiative","Initiative"],["communication","Communication"]].map(function(pair){
+                  var k = pair[0]; var l = pair[1];
+                  var v = (a.jobScores||{})[k] || 0;
+                  return (<div key={k} style={{ textAlign: "center" }}>
+                    <div style={{ fontSize: 9, color: C.txM }}>{l}</div>
+                    {canEdit ? <input type="number" min={0} max={5} value={v} onChange={function(ev){
+                      var nj = Object.assign({}, a.jobScores||{}); nj[k] = Number(ev.target.value)||0;
+                      updA("appraisal", a.id, "jobScores", nj);
+                    }} style={{ width: "100%", padding: "3px 4px", borderRadius: 3, border: "1px solid " + C.border, fontSize: 13, fontWeight: 700, fontFamily: ff, textAlign: "center", color: v >= 4 ? C.g : v >= 3 ? "#B45309" : C.r }} /> : <div style={{ fontSize: 16, fontWeight: 800, color: v >= 4 ? C.g : v >= 3 ? "#B45309" : C.r }}>{v}</div>}
+                  </div>);
+                })}
+              </div>
+            </div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 8 }}>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>💪 จุดแข็ง</div>
+                {canEdit ? <textarea value={a.strengths||""} onChange={function(ev){ updA("appraisal", a.id, "strengths", ev.target.value); }} rows={3} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.strengths||"—"}</div>}
+              </div>
+              <div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>🎯 จุดที่ต้องพัฒนา</div>
+                {canEdit ? <textarea value={a.improvements||""} onChange={function(ev){ updA("appraisal", a.id, "improvements", ev.target.value); }} rows={3} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.improvements||"—"}</div>}
+              </div>
+            </div>
+            <div style={{ marginBottom: 8 }}>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>🚀 เป้าหมายรอบหน้า</div>
+              {canEdit ? <textarea value={a.goals||""} onChange={function(ev){ updA("appraisal", a.id, "goals", ev.target.value); }} rows={2} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.goals||"—"}</div>}
+            </div>
+            <div>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>💬 ความเห็นพนักงาน</div>
+              {canEdit ? <textarea value={a.employeeComment||""} onChange={function(ev){ updA("appraisal", a.id, "employeeComment", ev.target.value); }} rows={2} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.employeeComment||"—"}</div>}
+            </div>
+          </div>);
+        })}
+      </Crd>
+    </div>);
+  }
+
+  /* ═══ AI ADOPTION — Self-assessment framework (5 levels × 10 questions) ═══ */
+  function TAiAdopt() {
+    if (!emp) return null;
+    var AI_LEVELS = [
+      { n: 1, l: "Aware",       desc: "รู้จัก AI แต่ยังไม่ใช้", c: "#6B7280" },
+      { n: 2, l: "Exploring",   desc: "เริ่มลองใช้บางครั้ง",    c: "#2563EB" },
+      { n: 3, l: "Adopting",    desc: "ใช้ประจำในงานบางอย่าง", c: "#0F766E" },
+      { n: 4, l: "Integrating", desc: "ใช้ทั่วทั้ง workflow",   c: "#B45309" },
+      { n: 5, l: "Leading",     desc: "สอน/ออกแบบ AI solution", c: "#7C3AED" },
+    ];
+    var AI_QUESTIONS = [
+      "ใช้ AI ช่วยร่าง/แก้ไขเอกสาร (Word/Email/Report)",
+      "ใช้ AI ช่วยวิเคราะห์ข้อมูล (Excel/SQL/Dashboard)",
+      "ใช้ AI ช่วยเขียน code / debug / review",
+      "ใช้ AI สร้างรูปภาพ / video / presentation",
+      "ใช้ AI ช่วยตอบลูกค้า / chat support",
+      "ใช้ AI แปลภาษา / สรุปประชุม / transcribe",
+      "ใช้ AI ค้นคว้าข้อมูล / สรุป research",
+      "ใช้ AI ออกแบบ workflow / automation",
+      "สอน / แนะนำ AI ให้ทีม",
+      "ออกแบบ prompt / custom AI solution ขององค์กร",
+    ];
+    var AI_TOOLS_LIST = ["Claude", "ChatGPT", "Gemini", "Copilot (M365)", "Copilot (GitHub)", "Cursor", "Midjourney", "DALL-E", "Notion AI", "Otter.ai", "Perplexity", "Custom (ระบุ)"];
+    var aiAns = emp.aiAns || {};
+    var aiTools = emp.aiTools || [];
+    var aiUseCases = emp.aiUseCases || [];
+
+    // Compute total + level
+    var totalScore = 0; var qCount = 0;
+    AI_QUESTIONS.forEach(function(_, i){ var v = Number(aiAns["q" + (i+1)]) || 0; if (v > 0) qCount++; totalScore += v; });
+    var avgScore = qCount > 0 ? totalScore / qCount : 0;
+    var derivedLevel = avgScore >= 4.5 ? 5 : avgScore >= 3.5 ? 4 : avgScore >= 2.5 ? 3 : avgScore >= 1.5 ? 2 : avgScore > 0 ? 1 : 0;
+    var levelInfo = AI_LEVELS[derivedLevel - 1] || { n: 0, l: "Not Assessed", desc: "ยังไม่ได้ประเมิน", c: C.txM };
+    var canEdit = true;  // any user can self-assess
+
+    function setAnswer(q, val){
+      var na = Object.assign({}, aiAns); na["q" + q] = Number(val) || 0;
+      upd("aiAns", na);
+      // auto-derive level
+      var ts = 0; var qc = 0;
+      for (var i = 1; i <= 10; i++) { var x = Number(na["q" + i]) || 0; if (x > 0) qc++; ts += x; }
+      var avg = qc > 0 ? ts / qc : 0;
+      var lv = avg >= 4.5 ? 5 : avg >= 3.5 ? 4 : avg >= 2.5 ? 3 : avg >= 1.5 ? 2 : avg > 0 ? 1 : 0;
+      upd("aiLevel", lv);
+    }
+    function toggleTool(t){
+      var nt = aiTools.indexOf(t) >= 0 ? aiTools.filter(function(x){return x!==t;}) : aiTools.concat([t]);
+      upd("aiTools", nt);
+    }
+
+    return (<div>
+      <Crd style={{ marginBottom: 12 }}>
+        <CH>🤖 AI Adoption — ระดับการใช้ AI ในการทำงาน</CH>
+        <div style={{ padding: 16 }}>
+          {/* Level display */}
+          <div style={{ background: levelInfo.c + "10", border: "2px solid " + levelInfo.c + "40", borderRadius: 10, padding: 16, marginBottom: 14, textAlign: "center" }}>
+            <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>ระดับปัจจุบัน</div>
+            <div style={{ fontSize: 36, fontWeight: 900, color: levelInfo.c, margin: "4px 0" }}>Level {levelInfo.n}</div>
+            <div style={{ fontSize: 18, fontWeight: 700, color: levelInfo.c }}>{levelInfo.l}</div>
+            <div style={{ fontSize: 13, color: C.txS, marginTop: 4 }}>{levelInfo.desc}</div>
+            <div style={{ fontSize: 12, color: C.txM, marginTop: 8 }}>คะแนนเฉลี่ย: <b style={{ color: levelInfo.c }}>{avgScore.toFixed(2)}/5</b> · ตอบแล้ว {qCount}/10 ข้อ</div>
+          </div>
+          {/* 5 Levels bar */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 6, marginBottom: 16, fontSize: 11 }}>
+            {AI_LEVELS.map(function(lv){
+              var active = derivedLevel === lv.n;
+              return (<div key={lv.n} style={{ padding: 8, borderRadius: 6, background: active ? lv.c : "#fff", color: active ? "#fff" : lv.c, border: "1.5px solid " + lv.c, textAlign: "center" }}>
+                <div style={{ fontSize: 13, fontWeight: 800 }}>L{lv.n}</div>
+                <div style={{ fontSize: 10, fontWeight: 700 }}>{lv.l}</div>
+              </div>);
+            })}
+          </div>
+        </div>
+      </Crd>
+
+      <Crd style={{ marginBottom: 12 }}>
+        <CH>📝 ประเมินตนเอง (10 ข้อ · 0-5)</CH>
+        <div style={{ padding: 14 }}>
+          {AI_QUESTIONS.map(function(q, i){
+            var qn = i + 1;
+            var v = Number(aiAns["q" + qn]) || 0;
+            return (<div key={qn} style={{ padding: "8px 0", borderBottom: i < AI_QUESTIONS.length - 1 ? "1px solid " + C.border : "none", display: "flex", alignItems: "center", gap: 12 }}>
+              <span style={{ minWidth: 24, fontSize: 12, fontWeight: 700, color: C.txM }}>{qn}.</span>
+              <span style={{ flex: 1, fontSize: 13, color: C.tx }}>{q}</span>
+              <div style={{ display: "flex", gap: 3 }}>
+                {[0,1,2,3,4,5].map(function(s){
+                  var sActive = v === s;
+                  var sColor = s === 0 ? "#9ca3af" : s <= 2 ? "#2563EB" : s <= 4 ? "#0F766E" : "#7C3AED";
+                  return (<button key={s} onClick={function(){ setAnswer(qn, s); }} style={{
+                    width: 30, height: 30, borderRadius: 6,
+                    border: "1.5px solid " + (sActive ? sColor : C.border),
+                    background: sActive ? sColor : "#fff",
+                    color: sActive ? "#fff" : C.txS,
+                    fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: ff,
+                  }}>{s}</button>);
+                })}
+              </div>
+            </div>);
+          })}
+          <div style={{ marginTop: 10, padding: 8, background: C.bL, borderRadius: 6, fontSize: 11, color: C.txS, textAlign: "center" }}>
+            💡 <b>0</b> = ไม่ใช้เลย · <b>1</b> = เคยลอง · <b>2</b> = ใช้บางครั้ง · <b>3</b> = ใช้ประจำ · <b>4</b> = ใช้ทุกวัน · <b>5</b> = ใช้คล่อง+สอนได้
+          </div>
+        </div>
+      </Crd>
+
+      <Crd style={{ marginBottom: 12 }}>
+        <CH>🛠 เครื่องมือที่ใช้</CH>
+        <div style={{ padding: 14, display: "flex", flexWrap: "wrap", gap: 6 }}>
+          {AI_TOOLS_LIST.map(function(t){
+            var active = aiTools.indexOf(t) >= 0;
+            return (<button key={t} onClick={function(){ toggleTool(t); }} style={{
+              padding: "6px 12px", borderRadius: 999,
+              border: "1.5px solid " + (active ? "#7C3AED" : C.border),
+              background: active ? "#7C3AED" : "#fff",
+              color: active ? "#fff" : C.tx,
+              fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer",
+            }}>{active ? "✓ " : ""}{t}</button>);
+          })}
+        </div>
+      </Crd>
+
+      <Crd>
+        <CH right={<Btn v="primary" onClick={function(){
+          var nu = aiUseCases.concat([{ id: uid(), title: "", description: "", impact: "", date: new Date().toISOString().slice(0,10) }]);
+          upd("aiUseCases", nu);
+        }}>+ เพิ่ม Use Case</Btn>}>🎯 Use Cases / Success Stories ({aiUseCases.length})</CH>
+        <div style={{ padding: 14 }}>
+          {aiUseCases.length === 0 ? (
+            <div style={{ padding: 20, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มี use case — เริ่มเพิ่มเรื่องที่ใช้ AI แล้วได้ผลดี</div>
+          ) : aiUseCases.map(function(u, idx){
+            return (<div key={u.id} style={{ padding: 10, background: C.bL, borderRadius: 6, marginBottom: 8 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
+                <input value={u.title||""} onChange={function(ev){
+                  var nu = aiUseCases.slice(); nu[idx] = Object.assign({}, nu[idx], { title: ev.target.value }); upd("aiUseCases", nu);
+                }} placeholder="หัวข้อ Use Case..." style={{ flex: 1, padding: "4px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontWeight: 700, fontFamily: ff }} />
+                <button onClick={function(){ if (confirm("ลบ use case นี้?")) { var nu = aiUseCases.filter(function(_,i){return i!==idx;}); upd("aiUseCases", nu); } }} style={{ marginLeft: 6, background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕</button>
+              </div>
+              <textarea value={u.description||""} onChange={function(ev){
+                var nu = aiUseCases.slice(); nu[idx] = Object.assign({}, nu[idx], { description: ev.target.value }); upd("aiUseCases", nu);
+              }} placeholder="อธิบายว่าใช้ AI ทำอะไร / เครื่องมือใด / ผลลัพธ์อย่างไร..." rows={2} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff, marginBottom: 4, resize: "vertical" }} />
+              <input value={u.impact||""} onChange={function(ev){
+                var nu = aiUseCases.slice(); nu[idx] = Object.assign({}, nu[idx], { impact: ev.target.value }); upd("aiUseCases", nu);
+              }} placeholder="📊 Impact: เช่น ลดเวลาจาก 4 ชม. → 30 นาที / เพิ่ม conversion 20%" style={{ width: "100%", padding: "4px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff, color: C.g, fontWeight: 600 }} />
+            </div>);
+          })}
+        </div>
+      </Crd>
+    </div>);
+  }
+
+  /* ═══ TRAINING CATALOG — ตารางอบรมรายเดือน + ลงทะเบียนเข้าร่วม ═══ */
+  function TTrainingCatalog() {
+    var isHR = effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr";
+    var myEmp = (currentUser && currentUser.empCode) ? emps.find(function(e){ return e.ec === currentUser.empCode; }) : null;
+
+    var _viewMode = useState("upcoming"); var vMode = _viewMode[0]; var setVMode = _viewMode[1]; // upcoming / past / mine / all
+    var _fCat = useState(""); var fCat = _fCat[0]; var setFCat = _fCat[1];
+    var _detailId = useState(null); var detailId = _detailId[0]; var setDetailId = _detailId[1];
+    var _regOpen = useState(false); var regOpen = _regOpen[0]; var setRegOpen = _regOpen[1];
+    var _regForm = useState({ reason: "", goals: "", application: "" });
+    var regForm = _regForm[0]; var setRegForm = _regForm[1];
+    var _adminOpen = useState(false); var adminOpen = _adminOpen[0]; var setAdminOpen = _adminOpen[1];
+    var _editingId = useState(null); var editingId = _editingId[0]; var setEditingId = _editingId[1];
+    var _newSess = useState({
+      topic: "", category: "Technical", instructor: "", location: "", date: "", time: "09:00-17:00",
+      durationHours: 8, capacity: 20, cost: 0, description: "", trainType: "inHouse",
+      developsSkills: "", registrationDeadline: "", openForRegistration: true,
+    });
+    var newSess = _newSess[0]; var setNewSess = _newSess[1];
+
+    var CATEGORIES = ["Technical", "Soft Skill", "Leadership", "Compliance", "Safety", "Onboarding", "Other"];
+
+    var allSessions = (trainingSessions || []).map(function(s){
+      return Object.assign({
+        openForRegistration: typeof s.openForRegistration === "undefined" ? true : s.openForRegistration,
+        capacity: s.capacity || 20,
+        category: s.category || "Other",
+        description: s.description || "",
+        registrations: s.registrations || [],
+        developsSkills: s.developsSkills || [],
+        registrationDeadline: s.registrationDeadline || s.date || "",
+      }, s);
+    });
+
+    var today = new Date().toISOString().slice(0,10);
+    function dateOf(s){ return s.date || ""; }
+
+    var listed = allSessions.filter(function(s){
+      if (fCat && s.category !== fCat) return false;
+      if (vMode === "upcoming") return dateOf(s) >= today;
+      if (vMode === "past") return dateOf(s) < today;
+      if (vMode === "mine") return (s.registrations || []).some(function(r){ return r.empId === (myEmp && myEmp.id); });
+      return true; // all
+    }).sort(function(a,b){ return String(dateOf(a)).localeCompare(String(dateOf(b))); });
+
+    // Group by month
+    function monthKey(d){ if (!d) return "ไม่ระบุ"; return d.slice(0,7); }
+    function monthLabel(yyyymm){
+      if (yyyymm === "ไม่ระบุ") return "ไม่ระบุวันที่";
+      var p = yyyymm.split("-"); var y = Number(p[0]) + 543;
+      var TM = ["","มกราคม","กุมภาพันธ์","มีนาคม","เมษายน","พฤษภาคม","มิถุนายน","กรกฎาคม","สิงหาคม","กันยายน","ตุลาคม","พฤศจิกายน","ธันวาคม"];
+      return TM[Number(p[1])] + " " + y;
+    }
+    var byMonth = {}; var monthOrder = [];
+    listed.forEach(function(s){ var k = monthKey(s.date); if (!byMonth[k]) { byMonth[k] = []; monthOrder.push(k); } byMonth[k].push(s); });
+
+    // Compute match score for current employee
+    function matchScore(s){
+      if (!myEmp) return null;
+      var skills = s.developsSkills || [];
+      if (skills.length === 0) return null;
+      var empSkills = (myEmp.hs || []).concat(myEmp.ss || []);
+      var gapMatches = 0; var totalSkills = skills.length;
+      skills.forEach(function(sk){
+        var name = (sk.name || sk).toLowerCase();
+        var match = empSkills.find(function(es){ return (es.nm||"").toLowerCase().indexOf(name) >= 0 || name.indexOf((es.nm||"").toLowerCase()) >= 0; });
+        if (match && (match.lv || 0) < (match.rq || 0)) gapMatches++;
+        else if (match) gapMatches += 0.5;
+        else gapMatches += 0.3;
+      });
+      return Math.round(gapMatches / totalSkills * 100);
+    }
+
+    function myRegistration(s){
+      if (!myEmp) return null;
+      return (s.registrations || []).find(function(r){ return r.empId === myEmp.id; });
+    }
+
+    function openRegister(sid){
+      var s = allSessions.find(function(x){ return x.id === sid; });
+      if (!s) return;
+      if (!myEmp) { alert("⚠ ระบบไม่พบข้อมูลพนักงานของคุณ — กรุณา login ใหม่"); return; }
+      var mr = myRegistration(s);
+      if (mr) { alert("คุณลงทะเบียนแล้ว — สถานะ: " + mr.status); return; }
+      var regd = (s.registrations || []).filter(function(r){ return r.status !== "rejected" && r.status !== "cancelled"; }).length;
+      if (regd >= (s.capacity || 20)) { alert("⚠ class นี้เต็มแล้ว"); return; }
+      setDetailId(sid); setRegOpen(true);
+      setRegForm({ reason: "", goals: "", application: "" });
+    }
+
+    function submitRegistration(){
+      if (!detailId || !myEmp) return;
+      var r = regForm;
+      if ((r.reason || "").length < 30) { alert("กรุณาเขียนเหตุผลอย่างน้อย 30 ตัวอักษร"); return; }
+      var ms = (function(){ var s = allSessions.find(function(x){return x.id===detailId;}); return s ? matchScore(s) : null; })();
+      setTrainingSessions(function(prev){
+        return (prev || []).map(function(s){
+          if (s.id !== detailId) return s;
+          var newReg = {
+            id: "reg_" + Date.now() + "_" + Math.random().toString(36).slice(2,7),
+            empId: myEmp.id,
+            empCode: myEmp.ec,
+            empName: myEmp.name,
+            dept: myEmp.dept || "",
+            type: "self",
+            reason: r.reason,
+            goals: r.goals,
+            application: r.application,
+            matchScore: ms,
+            status: "pending-mgr",
+            registeredAt: new Date().toISOString(),
+            mgrApproval: null,
+            hrApproval: null,
+          };
+          return Object.assign({}, s, { registrations: (s.registrations || []).concat([newReg]) });
+        });
+      });
+      try { logAudit && logAudit("training_register", detailId, "ลงทะเบียนอบรม"); } catch(_){}
+      setRegOpen(false);
+      setTimeout(function(){ alert("✅ ลงทะเบียนสำเร็จ!\nสถานะ: รออนุมัติจากหัวหน้า\nคุณจะได้รับแจ้งเมื่อ approve"); }, 100);
+    }
+
+    function cancelRegistration(sid){
+      if (!myEmp) return;
+      if (!confirm("ยกเลิกการลงทะเบียน?")) return;
+      setTrainingSessions(function(prev){
+        return (prev || []).map(function(s){
+          if (s.id !== sid) return s;
+          var nr = (s.registrations || []).map(function(r){
+            if (r.empId === myEmp.id && (r.status === "pending-mgr" || r.status === "pending-hr")) {
+              return Object.assign({}, r, { status: "cancelled", cancelledAt: new Date().toISOString() });
+            }
+            return r;
+          });
+          return Object.assign({}, s, { registrations: nr });
+        });
+      });
+    }
+
+    function approveRegistration(sid, regId, decision){
+      setTrainingSessions(function(prev){
+        return (prev || []).map(function(s){
+          if (s.id !== sid) return s;
+          var nr = (s.registrations || []).map(function(r){
+            if (r.id !== regId) return r;
+            var nextSt = decision === "approve" ? (r.status === "pending-mgr" ? "pending-hr" : "approved") : "rejected";
+            var approval = { by: (currentUser && currentUser.name) || "—", at: new Date().toISOString(), decision: decision };
+            if (r.status === "pending-mgr") return Object.assign({}, r, { status: nextSt, mgrApproval: approval });
+            return Object.assign({}, r, { status: nextSt, hrApproval: approval });
+          });
+          return Object.assign({}, s, { registrations: nr });
+        });
+      });
+    }
+
+    function openEditSession(s){
+      if (!s) return;
+      setEditingId(s.id);
+      var skillsStr = (s.developsSkills || []).map(function(x){ return x.name || x; }).join(", ");
+      setNewSess({
+        topic: s.topic || "",
+        category: s.category || "Technical",
+        instructor: s.instructor || "",
+        location: s.location || "",
+        date: s.date || "",
+        time: s.time || "09:00-17:00",
+        durationHours: s.durationHours || 8,
+        capacity: s.capacity || 20,
+        cost: (s.cost && s.cost.instructorFee) || 0,
+        description: s.description || "",
+        trainType: s.trainType || "inHouse",
+        developsSkills: skillsStr,
+        registrationDeadline: s.registrationDeadline || "",
+        openForRegistration: typeof s.openForRegistration === "undefined" ? true : s.openForRegistration,
+      });
+      setAdminOpen(true);
+      setDetailId(null);
+    }
+    function closeAdminModal(){
+      setAdminOpen(false);
+      setEditingId(null);
+      setNewSess({ topic: "", category: "Technical", instructor: "", location: "", date: "", time: "09:00-17:00", durationHours: 8, capacity: 20, cost: 0, description: "", trainType: "inHouse", developsSkills: "", registrationDeadline: "", openForRegistration: true });
+    }
+    function createSession(){
+      if (!newSess.topic || !newSess.date) { alert("กรอก หัวข้อ + วันที่ ก่อน"); return; }
+      var skills = (newSess.developsSkills||"").split(",").map(function(x){ return x.trim(); }).filter(Boolean).map(function(n){ return { name: n }; });
+      if (editingId) {
+        // UPDATE existing session
+        setTrainingSessions(function(prev){
+          return (prev || []).map(function(s){
+            if (s.id !== editingId) return s;
+            return Object.assign({}, s, {
+              topic: newSess.topic,
+              category: newSess.category,
+              description: newSess.description,
+              instructor: newSess.instructor,
+              location: newSess.location,
+              date: newSess.date,
+              time: newSess.time,
+              durationHours: Number(newSess.durationHours) || 8,
+              trainType: newSess.trainType,
+              capacity: Number(newSess.capacity) || 20,
+              cost: Object.assign({}, s.cost || {}, { instructorFee: Number(newSess.cost)||0 }),
+              developsSkills: skills,
+              openForRegistration: newSess.openForRegistration,
+              registrationDeadline: newSess.registrationDeadline || newSess.date,
+              updatedAt: new Date().toISOString(),
+              updatedBy: (currentUser && currentUser.name) || "HR",
+            });
+          });
+        });
+        try { logAudit && logAudit("training_edit", editingId, "แก้ไข class: " + newSess.topic); } catch(_){}
+        closeAdminModal();
+        setTimeout(function(){ alert("✅ แก้ไข class สำเร็จ"); }, 100);
+        return;
+      }
+      // CREATE new session
+      var s = {
+        id: "ts_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        company: "all",
+        topic: newSess.topic,
+        category: newSess.category,
+        description: newSess.description,
+        instructor: newSess.instructor,
+        location: newSess.location,
+        date: newSess.date,
+        time: newSess.time,
+        durationHours: Number(newSess.durationHours) || 8,
+        trainType: newSess.trainType,
+        capacity: Number(newSess.capacity) || 20,
+        cost: { instructorFee: Number(newSess.cost)||0, venue: 0, material: 0 },
+        attendees: [],
+        registrations: [],
+        developsSkills: skills,
+        openForRegistration: newSess.openForRegistration,
+        registrationDeadline: newSess.registrationDeadline || newSess.date,
+        status: "scheduled",
+        createdAt: new Date().toISOString(),
+        createdBy: (currentUser && currentUser.name) || "HR",
+      };
+      setTrainingSessions(function(prev){ return (prev || []).concat([s]); });
+      try { logAudit && logAudit("training_create", s.id, "สร้าง class: " + s.topic); } catch(_){}
+      closeAdminModal();
+      setTimeout(function(){ alert("✅ สร้าง class สำเร็จ — พนักงานสามารถเข้ามาลงทะเบียนได้แล้ว"); }, 100);
+    }
+
+    function deleteSession(sid){
+      if (!confirm("ลบ class นี้? การลงทะเบียนทั้งหมดจะหายไปด้วย")) return;
+      setTrainingSessions(function(prev){ return (prev || []).filter(function(s){ return s.id !== sid; }); });
+      setDetailId(null);
+    }
+
+    var detail = detailId ? allSessions.find(function(s){ return s.id === detailId; }) : null;
+    var detailMyReg = detail ? myRegistration(detail) : null;
+    var detailRegistered = detail ? (detail.registrations || []).filter(function(r){ return r.status !== "rejected" && r.status !== "cancelled"; }).length : 0;
+    var detailMatch = detail ? matchScore(detail) : null;
+
+    return (<div style={{ padding: 22, fontFamily: ff, maxWidth: 1320, margin: "0 auto" }}>
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
+        <div>
+          <div style={{ fontSize: 12, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>Training Center</div>
+          <div style={{ fontSize: 22, fontWeight: 700, color: C.g, marginTop: 2 }}>🎓 ตารางอบรมรายเดือน — ลงทะเบียนเข้าร่วม</div>
+          <div style={{ fontSize: 12, color: C.txS, marginTop: 2 }}>ดู class ที่เปิดรับสมัคร · กดลงทะเบียนได้เลย · ระบบจะแจ้งหัวหน้าให้ approve</div>
+        </div>
+        {isHR && <button onClick={function(){ setAdminOpen(true); }} style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>+ สร้าง Class ใหม่</button>}
+      </div>
+
+      {/* ─── View Mode Tabs ─── */}
+      <div style={{ display: "flex", gap: 6, marginBottom: 14 }}>
+        {[
+          { v: "upcoming", l: "📅 เปิดรับสมัคร", c: C.g },
+          { v: "mine", l: "✅ ของฉัน", c: C.b },
+          { v: "past", l: "📚 จบแล้ว", c: C.txM },
+          { v: "all", l: "🗂 ทั้งหมด", c: "#7C3AED" },
+        ].map(function(t){
+          var active = vMode === t.v;
+          return (<button key={t.v} onClick={function(){ setVMode(t.v); }} style={{
+            padding: "8px 16px", borderRadius: 7, cursor: "pointer",
+            fontFamily: ff, fontSize: 12, fontWeight: 700,
+            border: "2px solid " + (active ? t.c : C.border),
+            background: active ? t.c : "#fff", color: active ? "#fff" : C.tx,
+          }}>{t.l}</button>);
+        })}
+        <select value={fCat} onChange={function(e){ setFCat(e.target.value); }} style={{ marginLeft: "auto", padding: "8px 12px", borderRadius: 7, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+          <option value="">ทุกหมวด</option>
+          {CATEGORIES.map(function(c){ return <option key={c} value={c}>{c}</option>; })}
+        </select>
+        <span style={{ alignSelf: "center", fontSize: 12, color: C.txM, fontWeight: 600 }}>{listed.length} class</span>
+      </div>
+
+      {/* ─── Class Grid (grouped by month) ─── */}
+      {listed.length === 0 ? (
+        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, padding: 60, textAlign: "center", color: C.txM }}>
+          <div style={{ fontSize: 48, marginBottom: 12, opacity: 0.4 }}>📚</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>{vMode === "mine" ? "ยังไม่ได้ลงทะเบียนเข้า class ไหน" : vMode === "upcoming" ? "ยังไม่มี class ที่จะมาถึง" : "ไม่มีข้อมูล"}</div>
+          {isHR && vMode === "upcoming" && <button onClick={function(){ setAdminOpen(true); }} style={{ marginTop: 14, padding: "9px 16px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ สร้าง Class แรก</button>}
+        </div>
+      ) : monthOrder.map(function(mk){
+        var items = byMonth[mk] || [];
+        return (<div key={mk} style={{ marginBottom: 22 }}>
+          <div style={{ fontSize: 14, fontWeight: 800, color: C.g, marginBottom: 10, paddingBottom: 6, borderBottom: "2px solid " + C.g + "30" }}>
+            📅 {monthLabel(mk)} <span style={{ fontSize: 11, color: C.txM, fontWeight: 600, marginLeft: 8 }}>({items.length} class)</span>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 14 }}>
+            {items.map(function(s){
+              var regd = (s.registrations || []).filter(function(r){ return r.status !== "rejected" && r.status !== "cancelled"; }).length;
+              var cap = s.capacity || 20;
+              var full = regd >= cap;
+              var mreg = myRegistration(s);
+              var ms = matchScore(s);
+              var status = mreg ? mreg.status : null;
+              var catColor = { Technical:"#2563EB", "Soft Skill":"#7C3AED", Leadership:"#B45309", Compliance:"#991B1B", Safety:"#0F766E", Onboarding:"#16A34A", Other:"#71717a" }[s.category||"Other"] || "#71717a";
+              return (<div key={s.id} onClick={function(){ setDetailId(s.id); }} style={{
+                background: "#fff", border: "2px solid " + (mreg ? C.g : C.border), borderRadius: 10,
+                padding: 14, cursor: "pointer", transition: "all 0.15s", position: "relative",
+              }}
+              onMouseOver={function(e){ e.currentTarget.style.boxShadow = "0 4px 14px rgba(0,0,0,0.1)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
+              onMouseOut={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
+                {mreg && <div style={{ position: "absolute", top: 8, right: 8, padding: "2px 8px", background: status==="approved" ? C.g : status==="rejected" ? C.r : "#F59E0B", color: "#fff", borderRadius: 999, fontSize: 9, fontWeight: 800 }}>{status==="approved" ? "✓ APPROVED" : status==="rejected" ? "✕ REJECTED" : status==="cancelled" ? "ยกเลิก" : "⏳ PENDING"}</div>}
+                <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
+                  <span style={{ padding: "3px 8px", background: catColor + "15", color: catColor, borderRadius: 4, fontSize: 10, fontWeight: 800 }}>{s.category||"Other"}</span>
+                  {ms !== null && ms >= 70 && <span style={{ padding: "3px 8px", background: "#D1FAE5", color: "#065F46", borderRadius: 4, fontSize: 10, fontWeight: 800 }}>🎯 Match {ms}%</span>}
+                </div>
+                <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, marginBottom: 4, lineHeight: 1.3 }}>{s.topic||"ไม่ระบุหัวข้อ"}</div>
+                <div style={{ fontSize: 11.5, color: C.txS, lineHeight: 1.5, marginBottom: 8 }}>
+                  📅 {s.date ? fmtDate(s.date) : "—"} · ⏰ {s.time||"—"}<br/>
+                  👨‍🏫 {s.instructor||"TBA"} · 📍 {s.location||"—"}
+                </div>
+                {s.description && <div style={{ fontSize: 11, color: C.txS, marginBottom: 8, lineHeight: 1.5, maxHeight: 36, overflow: "hidden" }}>{s.description}</div>}
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 10, borderTop: "1px solid " + C.border, marginTop: 8 }}>
+                  <div style={{ fontSize: 11, color: full ? C.r : C.txS }}>
+                    👥 <b style={{ color: full ? C.r : C.tx }}>{regd}/{cap}</b> {full ? "(เต็ม)" : "ที่นั่ง"}
+                  </div>
+                  {!mreg && s.openForRegistration && !full && vMode !== "past" && <button onClick={function(ev){ ev.stopPropagation(); openRegister(s.id); }} style={{ padding: "5px 12px", background: C.g, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>📝 ลงทะเบียน</button>}
+                  {mreg && (mreg.status === "pending-mgr" || mreg.status === "pending-hr") && <button onClick={function(ev){ ev.stopPropagation(); cancelRegistration(s.id); }} style={{ padding: "5px 10px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>}
+                </div>
+              </div>);
+            })}
+          </div>
+        </div>);
+      })}
+
+      {/* ═════ DETAIL MODAL ═════ */}
+      {detail && (<div onClick={function(){ setDetailId(null); }} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, padding: 20 }}>
+        <div onClick={function(e){ e.stopPropagation(); }} style={{ background: "#fff", borderRadius: 12, maxWidth: 760, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
+          <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #0F5132, #1D6B35)", color: "#fff", borderRadius: "12px 12px 0 0" }}>
+            <div style={{ fontSize: 11, opacity: 0.85, textTransform: "uppercase", letterSpacing: "0.06em" }}>{detail.category}</div>
+            <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{detail.topic}</div>
+          </div>
+          <div style={{ padding: 22 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14, fontSize: 12 }}>
+              <div style={{ padding: 10, background: C.bL, borderRadius: 6 }}><b>📅 วันที่</b><br/>{detail.date ? fmtDate(detail.date) : "—"}</div>
+              <div style={{ padding: 10, background: C.bL, borderRadius: 6 }}><b>⏰ เวลา</b><br/>{detail.time || "—"} · {detail.durationHours || "—"} ชม.</div>
+              <div style={{ padding: 10, background: C.bL, borderRadius: 6 }}><b>👨‍🏫 วิทยากร</b><br/>{detail.instructor || "TBA"}</div>
+              <div style={{ padding: 10, background: C.bL, borderRadius: 6 }}><b>📍 สถานที่</b><br/>{detail.location || "—"} ({detail.trainType||"inHouse"})</div>
+              <div style={{ padding: 10, background: C.bL, borderRadius: 6 }}><b>💺 ที่นั่ง</b><br/>{detailRegistered}/{detail.capacity||20} {detailRegistered >= (detail.capacity||20) ? "(เต็ม)" : ""}</div>
+              <div style={{ padding: 10, background: C.bL, borderRadius: 6 }}><b>💰 ค่าใช้จ่าย</b><br/>฿{(detail.cost && detail.cost.instructorFee) || 0}</div>
+            </div>
+
+            {detail.description && (<div style={{ padding: 12, background: "#F0F9FF", borderRadius: 8, marginBottom: 14, fontSize: 13, color: "#1E40AF", lineHeight: 1.6 }}><b>📖 รายละเอียด:</b><br/>{detail.description}</div>)}
+
+            {detail.developsSkills && detail.developsSkills.length > 0 && (<div style={{ marginBottom: 14 }}>
+              <div style={{ fontSize: 11, fontWeight: 800, color: C.txS, marginBottom: 6, textTransform: "uppercase" }}>📌 ทักษะที่จะได้</div>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+                {detail.developsSkills.map(function(sk, i){ return <span key={i} style={{ padding: "4px 10px", background: "#ECFDF5", color: "#065F46", borderRadius: 999, fontSize: 11, fontWeight: 700 }}>✓ {sk.name||sk}</span>; })}
+              </div>
+            </div>)}
+
+            {detailMatch !== null && (<div style={{ padding: 14, background: detailMatch >= 70 ? "#D1FAE5" : detailMatch >= 40 ? "#FEF3C7" : "#FEE2E2", borderRadius: 8, marginBottom: 14, textAlign: "center" }}>
+              <div style={{ fontSize: 11, fontWeight: 700, color: detailMatch >= 70 ? "#065F46" : detailMatch >= 40 ? "#92400E" : "#991B1B", textTransform: "uppercase", letterSpacing: "0.04em" }}>🎯 Match Score กับ skill gap ของคุณ</div>
+              <div style={{ fontSize: 32, fontWeight: 900, color: detailMatch >= 70 ? "#10B981" : detailMatch >= 40 ? "#F59E0B" : "#DC2626", marginTop: 4 }}>{detailMatch}%</div>
+              <div style={{ fontSize: 12, color: C.txS }}>{detailMatch >= 70 ? "✨ แนะนำมาก — ตรงกับสิ่งที่คุณต้องพัฒนา" : detailMatch >= 40 ? "⚠ ตรงบางส่วน" : "💭 อาจไม่ตรงกับ skill gap"}</div>
+            </div>)}
+
+            {detailMyReg && (<div style={{ padding: 12, background: detailMyReg.status==="approved" ? "#D1FAE5" : detailMyReg.status==="rejected" ? "#FEE2E2" : "#FEF3C7", borderRadius: 8, marginBottom: 14 }}>
+              <div style={{ fontSize: 12, fontWeight: 700 }}>📋 สถานะการลงทะเบียนของคุณ: <span style={{ textTransform: "uppercase" }}>{detailMyReg.status}</span></div>
+              <div style={{ fontSize: 11, color: C.txS, marginTop: 4 }}>ลงทะเบียนเมื่อ {new Date(detailMyReg.registeredAt).toLocaleString("th-TH")}</div>
+              {detailMyReg.mgrApproval && <div style={{ fontSize: 11, marginTop: 4 }}>หัวหน้า {detailMyReg.mgrApproval.decision === "approve" ? "✅ อนุมัติ" : "❌ ไม่อนุมัติ"} โดย {detailMyReg.mgrApproval.by}</div>}
+              {detailMyReg.hrApproval && <div style={{ fontSize: 11, marginTop: 4 }}>HR {detailMyReg.hrApproval.decision === "approve" ? "✅ อนุมัติ" : "❌ ไม่อนุมัติ"} โดย {detailMyReg.hrApproval.by}</div>}
+            </div>)}
+
+            {/* Registered list (HR can see) */}
+            {isHR && (detail.registrations || []).length > 0 && (<div style={{ marginBottom: 14 }}>
+              <div style={{ fontSize: 12, fontWeight: 800, color: C.txS, marginBottom: 6 }}>👥 ผู้ลงทะเบียน ({detail.registrations.length})</div>
+              <div style={{ background: "#fafafa", borderRadius: 6, padding: 8, maxHeight: 200, overflowY: "auto" }}>
+                {detail.registrations.map(function(r){
+                  var sc = r.status === "approved" ? C.g : r.status === "rejected" || r.status === "cancelled" ? C.r : "#F59E0B";
+                  return (<div key={r.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 8px", borderBottom: "1px solid " + C.border, fontSize: 11 }}>
+                    <div>
+                      <div style={{ fontWeight: 700 }}>{r.empName} <span style={{ color: C.txM }}>· {r.dept}</span></div>
+                      <div style={{ color: C.txS, fontSize: 10 }}>{r.empCode} · {new Date(r.registeredAt).toLocaleDateString("th-TH")} · match {r.matchScore}%</div>
+                    </div>
+                    <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
+                      <span style={{ fontSize: 9, padding: "2px 6px", background: sc + "15", color: sc, borderRadius: 4, fontWeight: 700, textTransform: "uppercase" }}>{r.status}</span>
+                      {(r.status === "pending-mgr" || r.status === "pending-hr") && <>
+                        <button onClick={function(){ approveRegistration(detail.id, r.id, "approve"); }} style={{ padding: "3px 8px", background: C.g, color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>✓</button>
+                        <button onClick={function(){ approveRegistration(detail.id, r.id, "reject"); }} style={{ padding: "3px 8px", background: C.r, color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>✕</button>
+                      </>}
+                    </div>
+                  </div>);
+                })}
+              </div>
+            </div>)}
+
+            <div style={{ display: "flex", gap: 8, justifyContent: "space-between", paddingTop: 14, borderTop: "1px solid " + C.border }}>
+              <button onClick={function(){ setDetailId(null); }} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ปิด</button>
+              <div style={{ display: "flex", gap: 8 }}>
+                {isHR && <button onClick={function(){ openEditSession(detail); }} style={{ padding: "10px 16px", background: "#fff", color: "#2563EB", border: "1px solid #2563EB", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>✏️ แก้ไข</button>}
+                {isHR && <button onClick={function(){ deleteSession(detail.id); }} style={{ padding: "10px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>🗑 ลบ</button>}
+                {!detailMyReg && detail.openForRegistration && detailRegistered < (detail.capacity||20) && (dateOf(detail) >= today) && <button onClick={function(){ openRegister(detail.id); }} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>📝 ลงทะเบียนเข้าร่วม</button>}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>)}
+
+      {/* ═════ REGISTRATION FORM MODAL ═════ */}
+      {regOpen && detail && (<div onClick={function(){ setRegOpen(false); }} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2100, padding: 20 }}>
+        <div onClick={function(e){ e.stopPropagation(); }} style={{ background: "#fff", borderRadius: 12, maxWidth: 620, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
+          <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #2563EB, #1E40AF)", color: "#fff", borderRadius: "12px 12px 0 0" }}>
+            <div style={{ fontSize: 11, opacity: 0.85 }}>📝 ลงทะเบียนเข้าร่วม</div>
+            <div style={{ fontSize: 17, fontWeight: 700, marginTop: 2 }}>{detail.topic}</div>
+            <div style={{ fontSize: 11, marginTop: 4, opacity: 0.92 }}>📅 {fmtDate(detail.date)} · {detail.time} · 👨‍🏫 {detail.instructor}</div>
+          </div>
+          <div style={{ padding: 22 }}>
+            <div style={{ padding: 10, background: C.bL, borderRadius: 6, marginBottom: 14, fontSize: 12 }}>
+              <b>👤 ผู้สมัคร:</b> {myEmp ? myEmp.name : "—"} ({myEmp ? myEmp.ec : "—"}) · {myEmp ? myEmp.dept : "—"}
+            </div>
+
+            {detailMatch !== null && detailMatch < 50 && (<div style={{ padding: 10, background: "#FEF3C7", borderLeft: "4px solid #F59E0B", borderRadius: 4, fontSize: 12, color: "#92400E", marginBottom: 14 }}>
+              ⚠ <b>Match Score {detailMatch}%</b> — class นี้อาจไม่ตรงกับ skill gap ของคุณ ลองอธิบายเหตุผลให้ชัดเจน
+            </div>)}
+
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 4 }}>💭 เหตุผลที่อยากเข้าร่วม <span style={{ color: C.r }}>* (อย่างน้อย 30 ตัวอักษร)</span></label>
+              <textarea value={regForm.reason} onChange={function(e){ setRegForm(Object.assign({}, regForm, { reason: e.target.value })); }} rows={4} placeholder="อธิบายว่าทำไมอยากเข้าอบรมนี้ · ปัญหาที่เจอในงาน · ทักษะที่ขาด..." style={{ width: "100%", padding: "9px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, resize: "vertical" }} />
+              <div style={{ fontSize: 11, color: regForm.reason.length >= 30 ? C.g : C.txM, marginTop: 3 }}>{regForm.reason.length}/30 ตัวอักษร {regForm.reason.length >= 30 ? "✓" : ""}</div>
+            </div>
+
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 4 }}>🎯 เป้าหมายที่อยากได้</label>
+              <textarea value={regForm.goals} onChange={function(e){ setRegForm(Object.assign({}, regForm, { goals: e.target.value })); }} rows={3} placeholder="สิ่งที่อยากเรียนรู้ + จะนำไปใช้ยังไง..." style={{ width: "100%", padding: "9px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, resize: "vertical" }} />
+            </div>
+
+            <div style={{ marginBottom: 12 }}>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 4 }}>🔄 จะนำไปใช้กับงานปัจจุบันยังไง</label>
+              <textarea value={regForm.application} onChange={function(e){ setRegForm(Object.assign({}, regForm, { application: e.target.value })); }} rows={3} placeholder="ระบุ project หรืองานที่จะใช้ความรู้นี้..." style={{ width: "100%", padding: "9px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, resize: "vertical" }} />
+            </div>
+
+            <div style={{ padding: 10, background: "#F0F9FF", borderRadius: 6, fontSize: 11, color: "#1E40AF", marginBottom: 14 }}>
+              📌 <b>ขั้นตอนถัดไป:</b> หลังกดส่ง → หัวหน้าจะได้รับ notification → review + approve → HR ตรวจงบประมาณ → ยืนยันที่นั่ง
+            </div>
+
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", paddingTop: 12, borderTop: "1px solid " + C.border }}>
+              <button onClick={function(){ setRegOpen(false); }} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>
+              <button onClick={submitRegistration} style={{ padding: "10px 26px", background: regForm.reason.length >= 30 ? C.g : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: regForm.reason.length >= 30 ? "pointer" : "not-allowed" }}>📤 ส่งคำขอ</button>
+            </div>
+          </div>
+        </div>
+      </div>)}
+
+      {/* ═════ ADMIN: CREATE SESSION MODAL ═════ */}
+      {adminOpen && (<div onClick={closeAdminModal} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2200, padding: 20 }}>
+        <div onClick={function(e){ e.stopPropagation(); }} style={{ background: "#fff", borderRadius: 12, maxWidth: 680, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
+          <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #0F5132, #1D6B35)", color: "#fff", borderRadius: "12px 12px 0 0" }}>
+            <div style={{ fontSize: 19, fontWeight: 700 }}>{editingId ? "✏️ แก้ไข Training Class" : "🎓 สร้าง Training Class ใหม่"}</div>
+            <div style={{ fontSize: 11, opacity: 0.92, marginTop: 2 }}>{editingId ? "ปรับข้อมูล → กดบันทึก · การลงทะเบียนเดิมจะยังอยู่" : "กรอกข้อมูล → กดสร้าง → พนักงานจะเห็นใน Catalog"}</div>
+          </div>
+          <div style={{ padding: 22 }}>
+            {[
+              { k: "topic", l: "📚 หัวข้ออบรม *", type: "text" },
+              { k: "category", l: "หมวด", type: "select", opts: CATEGORIES },
+              { k: "description", l: "📖 รายละเอียด", type: "textarea" },
+              { k: "instructor", l: "👨‍🏫 วิทยากร", type: "text" },
+              { k: "date", l: "📅 วันที่ *", type: "date" },
+              { k: "time", l: "⏰ เวลา (เช่น 09:00-17:00)", type: "text" },
+              { k: "durationHours", l: "⏱ ระยะเวลา (ชม.)", type: "number" },
+              { k: "location", l: "📍 สถานที่", type: "text" },
+              { k: "trainType", l: "ประเภท", type: "select", opts: ["inHouse","external","online","hybrid"] },
+              { k: "capacity", l: "💺 รับสมัคร (คน)", type: "number" },
+              { k: "cost", l: "💰 ค่าใช้จ่าย (฿)", type: "number" },
+              { k: "developsSkills", l: "📌 ทักษะที่ได้ (คั่นด้วย ,)", type: "text" },
+              { k: "registrationDeadline", l: "⏰ ปิดรับสมัคร", type: "date" },
+            ].map(function(f){
+              return (<div key={f.k} style={{ marginBottom: 10 }}>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 3 }}>{f.l}</label>
+                {f.type === "select" ? (
+                  <select value={newSess[f.k]} onChange={function(e){ setNewSess(Object.assign({}, newSess, (function(){var o={};o[f.k]=e.target.value;return o;})())); }} style={{ width: "100%", padding: "8px 10px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
+                    {f.opts.map(function(o){ return <option key={o} value={o}>{o}</option>; })}
+                  </select>
+                ) : f.type === "textarea" ? (
+                  <textarea value={newSess[f.k]} onChange={function(e){ setNewSess(Object.assign({}, newSess, (function(){var o={};o[f.k]=e.target.value;return o;})())); }} rows={2} style={{ width: "100%", padding: "8px 10px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} />
+                ) : (
+                  <input type={f.type} value={newSess[f.k]} onChange={function(e){ setNewSess(Object.assign({}, newSess, (function(){var o={};o[f.k]=f.type==="number"?Number(e.target.value):e.target.value;return o;})())); }} style={{ width: "100%", padding: "8px 10px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+                )}
+              </div>);
+            })}
+            <label style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 0", cursor: "pointer" }}>
+              <input type="checkbox" checked={newSess.openForRegistration} onChange={function(e){ setNewSess(Object.assign({}, newSess, { openForRegistration: e.target.checked })); }} />
+              <span style={{ fontSize: 12 }}>✅ เปิดรับสมัคร (พนักงานเห็นและลงทะเบียนได้)</span>
+            </label>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", paddingTop: 14, borderTop: "1px solid " + C.border, marginTop: 10 }}>
+              <button onClick={closeAdminModal} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>
+              <button onClick={createSession} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>{editingId ? "💾 บันทึกการแก้ไข" : "✅ สร้าง Class"}</button>
+            </div>
+          </div>
+        </div>
+      </div>)}
+    </div>);
+  }
+
+  /* ═══ EMAIL COMPOSER — ส่งอีเมลประเมินตนเองรายคน (Talent Self-Assessment) ═══ */
+  function TEmailComposer() {
+    var _sel = useState({}); var sel = _sel[0]; var setSel = _sel[1];  // empId → true
+    var _fGrp = useState(""); var fGrp = _fGrp[0]; var setFGrp = _fGrp[1];
+    var _fDep = useState(""); var fDep = _fDep[0]; var setFDep = _fDep[1];
+    var _previewIdx = useState(0); var previewIdx = _previewIdx[0]; var setPreviewIdx = _previewIdx[1];
+    var _hrName = useState((currentUser && currentUser.name) || "HR Team");
+    var hrName = _hrName[0]; var setHrName = _hrName[1];
+    var _hrContact = useState("hr@synergy.com · ext 1234");
+    var hrContact = _hrContact[0]; var setHrContact = _hrContact[1];
+    var _deadline = useState(function(){ var d = new Date(); d.setDate(d.getDate() + 14); return d.toISOString().slice(0,10); });
+    var deadline = _deadline[0]; var setDeadline = _deadline[1];
+    var _portal = useState("http://localhost:5173/  (หรือ URL ระบบ HR ของคุณ)");
+    var portal = _portal[0]; var setPortal = _portal[1];
+
+    var DEFAULT_SUBJECT = "🎯 ขอความร่วมมือกรอกข้อมูล Self-Assessment สำหรับ Talent Development {{year}} — คุณ{{name}}";
+    var DEFAULT_BODY = [
+      "เรียน คุณ{{name}}{{nickInBracket}}",
+      "",
+      "ทาง HR กำลังจัดทำ Talent Development Plan ประจำปี {{year}} และต้องการให้คุณช่วยประเมินตนเองในด้านต่อไปนี้ เพื่อเป็นข้อมูลในการวางแผนพัฒนาคุณต่อไป",
+      "",
+      "📋 สิ่งที่ขอให้กรอก:",
+      "✅ Hard Skills — ทักษะเฉพาะตำแหน่งงานของคุณ",
+      "✅ Soft Skills — Communication, Teamwork, Leadership ฯลฯ",
+      "✅ POSSIBLE Culture (10 ค่านิยม) — P, O, S, S, I, B, L, E, Y, C",
+      "✅ MBTI / DISC self-assessment (ถ้ายังไม่ได้กรอก)",
+      "✅ AI Adoption — การใช้ AI ในการทำงาน (ใหม่!)",
+      "✅ Career Aspirations — เป้าหมายอาชีพ 3-5 ปี",
+      "",
+      "📝 วิธีกรอก:",
+      "1. เข้าระบบ HR ที่ {{portal}}",
+      "2. ใช้ Login: {{loginHint}}",
+      "3. ไปที่เมนู 👤 พนักงาน → เลือกชื่อตัวเอง",
+      "4. กรอกในแท็บ: 💪 Skills · 🌟 POSSIBLE · 🤖 AI Adoption · 🚀 Career",
+      "",
+      "⏰ Deadline: กรอกให้เสร็จก่อนวันที่ {{deadline}}",
+      "⏱ ใช้เวลาประมาณ 30-45 นาที",
+      "",
+      "🤝 ขั้นตอนถัดไป:",
+      "หลังจากคุณกรอกข้อมูลครบ → Mentor ของคุณ{{mentorLine}}จะเข้ามารีวิว + ให้ความเห็นเพิ่มเติม เพื่อนำไปสู่:",
+      "• Individual Development Plan (IDP) สำหรับคุณ",
+      "• Training Roadmap ที่ตรงกับ skill gap ของคุณจริงๆ",
+      "• Career Path mapping 3-5 ปี",
+      "",
+      "💡 ทำไมต้องกรอก:",
+      "การ self-assessment คือก้าวแรกของการพัฒนาตนเอง — ยิ่งสะท้อนตัวเองตรงไปตรงมา HR ยิ่งช่วยจัด training/coaching ที่เหมาะกับคุณได้ตรงประเด็น",
+      "",
+      "หากมีข้อสงสัย ติดต่อ {{hrContact}} หรือตอบกลับเมล์นี้",
+      "",
+      "ขอบคุณค่ะ 🙏",
+      "{{hrName}}",
+      "HR Team · Synergy Group",
+    ].join("\n");
+
+    var _subject = useState(DEFAULT_SUBJECT); var subject = _subject[0]; var setSubject = _subject[1];
+    var _body = useState(DEFAULT_BODY); var body = _body[0]; var setBody = _body[1];
+
+    // Filter active employees (no resign)
+    var allActive = emps.filter(function(e){ return !(e.resign && e.resign.date); });
+    var allGroups = {}; allActive.forEach(function(e){ if (e.group) allGroups[e.group] = true; });
+    var groupOpts = Object.keys(allGroups).sort();
+    var allDepts = {}; allActive.forEach(function(e){ if (e.dept) allDepts[e.dept] = true; });
+    var deptOpts = Object.keys(allDepts).sort();
+
+    var listed = allActive.filter(function(e){
+      if (fGrp && e.group !== fGrp) return false;
+      if (fDep && e.dept !== fDep) return false;
+      return true;
+    });
+    var selectedEmps = listed.filter(function(e){ return sel[e.id]; });
+
+    function toggleAll(){
+      var on = listed.every(function(e){ return sel[e.id]; });
+      var nx = Object.assign({}, sel);
+      listed.forEach(function(e){ if (on) delete nx[e.id]; else nx[e.id] = true; });
+      setSel(nx);
+    }
+    function toggleOne(eid){
+      var nx = Object.assign({}, sel);
+      if (nx[eid]) delete nx[eid]; else nx[eid] = true;
+      setSel(nx);
+    }
+
+    function personalize(text, e){
+      var year = new Date().getFullYear() + 543;
+      var nick = e.nick || e.nickname || "";
+      var mentor = (e.onboard && e.onboard.mentor) || "";
+      return String(text)
+        .replace(/\{\{name\}\}/g, e.name || e.ec || "")
+        .replace(/\{\{firstName\}\}/g, e.firstName || (e.name||"").split(" ")[0] || "")
+        .replace(/\{\{nick\}\}/g, nick)
+        .replace(/\{\{nickInBracket\}\}/g, nick ? " (" + nick + ")" : "")
+        .replace(/\{\{empCode\}\}/g, e.ec || "")
+        .replace(/\{\{dept\}\}/g, e.dept || "")
+        .replace(/\{\{pos\}\}/g, e.pos || "")
+        .replace(/\{\{lv\}\}/g, e.lv || "")
+        .replace(/\{\{year\}\}/g, year)
+        .replace(/\{\{deadline\}\}/g, deadline)
+        .replace(/\{\{portal\}\}/g, portal)
+        .replace(/\{\{loginHint\}\}/g, e.ec ? ("รหัสพนักงาน " + e.ec) : "ติดต่อ HR")
+        .replace(/\{\{mentor\}\}/g, mentor || "")
+        .replace(/\{\{mentorLine\}\}/g, mentor ? (" (" + mentor + ") ") : "")
+        .replace(/\{\{hrName\}\}/g, hrName)
+        .replace(/\{\{hrContact\}\}/g, hrContact);
+    }
+
+    // Preview targets
+    var previewEmp = selectedEmps[previewIdx] || selectedEmps[0];
+
+    function openMailto(e){
+      var to = e.em || "";
+      if (!to) { alert("คุณ" + e.name + " ไม่มีอีเมลในระบบ — กรุณาเพิ่มก่อน"); return; }
+      var s = personalize(subject, e);
+      var b = personalize(body, e);
+      var url = "mailto:" + encodeURIComponent(to) + "?subject=" + encodeURIComponent(s) + "&body=" + encodeURIComponent(b);
+      window.open(url, "_blank");
+      try { logAudit && logAudit("email_self_assess", e.name + " (" + (e.em||"no-email") + ")", "ส่งอีเมล self-assessment"); } catch(_){}
+    }
+    function copyOne(e){
+      var s = personalize(subject, e);
+      var b = personalize(body, e);
+      var text = "To: " + (e.em||"—") + "\nSubject: " + s + "\n\n" + b;
+      if (navigator.clipboard) { navigator.clipboard.writeText(text).then(function(){ alert("✓ คัดลอกแล้ว (" + e.name + ")"); }); }
+      else { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); alert("✓ คัดลอกแล้ว"); }
+    }
+    function downloadAllCSV(){
+      if (selectedEmps.length === 0) { alert("เลือกพนักงานก่อน"); return; }
+      var rows = [["To", "CC", "Subject", "Body"]];
+      selectedEmps.forEach(function(e){
+        rows.push([e.em || "", "", personalize(subject, e), personalize(body, e).replace(/\n/g, "\\n")]);
+      });
+      var csv = "﻿" + rows.map(function(r){ return r.map(function(c){ return '"' + String(c).replace(/"/g, '""') + '"'; }).join(","); }).join("\n");
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a"); a.href = url; a.download = "Self_Assessment_Emails_" + new Date().toISOString().slice(0,10) + ".csv";
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 500);
+      try { logAudit && logAudit("email_csv_export", selectedEmps.length + " emails", "Mail merge CSV"); } catch(_){}
+    }
+    function openAllMailto(){
+      if (selectedEmps.length === 0) { alert("เลือกพนักงานก่อน"); return; }
+      var missing = selectedEmps.filter(function(e){ return !e.em; });
+      if (missing.length > 0) {
+        if (!confirm(missing.length + " คนไม่มีอีเมล (" + missing.map(function(x){return x.name;}).slice(0,3).join(", ") + (missing.length>3?"...":"") + ") จะข้ามไป — ดำเนินการต่อ?")) return;
+      }
+      var ok = selectedEmps.filter(function(e){ return e.em; });
+      if (ok.length > 10) {
+        if (!confirm("จะเปิด " + ok.length + " emails ใน email client — โปรดอนุญาต popup. ดำเนินการต่อ?")) return;
+      }
+      ok.forEach(function(e, i){
+        setTimeout(function(){ openMailto(e); }, i * 250);
+      });
+    }
+    function applyTalentPreset(){
+      // pre-select group = "Talent" if exists, else employees with promo[] OR Grade A
+      var nx = {};
+      var matched = allActive.filter(function(e){
+        if (e.group && String(e.group).toLowerCase().indexOf("talent") >= 0) return true;
+        var g = getGrade(e.tk || 0);
+        if (g === "A+" || g === "A") return true;
+        if ((e.promo||[]).length > 0) return true;
+        return false;
+      });
+      matched.forEach(function(e){ nx[e.id] = true; });
+      setSel(nx);
+      alert("✓ เลือก " + matched.length + " คนที่เป็น Talent (Group=Talent หรือ Grade A หรือเคย promote)");
+    }
+
+    return (<div style={{ padding: 22, fontFamily: ff, maxWidth: 1280, margin: "0 auto" }}>
+      <div style={{ fontSize: 12, color: C.txM, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>HR Communication</div>
+      <div style={{ fontSize: 22, fontWeight: 700, color: C.g, marginBottom: 4 }}>📧 ส่งอีเมลประเมินตนเอง — Talent Self-Assessment</div>
+      <div style={{ fontSize: 13, color: C.txS, marginBottom: 18 }}>เลือกผู้รับ → ปรับ template → preview รายคน → ส่งผ่าน email client หรือ Export เป็น CSV</div>
+
+      <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 16, alignItems: "start" }}>
+
+        {/* ─── LEFT: Recipients + Template Editor ─── */}
+        <div>
+          {/* Recipients section */}
+          <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, marginBottom: 14 }}>
+            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: C.g }}>👥 เลือกผู้รับ ({selectedEmps.length} คน · {selectedEmps.filter(function(e){return e.em;}).length} มีอีเมล)</div>
+              <button onClick={applyTalentPreset} style={{ padding: "6px 12px", background: "#FEF3C7", color: "#92400E", border: "1px solid #F59E0B40", borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>⭐ Quick: เลือก Talent (Grade A + Promoted)</button>
+            </div>
+            <div style={{ padding: "10px 16px", borderBottom: "1px solid " + C.border, display: "flex", gap: 8, alignItems: "center" }}>
+              <select value={fGrp} onChange={function(e){ setFGrp(e.target.value); }} style={{ padding: "6px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff }}>
+                <option value="">ทุก Group</option>
+                {groupOpts.map(function(g){ return <option key={g} value={g}>{g}</option>; })}
+              </select>
+              <select value={fDep} onChange={function(e){ setFDep(e.target.value); }} style={{ padding: "6px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff }}>
+                <option value="">ทุกแผนก</option>
+                {deptOpts.map(function(d){ return <option key={d} value={d}>{d}</option>; })}
+              </select>
+              <button onClick={toggleAll} style={{ padding: "6px 10px", background: C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>{listed.every(function(e){ return sel[e.id]; }) ? "✕ ยกเลิกทั้งหมด" : "✓ เลือกทั้งหมด"}</button>
+              <span style={{ fontSize: 11, color: C.txM, marginLeft: "auto" }}>{listed.length}/{allActive.length} แสดง</span>
+            </div>
+            <div style={{ maxHeight: 360, overflowY: "auto", padding: 8 }}>
+              {listed.map(function(e){
+                var hasEmail = !!e.em;
+                var checked = !!sel[e.id];
+                return (<label key={e.id} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderRadius: 6, cursor: "pointer", background: checked ? C.gL : "transparent" }}>
+                  <input type="checkbox" checked={checked} onChange={function(){ toggleOne(e.id); }} />
+                  <Av n={e.name} sz={28} pic={e.pic} />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 12.5, fontWeight: 600, color: C.tx }}>{e.name} {e.nick ? <span style={{ color: C.txM, fontSize: 11 }}>({e.nick})</span> : ""}</div>
+                    <div style={{ fontSize: 10.5, color: C.txS }}>{e.ec} · {e.pos || "—"} · {e.dept || "—"}</div>
+                  </div>
+                  <div style={{ fontSize: 10, fontWeight: 700, color: hasEmail ? C.g : C.r }}>
+                    {hasEmail ? "✉ " + e.em : "⚠ ไม่มีอีเมล"}
+                  </div>
+                </label>);
+              })}
+            </div>
+          </div>
+
+          {/* Template settings */}
+          <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, marginBottom: 14 }}>
+            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, fontSize: 14, fontWeight: 700, color: C.g }}>⚙️ ตั้งค่าอีเมล</div>
+            <div style={{ padding: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📅 Deadline</div>
+                <input type="date" value={deadline} onChange={function(e){ setDeadline(e.target.value); }} style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+              </div>
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>🔗 URL ระบบ HR</div>
+                <input value={portal} onChange={function(e){ setPortal(e.target.value); }} placeholder="https://..." style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+              </div>
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📛 ชื่อผู้ส่ง (HR)</div>
+                <input value={hrName} onChange={function(e){ setHrName(e.target.value); }} style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+              </div>
+              <div>
+                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📞 ติดต่อ HR</div>
+                <input value={hrContact} onChange={function(e){ setHrContact(e.target.value); }} style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+              </div>
+            </div>
+          </div>
+
+          {/* Template editor */}
+          <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10 }}>
+            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: C.g }}>✏️ Template อีเมล</div>
+              <button onClick={function(){ if (confirm("Reset เป็น template เริ่มต้น?")) { setSubject(DEFAULT_SUBJECT); setBody(DEFAULT_BODY); } }} style={{ padding: "5px 10px", background: "#fff", color: C.r, border: "1px solid " + C.r + "40", borderRadius: 5, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>↺ Reset</button>
+            </div>
+            <div style={{ padding: 14 }}>
+              <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📌 Subject</div>
+              <input value={subject} onChange={function(e){ setSubject(e.target.value); }} style={{ width: "100%", padding: "8px 10px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, marginBottom: 10 }} />
+              <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📝 Body</div>
+              <textarea value={body} onChange={function(e){ setBody(e.target.value); }} rows={18} style={{ width: "100%", padding: "10px 12px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: "monospace", fontFamily: ff, lineHeight: 1.6, resize: "vertical" }} />
+              <div style={{ marginTop: 8, padding: 8, background: C.bL, borderRadius: 5, fontSize: 10, color: C.txS, lineHeight: 1.6 }}>
+                <b>💡 Merge fields:</b> <code>{"{{name}}"}</code> · <code>{"{{nick}}"}</code> · <code>{"{{firstName}}"}</code> · <code>{"{{empCode}}"}</code> · <code>{"{{dept}}"}</code> · <code>{"{{pos}}"}</code> · <code>{"{{lv}}"}</code> · <code>{"{{year}}"}</code> (พ.ศ.) · <code>{"{{deadline}}"}</code> · <code>{"{{portal}}"}</code> · <code>{"{{mentor}}"}</code> · <code>{"{{hrName}}"}</code> · <code>{"{{hrContact}}"}</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* ─── RIGHT: Preview + Send Actions ─── */}
+        <div style={{ position: "sticky", top: 20 }}>
+          <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10 }}>
+            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <div style={{ fontSize: 14, fontWeight: 700, color: C.g }}>👁 Preview (ของจริงที่จะส่ง)</div>
+              {selectedEmps.length > 0 && (
+                <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                  <button onClick={function(){ setPreviewIdx(Math.max(0, previewIdx - 1)); }} disabled={previewIdx === 0} style={{ padding: "3px 8px", background: previewIdx===0 ? "#f4f4f5" : C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 4, fontSize: 11, fontWeight: 700, cursor: previewIdx===0 ? "not-allowed" : "pointer" }}>←</button>
+                  <span style={{ fontSize: 11, color: C.txS, minWidth: 80, textAlign: "center" }}>{previewIdx + 1}/{selectedEmps.length}</span>
+                  <button onClick={function(){ setPreviewIdx(Math.min(selectedEmps.length-1, previewIdx + 1)); }} disabled={previewIdx >= selectedEmps.length-1} style={{ padding: "3px 8px", background: previewIdx >= selectedEmps.length-1 ? "#f4f4f5" : C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 4, fontSize: 11, fontWeight: 700, cursor: previewIdx >= selectedEmps.length-1 ? "not-allowed" : "pointer" }}>→</button>
+                </div>
+              )}
+            </div>
+            {!previewEmp ? (
+              <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>
+                <div style={{ fontSize: 36, marginBottom: 10, opacity: 0.4 }}>📧</div>
+                เลือกพนักงานทางซ้ายเพื่อ preview
+              </div>
+            ) : (
+              <div>
+                <div style={{ padding: "14px 16px", background: "#FAFAF7", fontSize: 11, color: C.txS, borderBottom: "1px solid " + C.border }}>
+                  <div><b>To:</b> <span style={{ color: previewEmp.em ? C.g : C.r }}>{previewEmp.em || "⚠ ไม่มีอีเมล"}</span></div>
+                  <div style={{ marginTop: 4 }}><b>Subject:</b> {personalize(subject, previewEmp)}</div>
+                </div>
+                <div style={{ padding: 16, fontSize: 12.5, color: C.tx, lineHeight: 1.7, whiteSpace: "pre-wrap", maxHeight: 460, overflowY: "auto", fontFamily: ff }}>{personalize(body, previewEmp)}</div>
+              </div>
+            )}
+          </div>
+
+          {/* Send actions */}
+          <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, marginTop: 12, padding: 14 }}>
+            <div style={{ fontSize: 13, fontWeight: 700, color: C.g, marginBottom: 10 }}>📤 ส่งอีเมล</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
+              <button onClick={function(){ if (previewEmp) openMailto(previewEmp); }} disabled={!previewEmp || !previewEmp.em} style={{ padding: "10px 14px", background: previewEmp && previewEmp.em ? C.g : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: previewEmp && previewEmp.em ? "pointer" : "not-allowed" }}>✉ ส่งให้คนนี้</button>
+              <button onClick={function(){ if (previewEmp) copyOne(previewEmp); }} disabled={!previewEmp} style={{ padding: "10px 14px", background: "#fff", color: C.b, border: "1px solid " + C.b, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: previewEmp ? "pointer" : "not-allowed" }}>📋 คัดลอกคนนี้</button>
+            </div>
+            <div style={{ height: 1, background: C.border, margin: "10px 0" }}></div>
+            <button onClick={openAllMailto} disabled={selectedEmps.length === 0} style={{ width: "100%", padding: "11px 14px", background: selectedEmps.length > 0 ? "#2563EB" : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: selectedEmps.length > 0 ? "pointer" : "not-allowed", marginBottom: 8 }}>
+              ✉ เปิดทุกอีเมล ({selectedEmps.filter(function(e){return e.em;}).length} คน) ใน Email Client
+            </button>
+            <button onClick={downloadAllCSV} disabled={selectedEmps.length === 0} style={{ width: "100%", padding: "11px 14px", background: selectedEmps.length > 0 ? "#7C3AED" : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: selectedEmps.length > 0 ? "pointer" : "not-allowed" }}>
+              📥 Download CSV ({selectedEmps.length} rows) สำหรับ Mail Merge
+            </button>
+            <div style={{ marginTop: 10, padding: 10, background: C.bL, borderRadius: 5, fontSize: 11, color: C.txS, lineHeight: 1.6 }}>
+              💡 <b>คำแนะนำ:</b><br/>
+              • <b>ส่งจำนวนน้อย (&lt;10):</b> ใช้ "เปิดทุกอีเมล" → ส่งทีละฉบับใน mail client<br/>
+              • <b>ส่งจำนวนมาก:</b> Download CSV → import เข้า Outlook/Gmail/Mailchimp ใช้ mail merge<br/>
+              • <b>โดน popup blocker:</b> อนุญาต popup สำหรับเว็บนี้ก่อน
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>);
+  }
+
+  /* ═══ KPI SHEET — Comprehensive monthly KPI tracking with weighted scoring + rubric ═══ */
+  function TKpiSheet() {
+    if (!emp) return null;
+    var canEdit = effectiveRoleKey !== "officer" || (currentUser && currentUser.empCode === emp.ec);
+
+    var sheet = emp.kpiSheet || null;
+    // hooks hoisted to parent (see _kpiExp, _kpiAddOpen, _kpiNewK above)
+    var expanded = kpiExpanded; var setExpanded = setKpiExpanded;
+    var addOpen = kpiAddOpen; var setAddOpen = setKpiAddOpen;
+    var newKpi = kpiNewK; var setNewKpi = setKpiNewK;
+
+    var MONTHS = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
+    var MONTH_LBL = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+    var CATEGORIES = ["Revenue","GP","Innovation","Satisfaction","Development","Culture & Engagement","Talent Stability","Organization Efficiency","Other"];
+    var CAT_COLORS = { "Revenue":"#2563EB","GP":"#10B981","Innovation":"#7C3AED","Satisfaction":"#DB2777","Development":"#0F766E","Culture & Engagement":"#F59E0B","Talent Stability":"#B45309","Organization Efficiency":"#0891B2","Other":"#71717a" };
+
+    // Evaluate rubric → score for a given actual value
+    function evalRubric(rubric, val){
+      if (!rubric || rubric.length === 0) return null;
+      var v = Number(val); if (isNaN(v) || v === 0) return null;
+      for (var i = 0; i < rubric.length; i++) {
+        var r = rubric[i];
+        if (r.op === "gte" && v >= Number(r.threshold)) return Number(r.score) || 0;
+        if (r.op === "lte" && v <= Number(r.threshold)) return Number(r.score) || 0;
+        if (r.op === "range" && v >= Number(r.from) && v < Number(r.to)) return Number(r.score) || 0;
+      }
+      return 0;
+    }
+    function kpiActual(k){
+      var mo = k.monthly || {}; var sum = 0; var cnt = 0;
+      MONTHS.forEach(function(m){ var a = Number((mo[m]||{}).actual)||0; if (a) { sum += a; cnt++; } });
+      if (k.aggregation === "avg") return cnt > 0 ? sum/cnt : 0;
+      return sum;  // default: cumulative
+    }
+    function kpiScore(k){
+      var actual = kpiActual(k);
+      return evalRubric(k.rubric, actual);
+    }
+
+    function blankKpi(){
+      return {
+        id: "k_" + Date.now() + "_" + Math.random().toString(36).slice(2,6),
+        perspectiveId: "corp",
+        category: "Revenue",
+        name: "",
+        unit: "",
+        period: "Yearly",
+        weight: 10,
+        h1Goal: "",
+        h2Goal: "",
+        aggregation: "sum",
+        subTargets: [],
+        rubric: [
+          { op: "gte", threshold: 100, score: 10 },
+          { op: "range", from: 90, to: 100, score: 9 },
+          { op: "range", from: 80, to: 90, score: 8 },
+          { op: "range", from: 70, to: 80, score: 7 },
+          { op: "lte", threshold: 70, score: 6 },
+        ],
+        monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 0, actual: 0 }; return o; }, {}),
+      };
+    }
+
+    function createSheet(){
+      var sh = {
+        year: new Date().getFullYear() + 543,
+        position: emp.pos || "",
+        perspectives: [
+          { id: "corp", name: "Corporate", weight: 75, kpis: [] },
+          { id: "indiv", name: "Individual", weight: 25, kpis: [] },
+        ],
+        approvers: [
+          { role: "หัวหน้างาน", name: "", signedDate: "" },
+          { role: "Co-CEO", name: "Rassamee S.", signedDate: "" },
+          { role: "CEO", name: "Niti M.", signedDate: "" },
+        ],
+        status: "draft",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      upd("kpiSheet", sh);
+      try { logAudit && logAudit("kpi_sheet_create", emp.name, "สร้าง KPI Sheet ปี " + sh.year); } catch(_){}
+    }
+    function seedDemoSheet(){
+      // Seed with HR Officer 2026 template (based on user's CSV)
+      var sh = {
+        year: new Date().getFullYear() + 543,
+        position: emp.pos || "HR & Admin Officer",
+        perspectives: [
+          { id: "corp", name: "Corporate", weight: 75, kpis: [
+            {
+              id: "k_rev", perspectiveId: "corp", category: "Revenue", name: "Revenue 181 M",
+              unit: "M฿", period: "Yearly", weight: 15, aggregation: "sum",
+              h1Goal: "Revenue 181 M (cumulative)", h2Goal: "Revenue 181 M (cumulative)",
+              subTargets: [
+                { name: "Smart Electronics", target: 80 },
+                { name: "SYNEXTA & Services", target: 70 },
+                { name: "SYNHUB", target: 20 },
+                { name: "KUSTO", target: 11 },
+              ],
+              rubric: [
+                { op: "gte", threshold: 180, score: 10 },
+                { op: "range", from: 175, to: 180, score: 9 },
+                { op: "range", from: 170, to: 175, score: 8 },
+                { op: "range", from: 160, to: 170, score: 7 },
+                { op: "range", from: 150, to: 160, score: 6 },
+                { op: "lte", threshold: 150, score: 5 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 15, actual: 0 }; return o; }, {}),
+            },
+            {
+              id: "k_gp", perspectiveId: "corp", category: "GP", name: "GP 35%",
+              unit: "%", period: "Yearly", weight: 20, aggregation: "avg",
+              h1Goal: "GP ≥ 35%", h2Goal: "GP ≥ 35%",
+              subTargets: [],
+              rubric: [
+                { op: "gte", threshold: 35, score: 10 },
+                { op: "range", from: 33, to: 35, score: 9 },
+                { op: "range", from: 30, to: 33, score: 8 },
+                { op: "range", from: 27, to: 30, score: 7 },
+                { op: "range", from: 24, to: 27, score: 6 },
+                { op: "lte", threshold: 24, score: 5 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 35, actual: 0 }; return o; }, {}),
+            },
+            {
+              id: "k_inno", perspectiveId: "corp", category: "Innovation", name: "Innovation 3 Projects",
+              unit: "%", period: "Yearly", weight: 10, aggregation: "avg",
+              h1Goal: "ดำเนินการ 3 projects", h2Goal: "เสร็จสมบูรณ์",
+              subTargets: [
+                { name: "SYNEXTA.AI", target: 100 },
+                { name: "SYN MES", target: 100 },
+                { name: "SYNHUB Platform", target: 100 },
+              ],
+              rubric: [
+                { op: "gte", threshold: 100, score: 10 },
+                { op: "range", from: 90, to: 100, score: 9 },
+                { op: "range", from: 80, to: 90, score: 8 },
+                { op: "range", from: 70, to: 80, score: 7 },
+                { op: "range", from: 60, to: 70, score: 6 },
+                { op: "lte", threshold: 60, score: 5 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 0, actual: 0 }; return o; }, {}),
+            },
+            {
+              id: "k_sat", perspectiveId: "corp", category: "Satisfaction", name: "Company & Customer Satisfaction",
+              unit: "%", period: "Yearly", weight: 30, aggregation: "avg",
+              h1Goal: "Company Sat ≥ 90% + Customer Sat ≥ 90%", h2Goal: "Maintain ≥ 90%",
+              subTargets: [
+                { name: "Company Satisfaction", target: 90 },
+                { name: "Customer Satisfaction", target: 90 },
+              ],
+              rubric: [
+                { op: "gte", threshold: 100, score: 10 },
+                { op: "range", from: 90, to: 100, score: 9 },
+                { op: "range", from: 80, to: 90, score: 8 },
+                { op: "range", from: 70, to: 80, score: 7 },
+                { op: "range", from: 60, to: 70, score: 6 },
+                { op: "lte", threshold: 60, score: 5 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 90, actual: 0 }; return o; }, {}),
+            },
+          ]},
+          { id: "indiv", name: "Individual", weight: 25, kpis: [
+            {
+              id: "k_dev", perspectiveId: "indiv", category: "Development", name: "Training, Development & Learning",
+              unit: "sessions", period: "Yearly", weight: 10, aggregation: "sum",
+              h1Goal: "Minimum 6 sessions per quarter", h2Goal: "At least 24 sessions per year",
+              subTargets: [{ name: "Programs aligned with company strategy", target: 24 }],
+              rubric: [
+                { op: "gte", threshold: 24, score: 10 },
+                { op: "range", from: 21, to: 24, score: 9 },
+                { op: "range", from: 19, to: 21, score: 8 },
+                { op: "range", from: 17, to: 19, score: 7 },
+                { op: "range", from: 15, to: 17, score: 6 },
+                { op: "lte", threshold: 12, score: 0 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 2, actual: 0 }; return o; }, {}),
+            },
+            {
+              id: "k_eng", perspectiveId: "indiv", category: "Culture & Engagement", name: "Engagement Activity",
+              unit: "%", period: "Yearly", weight: 10, aggregation: "avg",
+              h1Goal: "Minimum 3 activities per quarter", h2Goal: "At least 12 activities per year",
+              subTargets: [{ name: "Activities promoting POSSIBLE", target: 90 }],
+              rubric: [
+                { op: "gte", threshold: 90, score: 10 },
+                { op: "range", from: 85, to: 90, score: 9 },
+                { op: "range", from: 80, to: 85, score: 8 },
+                { op: "range", from: 75, to: 80, score: 7 },
+                { op: "lte", threshold: 75, score: 0 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 90, actual: 0 }; return o; }, {}),
+            },
+            {
+              id: "k_tal", perspectiveId: "indiv", category: "Talent Stability", name: "Turnover Reduction & Loyalty",
+              unit: "%", period: "Yearly", weight: 2.5, aggregation: "avg",
+              h1Goal: "Turnover ลดลง 3-5% YoY", h2Goal: "Key position retention ≥ 90%",
+              subTargets: [
+                { name: "Turnover reduction YoY", target: 25 },
+                { name: "Key position retention", target: 90 },
+              ],
+              rubric: [
+                { op: "range", from: 20, to: 26, score: 10 },
+                { op: "range", from: 15, to: 20, score: 9 },
+                { op: "range", from: 10, to: 15, score: 8 },
+                { op: "range", from: 5, to: 10, score: 7 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 0, actual: 0 }; return o; }, {}),
+            },
+            {
+              id: "k_eff", perspectiveId: "indiv", category: "Organization Efficiency", name: "Fixed Cost Optimization",
+              unit: "%", period: "Yearly", weight: 2.5, aggregation: "avg",
+              h1Goal: "ลด fixed costs 5-10% YoY", h2Goal: "อย่างน้อย 2 initiatives",
+              subTargets: [
+                { name: "Stationary", target: 25 },
+                { name: "Fleet Card & Easy pass", target: 25 },
+              ],
+              rubric: [
+                { op: "range", from: 20, to: 26, score: 10 },
+                { op: "range", from: 15, to: 20, score: 9 },
+                { op: "range", from: 10, to: 15, score: 8 },
+                { op: "range", from: 5, to: 10, score: 7 },
+              ],
+              monthly: MONTHS.reduce(function(o,m){ o[m] = { fc: 0, actual: 0 }; return o; }, {}),
+            },
+          ]},
+        ],
+        approvers: [
+          { role: "หัวหน้างาน", name: "Yuthana P.", signedDate: "" },
+          { role: "Co-CEO", name: "Rassamee S.", signedDate: "" },
+          { role: "CEO", name: "Niti M.", signedDate: "" },
+        ],
+        status: "draft",
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+      };
+      upd("kpiSheet", sh);
+      try { logAudit && logAudit("kpi_sheet_seed", emp.name, "Seed HR Officer template"); } catch(_){}
+    }
+
+    function updateSheet(updater){
+      var nx = updater(JSON.parse(JSON.stringify(sheet)));
+      nx.updatedAt = new Date().toISOString();
+      upd("kpiSheet", nx);
+    }
+    function updateKpi(pId, kId, patch){
+      updateSheet(function(s){
+        s.perspectives = s.perspectives.map(function(p){
+          if (p.id !== pId) return p;
+          p.kpis = p.kpis.map(function(k){ return k.id === kId ? Object.assign({}, k, patch) : k; });
+          return p;
+        });
+        return s;
+      });
+    }
+    function updateMonth(pId, kId, mo, field, val){
+      updateSheet(function(s){
+        s.perspectives = s.perspectives.map(function(p){
+          if (p.id !== pId) return p;
+          p.kpis = p.kpis.map(function(k){
+            if (k.id !== kId) return k;
+            var nm = Object.assign({}, k.monthly || {});
+            nm[mo] = Object.assign({}, nm[mo] || {}, (function(){ var o = {}; o[field] = Number(val) || 0; return o; })());
+            return Object.assign({}, k, { monthly: nm });
+          });
+          return p;
+        });
+        return s;
+      });
+    }
+    function deleteKpi(pId, kId){
+      if (!confirm("ลบ KPI นี้?")) return;
+      updateSheet(function(s){
+        s.perspectives = s.perspectives.map(function(p){
+          if (p.id !== pId) return p;
+          p.kpis = p.kpis.filter(function(k){ return k.id !== kId; });
+          return p;
+        });
+        return s;
+      });
+    }
+    function addKpi(pId){
+      var k = blankKpi(); k.perspectiveId = pId;
+      updateSheet(function(s){
+        s.perspectives = s.perspectives.map(function(p){
+          if (p.id !== pId) return p;
+          p.kpis = (p.kpis || []).concat([k]);
+          return p;
+        });
+        return s;
+      });
+      var nx = Object.assign({}, expanded); nx[k.id] = true; setExpanded(nx);
+    }
+    function updateApprover(idx, field, val){
+      updateSheet(function(s){
+        s.approvers = s.approvers.map(function(a, i){ return i === idx ? Object.assign({}, a, (function(){var o={};o[field]=val;return o;})()) : a; });
+        return s;
+      });
+    }
+
+    // ─── Render: No sheet yet ───
+    if (!sheet) {
+      return (<div style={{ padding: 30, textAlign: "center" }}>
+        <Crd>
+          <div style={{ padding: 40 }}>
+            <div style={{ fontSize: 64, marginBottom: 14, opacity: 0.4 }}>📊</div>
+            <div style={{ fontSize: 20, fontWeight: 700, color: C.tx, marginBottom: 6 }}>ยังไม่มี KPI Sheet</div>
+            <div style={{ fontSize: 13, color: C.txS, marginBottom: 24 }}>สร้าง KPI Sheet สำหรับปี {new Date().getFullYear()+543} เพื่อเริ่มติดตาม performance รายเดือน</div>
+            {canEdit && <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
+              <button onClick={createSheet} style={{ padding: "12px 24px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>➕ สร้าง KPI Sheet เปล่า</button>
+              <button onClick={seedDemoSheet} style={{ padding: "12px 24px", background: "#fff", color: C.b, border: "1.5px solid " + C.b, borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>📋 ใช้ Template HR Officer (8 KPIs)</button>
+            </div>}
+          </div>
+        </Crd>
+      </div>);
+    }
+
+    // ─── Render: Sheet exists ───
+    var totalWeighted = 0; var totalWeight = 0;
+    sheet.perspectives.forEach(function(p){
+      p.kpis.forEach(function(k){
+        var sc = kpiScore(k);
+        if (sc !== null) { totalWeighted += sc * (k.weight || 0) / 100 * 10; totalWeight += (k.weight || 0); }
+      });
+    });
+    var overallScore = totalWeight > 0 ? totalWeighted / 10 * (100 / totalWeight) : 0;
+    var grade = overallScore >= 9 ? "A+" : overallScore >= 8 ? "A" : overallScore >= 7 ? "B+" : overallScore >= 6 ? "B" : overallScore >= 5 ? "C+" : "C";
+
+    return (<div style={{ padding: 0 }}>
+      {/* Header */}
+      <Crd style={{ marginBottom: 12 }}>
+        <div style={{ padding: 16, background: "linear-gradient(135deg, #0F5132, #1D6B35)", color: "#fff", borderRadius: "8px 8px 0 0" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 14 }}>
+            <div>
+              <div style={{ fontSize: 11, opacity: 0.85, letterSpacing: "0.06em", textTransform: "uppercase" }}>KPI Scorecard</div>
+              <div style={{ fontSize: 19, fontWeight: 800, marginTop: 4 }}>📊 {sheet.position || emp.pos || "—"} · {sheet.year}</div>
+              <div style={{ fontSize: 12, opacity: 0.92, marginTop: 4 }}>{emp.name} {emp.nick ? "("+emp.nick+")" : ""} · {emp.ec}</div>
+            </div>
+            <div style={{ textAlign: "right" }}>
+              <div style={{ fontSize: 11, opacity: 0.85 }}>OVERALL SCORE</div>
+              <div style={{ fontSize: 32, fontWeight: 900, marginTop: 2, lineHeight: 1 }}>{overallScore.toFixed(2)}</div>
+              <div style={{ fontSize: 13, opacity: 0.92 }}>Grade <b style={{ fontSize: 16 }}>{grade}</b> · {totalWeight}% covered</div>
+            </div>
+          </div>
+        </div>
+      </Crd>
+
+      {/* Perspectives */}
+      {sheet.perspectives.map(function(p){
+        var pscore = 0; var pweight = 0;
+        p.kpis.forEach(function(k){ var sc = kpiScore(k); if (sc !== null) { pscore += sc * (k.weight||0) / 100 * 10; pweight += (k.weight||0); } });
+        var pavg = pweight > 0 ? pscore / 10 * (100 / pweight) : 0;
+        return (<Crd key={p.id} style={{ marginBottom: 12 }}>
+          <CH right={canEdit ? <Btn v="primary" onClick={function(){ addKpi(p.id); }}>+ เพิ่ม KPI</Btn> : null}>
+            {p.id === "corp" ? "🏢 " : "👤 "}{p.name} <span style={{ color: C.txM, fontSize: 12, fontWeight: 500 }}>(weight {p.weight}%)</span>
+            <span style={{ marginLeft: 12, padding: "2px 10px", background: pavg >= 8 ? C.gL : pavg >= 6 ? C.yL : C.rL, color: pavg >= 8 ? C.g : pavg >= 6 ? C.y : C.r, borderRadius: 999, fontSize: 12, fontWeight: 800 }}>Score: {pavg.toFixed(2)}/10</span>
+          </CH>
+          <div style={{ padding: 10 }}>
+            {(p.kpis || []).length === 0 ? (
+              <div style={{ padding: 24, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มี KPI ในกลุ่มนี้ — กด "+ เพิ่ม KPI" เพื่อเริ่ม</div>
+            ) : p.kpis.map(function(k){
+              var actual = kpiActual(k); var score = kpiScore(k);
+              var color = CAT_COLORS[k.category] || "#71717a";
+              var exp = !!expanded[k.id];
+              return (<div key={k.id} style={{ border: "1px solid " + C.border, borderRadius: 8, marginBottom: 8, overflow: "hidden" }}>
+                <div onClick={function(){ var nx = Object.assign({}, expanded); nx[k.id] = !exp; setExpanded(nx); }} style={{ display: "grid", gridTemplateColumns: "16px 1fr 80px 80px 100px 30px", gap: 10, padding: "10px 14px", background: "#fafafa", alignItems: "center", cursor: "pointer" }}>
+                  <span style={{ fontSize: 10, color: C.txM }}>{exp ? "▼" : "▶"}</span>
+                  <div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ padding: "2px 7px", background: color + "15", color: color, borderRadius: 3, fontSize: 10, fontWeight: 800 }}>{k.category}</span>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: C.tx }}>{k.name || "(ไม่มีชื่อ)"}</span>
+                      <span style={{ fontSize: 10, color: C.txM }}>{k.unit}</span>
+                    </div>
+                  </div>
+                  <div style={{ fontSize: 11, color: C.txS, textAlign: "right" }}>Weight<br/><b style={{ fontSize: 13, color: C.tx }}>{k.weight}%</b></div>
+                  <div style={{ fontSize: 11, color: C.txS, textAlign: "right" }}>Actual<br/><b style={{ fontSize: 13, color: C.tx }}>{actual.toFixed(1)}</b></div>
+                  <div style={{ textAlign: "right" }}>
+                    {score === null ? <span style={{ color: C.txM, fontSize: 11 }}>—</span> : <span style={{ padding: "3px 10px", background: score >= 8 ? C.gL : score >= 6 ? C.yL : C.rL, color: score >= 8 ? C.g : score >= 6 ? C.y : C.r, borderRadius: 999, fontSize: 14, fontWeight: 800 }}>{score}/10</span>}
+                  </div>
+                  {canEdit && <button onClick={function(ev){ ev.stopPropagation(); deleteKpi(p.id, k.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕</button>}
+                </div>
+
+                {exp && (<div style={{ padding: 14, background: "#fff" }}>
+                  {/* KPI metadata edit */}
+                  <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 8, marginBottom: 12 }}>
+                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>ชื่อ KPI</div>{canEdit ? <input value={k.name||""} onChange={function(e){ updateKpi(p.id, k.id, { name: e.target.value }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div style={{ fontSize: 12 }}>{k.name}</div>}</div>
+                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>หมวด</div>{canEdit ? <select value={k.category||""} onChange={function(e){ updateKpi(p.id, k.id, { category: e.target.value }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>{CATEGORIES.map(function(c){ return <option key={c} value={c}>{c}</option>; })}</select> : <div style={{ fontSize: 12 }}>{k.category}</div>}</div>
+                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Weight (%)</div>{canEdit ? <input type="number" value={k.weight||0} onChange={function(e){ updateKpi(p.id, k.id, { weight: Number(e.target.value)||0 }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div style={{ fontSize: 12 }}>{k.weight}%</div>}</div>
+                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Unit / Aggregation</div>{canEdit ? <div style={{ display: "flex", gap: 4 }}><input value={k.unit||""} onChange={function(e){ updateKpi(p.id, k.id, { unit: e.target.value }); }} placeholder="M฿/%/cnt" style={{ flex: 1, padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /><select value={k.aggregation||"sum"} onChange={function(e){ updateKpi(p.id, k.id, { aggregation: e.target.value }); }} style={{ padding: "5px 4px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff }}><option value="sum">Sum</option><option value="avg">Avg</option></select></div> : <div style={{ fontSize: 12 }}>{k.unit} ({k.aggregation})</div>}</div>
+                  </div>
+
+                  {/* Sub-targets + Rubric */}
+                  <div style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: 10, marginBottom: 12 }}>
+                    <div style={{ padding: 10, background: "#FFFBEB", borderRadius: 6, borderLeft: "3px solid #F59E0B" }}>
+                      <div style={{ fontSize: 10, fontWeight: 800, color: "#92400E", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
+                        🎯 SUB-TARGETS {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { subTargets: (k.subTargets||[]).concat([{ name: "", target: 0 }]) }); }} style={{ background: "#F59E0B", color: "#fff", border: "none", borderRadius: 3, fontSize: 10, fontWeight: 700, padding: "1px 6px", cursor: "pointer" }}>+ เพิ่ม</button>}
+                      </div>
+                      {(k.subTargets||[]).map(function(st, idx){
+                        return (<div key={idx} style={{ display: "grid", gridTemplateColumns: "1fr 60px 22px", gap: 4, marginBottom: 3 }}>
+                          {canEdit ? <input value={st.name||""} onChange={function(e){ var nst = (k.subTargets||[]).slice(); nst[idx] = Object.assign({}, st, { name: e.target.value }); updateKpi(p.id, k.id, { subTargets: nst }); }} style={{ padding: "3px 6px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 11, fontFamily: ff }} /> : <span style={{ fontSize: 11 }}>{st.name}</span>}
+                          {canEdit ? <input type="number" value={st.target||0} onChange={function(e){ var nst = (k.subTargets||[]).slice(); nst[idx] = Object.assign({}, st, { target: Number(e.target.value)||0 }); updateKpi(p.id, k.id, { subTargets: nst }); }} style={{ padding: "3px 6px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 11, fontFamily: ff, textAlign: "right" }} /> : <span style={{ fontSize: 11 }}>{st.target}</span>}
+                          {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { subTargets: (k.subTargets||[]).filter(function(_,i){return i!==idx;}) }); }} style={{ background: "none", border: "none", color: "#DC2626", cursor: "pointer", fontSize: 11 }}>✕</button>}
+                        </div>);
+                      })}
+                      <div style={{ marginTop: 6, paddingTop: 6, borderTop: "1px dashed #F59E0B", fontSize: 10, color: "#92400E" }}>
+                        <div><b>H1 Goal:</b> {canEdit ? <input value={k.h1Goal||""} onChange={function(e){ updateKpi(p.id, k.id, { h1Goal: e.target.value }); }} style={{ width: "100%", padding: "3px 6px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 11, fontFamily: ff, marginTop: 2 }} /> : k.h1Goal}</div>
+                        <div style={{ marginTop: 4 }}><b>H2 Goal:</b> {canEdit ? <input value={k.h2Goal||""} onChange={function(e){ updateKpi(p.id, k.id, { h2Goal: e.target.value }); }} style={{ width: "100%", padding: "3px 6px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 11, fontFamily: ff, marginTop: 2 }} /> : k.h2Goal}</div>
+                      </div>
+                    </div>
+                    <div style={{ padding: 10, background: "#EFF6FF", borderRadius: 6, borderLeft: "3px solid #2563EB" }}>
+                      <div style={{ fontSize: 10, fontWeight: 800, color: "#1E40AF", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
+                        📏 SCORING RUBRIC {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { rubric: (k.rubric||[]).concat([{ op: "range", from: 0, to: 0, score: 0 }]) }); }} style={{ background: "#2563EB", color: "#fff", border: "none", borderRadius: 3, fontSize: 10, fontWeight: 700, padding: "1px 6px", cursor: "pointer" }}>+ tier</button>}
+                      </div>
+                      <div style={{ display: "grid", gridTemplateColumns: "60px 1fr 1fr 50px 22px", gap: 3, fontSize: 9, fontWeight: 800, color: "#1E40AF", marginBottom: 2 }}>
+                        <div>Op</div><div>From</div><div>To</div><div style={{ textAlign: "right" }}>Score</div><div></div>
+                      </div>
+                      {(k.rubric||[]).map(function(r, idx){
+                        var hit = score !== null && evalRubric([r], actual) === r.score && r.score !== 0;
+                        return (<div key={idx} style={{ display: "grid", gridTemplateColumns: "60px 1fr 1fr 50px 22px", gap: 3, marginBottom: 3, background: hit ? "#DBEAFE" : "transparent", padding: hit ? 3 : 0, borderRadius: 3 }}>
+                          {canEdit ? <select value={r.op||"range"} onChange={function(e){ var nr = (k.rubric||[]).slice(); nr[idx] = Object.assign({}, r, { op: e.target.value }); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 3px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff }}><option value="gte">≥</option><option value="lte">≤</option><option value="range">Range</option></select> : <span style={{ fontSize: 11 }}>{r.op}</span>}
+                          {canEdit ? <input type="number" value={r.op==="range" ? (r.from||0) : (r.threshold||0)} onChange={function(e){ var nr = (k.rubric||[]).slice(); var nk = r.op === "range" ? { from: Number(e.target.value)||0 } : { threshold: Number(e.target.value)||0 }; nr[idx] = Object.assign({}, r, nk); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 4px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff }} /> : <span style={{ fontSize: 11 }}>{r.op==="range"?r.from:r.threshold}</span>}
+                          {canEdit && r.op==="range" ? <input type="number" value={r.to||0} onChange={function(e){ var nr = (k.rubric||[]).slice(); nr[idx] = Object.assign({}, r, { to: Number(e.target.value)||0 }); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 4px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff }} /> : <span style={{ fontSize: 11, color: C.txM }}>{r.op==="range"?r.to:"—"}</span>}
+                          {canEdit ? <input type="number" value={r.score||0} onChange={function(e){ var nr = (k.rubric||[]).slice(); nr[idx] = Object.assign({}, r, { score: Number(e.target.value)||0 }); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 4px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff, textAlign: "right", fontWeight: 700 }} /> : <span style={{ fontSize: 11 }}>{r.score}</span>}
+                          {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { rubric: (k.rubric||[]).filter(function(_,i){return i!==idx;}) }); }} style={{ background: "none", border: "none", color: "#DC2626", cursor: "pointer", fontSize: 10 }}>✕</button>}
+                        </div>);
+                      })}
+                    </div>
+                  </div>
+
+                  {/* Monthly tracker */}
+                  <div style={{ overflowX: "auto", marginTop: 8 }}>
+                    <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10.5 }}>
+                      <thead>
+                        <tr>
+                          <th style={{ background: "#1F2937", color: "#fff", padding: "5px 4px", border: "1px solid #1F2937", fontWeight: 700, textAlign: "center" }}></th>
+                          {MONTH_LBL.slice(0,6).map(function(m, i){ return <th key={m} style={{ background: "#2563EB", color: "#fff", padding: "5px 4px", border: "1px solid #1E40AF", fontWeight: 700, textAlign: "center" }}>{m}</th>; })}
+                          <th style={{ background: "#DBEAFE", color: "#1E40AF", padding: "5px 4px", border: "1px solid #1E40AF", fontWeight: 800, textAlign: "center" }}>H1</th>
+                          {MONTH_LBL.slice(6,12).map(function(m, i){ return <th key={m} style={{ background: "#B45309", color: "#fff", padding: "5px 4px", border: "1px solid #92400E", fontWeight: 700, textAlign: "center" }}>{m}</th>; })}
+                          <th style={{ background: "#FED7AA", color: "#92400E", padding: "5px 4px", border: "1px solid #B45309", fontWeight: 800, textAlign: "center" }}>H2</th>
+                          <th style={{ background: "#10B981", color: "#fff", padding: "5px 4px", border: "1px solid #065F46", fontWeight: 800, textAlign: "center" }}>Total</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {["fc","actual"].map(function(field){
+                          var h1Sum = 0; var h2Sum = 0;
+                          MONTHS.slice(0,6).forEach(function(m){ h1Sum += Number((k.monthly||{})[m] && k.monthly[m][field]) || 0; });
+                          MONTHS.slice(6,12).forEach(function(m){ h2Sum += Number((k.monthly||{})[m] && k.monthly[m][field]) || 0; });
+                          return (<tr key={field}>
+                            <td style={{ background: "#fafafa", padding: "4px 8px", border: "1px solid " + C.border, fontWeight: 700, color: C.txS, textAlign: "left" }}>{field === "fc" ? "F/C" : "Actual"}</td>
+                            {MONTHS.slice(0,6).map(function(m){ var v = (k.monthly||{})[m] && k.monthly[m][field]; return (<td key={m} style={{ padding: 0, border: "1px solid " + C.border, background: field === "actual" ? "#ECFDF5" : "#FFFBEB" }}>{canEdit ? <input type="number" value={v||0} onChange={function(e){ updateMonth(p.id, k.id, m, field, e.target.value); }} style={{ width: "100%", padding: "4px 5px", border: "none", background: "transparent", textAlign: "center", fontSize: 11, fontFamily: ff, color: field==="actual" ? "#065F46" : "#92400E", fontWeight: field==="actual" ? 700 : 500 }} /> : <span style={{ display: "block", padding: "4px 5px", textAlign: "center", fontSize: 11 }}>{v||"—"}</span>}</td>); })}
+                            <td style={{ background: "#DBEAFE", padding: "4px 6px", border: "1px solid #2563EB", textAlign: "center", fontWeight: 800, color: "#1E40AF", fontSize: 11 }}>{h1Sum}</td>
+                            {MONTHS.slice(6,12).map(function(m){ var v = (k.monthly||{})[m] && k.monthly[m][field]; return (<td key={m} style={{ padding: 0, border: "1px solid " + C.border, background: field === "actual" ? "#ECFDF5" : "#FFFBEB" }}>{canEdit ? <input type="number" value={v||0} onChange={function(e){ updateMonth(p.id, k.id, m, field, e.target.value); }} style={{ width: "100%", padding: "4px 5px", border: "none", background: "transparent", textAlign: "center", fontSize: 11, fontFamily: ff, color: field==="actual" ? "#065F46" : "#92400E", fontWeight: field==="actual" ? 700 : 500 }} /> : <span style={{ display: "block", padding: "4px 5px", textAlign: "center", fontSize: 11 }}>{v||"—"}</span>}</td>); })}
+                            <td style={{ background: "#FED7AA", padding: "4px 6px", border: "1px solid #B45309", textAlign: "center", fontWeight: 800, color: "#92400E", fontSize: 11 }}>{h2Sum}</td>
+                            <td style={{ background: "#D1FAE5", padding: "4px 6px", border: "1px solid #10B981", textAlign: "center", fontWeight: 800, color: "#065F46", fontSize: 11 }}>{h1Sum + h2Sum}</td>
+                          </tr>);
+                        })}
+                      </tbody>
+                    </table>
+                  </div>
+
+                  {/* Auto-score explanation */}
+                  <div style={{ marginTop: 10, padding: 10, background: "#f9fafb", borderRadius: 6, display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: 11 }}>
+                    <div style={{ color: C.txS }}>
+                      💡 Aggregation: <b>{k.aggregation === "avg" ? "Average" : "Cumulative Sum"}</b> · Actual: <b>{actual.toFixed(2)}</b> {k.unit}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ color: C.txS }}>Score:</span>
+                      {score === null ? <span style={{ color: C.txM }}>—</span> : <b style={{ fontSize: 14, color: score >= 8 ? C.g : score >= 6 ? "#B45309" : C.r }}>{score}/10</b>}
+                      <span style={{ color: C.txS, marginLeft: 6 }}>× Weight {k.weight}%</span>
+                      <span style={{ color: C.txS, marginLeft: 6 }}>= <b style={{ color: C.tx }}>{score === null ? "—" : (score * k.weight / 100).toFixed(2)}</b></span>
+                    </div>
+                  </div>
+                </div>)}
+              </div>);
+            })}
+          </div>
+        </Crd>);
+      })}
+
+      {/* Approval block */}
+      <Crd>
+        <CH>✍️ การอนุมัติ</CH>
+        <div style={{ padding: 14, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+          {(sheet.approvers||[]).map(function(a, idx){
+            return (<div key={idx} style={{ padding: 12, background: "#fff", border: "1px solid " + C.border, borderRadius: 6 }}>
+              <div style={{ fontSize: 11, color: C.txM, fontWeight: 700 }}>{a.role}</div>
+              {canEdit ? <input value={a.name||""} onChange={function(e){ updateApprover(idx, "name", e.target.value); }} placeholder="ชื่อ" style={{ width: "100%", padding: "5px 8px", marginTop: 4, borderRadius: 4, border: "1px solid " + C.border, fontSize: 13, fontWeight: 700, fontFamily: ff }} /> : <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>{a.name||"—"}</div>}
+              <div style={{ height: 28, borderBottom: "1px dotted #999", margin: "16px 0 4px" }}></div>
+              {canEdit ? <input type="date" value={a.signedDate||""} onChange={function(e){ updateApprover(idx, "signedDate", e.target.value); }} style={{ width: "100%", padding: "3px 6px", borderRadius: 3, border: "1px solid " + C.border, fontSize: 10, fontFamily: ff }} /> : <div style={{ fontSize: 10, color: C.txM }}>📅 {a.signedDate || "—"}</div>}
+            </div>);
+          })}
+        </div>
+      </Crd>
+    </div>);
+  }
+
+  /* ═══ DOCUMENT LIBRARY — ISO/Policy/Procedure file storage ═══ */
+  function TDocLibrary() {
+    var _docs = useState([]); var docs = _docs[0]; var setDocs = _docs[1];
+    var _q = useState(""); var dq = _q[0]; var setDq = _q[1];
+    var _fcat = useState(""); var fCat = _fcat[0]; var setFCat = _fcat[1];
+    var _fdept = useState(""); var fDept = _fdept[0]; var setFDept = _fdept[1];
+    var _busy = useState(false); var busy = _busy[0]; var setBusy = _busy[1];
+    var _msg = useState(""); var msg = _msg[0]; var setMsg = _msg[1];
+    var _uploadMeta = useState({ category: "procedure", dept: "", version: "", code: "", effDate: "", status: "active" });
+    var uploadMeta = _uploadMeta[0]; var setUploadMeta = _uploadMeta[1];
+    var _pendingFiles = useState([]); var pendingFiles = _pendingFiles[0]; var setPendingFiles = _pendingFiles[1];
+    var fileRef = useRef(null);
+
+    function reload(){
+      docLibList().then(function(list){
+        list.sort(function(a,b){ return (b.uploadedAt||0) - (a.uploadedAt||0); });
+        setDocs(list);
+      }).catch(function(err){ setMsg("⚠ โหลดไม่สำเร็จ: " + (err.message||err)); });
+    }
+    useEffect(function(){ reload(); }, []);
+
+    function onPickFiles(ev){
+      var files = Array.from(ev.target.files || []);
+      setPendingFiles(files);
+      if (files.length > 0) setMsg("✓ เลือกไฟล์แล้ว " + files.length + " ไฟล์ — กรอก metadata ด้านล่างแล้วกด Upload");
+    }
+    function clearPending(){
+      setPendingFiles([]);
+      if (fileRef.current) fileRef.current.value = "";
+      setMsg("");
+    }
+    function doUpload(){
+      if (pendingFiles.length === 0) { alert("กรุณาเลือกไฟล์ก่อน"); return; }
+      setBusy(true); setMsg("⏳ กำลัง upload " + pendingFiles.length + " ไฟล์...");
+      var promises = pendingFiles.map(function(file){
+        var rec = {
+          id: "doc-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+          name: file.name,
+          fileSize: file.size,
+          fileType: file.type || "application/octet-stream",
+          category: uploadMeta.category,
+          dept: uploadMeta.dept,
+          version: uploadMeta.version || "1.0",
+          code: uploadMeta.code,
+          effDate: uploadMeta.effDate,
+          status: uploadMeta.status,
+          uploadedAt: Date.now(),
+          uploadedBy: (currentUser && currentUser.name) || "—",
+          blob: file,
+        };
+        return docLibAdd(rec).then(function(){
+          try { logAudit && logAudit("doc_library_upload", rec.name, "Upload " + rec.name + " (" + fmtFileSize(rec.fileSize) + ")"); } catch(_){}
+        });
+      });
+      Promise.all(promises).then(function(){
+        setMsg("✓ Upload สำเร็จ " + pendingFiles.length + " ไฟล์");
+        clearPending();
+        reload();
+        setBusy(false);
+        setTimeout(function(){ setMsg(""); }, 3500);
+      }).catch(function(err){
+        setMsg("⚠ Upload fail: " + (err.message || err));
+        setBusy(false);
+      });
+    }
+
+    function doDownload(rec){
+      docLibGet(rec.id).then(function(full){
+        if (!full || !full.blob) { alert("ไฟล์เสีย — ไม่พบ blob"); return; }
+        var url = URL.createObjectURL(full.blob);
+        var a = document.createElement("a");
+        a.href = url; a.download = full.name; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+        try { logAudit && logAudit("doc_library_download", rec.name, "Download " + rec.name); } catch(_){}
+      });
+    }
+    function doPreview(rec){
+      docLibGet(rec.id).then(function(full){
+        if (!full || !full.blob) { alert("ไฟล์เสีย"); return; }
+        var url = URL.createObjectURL(full.blob);
+        window.open(url, "_blank");
+        try { logAudit && logAudit("doc_library_view", rec.name, "Preview " + rec.name); } catch(_){}
+      });
+    }
+    function doDelete(rec){
+      if (!confirm("ลบไฟล์ \"" + rec.name + "\" ออกจาก library?")) return;
+      docLibDelete(rec.id).then(function(){
+        setMsg("✓ ลบแล้ว: " + rec.name);
+        try { logAudit && logAudit("doc_library_delete", rec.name, "Delete " + rec.name); } catch(_){}
+        reload();
+        setTimeout(function(){ setMsg(""); }, 2500);
+      });
+    }
+
+    var allDepts = {};
+    docs.forEach(function(d){ if (d.dept) allDepts[d.dept] = true; });
+    var deptOpts = Object.keys(allDepts).sort();
+
+    var filtered = docs.filter(function(d){
+      var q = (dq || "").toLowerCase();
+      if (q) {
+        var hay = ((d.name||"") + " " + (d.code||"") + " " + (d.dept||"") + " " + (d.version||"")).toLowerCase();
+        if (hay.indexOf(q) < 0) return false;
+      }
+      if (fCat && d.category !== fCat) return false;
+      if (fDept && d.dept !== fDept) return false;
+      return true;
+    });
+
+    // group by category for display
+    var byCat = {};
+    DOCLIB_CATEGORIES.forEach(function(c){ byCat[c.id] = []; });
+    filtered.forEach(function(d){ var cid = d.category || "other"; if (!byCat[cid]) byCat[cid] = []; byCat[cid].push(d); });
+
+    var totalSize = docs.reduce(function(s, d){ return s + (d.fileSize||0); }, 0);
+
+    return (<div style={{ padding: 20, fontFamily: ff, maxWidth: 1280, margin: "0 auto" }}>
+      <div style={{ fontSize: 12, color: C.txM, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>HR Document System</div>
+      <div style={{ fontSize: 22, fontWeight: 700, color: C.g, marginBottom: 4 }}>📚 ห้องสมุดเอกสาร — ISO / นโยบาย / Procedure</div>
+      <div style={{ fontSize: 13, color: C.txS, marginBottom: 18 }}>
+        เก็บเอกสาร PDF / Word / Excel ใน browser (IndexedDB) — รองรับ 20-100+ ไฟล์ · ปัจจุบัน <b>{docs.length}</b> ไฟล์ · รวม <b>{fmtFileSize(totalSize)}</b>
+      </div>
+
+      {/* ─── Upload Area ─── */}
+      <div style={{ background: "#fff", border: "2px dashed " + C.g + "60", borderRadius: 12, padding: 18, marginBottom: 16 }}>
+        <div style={{ fontSize: 14, fontWeight: 700, color: C.g, marginBottom: 10 }}>📤 อัพโหลดเอกสารใหม่</div>
+        <input ref={fileRef} type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.zip" onChange={onPickFiles} style={{ marginBottom: 10, fontFamily: ff, fontSize: 13 }} />
+        {pendingFiles.length > 0 && (
+          <div style={{ background: C.bL, padding: 10, borderRadius: 8, marginBottom: 10, fontSize: 12 }}>
+            <b>{pendingFiles.length} ไฟล์ที่เลือก:</b>
+            <div style={{ marginTop: 6, maxHeight: 100, overflowY: "auto" }}>
+              {pendingFiles.map(function(f, i){ return <div key={i} style={{ padding: "2px 0" }}>{fileIconFromName(f.name)} {f.name} <span style={{ color: C.txM }}>({fmtFileSize(f.size)})</span></div>; })}
+            </div>
+          </div>
+        )}
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 10 }}>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>หมวด</div>
+            <select value={uploadMeta.category} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { category: e.target.value })); }} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
+              {DOCLIB_CATEGORIES.map(function(c){ return <option key={c.id} value={c.id}>{c.label}</option>; })}
+            </select>
+          </div>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>แผนก</div>
+            <input value={uploadMeta.dept} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { dept: e.target.value })); }} placeholder="เช่น HR / QA / Production" style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+          </div>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Document Code</div>
+            <input value={uploadMeta.code} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { code: e.target.value })); }} placeholder="เช่น QP-HR-01" style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+          </div>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Version</div>
+            <input value={uploadMeta.version} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { version: e.target.value })); }} placeholder="1.0" style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+          </div>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>วันที่ effective</div>
+            <input type="date" value={uploadMeta.effDate} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { effDate: e.target.value })); }} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
+          </div>
+          <div>
+            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>สถานะ</div>
+            <select value={uploadMeta.status} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { status: e.target.value })); }} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
+              <option value="active">✅ Active</option>
+              <option value="draft">📝 Draft</option>
+              <option value="obsolete">🗃 Obsolete</option>
+            </select>
+          </div>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <button onClick={doUpload} disabled={busy || pendingFiles.length === 0} style={{ padding: "10px 20px", background: pendingFiles.length === 0 || busy ? "#ccc" : C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: pendingFiles.length === 0 || busy ? "not-allowed" : "pointer" }}>
+            📤 Upload {pendingFiles.length > 0 ? "(" + pendingFiles.length + " ไฟล์)" : ""}
+          </button>
+          {pendingFiles.length > 0 && <button onClick={clearPending} style={{ padding: "10px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>}
+        </div>
+        {msg && <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, background: msg.indexOf("✓") >= 0 ? C.gL : msg.indexOf("⚠") >= 0 ? C.rL : C.bL2, color: msg.indexOf("✓") >= 0 ? C.g : msg.indexOf("⚠") >= 0 ? C.r : C.b, fontSize: 12, fontWeight: 600 }}>{msg}</div>}
+      </div>
+
+      {/* ─── Search + Filter ─── */}
+      <div style={{ display: "flex", gap: 10, marginBottom: 14, alignItems: "center" }}>
+        <input value={dq} onChange={function(e){ setDq(e.target.value); }} placeholder="🔍 ค้นหาชื่อไฟล์ / code / แผนก..." style={{ flex: 1, padding: "9px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 13, outline: "none" }} />
+        <select value={fCat} onChange={function(e){ setFCat(e.target.value); }} style={{ padding: "9px 10px", borderRadius: 8, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+          <option value="">ทุกหมวด</option>
+          {DOCLIB_CATEGORIES.map(function(c){ return <option key={c.id} value={c.id}>{c.label}</option>; })}
+        </select>
+        <select value={fDept} onChange={function(e){ setFDept(e.target.value); }} style={{ padding: "9px 10px", borderRadius: 8, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>
+          <option value="">ทุกแผนก</option>
+          {deptOpts.map(function(d){ return <option key={d} value={d}>{d}</option>; })}
+        </select>
+        {(dq || fCat || fDept) && <button onClick={function(){ setDq(""); setFCat(""); setFDept(""); }} style={{ padding: "9px 14px", background: C.rL, color: C.r, border: "none", borderRadius: 8, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>✕ ล้าง</button>}
+        <span style={{ fontSize: 12, color: C.txM, fontWeight: 600 }}>{filtered.length}/{docs.length} ไฟล์</span>
+      </div>
+
+      {/* ─── Files List (grouped by category) ─── */}
+      {filtered.length === 0 ? (
+        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, padding: 60, textAlign: "center", color: C.txM }}>
+          <div style={{ fontSize: 48, marginBottom: 12, opacity: 0.4 }}>📂</div>
+          <div style={{ fontSize: 15, fontWeight: 600 }}>{docs.length === 0 ? "ยังไม่มีเอกสาร — เริ่ม upload ด้านบนได้เลย" : "ไม่พบเอกสารที่ค้นหา"}</div>
+        </div>
+      ) : (
+        DOCLIB_CATEGORIES.filter(function(c){ return (byCat[c.id] || []).length > 0; }).map(function(cat){
+          var items = byCat[cat.id] || [];
+          return (<div key={cat.id} style={{ marginBottom: 18 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
+              <span style={{ fontSize: 14, fontWeight: 700, color: cat.color }}>{cat.label}</span>
+              <span style={{ padding: "2px 8px", borderRadius: 999, background: cat.color + "15", color: cat.color, fontSize: 11, fontWeight: 700 }}>{items.length}</span>
+            </div>
+            <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, overflow: "hidden" }}>
+              {items.map(function(d, idx){
+                var stColor = d.status === "active" ? C.g : d.status === "draft" ? C.b : C.txM;
+                var stIcon = d.status === "active" ? "✅" : d.status === "draft" ? "📝" : "🗃";
+                return (<div key={d.id} style={{ display: "grid", gridTemplateColumns: "32px 1fr 110px 90px 110px 130px 140px", gap: 8, padding: "11px 14px", alignItems: "center", borderBottom: idx === items.length - 1 ? "none" : "1px solid " + C.border, fontSize: 12 }}>
+                  <span style={{ fontSize: 18 }}>{fileIconFromName(d.name)}</span>
+                  <div style={{ minWidth: 0 }}>
+                    <div style={{ fontWeight: 600, color: C.tx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.name}</div>
+                    {d.dept && <div style={{ fontSize: 10, color: C.txM, marginTop: 1 }}>🏢 {d.dept}</div>}
+                  </div>
+                  <div style={{ fontSize: 11, color: C.txS, fontFamily: "monospace" }}>{d.code || "—"}</div>
+                  <div style={{ fontSize: 11, color: C.txS, textAlign: "center" }}>v{d.version}</div>
+                  <div style={{ fontSize: 11, color: stColor, fontWeight: 700 }}>{stIcon} {d.status}</div>
+                  <div style={{ fontSize: 10, color: C.txM }}>
+                    <div>{fmtFileSize(d.fileSize)}</div>
+                    <div>{new Date(d.uploadedAt).toLocaleDateString("th-TH", { day:"2-digit", month:"short", year:"2-digit" })}</div>
+                  </div>
+                  <div style={{ display: "flex", gap: 4, justifyContent: "flex-end" }}>
+                    <button onClick={function(){ doPreview(d); }} title="ดู" style={{ padding: "5px 10px", background: C.bL2, color: C.b, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>👁 ดู</button>
+                    <button onClick={function(){ doDownload(d); }} title="ดาวน์โหลด" style={{ padding: "5px 10px", background: C.gL, color: C.g, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>⬇</button>
+                    {(effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") && <button onClick={function(){ doDelete(d); }} title="ลบ" style={{ padding: "5px 8px", background: C.rL, color: C.r, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>🗑</button>}
+                  </div>
+                </div>);
+              })}
+            </div>
+          </div>);
+        })
+      )}
+
+      {/* ─── Storage info footer ─── */}
+      <div style={{ marginTop: 20, padding: 12, background: C.bL, borderRadius: 8, fontSize: 11, color: C.txS, textAlign: "center" }}>
+        💾 ข้อมูลเก็บใน IndexedDB ของ browser นี้ (offline-first) · รองรับ ~GB ขึ้นกับพื้นที่ disk · เคลียร์ browser data จะลบ library ทั้งหมด — แนะนำ backup โดย Download ไฟล์เก็บไว้ที่อื่นเป็นระยะ
       </div>
     </div>);
   }
@@ -9674,7 +11914,10 @@ export default function App() {
     if (tab === "kpi") return TKpi(); if (tab === "career") return TCareer(); if (tab === "er") return TER();
     if (tab === "engage") return TEngage(); if (tab === "survey") return TSurvey();
     if (tab === "incentive") return TIncentive(); if (tab === "leave") return TLeave(); if (tab === "docs") return TDocs();
-    if (tab === "onboard") return TOnboard(); if (tab === "files") return TFileVault(); if (tab === "assets") return TAssets(); if (tab === "hist") return THist(); if (tab === "summary") return TSummary(); return null;
+    if (tab === "onboard") return TOnboard(); if (tab === "files") return TFileVault(); if (tab === "assets") return TAssets();
+    if (tab === "discipline") return TDiscipline(); if (tab === "appraisal") return TAppraisal(); if (tab === "aiAdopt") return TAiAdopt();
+    if (tab === "kpiSheet") return TKpiSheet();
+    if (tab === "hist") return THist(); if (tab === "summary") return TSummary(); return null;
   }
 
   var hG = emp ? (emp.hs || []).filter(function (s) { return s.lv < s.rq; }).length : 0;
@@ -9826,6 +12069,10 @@ export default function App() {
                   { id: "ops", icon: "📅", label: lang === "en" ? "Operations" : "ดำเนินงาน", items: [
                     { k: "orgChart", l: lang === "en" ? "🌳 Org Chart" : "🌳 ผังองค์กร", visible: true },
                     { k: "daily", l: lang === "en" ? "📅 Daily Status" : "📅 รายงานประจำวัน", visible: true },
+                    { k: "docGen", l: lang === "en" ? "📝 Document Generator (Contract/PDPA)" : "📝 สร้างเอกสาร (สัญญาจ้าง/PDPA)", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+                    { k: "docLibrary", l: lang === "en" ? "📚 Document Library (ISO/Policy)" : "📚 ห้องสมุดเอกสาร (ISO/นโยบาย)", visible: true },
+                    { k: "trainingCatalog", l: lang === "en" ? "🎓 Training Catalog (Register)" : "🎓 ตารางอบรม + ลงทะเบียน", visible: true },
+                    { k: "emailComposer", l: lang === "en" ? "📧 Email Composer (Self-Assessment)" : "📧 ส่งอีเมลประเมินตนเอง", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
                     approvers && { k: "approvals", l: lang === "en" ? "✅ Approvals" : "✅ อนุมัติ", visible: true, badge: pendingCount },
                     role.canPayroll && { k: "payrollBO", l: lang === "en" ? "💵 Payroll" : "💵 ทำเงินเดือน", visible: true },
                   ].filter(Boolean) },
@@ -10007,6 +12254,37 @@ export default function App() {
 
       {/* ═══ PAYROLL BACKOFFICE VIEW ═══ */}
       {view === "payrollBO" && role.canPayroll && <TPayrollBO />}
+
+      {/* ═══ DOCUMENT LIBRARY — ISO/Policy/Procedure file storage with IndexedDB ═══ */}
+      {view === "docLibrary" && <TDocLibrary />}
+
+      {/* ═══ EMAIL COMPOSER — Self-Assessment outreach ═══ */}
+      {view === "emailComposer" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && <TEmailComposer />}
+
+      {/* ═══ TRAINING CATALOG — Monthly classes + employee registration ═══ */}
+      {view === "trainingCatalog" && <TTrainingCatalog />}
+
+      {/* ═══ DOCUMENT GENERATOR (Contract / PDPA / Freelance) ═══ */}
+      {view === "docGen" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && (
+        <div style={{ background: "#fff", height: "calc(100vh - 56px)", display: "flex", flexDirection: "column" }}>
+          <div style={{ padding: "10px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between", background: "linear-gradient(135deg, #0F5132 0%, #1D6B35 100%)", color: "#fff" }}>
+            <div>
+              <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.85, letterSpacing: "0.04em", textTransform: "uppercase" }}>HR Document System</div>
+              <div style={{ fontSize: 17, fontWeight: 700, marginTop: 2 }}>📝 สร้างเอกสาร — สัญญาจ้าง / Freelance / PDPA</div>
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <button onClick={function(){ window.open("Synergy-Document-Generator.html", "_blank"); }} title="เปิดในแท็บใหม่" style={{ padding: "7px 14px", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>↗ เปิดในแท็บใหม่</button>
+              <button onClick={function(){
+                var ifr = document.getElementById("docgen-iframe");
+                if (ifr) ifr.src = ifr.src;
+              }} title="โหลดใหม่" style={{ padding: "7px 14px", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🔄 โหลดใหม่</button>
+            </div>
+          </div>
+          <iframe id="docgen-iframe" src={"Synergy-Document-Generator.html?v=18.2&t=" + Date.now()} title="Document Generator"
+            style={{ flex: 1, width: "100%", border: "none", background: "#f1f5f9" }}
+            allow="clipboard-read; clipboard-write" />
+        </div>
+      )}
 
       {/* ═══ COMPANY SURVEYS ANALYTICS (Top-level Module) ═══ */}
       {view === "surveyAnalytics" && canSeeSurvey && (function(){
@@ -11032,15 +13310,29 @@ export default function App() {
           var tenure = e.sd ? (Date.now() - new Date(e.sd).getTime()) / (365.25 * 86400000) : 0;
           return (Number(e.egs||0) < 3) && (Number(e.tk||0) < 70) && tenure > 2;
         });
-        // Probation due in next 14 days
+        // Probation milestones: 30 / 60 / 90 / 119 วัน — เตือนทุก milestone ที่จะถึงภายใน 14 วัน
         var today = new Date();
         var in14 = new Date(today.getTime() + 14 * 86400000);
-        var probDue = active.filter(function(e){
-          if (!e.p60 && !e.p119) return false;
-          var d60 = e.p60 ? new Date(e.p60) : null;
-          var d119 = e.p119 ? new Date(e.p119) : null;
-          return (d60 && d60 >= today && d60 <= in14) || (d119 && d119 >= today && d119 <= in14);
+        var PROB_MILESTONES = [30, 60, 90, 119];
+        var probDueRaw = [];
+        active.forEach(function(e){
+          if (!e.sd) return;
+          var sd = new Date(e.sd);
+          if (isNaN(sd.getTime())) return;
+          PROB_MILESTONES.forEach(function(N){
+            var target = new Date(sd.getTime() + N * 86400000);
+            if (target >= today && target <= in14) {
+              probDueRaw.push({ emp: e, milestone: N, target: target });
+            }
+          });
         });
+        probDueRaw.sort(function(a,b){ return a.target - b.target; });
+        // unique emps for count badge
+        var probDue = (function(){
+          var seen = {}; var out = [];
+          probDueRaw.forEach(function(r){ if (!seen[r.emp.id]) { seen[r.emp.id] = true; out.push(r.emp); } });
+          return out;
+        })();
         // Birthdays this month
         var thisM = today.getMonth();
         var birthdays = active.filter(function(e){ if (!e.dob) return false; return new Date(e.dob).getMonth() === thisM; }).sort(function(a,b){ return new Date(a.dob).getDate() - new Date(b.dob).getDate(); });
@@ -11164,21 +13456,22 @@ export default function App() {
           {/* Row 3: Alerts */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
             <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 18 }}>
-              <div style={{ fontSize: 11, color: C.txM, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 12 }}>🔔 Probation Review ใน 14 วัน ({probDue.length})</div>
-              {probDue.length === 0 ? <div style={{ fontSize: 12, color: C.txM, textAlign: "center", padding: 20 }}>ไม่มีที่ต้อง review</div> :
-                probDue.slice(0,5).map(function(e){
-                  var d60 = e.p60 ? new Date(e.p60) : null;
-                  var d119 = e.p119 ? new Date(e.p119) : null;
-                  var target = (d60 && d60 >= today && d60 <= in14) ? { d: d60, lbl: "60 วัน" } : { d: d119, lbl: "119 วัน" };
-                  var days = Math.ceil((target.d - today) / 86400000);
-                  return (<div key={e.id} onClick={function(){ setView("main"); setSelId(e.id); setTab("info"); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid " + C.border, cursor: "pointer" }}>
-                    <div>
-                      <div style={{ fontSize: 12.5, color: C.tx }}>{e.name}</div>
-                      <div style={{ fontSize: 10.5, color: C.txS }}>{e.ec} · {e.pos || "—"}</div>
+              <div style={{ fontSize: 11, color: C.txM, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 12 }}>🔔 Probation Review · 30/60/90/119 วัน ({probDueRaw.length} milestone · {probDue.length} คน)</div>
+              {probDueRaw.length === 0 ? <div style={{ fontSize: 12, color: C.txM, textAlign: "center", padding: 20 }}>ไม่มี milestone ที่จะถึงใน 14 วัน</div> :
+                probDueRaw.slice(0,8).map(function(r, idx){
+                  var e = r.emp; var days = Math.ceil((r.target - today) / 86400000);
+                  var mcolor = r.milestone === 30 ? "#2563EB" : r.milestone === 60 ? "#0F766E" : r.milestone === 90 ? "#B45309" : "#991B1B";
+                  return (<div key={e.id + "-" + r.milestone} onClick={function(){ setView("main"); setSelId(e.id); setTab("info"); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid " + C.border, cursor: "pointer" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                      <span style={{ padding: "2px 7px", borderRadius: 999, background: mcolor + "15", color: mcolor, fontSize: 10, fontWeight: 800, letterSpacing: "0.02em", minWidth: 38, textAlign: "center" }}>{r.milestone}D</span>
+                      <div>
+                        <div style={{ fontSize: 12.5, color: C.tx }}>{e.name}</div>
+                        <div style={{ fontSize: 10.5, color: C.txS }}>{e.ec} · {e.pos || "—"}</div>
+                      </div>
                     </div>
                     <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 11, color: days <= 3 ? C.r : C.o, fontWeight: 500 }}>{target.lbl} · อีก {days} วัน</div>
-                      <div style={{ fontSize: 10, color: C.txM }}>{fmtDate(target.d.toISOString().slice(0,10))}</div>
+                      <div style={{ fontSize: 11, color: days <= 3 ? C.r : days <= 7 ? C.o : C.b, fontWeight: 600 }}>อีก {days} วัน</div>
+                      <div style={{ fontSize: 10, color: C.txM }}>{fmtDate(r.target.toISOString().slice(0,10))}</div>
                     </div>
                   </div>);
                 })}
@@ -12622,7 +14915,7 @@ export default function App() {
         // Generation
         var byGen = {};
         active.forEach(function(e){
-          var g = getGeneration(e.dob) || "ไม่ระบุ";
+          var g = getGenerationLabel(e.dob) || "ไม่ระบุ";
           byGen[g] = (byGen[g]||0) + 1;
         });
         var genRows = Object.keys(byGen).sort(function(a,b){ return byGen[b] - byGen[a]; });
@@ -13114,6 +15407,7 @@ export default function App() {
           { keys: ["MKT", "Marketing"], label: "MKT" },
           { keys: ["PM", "PMO", "Program Management", "Project Management"], label: "PM" },
           { keys: ["SC", "Supply Chain", "Supply"], label: "SC" },
+          { keys: ["NPI", "NPI & System", "New Product Introduction", "System Integration"], label: "NPI & System" },
           { keys: ["R&D", "RD", "Research", "R&D & Engineering", "RD Engineering"], label: "R&D" },
           { keys: ["PC", "PD", "PC/PD", "Production", "Process & Production"], label: "PC/PD" },
           { keys: ["QA", "Quality"], label: "QA" },
@@ -13132,26 +15426,90 @@ export default function App() {
           }
           return 999;  // dept ที่ไม่อยู่ใน standard list — ลำดับท้ายสุด
         }
+        // ─── DEPT_SUBCOLS: dept ใดบ้างที่ต้องแยกเป็นหลาย sub-column ───
+        // key = dept name LOWERCASE; match by case-insensitive contains
+        var DEPT_SUBCOLS = {
+          "incubation": [
+            { id: "pmo", label: "PMO", match: function(e){
+                var p = String(e.pos||"").toLowerCase();
+                return p.indexOf("project") >= 0 || p.indexOf("pmo") >= 0 || p.indexOf("program") >= 0;
+            } },
+            { id: "comm", label: "Community", match: function(e){
+                var p = String(e.pos||"").toLowerCase();
+                return p.indexOf("community") >= 0 || p.indexOf("marketing") >= 0 || p.indexOf("content") >= 0 || p.indexOf("social") >= 0;
+            } },
+          ],
+        };
+        // Helper: lookup subcols by normalized dept name (case-insensitive contains)
+        function getSubColsForDept(deptName){
+          if (!deptName) return null;
+          var key = String(deptName).toLowerCase().trim();
+          if (DEPT_SUBCOLS[key]) return DEPT_SUBCOLS[key];
+          // fallback: try contains match (so "Incubation & Innovation" still matches "incubation")
+          var found = null;
+          Object.keys(DEPT_SUBCOLS).forEach(function(k){
+            if (!found && key.indexOf(k) >= 0) found = DEPT_SUBCOLS[k];
+          });
+          return found;
+        }
+        // Helper: คืน sub-col id สำหรับพนักงาน (หรือ "" ถ้า dept ไม่ split)
+        function subColForEmp(deptName, e){
+          var subs = getSubColsForDept(deptName);
+          if (!subs || subs.length === 0) return "";
+          for (var si = 0; si < subs.length; si++) {
+            if (subs[si].match(e)) return subs[si].id;
+          }
+          return subs[subs.length - 1].id;
+        }
+        // Helper: ขยายชื่อ dept เป็น virtual dept key
+        function virtualDeptKey(deptName, subId){
+          if (!subId) return deptName;
+          var subs = getSubColsForDept(deptName) || [];
+          var sub = subs.filter(function(s){return s.id===subId;})[0];
+          return deptName + " ▸ " + (sub ? sub.label : subId);
+        }
+
         // เก็บ dept ที่มีจริง + เรียงตาม standard
         var deptSeen = {};
         staff.forEach(function(e){
           var d = e.dept || "ไม่ระบุ";
-          deptSeen[d] = true;
+          var sId = subColForEmp(d, e);
+          deptSeen[virtualDeptKey(d, sId)] = { parent: d, sub: sId };
+        });
+        // สำหรับ dept ที่มี subcols → เติม sub-col ที่ว่างให้ครบเพื่อโครงสร้างคงที่
+        // group existing virtual depts by parent name
+        var parentsSeen = {};
+        Object.keys(deptSeen).forEach(function(k){ parentsSeen[deptSeen[k].parent] = true; });
+        Object.keys(parentsSeen).forEach(function(parentDept){
+          var subs = getSubColsForDept(parentDept);
+          if (!subs) return;
+          subs.forEach(function(sub){
+            var vk = virtualDeptKey(parentDept, sub.id);
+            if (!deptSeen[vk]) deptSeen[vk] = { parent: parentDept, sub: sub.id };
+          });
         });
         var deptOrder = Object.keys(deptSeen).sort(function(a, b){
-          var ra = deptRank(a), rb = deptRank(b);
+          var pa = deptSeen[a].parent, pb = deptSeen[b].parent;
+          var ra = deptRank(pa), rb = deptRank(pb);
           if (ra !== rb) return ra - rb;
-          return a.localeCompare(b);  // tiebreak: alphabetical
+          if (pa !== pb) return pa.localeCompare(pb);
+          // same parent → เรียงตามลำดับใน sub-cols
+          var subs = getSubColsForDept(pa) || [];
+          var si = subs.findIndex(function(s){return s.id===deptSeen[a].sub;});
+          var sj = subs.findIndex(function(s){return s.id===deptSeen[b].sub;});
+          return si - sj;
         });
-        // Group by dept × exact PG level (1-8); คนที่ไม่ระบุ lv หรืออยู่นอกช่วงจะไปที่ PG 1
+        // Group by virtual-dept × exact PG level (1-8); คนที่ไม่ระบุ lv หรืออยู่นอกช่วงจะไปที่ PG 1
         var grid = {};
         deptOrder.forEach(function(d){
           grid[d] = {};
           [1,2,3,4,5,6,7,8].forEach(function(n){ grid[d][n] = []; });
         });
         staff.forEach(function(e){
-          var d = e.dept || "ไม่ระบุ"; var n = levelNum(e.lv);
+          var dRaw = e.dept || "ไม่ระบุ"; var n = levelNum(e.lv);
           if (!n || n < 1 || n > 8) n = 1;
+          var sId = subColForEmp(dRaw, e);
+          var d = virtualDeptKey(dRaw, sId);
           if (grid[d] && grid[d][n]) grid[d][n].push(e);
         });
         // เรียงในแต่ละเซลล์: leaf (ไม่มีลูกน้อง) ไปด้านขวาสุด — เพื่อไม่ให้บัง tree manager
@@ -13283,7 +15641,7 @@ export default function App() {
             style={{
               display: "flex", flexDirection: "column", alignItems: "center",
               cursor: "pointer", width: 122, marginBottom: 8,
-              position: "relative", zIndex: 2,
+              position: "relative", zIndex: 4,
             }}>
             <div style={{ position: "relative" }}>
               <Av n={e.name} sz={42} pic={e.pic} />
@@ -13309,7 +15667,7 @@ export default function App() {
           return (<div key={e.id}
             ref={function(el){ if (el) orgCardRefs.current[refKey] = el; else delete orgCardRefs.current[refKey]; }}
             onClick={function(){ setOrgPopup(e); }}
-            style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer", width: 140, position: "relative", zIndex: 2 }}>
+            style={{ display: "flex", flexDirection: "column", alignItems: "center", cursor: "pointer", width: 140, position: "relative", zIndex: 4 }}>
             <div style={{ position: "relative" }}>
               <Av n={e.name} sz={48} pic={e.pic} />
               {buBadgeForBU(e)}
@@ -13613,18 +15971,19 @@ export default function App() {
             transformOrigin: "top left",
             width: orgZoom !== 1 ? (100 / orgZoom) + "%" : "100%",
           }}>
-            {/* SVG overlay — z-index 1 = เหนือสีพื้นแถบ, ใต้การ์ด (เส้นจะไปอยู่หลังรูป/info box อัตโนมัติ) */}
-            <svg style={{ position: "absolute", inset: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 1 }}>
+            {/* SVG overlay — เส้น manager→subordinate (สีเข้ม มองเห็นชัด)
+                z-index 1: อยู่บน block ปกติ; cards (z=4) และ labels (z=5,6) ลอยทับเส้น */}
+            <svg style={{ position: "absolute", top: 0, left: 0, width: "100%", height: "100%", pointerEvents: "none", zIndex: 1 }}>
               {orgLines.map(function(ln, i){
                 return (<path key={i} d={ln.d}
-                  stroke={ln.dashed ? "#64748B" : "#475569"}
-                  strokeWidth={ln.dashed ? 1.8 : 2.2}
+                  stroke={ln.dashed ? "#64748B" : "#1F2937"}
+                  strokeWidth={ln.dashed ? 1.4 : 1.6}
                   fill="none"
                   strokeLinecap="square"
                   strokeLinejoin="miter"
                   shapeRendering="crispEdges"
                   strokeDasharray={ln.dashed ? "5 3" : "none"}
-                  opacity={ln.dashed ? 0.85 : 1} />);
+                  opacity={ln.dashed ? 0.7 : 0.9} />);
               })}
             </svg>
             {/* Title banner — includes date for export/print */}
@@ -13654,11 +16013,12 @@ export default function App() {
               {execs.length === 0 && (<div style={{ padding: 20, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มีผู้บริหาร (CEO/CMO/CTO/COO/CFO) สำหรับ {comp.code}</div>)}
             </div>
 
-            {/* Dept labels row */}
+            {/* Dept labels row — position:relative + zIndex สูงกว่า SVG → text ลอยทับเส้น */}
             {deptOrder.length > 0 && (<div style={{
               display: "grid",
               gridTemplateColumns: "50px repeat(" + deptOrder.length + ", minmax(140px, 1fr))",
               gap: 3, padding: "8px 0 8px 0", background: "#F8FAF5", borderTop: "1px solid " + C.border,
+              position: "relative", zIndex: 5,
             }}>
               <div style={{ fontSize: 10, fontWeight: 700, color: "#fff", background: "#1F2937", display: "flex", alignItems: "center", justifyContent: "center", letterSpacing: "0.04em", margin: "0 2px" }}>Dept.</div>
               {deptOrder.map(function(d){
@@ -13684,7 +16044,7 @@ export default function App() {
               backgroundSize: "22px 22px",
               backgroundPosition: "11px 11px",
             }}>
-              {/* Left labels: 4 band labels, each spans 2 rows */}
+              {/* Left labels: 4 band labels — position:relative + zIndex สูงกว่า SVG → text ลอยทับเส้น */}
               {["A","B","C","D"].map(function(bk, bi){
                 var cfg = BAND_CFG[bk];
                 return (<div key={"lbl-"+bk} style={{
@@ -13696,6 +16056,7 @@ export default function App() {
                   display: "flex", alignItems: "center", justifyContent: "center",
                   letterSpacing: "0.08em", padding: "8px 2px",
                   borderBottom: bi < 3 ? "1px solid #fff" : "none",
+                  position: "relative", zIndex: 5,
                 }}>{cfg.lbl}</div>);
               })}
               {/* Dept × PG cells (ไม่มี backbone เส้นประ — ใช้ SVG overlay ด้านบนวาดเส้น manager→subordinate แทน) */}
@@ -14794,22 +17155,171 @@ export default function App() {
 
       {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: "260px 1fr", minHeight: "calc(100vh - 52px)" }}>
         {/* ═══ SIDEBAR ═══ */}
-        <aside style={{ background: "#fff", borderRight: "1.5px solid " + C.border, padding: "10px 0", display: "flex", flexDirection: "column" }}>
-          <div style={{ padding: "0 10px", marginBottom: 6 }}>
-            <input placeholder={"🔍 " + t.searchPlaceholder} value={search} onChange={function (e) { setSearch(e.target.value); }}
-              style={{ width: "100%", padding: "7px 10px", borderRadius: 7, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", background: C.bL }} />
+        <aside style={{ background: "#fff", borderRight: "1.5px solid " + C.border, padding: "12px 0 10px", display: "flex", flexDirection: "column" }}>
+          {/* ─── V16 SIDEBAR: BIG SEARCH ─── */}
+          <div style={{ padding: "0 12px", marginBottom: 8 }}>
+            <div style={{ position: "relative" }}>
+              <span style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", fontSize: 13, color: C.txM, pointerEvents: "none" }}>⌕</span>
+              <input placeholder={t.searchPlaceholder} value={search} onChange={function (e) { setSearch(e.target.value); }}
+                style={{ width: "100%", padding: "9px 10px 9px 28px", borderRadius: 8, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, outline: "none", background: "#fff", boxSizing: "border-box" }} />
+            </div>
           </div>
 
-          {/* ─── SORT & FILTER PANEL ─── */}
-          <div style={{ padding: "0 10px", marginBottom: 4 }}>
-            <button onClick={function(){setShowSort(!showSort);}} style={{ width: "100%", padding: "5px 10px", borderRadius: 7, border: "1.5px solid " + (activeFilters > 0 ? C.g : C.border), background: activeFilters > 0 ? C.gL : C.bL, cursor: "pointer", fontFamily: ff, fontSize: 11, fontWeight: 600, color: activeFilters > 0 ? C.g : C.txS, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span>🔽 {t.sortFilter} {activeFilters > 0 ? "(" + activeFilters + ")" : ""}</span>
-              <span style={{ fontSize: 10 }}>{showSort ? "▲" : "▼"}</span>
-            </button>
-            {showSort && <div style={{ marginTop: 4, padding: 8, background: C.bL, borderRadius: 8, border: "1px solid " + C.border, maxHeight: 420, overflowY: "auto" }}>
-              {/* helper: wrap setter → set value + ปิด panel อัตโนมัติ */}
-              {(function(){ return null; })()}
-              {/* Global sort (single-select) */}
+          {/* ─── V16: QUICK PRESETS (one-click smart filters) ─── */}
+          <div style={{ padding: "0 12px", marginBottom: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5 }}>
+              <span style={{ fontSize: 9, fontWeight: 800, color: C.txM, letterSpacing: "0.08em", textTransform: "uppercase" }}>⚡ Quick Filters</span>
+              {activePreset && <button onClick={function(){ setActivePreset(""); }} style={{ background: "none", border: "none", color: C.r, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer", padding: "0 2px" }}>✕ ล้าง</button>}
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+              {PRESETS.map(function(P){
+                var active = activePreset === P.id;
+                var cnt = presetCounts[P.id] || 0;
+                var dim = cnt === 0 && !active;
+                return (
+                  <button key={P.id} title={P.l + " — " + cnt + " คน"} onClick={function(){ setActivePreset(active ? "" : P.id); }}
+                    style={{
+                      padding: "4px 8px", borderRadius: 999, cursor: "pointer",
+                      fontFamily: ff, fontSize: 10.5, fontWeight: 700,
+                      border: "1px solid " + (active ? P.c : C.border),
+                      background: active ? P.c : "#fff",
+                      color: active ? "#fff" : (dim ? C.txM : C.tx),
+                      opacity: dim ? 0.5 : 1,
+                      display: "inline-flex", alignItems: "center", gap: 4,
+                      transition: "all 0.12s", whiteSpace: "nowrap",
+                    }}>
+                    <span style={{ fontSize: 11 }}>{P.icon}</span>
+                    <span>{P.l}</span>
+                    <span style={{ padding: "0 5px", borderRadius: 999, background: active ? "rgba(255,255,255,0.25)" : "#f4f4f5", fontSize: 9, fontWeight: 800 }}>{cnt}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ─── V16: FILTER CHIPS (Active / Resigned / All) ─── */}
+          <div style={{ padding: "0 12px", marginBottom: 8 }}>
+            <div style={{ display: "flex", gap: 4 }}>
+              {[
+                { v: "active", l: t.active, c: C.g },
+                { v: "resigned", l: t.resigned, c: C.r },
+                { v: "all", l: t.all, c: C.b },
+              ].map(function(opt){
+                var active = viewResign === opt.v;
+                var count = emps.filter(function(e){
+                  var isR = !!(e.resign && e.resign.date);
+                  return opt.v === "all" ? true : (opt.v === "resigned" ? isR : !isR);
+                }).length;
+                return (
+                  <button key={opt.v} onClick={function(){ setViewResign(opt.v); }} style={{
+                    flex: 1, padding: "6px 4px", borderRadius: 999, cursor: "pointer",
+                    fontFamily: ff, fontSize: 11, fontWeight: 700,
+                    border: "1.5px solid " + (active ? opt.c : C.border),
+                    background: active ? opt.c : "#fff",
+                    color: active ? "#fff" : C.txS,
+                    transition: "all 0.12s",
+                  }}>{opt.l} <span style={{ opacity: 0.85, fontWeight: 600 }}>({count})</span></button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* ─── V16: PRIMARY ACTION ROW ─── */}
+          <div style={{ padding: "0 12px", marginBottom: 6, position: "relative" }}>
+            <div style={{ display: "flex", gap: 4 }}>
+              {role.canDelete
+                ? <button onClick={addEmp} style={{ flex: 1, padding: "7px 8px", borderRadius: 7, border: "none", background: C.g, color: "#fff", fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ เพิ่มพนักงาน</button>
+                : <button onClick={function(){alert("คุณไม่มีสิทธิ์เพิ่มพนักงาน\nสิทธิ์: " + role.name);}} style={{ flex: 1, padding: "7px 8px", borderRadius: 7, border: "1.5px solid " + C.border, background: "#fafafa", color: C.txM, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "not-allowed" }}>🔒 เพิ่ม</button>}
+              <button title={t.sortFilter} onClick={function(){ setShowSort(!showSort); setShowDash(false); setShowActionMenu(false); }} style={{ width: 34, padding: "7px 0", borderRadius: 7, border: "1.5px solid " + (activeFilters > 0 ? C.g : C.border), background: (showSort || activeFilters > 0) ? C.gL : "#fff", color: activeFilters > 0 ? C.g : C.txS, fontSize: 14, cursor: "pointer", position: "relative" }}>
+                ⇅
+                {activeFilters > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 14, height: 14, padding: "0 3px", background: C.g, color: "#fff", fontSize: 9, fontWeight: 800, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>{activeFilters}</span>}
+              </button>
+              <button title={t.dashboardSummary} onClick={function(){ setShowDash(!showDash); setShowSort(false); setShowActionMenu(false); }} style={{ width: 34, padding: "7px 0", borderRadius: 7, border: "1.5px solid " + (showDash ? C.b : C.border), background: showDash ? C.bL2 : "#fff", color: showDash ? C.b : C.txS, fontSize: 13, cursor: "pointer" }}>📊</button>
+              <button title="เครื่องมือ" onClick={function(){ setShowActionMenu(!showActionMenu); setShowSort(false); setShowDash(false); }} style={{ width: 34, padding: "7px 0", borderRadius: 7, border: "1.5px solid " + (showActionMenu ? C.tx : C.border), background: showActionMenu ? "#f4f4f5" : "#fff", color: C.txS, fontSize: 16, fontWeight: 700, cursor: "pointer", lineHeight: 1 }}>⋯</button>
+            </div>
+
+            {/* ─── KEBAB ACTION MENU POPUP ─── */}
+            {showActionMenu && <div style={{ position: "absolute", top: "100%", right: 12, marginTop: 4, background: "#fff", border: "1px solid " + C.border, borderRadius: 8, boxShadow: "0 8px 24px rgba(0,0,0,0.12)", zIndex: 50, minWidth: 200, padding: 4 }}>
+              {role.canImport && <button onClick={function(){ setShowActionMenu(false); if(importRef.current)importRef.current.click(); }} style={{ width: "100%", padding: "8px 12px", textAlign: "left", border: "none", background: "transparent", fontFamily: ff, fontSize: 12, fontWeight: 600, color: C.tx, cursor: "pointer", borderRadius: 6, display: "flex", alignItems: "center", gap: 8 }}
+                onMouseOver={function(ev){ ev.currentTarget.style.background = C.bL; }}
+                onMouseOut={function(ev){ ev.currentTarget.style.background = "transparent"; }}>
+                <span style={{ fontSize: 14 }}>📥</span> Import พนักงาน
+              </button>}
+              {role.canExport && <button onClick={function(){ setShowActionMenu(false); handleExport(); }} style={{ width: "100%", padding: "8px 12px", textAlign: "left", border: "none", background: "transparent", fontFamily: ff, fontSize: 12, fontWeight: 600, color: C.tx, cursor: "pointer", borderRadius: 6, display: "flex", alignItems: "center", gap: 8 }}
+                onMouseOver={function(ev){ ev.currentTarget.style.background = C.bL; }}
+                onMouseOut={function(ev){ ev.currentTarget.style.background = "transparent"; }}>
+                <span style={{ fontSize: 14 }}>📤</span> Export Excel
+              </button>}
+              {role.canImport && <div style={{ height: 1, background: C.border, margin: "4px 0" }}></div>}
+              {role.canImport && <button onClick={function(){ setShowActionMenu(false); if(ezyAttRef.current)ezyAttRef.current.click(); }} style={{ width: "100%", padding: "8px 12px", textAlign: "left", border: "none", background: "transparent", fontFamily: ff, fontSize: 12, fontWeight: 600, color: C.tx, cursor: "pointer", borderRadius: 6, display: "flex", alignItems: "center", gap: 8 }}
+                onMouseOver={function(ev){ ev.currentTarget.style.background = "#FFF4E6"; }}
+                onMouseOut={function(ev){ ev.currentTarget.style.background = "transparent"; }}>
+                <span style={{ fontSize: 14 }}>📥</span> EzyHR Attendance
+              </button>}
+              {role.canImport && <button onClick={function(){ setShowActionMenu(false); if(ezyLvRef.current)ezyLvRef.current.click(); }} style={{ width: "100%", padding: "8px 12px", textAlign: "left", border: "none", background: "transparent", fontFamily: ff, fontSize: 12, fontWeight: 600, color: C.tx, cursor: "pointer", borderRadius: 6, display: "flex", alignItems: "center", gap: 8 }}
+                onMouseOver={function(ev){ ev.currentTarget.style.background = "#F3E8FF"; }}
+                onMouseOut={function(ev){ ev.currentTarget.style.background = "transparent"; }}>
+                <span style={{ fontSize: 14 }}>📥</span> EzyHR Leave
+              </button>}
+              {role.canImport && <button onClick={function(){ setShowActionMenu(false); if(surveyImpRef.current)surveyImpRef.current.click(); }} style={{ width: "100%", padding: "8px 12px", textAlign: "left", border: "none", background: "transparent", fontFamily: ff, fontSize: 12, fontWeight: 600, color: C.tx, cursor: "pointer", borderRadius: 6, display: "flex", alignItems: "center", gap: 8 }}
+                onMouseOver={function(ev){ ev.currentTarget.style.background = "#E8F4FD"; }}
+                onMouseOut={function(ev){ ev.currentTarget.style.background = "transparent"; }}>
+                <span style={{ fontSize: 14 }}>📊</span> Import Survey
+              </button>}
+              {role.canImport && <div style={{ height: 1, background: C.border, margin: "4px 0" }}></div>}
+              {role.canImport && <button onClick={function(){
+                setShowActionMenu(false);
+                var isImportSrc = function(s){ return s.source && (s.source.indexOf("Microsoft Forms") >= 0 || s.source.indexOf("Forms/Excel") >= 0 || s.source.indexOf("Engagement Import") >= 0); };
+                var totalSurveys = 0;
+                emps.forEach(function(e){ if (e.surveys) totalSurveys += e.surveys.filter(isImportSrc).length; });
+                if (totalSurveys === 0) { alert(lang === "en" ? "No imported surveys to clear" : "ไม่มี survey ที่ import มา"); return; }
+                if (!confirm((lang === "en" ? "Delete " : "ลบ ") + totalSurveys + (lang === "en" ? " imported survey records from all employees? (Manual entries are kept)" : " records ที่ import มา ออกจากพนักงานทั้งหมด? (records ที่กรอกเองยังอยู่)"))) return;
+                setEmps(function(prev){
+                  return prev.map(function(e){
+                    if (!e.surveys || e.surveys.length === 0) return e;
+                    var kept = e.surveys.filter(function(s){ return !isImportSrc(s); });
+                    if (kept.length === e.surveys.length) return e;
+                    return Object.assign({}, e, { surveys: kept });
+                  });
+                });
+                alert((lang === "en" ? "✓ Cleared " : "✓ ลบแล้ว ") + totalSurveys + (lang === "en" ? " records" : " records"));
+              }} style={{ width: "100%", padding: "8px 12px", textAlign: "left", border: "none", background: "transparent", fontFamily: ff, fontSize: 12, fontWeight: 600, color: C.r, cursor: "pointer", borderRadius: 6, display: "flex", alignItems: "center", gap: 8 }}
+                onMouseOver={function(ev){ ev.currentTarget.style.background = C.rL; }}
+                onMouseOut={function(ev){ ev.currentTarget.style.background = "transparent"; }}>
+                <span style={{ fontSize: 14 }}>🗑</span> ล้าง Survey ที่ Import
+              </button>}
+            </div>}
+          </div>
+
+          {/* ─── SORT & FILTER POPUP (existing) ─── */}
+          {showSort && <div style={{ padding: "0 12px", marginBottom: 6 }}>
+            <div style={{ padding: 10, background: C.bL, borderRadius: 8, border: "1px solid " + C.border, maxHeight: 460, overflowY: "auto", position: "relative" }}>
+              {/* Sticky header: Clear All + Save Preset */}
+              <div style={{ position: "sticky", top: -10, marginTop: -10, marginLeft: -10, marginRight: -10, marginBottom: 8, padding: "8px 10px", background: "#fff", borderBottom: "1px solid " + C.border, zIndex: 5, display: "flex", gap: 5, alignItems: "center" }}>
+                <span style={{ fontSize: 10, fontWeight: 800, color: C.tx, flex: 1 }}>🔧 Filters {activeFilters > 0 ? "(" + activeFilters + " active)" : ""}</span>
+                {activeFilters > 0 && <button onClick={function(){
+                  var nm = prompt("ตั้งชื่อ Preset:", "Preset " + (savedPresets.length+1));
+                  if (!nm) return;
+                  var nx = savedPresets.concat([{ id: "p" + Date.now(), name: nm, state: captureFilterState() }]);
+                  persistPresets(nx);
+                  alert("✓ บันทึก Preset \"" + nm + "\" แล้ว");
+                }} style={{ padding: "3px 8px", borderRadius: 5, border: "1px solid " + C.b + "60", background: C.bL2, color: C.b, fontFamily: ff, fontSize: 9, fontWeight: 700, cursor: "pointer" }}>💾 Save</button>}
+                {activeFilters > 0 && <button onClick={clearAllFilters} style={{ padding: "3px 8px", borderRadius: 5, border: "none", background: C.rL, color: C.r, fontFamily: ff, fontSize: 9, fontWeight: 800, cursor: "pointer" }}>✕ Clear</button>}
+              </div>
+              {/* Saved Presets row */}
+              {savedPresets.length > 0 && <div style={{ marginBottom: 8, padding: 6, background: "#fff", border: "1px dashed " + C.border, borderRadius: 6 }}>
+                <div style={{ fontSize: 9, fontWeight: 800, color: C.txS, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>💾 Saved Presets</div>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
+                  {savedPresets.map(function(sp){
+                    return (
+                      <span key={sp.id} style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 4px 2px 8px", borderRadius: 999, background: C.bL2, border: "1px solid " + C.b + "40", fontSize: 10, fontWeight: 700, color: C.b }}>
+                        <button onClick={function(){ applyFilterState(sp.state); setShowSort(false); }} style={{ background: "none", border: "none", color: C.b, cursor: "pointer", fontSize: 10, fontWeight: 700, padding: 0 }}>{sp.name}</button>
+                        <button title="ลบ preset นี้" onClick={function(){ if (!confirm("ลบ preset \"" + sp.name + "\"?")) return; persistPresets(savedPresets.filter(function(x){return x.id!==sp.id;})); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", padding: "0 2px", fontSize: 11, lineHeight: 1 }}>✕</button>
+                      </span>
+                    );
+                  })}
+                </div>
+              </div>}
               <div style={{ marginBottom: 5 }}>
                 <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>📊 เรียงตาม</div>
                 <select value={sortBy} onChange={function(e){ setSortBy(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (sortBy !== "default" ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: sortBy !== "default" ? C.gL : "#fff" }}>
@@ -14821,7 +17331,6 @@ export default function App() {
                 options={COMPANIES.map(function(c){ return { v: c.code, l: "● " + c.name }; })} />
               <MSelect label={"🎯 BU"} defaultText="ทุก BU" selected={fBU} onChange={function(v){ setFBU(v); setShowSort(false); }}
                 options={(function(){
-                  // รวม BU จาก master + จาก data จริงที่อาจมี custom BU
                   var found = {};
                   emps.forEach(function(e){ (e.buAllocations || []).forEach(function(a){ if (a.bu) found[a.bu] = true; }); });
                   BU_LIST.forEach(function(b){ found[b] = true; });
@@ -14864,7 +17373,86 @@ export default function App() {
                   <option value="thisMonth">📅 {t.thisMonth}</option>
                 </select>
               </div>
-              <MSelect label={"🩸 " + t.bloodType} defaultText={t.allTypes} selected={fBlood} onChange={function(v){ setFBlood(v); setShowSort(false); }}
+              {/* ─── HR OPS FILTERS ─── */}
+              <div style={{ borderTop: "1px solid " + C.border, marginTop: 8, paddingTop: 8, marginBottom: 4 }}>
+                <div style={{ fontSize: 9, fontWeight: 800, color: C.txS, marginBottom: 6, letterSpacing: "0.08em", textTransform: "uppercase" }}>💼 HR Operations</div>
+                <div style={{ marginBottom: 5 }}>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>⏳ อายุงาน</div>
+                  <select value={fTenure} onChange={function(e){ setFTenure(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fTenure ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fTenure ? C.gL : "#fff" }}>
+                    <option value="">ทุกช่วงอายุงาน</option>
+                    <option value="<1">น้อยกว่า 1 ปี</option>
+                    <option value="1-3">1-3 ปี</option>
+                    <option value="3-5">3-5 ปี</option>
+                    <option value="5-10">5-10 ปี</option>
+                    <option value="10+">10+ ปี</option>
+                  </select>
+                </div>
+                <div style={{ marginBottom: 5 }}>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>🎂 อายุพนักงาน</div>
+                  <select value={fAge} onChange={function(e){ setFAge(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fAge ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fAge ? C.gL : "#fff" }}>
+                    <option value="">ทุกช่วงอายุ</option>
+                    <option value="<25">น้อยกว่า 25</option>
+                    <option value="25-35">25-35</option>
+                    <option value="35-45">35-45</option>
+                    <option value="45-55">45-55</option>
+                    <option value="55+">55+ (ใกล้เกษียณ)</option>
+                  </select>
+                </div>
+                <MSelect label={"🌐 Generation"} defaultText="ทุก Generation" selected={fGen} onChange={function(v){ setFGen(v); setShowSort(false); }}
+                  options={GENERATIONS.map(function(G){ return { v: G.id, l: G.icon + " " + G.l + " · อายุ " + G.ageRange }; })} />
+                {role.canViewSalary && <div style={{ marginBottom: 5 }}>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>💰 ช่วงเงินเดือน</div>
+                  <select value={fSalRange} onChange={function(e){ setFSalRange(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fSalRange ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fSalRange ? C.gL : "#fff" }}>
+                    <option value="">ทุกช่วงเงินเดือน</option>
+                    <option value="<20k">น้อยกว่า ฿20K</option>
+                    <option value="20-40k">฿20K - ฿40K</option>
+                    <option value="40-80k">฿40K - ฿80K</option>
+                    <option value="80-150k">฿80K - ฿150K</option>
+                    <option value="150k+">฿150K ขึ้นไป</option>
+                  </select>
+                </div>}
+                <div style={{ marginBottom: 5 }}>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>📊 ช่วง KPI</div>
+                  <select value={fKpiRange} onChange={function(e){ setFKpiRange(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fKpiRange ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fKpiRange ? C.gL : "#fff" }}>
+                    <option value="">ทุก KPI</option>
+                    <option value="0-50">ต่ำกว่า 50 (ปรับปรุง)</option>
+                    <option value="50-70">50-70</option>
+                    <option value="70-85">70-85 (ดี)</option>
+                    <option value="85-100">85-100 (ยอดเยี่ยม)</option>
+                  </select>
+                </div>
+                <div style={{ marginBottom: 5 }}>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>💚 ช่วง Engagement</div>
+                  <select value={fEngRange} onChange={function(e){ setFEngRange(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fEngRange ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fEngRange ? C.gL : "#fff" }}>
+                    <option value="">ทุกช่วง</option>
+                    <option value="1-2">1-2 (Critical)</option>
+                    <option value="2-3">2-3 (Disengaged)</option>
+                    <option value="3-4">3-4 (Neutral)</option>
+                    <option value="4-5">4-5 (Engaged)</option>
+                  </select>
+                </div>
+                <div style={{ marginBottom: 5 }}>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>🎯 IDP</div>
+                  <select value={fIdp} onChange={function(e){ setFIdp(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fIdp ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fIdp ? C.gL : "#fff" }}>
+                    <option value="">ทั้งหมด</option>
+                    <option value="has">มี IDP</option>
+                    <option value="none">ยังไม่มี IDP</option>
+                  </select>
+                </div>
+                <div style={{ marginBottom: 5 }}>
+                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>👔 หัวหน้า (Reports to)</div>
+                  <select value={fMgr} onChange={function(e){ setFMgr(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fMgr ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fMgr ? C.gL : "#fff" }}>
+                    <option value="">ทุกคน</option>
+                    {(function(){
+                      var mgrs = {};
+                      emps.forEach(function(e2){ if (e2.mgr) mgrs[e2.mgr] = true; if (e2.spv) mgrs[e2.spv] = true; });
+                      return Object.keys(mgrs).sort().map(function(m){ return <option key={m} value={m}>{m}</option>; });
+                    })()}
+                  </select>
+                </div>
+              </div>
+
+                            <MSelect label={"🩸 " + t.bloodType} defaultText={t.allTypes} selected={fBlood} onChange={function(v){ setFBlood(v); setShowSort(false); }}
                 options={allBloods.map(function(b){ return { v: b, l: t.typePrefix + b }; })} />
               <MSelect label={"🧠 " + t.mbti} defaultText={t.allMBTI} selected={fMbti} onChange={function(v){ setFMbti(v); setShowSort(false); }}
                 options={allMbtis.map(function(m){ return { v: m, l: m }; })} />
@@ -14884,16 +17472,12 @@ export default function App() {
                 options={allTrains.map(function(tr){ return { v: tr, l: tr }; })} />
               {activeFilters > 0 && <button onClick={clearAllFilters} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "none", background: C.rL, color: C.r, fontSize: 11, fontWeight: 700, fontFamily: ff, cursor: "pointer", marginTop: 8 }}>{t.clearAllFilters}</button>}
               <div style={{ fontSize: 10, color: C.txM, marginTop: 4, textAlign: "center", fontWeight: 700 }}>{t.showing} {filtered.length}/{emps.length} {t.people}</div>
-            </div>}
-          </div>
+            </div>
+          </div>}
 
-          {/* ─── DASHBOARD SUMMARY ─── */}
-          <div style={{ padding: "0 10px", marginBottom: 4 }}>
-            <button onClick={function(){setShowDash(!showDash);}} style={{ width: "100%", padding: "5px 10px", borderRadius: 7, border: "1.5px solid " + C.border, background: showDash ? C.bL2 : C.bL, cursor: "pointer", fontFamily: ff, fontSize: 11, fontWeight: 600, color: showDash ? C.b : C.txS, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <span>📊 {t.dashboardSummary}</span>
-              <span style={{ fontSize: 10 }}>{showDash ? "▲" : "▼"}</span>
-            </button>
-            {showDash && function(){var dd=getDashData();return(<div style={{ marginTop: 4, padding: 8, background: C.bL, borderRadius: 8, border: "1px solid " + C.border, maxHeight: 350, overflowY: "auto", fontSize: 10 }}>
+          {/* ─── DASHBOARD SUMMARY POPUP (existing) ─── */}
+          {showDash && function(){var dd=getDashData();return(<div style={{ padding: "0 12px", marginBottom: 6 }}>
+            <div style={{ padding: 10, background: C.bL, borderRadius: 8, border: "1px solid " + C.border, maxHeight: 350, overflowY: "auto", fontSize: 10 }}>
               <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:4,marginBottom:6}}>
                 {[["👥 จำนวน",dd.total+" คน",C.g],["💰 เงินเดือนเฉลี่ย","฿"+Math.round(dd.avgSal).toLocaleString(),C.b],["📊 KPI เฉลี่ย",dd.avgKpi.toFixed(1),dd.avgKpi>=80?C.g:C.y],["💚 Engage เฉลี่ย",dd.avgEng.toFixed(1)+"/5",dd.avgEng>=4?C.g:C.y],["🏆 Incentive เฉลี่ย",dd.avgInc>0?dd.avgInc.toFixed(1)+"/10":"—",dd.avgInc>=8?C.g:dd.avgInc>=6?C.y:C.txM],["⚠ Skill Gap",dd.totalGap+" ด้าน",dd.totalGap>0?C.r:C.g],["📚 อบรมรวม",dd.trainCount+" ครั้ง",C.b],["🚀 Promote",dd.promoCount+" ครั้ง",C.g]].map(function(x,i){return(<div key={i} style={{padding:5,background:"#fff",borderRadius:6,textAlign:"center"}}><div style={{fontSize:8,color:C.txM}}>{x[0]}</div><div style={{fontSize:12,fontWeight:800,color:x[2]}}>{x[1]}</div></div>);})}
               </div>
@@ -14903,74 +17487,18 @@ export default function App() {
               {Object.keys(dd.sexCount).length>0&&<div style={{marginBottom:4}}><div style={{fontSize:9,fontWeight:700,color:C.txM,marginBottom:2}}>⚧ เพศ</div>{Object.keys(dd.sexCount).map(function(s){return<div key={s} style={{display:"flex",justifyContent:"space-between",padding:"1px 0"}}><span>{s}</span><span style={{fontWeight:700}}>{dd.sexCount[s]}</span></div>;})}</div>}
               {Object.keys(dd.bloodCount).length>0&&<div style={{marginBottom:4}}><div style={{fontSize:9,fontWeight:700,color:C.txM,marginBottom:2}}>🩸 กรุ๊ปเลือด</div>{Object.keys(dd.bloodCount).sort().map(function(b){return<div key={b} style={{display:"flex",justifyContent:"space-between",padding:"1px 0"}}><span>กรุ๊ป {b}</span><span style={{fontWeight:700}}>{dd.bloodCount[b]}</span></div>;})}</div>}
               {Object.keys(dd.mbtiCount).length>0&&<div style={{marginBottom:4}}><div style={{fontSize:9,fontWeight:700,color:C.txM,marginBottom:2}}>🧠 MBTI</div>{Object.keys(dd.mbtiCount).sort().map(function(m){return<div key={m} style={{display:"flex",justifyContent:"space-between",padding:"1px 0"}}><span>{m}</span><span style={{fontWeight:700}}>{dd.mbtiCount[m]}</span></div>;})}</div>}
+              {Object.keys(dd.genCount).length>0&&<div style={{marginBottom:6,padding:6,background:"#fff",borderRadius:6,border:"1px solid "+C.border}}><div style={{fontSize:9,fontWeight:800,color:C.txS,marginBottom:4,letterSpacing:"0.06em",textTransform:"uppercase"}}>🌐 Generation</div>{GENERATIONS.map(function(G){var cnt=dd.genCount[G.id]||0;if(cnt===0)return null;var pct=dd.total>0?Math.round(cnt*100/dd.total):0;return(<div key={G.id} style={{marginBottom:3}}><div style={{display:"flex",justifyContent:"space-between",fontSize:10,marginBottom:1}}><span style={{color:G.c,fontWeight:700}}>{G.icon} {G.l} <span style={{color:C.txM,fontWeight:500,fontSize:9}}>· อายุ {G.ageRange}</span></span><span style={{fontWeight:800,color:G.c}}>{cnt} <span style={{fontSize:8,color:C.txM,fontWeight:600}}>({pct}%)</span></span></div><div style={{height:4,background:"#f4f4f5",borderRadius:2,overflow:"hidden"}}><div style={{height:"100%",background:G.c,width:pct+"%",transition:"width 0.3s"}}></div></div></div>);})}</div>}
               {Object.keys(dd.gradeCount).length>0&&<div style={{marginBottom:4}}><div style={{fontSize:9,fontWeight:700,color:C.txM,marginBottom:2}}>⭐ Performance Grade</div>{["A+","A","A-","B+","B","B-","C+","C","C-","D+","D"].map(function(g){return dd.gradeCount[g]?<div key={g} style={{display:"flex",justifyContent:"space-between",padding:"1px 0"}}><span style={{color:gradeColor(g),fontWeight:700}}>{g}</span><span style={{fontWeight:700}}>{dd.gradeCount[g]}</span></div>:null;})}</div>}
-            </div>);}()}
-          </div>
+            </div>
+          </div>);}()}
 
-          {/* ─── Active / Resigned Toggle ─── */}
-          <div style={{ padding: "0 10px", marginBottom: 6 }}>
-            <div style={{ display: "flex", gap: 0, background: C.bL, padding: 3, borderRadius: 8, border: "1px solid " + C.border }}>
-              {[
-                { v: "active", l: "👥 " + t.active, c: C.g },
-                { v: "resigned", l: "👋 " + t.resigned, c: C.r },
-                { v: "all", l: "📋 " + t.all, c: C.b },
-              ].map(function(opt){
-                var active = viewResign === opt.v;
-                var count = emps.filter(function(e){
-                  var isR = !!(e.resign && e.resign.date);
-                  return opt.v === "all" ? true : (opt.v === "resigned" ? isR : !isR);
-                }).length;
-                return (
-                  <button key={opt.v} onClick={function(){ setViewResign(opt.v); }} style={{
-                    flex: 1, padding: "5px 6px", borderRadius: 6, border: "none", cursor: "pointer",
-                    fontFamily: ff, fontSize: 10, fontWeight: 700,
-                    background: active ? opt.c : "transparent",
-                    color: active ? "#fff" : C.txS,
-                  }}>{opt.l} ({count})</button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div style={{ padding: "0 10px", marginBottom: 6 }}>
-            <div style={{ display: "flex", gap: 4 }}>
-              {role.canDelete ? <Btn v="primary" style={{ flex: 1, padding: "6px 8px" }} onClick={addEmp}>+ เพิ่ม</Btn> : <Btn v="soft" style={{ flex: 1, padding: "6px 8px", opacity: 0.5, cursor: "not-allowed" }} onClick={function(){alert("คุณไม่มีสิทธิ์เพิ่มพนักงาน\nสิทธิ์: " + role.name);}}>🔒 เพิ่ม</Btn>}
-              {role.canImport ? <Btn v="soft" style={{ padding: "6px 8px", background: C.bL2, color: C.b, border: "1px solid " + C.b + "30" }} onClick={function(){if(importRef.current)importRef.current.click();}}>📥 Import</Btn> : <Btn v="soft" style={{ padding: "6px 8px", opacity: 0.5, cursor: "not-allowed" }} onClick={function(){alert("คุณไม่มีสิทธิ์ Import\nสิทธิ์: " + role.name);}}>🔒 Import</Btn>}
-            </div>
-            <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
-              {role.canExport ? <Btn v="soft" style={{ flex: 1, padding: "5px 8px", fontSize: 11 }} onClick={handleExport}>📤 Export Excel</Btn> : <Btn v="soft" style={{ flex: 1, padding: "5px 8px", fontSize: 11, opacity: 0.5, cursor: "not-allowed" }} onClick={function(){alert("คุณไม่มีสิทธิ์ Export");}}>🔒 Export</Btn>}
-            </div>
-            {role.canImport && <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
-              <Btn v="soft" style={{ flex: 1, padding: "5px 8px", fontSize: 10, background: "#FFF4E6", color: "#D4761A", border: "1px solid #D4761A40" }} onClick={function(){ if (ezyAttRef.current) ezyAttRef.current.click(); }}>📥 EzyHR Attend.</Btn>
-              <Btn v="soft" style={{ flex: 1, padding: "5px 8px", fontSize: 10, background: "#F3E8FF", color: "#7B3FA0", border: "1px solid #7B3FA040" }} onClick={function(){ if (ezyLvRef.current) ezyLvRef.current.click(); }}>📥 EzyHR Leave</Btn>
-            </div>}
-            {role.canImport && <div style={{ display: "flex", gap: 4, marginTop: 4 }}>
-              <Btn v="soft" style={{ flex: 2, padding: "5px 8px", fontSize: 10, background: "#E8F4FD", color: "#1976D2", border: "1px solid #1976D240" }} onClick={function(){ if (surveyImpRef.current) surveyImpRef.current.click(); }}>📊 {lang === "en" ? "Import Survey" : "📊 Import Survey"}</Btn>
-              <Btn v="soft" style={{ flex: 1, padding: "5px 6px", fontSize: 10, background: C.rL, color: C.r, border: "1px solid " + C.r + "40" }} onClick={function(){
-                var isImportSrc = function(s){ return s.source && (s.source.indexOf("Microsoft Forms") >= 0 || s.source.indexOf("Forms/Excel") >= 0 || s.source.indexOf("Engagement Import") >= 0); };
-                var totalSurveys = 0;
-                emps.forEach(function(e){ if (e.surveys) totalSurveys += e.surveys.filter(isImportSrc).length; });
-                if (totalSurveys === 0) { alert(lang === "en" ? "No imported surveys to clear" : "ไม่มี survey ที่ import มา"); return; }
-                if (!confirm((lang === "en" ? "Delete " : "ลบ ") + totalSurveys + (lang === "en" ? " imported survey records from all employees? (Manual entries are kept)" : " records ที่ import มา ออกจากพนักงานทั้งหมด? (records ที่กรอกเองยังอยู่)"))) return;
-                setEmps(function(prev){
-                  return prev.map(function(e){
-                    if (!e.surveys || e.surveys.length === 0) return e;
-                    var kept = e.surveys.filter(function(s){ return !isImportSrc(s); });
-                    if (kept.length === e.surveys.length) return e;
-                    return Object.assign({}, e, { surveys: kept });
-                  });
-                });
-                alert((lang === "en" ? "✓ Cleared " : "✓ ลบแล้ว ") + totalSurveys + (lang === "en" ? " records" : " records"));
-              }}>🗑 {lang === "en" ? "Clear" : "ล้าง"}</Btn>
-            </div>}
-            <input ref={importRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleImport} />
-            <input ref={ezyAttRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleEzyAttendance} />
-            <input ref={ezyLvRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleEzyLeave} />
-            <input ref={surveyImpRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleSurveyImport} />
-            {importStatus && <div style={{ marginTop: 4, padding: "5px 8px", borderRadius: 6, background: importStatus.includes("✓") ? C.gL : importStatus.includes("⚠") ? C.rL : C.bL2, fontSize: 11, fontWeight: 600, color: importStatus.includes("✓") ? C.g : importStatus.includes("⚠") ? C.r : C.b, textAlign: "center" }}>{importStatus}</div>}
-            <div style={{ marginTop: 6, padding: "6px 8px", background: role.color + "10", borderRadius: 6, borderLeft: "3px solid " + role.color, fontSize: 10 }}>
-              <div style={{ fontWeight: 700, color: role.color }}>{role.icon} {role.name}</div>
-              <div style={{ color: C.txM, fontSize: 9, marginTop: 2 }}>{role.desc}</div>
+          {/* ─── COMPACT ROLE PILL ─── */}
+          <div style={{ padding: "0 12px", marginBottom: 8 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", background: role.color + "0D", borderRadius: 999, border: "1px solid " + role.color + "33" }}>
+              <span style={{ fontSize: 13 }}>{role.icon}</span>
+              <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
+                <div style={{ fontSize: 11, fontWeight: 700, color: role.color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{role.name}</div>
+              </div>
               {role.scope === "self" && <button onClick={function(){
                 if (!emp) { alert("กรุณาเลือกพนักงานก่อน"); return; }
                 var fields = [["ph","เบอร์โทรศัพท์"],["em","อีเมล"],["addr1","ที่อยู่"],["line","Line ID"],["ecn","ผู้ติดต่อฉุกเฉิน"],["ecp","เบอร์ฉุกเฉิน"]];
@@ -14978,46 +17506,173 @@ export default function App() {
                 var idx = Number(fieldKey) - 1;
                 if (isNaN(idx) || idx < 0 || idx >= fields.length) return;
                 reqEdit(fields[idx][0], fields[idx][1], emp[fields[idx][0]]);
-              }} style={{ marginTop: 6, width: "100%", padding: "5px 8px", background: role.color, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>📝 ขอแก้ไขข้อมูล</button>}
+              }} title="ขอแก้ไขข้อมูล" style={{ background: role.color, color: "#fff", border: "none", borderRadius: 999, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer", padding: "3px 8px", flexShrink: 0 }}>📝 แก้ไข</button>}
             </div>
+            {importStatus && <div style={{ marginTop: 6, padding: "5px 8px", borderRadius: 6, background: importStatus.includes("✓") ? C.gL : importStatus.includes("⚠") ? C.rL : C.bL2, fontSize: 11, fontWeight: 600, color: importStatus.includes("✓") ? C.g : importStatus.includes("⚠") ? C.r : C.b, textAlign: "center" }}>{importStatus}</div>}
           </div>
-          <div style={{ flex: 1, overflowY: "auto" }}>
-            {filtered.map(function (e) {
-              var active = e.id === selId;
-              var comp = getCompany(e.company);
-              var bulletColor = comp ? comp.color : C.txM;
-              return (
-                <div key={e.id} style={{
-                  display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", cursor: "pointer",
-                  background: active ? C.bL : "transparent",
-                  borderRadius: 6, margin: "0 6px 2px", transition: "background 0.12s",
-                }}
-                  onMouseOver={function(ev){ if (!active) ev.currentTarget.style.background = C.bL + "80"; }}
-                  onMouseOut={function(ev){ if (!active) ev.currentTarget.style.background = "transparent"; }}
-                  onClick={function () {
-                    setSelId(e.id);
-                    setTab("info");
-                    setTimeout(function(){
-                      var m = document.getElementById("synergy-main-content");
-                      if (m) m.scrollTop = 0;
-                      window.scrollTo({ top: 0, behavior: "smooth" });
-                    }, 0);
-                  }}>
-                  <span title={comp ? comp.name : "ยังไม่ระบุบริษัท"} style={{ width: 6, height: 6, borderRadius: "50%", background: bulletColor, flexShrink: 0, opacity: comp ? 1 : 0.25 }}></span>
-                  <Av n={e.name} sz={30} pic={e.pic} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 13, fontWeight: 500, color: C.tx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", letterSpacing: "-0.005em" }}>{e.name || "(ไม่มีชื่อ)"}</div>
-                    <div style={{ fontSize: 11, color: C.txS, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>
-                      {e.pos || "—"}{e.lv ? " · " + e.lv : ""}
-                    </div>
-                  </div>
-                  <button onClick={function (ev) { ev.stopPropagation(); rmEmp(e.id); }} style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", fontSize: 12, opacity: 0, padding: 4, transition: "opacity 0.15s" }} title="ลบ"
-                    onMouseOver={function(ev){ ev.currentTarget.style.opacity = "0.8"; ev.currentTarget.style.color = C.r; }}
-                    onMouseOut={function(ev){ ev.currentTarget.style.opacity = "0"; }}>✕</button>
+
+          {/* hidden file inputs */}
+          <input ref={importRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleImport} />
+          <input ref={ezyAttRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleEzyAttendance} />
+          <input ref={ezyLvRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleEzyLeave} />
+          <input ref={surveyImpRef} type="file" accept=".xlsx,.xls,.csv" style={{ display: "none" }} onChange={handleSurveyImport} />
+
+          {/* ─── ACTIVE FILTER CHIPS (visible without opening panel) ─── */}
+          {activeFilters > 0 && (function(){
+            var chips = [];
+            function add(label, onClear, color){ chips.push({ label: label, onClear: onClear, color: color || C.b }); }
+            if (activePreset) {
+              var pdef = PRESETS.filter(function(P){return P.id===activePreset;})[0];
+              if (pdef) add(pdef.icon + " " + pdef.l, function(){setActivePreset("");}, pdef.c);
+            }
+            if (sortBy !== "default") {
+              var so = SORT_OPTS.filter(function(o){return o.id===sortBy;})[0];
+              add("📊 " + (so ? so.l : sortBy), function(){setSortBy("default");}, C.txS);
+            }
+            (filterDept||[]).forEach(function(v){ add("🏢 " + v, function(){setFilterDept(filterDept.filter(function(x){return x!==v;}));}); });
+            (filterLv||[]).forEach(function(v){ add("📊 " + v, function(){setFilterLv(filterLv.filter(function(x){return x!==v;}));}); });
+            (fCompany||[]).forEach(function(v){ add("🏛️ " + v, function(){setFCompany(fCompany.filter(function(x){return x!==v;}));}); });
+            (fBU||[]).forEach(function(v){ add("🎯 " + v, function(){setFBU(fBU.filter(function(x){return x!==v;}));}); });
+            (fGroup||[]).forEach(function(v){ add("🧭 " + v, function(){setFGroup(fGroup.filter(function(x){return x!==v;}));}); });
+            (fPos||[]).forEach(function(v){ add("💼 " + v, function(){setFPos(fPos.filter(function(x){return x!==v;}));}); });
+            (fLoc||[]).forEach(function(v){ add("📍 " + v, function(){setFLoc(fLoc.filter(function(x){return x!==v;}));}); });
+            (fEmpType||[]).forEach(function(v){ add("📋 " + v, function(){setFEmpType(fEmpType.filter(function(x){return x!==v;}));}); });
+            (fSex||[]).forEach(function(v){ add("⚧ " + v, function(){setFSex(fSex.filter(function(x){return x!==v;}));}); });
+            (fMarital||[]).forEach(function(v){ add("💍 " + v, function(){setFMarital(fMarital.filter(function(x){return x!==v;}));}); });
+            (fBirthM||[]).forEach(function(v){ add("🎂 " + (MONTHS[Number(v)] || v), function(){setFBirthM(fBirthM.filter(function(x){return x!==v;}));}); });
+            if (fBirthDay) add("🎂 " + (fBirthDay==="today"?"วันนี้":fBirthDay==="thisWeek"?"สัปดาห์นี้":"เดือนนี้"), function(){setFBirthDay("");});
+            (fBlood||[]).forEach(function(v){ add("🩸 " + v, function(){setFBlood(fBlood.filter(function(x){return x!==v;}));}); });
+            (fMbti||[]).forEach(function(v){ add("🧠 " + v, function(){setFMbti(fMbti.filter(function(x){return x!==v;}));}); });
+            (fDisc||[]).forEach(function(v){ add("🎯 " + v, function(){setFDisc(fDisc.filter(function(x){return x!==v;}));}); });
+            (fGrade||[]).forEach(function(v){ add("⭐ " + v, function(){setFGrade(fGrade.filter(function(x){return x!==v;}));}); });
+            if (fGap) add("⚠ " + (fGap==="hasGap"?"มี Gap":"ไม่มี Gap"), function(){setFGap("");});
+            (fTrain||[]).forEach(function(v){ add("📚 " + v, function(){setFTrain(fTrain.filter(function(x){return x!==v;}));}); });
+            if (fTenure) add("⏳ " + fTenure + " ปี", function(){setFTenure("");}, "#534AB7");
+            if (fAge) add("🎂 อายุ " + fAge, function(){setFAge("");}, "#534AB7");
+            if (fSalRange) add("💰 " + fSalRange, function(){setFSalRange("");}, "#534AB7");
+            if (fKpiRange) add("📊 KPI " + fKpiRange, function(){setFKpiRange("");}, "#534AB7");
+            if (fEngRange) add("💚 Eng " + fEngRange, function(){setFEngRange("");}, "#534AB7");
+            if (fIdp) add("🎯 IDP " + (fIdp==="has"?"มี":"ไม่มี"), function(){setFIdp("");}, "#534AB7");
+            if (fMgr) add("👔 " + fMgr, function(){setFMgr("");}, "#534AB7");
+            (fGen||[]).forEach(function(v){
+              var Gx = GENERATIONS.filter(function(G){return G.id===v;})[0];
+              if (Gx) add(Gx.icon + " " + Gx.l, function(){setFGen(fGen.filter(function(x){return x!==v;}));}, Gx.c);
+            });
+            return (
+              <div style={{ padding: "0 12px 8px", borderBottom: "1px solid " + C.border, marginBottom: 4 }}>
+                <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
+                  <span style={{ fontSize: 9, fontWeight: 800, color: C.g, letterSpacing: "0.08em", textTransform: "uppercase" }}>● Active Filters ({chips.length})</span>
+                  <button onClick={clearAllFilters} style={{ marginLeft: "auto", background: C.rL, color: C.r, border: "none", borderRadius: 999, fontFamily: ff, fontSize: 10, fontWeight: 800, cursor: "pointer", padding: "3px 9px" }}>✕ Clear All</button>
                 </div>
-              );
-            })}
-            {filtered.length === 0 && <div style={{ padding: 20, textAlign: "center", color: C.txM, fontSize: 12 }}>ไม่พบพนักงาน</div>}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
+                  {chips.slice(0, 10).map(function(ch, i){
+                    return (
+                      <span key={i} style={{
+                        display: "inline-flex", alignItems: "center", gap: 4,
+                        padding: "3px 4px 3px 8px", borderRadius: 999,
+                        background: ch.color + "15", border: "1px solid " + ch.color + "40",
+                        fontSize: 10, fontWeight: 600, color: ch.color,
+                      }}>
+                        <span style={{ whiteSpace: "nowrap", maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis" }}>{ch.label}</span>
+                        <button onClick={ch.onClear} style={{ background: "none", border: "none", color: ch.color, cursor: "pointer", padding: "0 2px", fontSize: 11, fontWeight: 800, lineHeight: 1 }}>✕</button>
+                      </span>
+                    );
+                  })}
+                  {chips.length > 10 && <span style={{ fontSize: 10, color: C.txM, padding: "3px 6px" }}>+{chips.length-10} more</span>}
+                </div>
+              </div>
+            );
+          })()}
+
+          {/* ─── EMPLOYEE LIST (grouped by department, collapsible) ─── */}
+          <div style={{ flex: 1, overflowY: "auto", borderTop: "1px solid " + C.border, paddingTop: 4 }}>
+            {(function(){
+              if (filtered.length === 0) {
+                return <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12 }}>
+                  <div style={{ fontSize: 28, marginBottom: 8, opacity: 0.4 }}>👥</div>
+                  ไม่พบพนักงาน
+                </div>;
+              }
+              // Group by department
+              var groups = {};
+              var deptOrder = [];
+              filtered.forEach(function(e){
+                var d = e.dept || "(ไม่ระบุแผนก)";
+                if (!groups[d]) { groups[d] = []; deptOrder.push(d); }
+                groups[d].push(e);
+              });
+              return deptOrder.map(function(dept){
+                var members = groups[dept];
+                var isCollapsed = !!collapsedDepts[dept];
+                return (
+                  <div key={dept} style={{ marginBottom: 2 }}>
+                    <button onClick={function(){
+                      var nx = Object.assign({}, collapsedDepts);
+                      if (nx[dept]) delete nx[dept]; else nx[dept] = true;
+                      setCollapsedDepts(nx);
+                    }} style={{
+                      width: "100%", display: "flex", alignItems: "center", gap: 6,
+                      padding: "6px 14px", border: "none", background: "transparent",
+                      cursor: "pointer", fontFamily: ff,
+                      fontSize: 10, fontWeight: 800, color: C.txM, textTransform: "uppercase", letterSpacing: "0.06em",
+                    }}>
+                      <span style={{ fontSize: 8, transition: "transform 0.15s", display: "inline-block", transform: isCollapsed ? "rotate(-90deg)" : "rotate(0deg)" }}>▼</span>
+                      <span style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{dept}</span>
+                      <span style={{ fontSize: 10, fontWeight: 700, color: C.txM, background: "#f4f4f5", padding: "1px 7px", borderRadius: 999 }}>{members.length}</span>
+                    </button>
+                    {!isCollapsed && members.map(function(e){
+                      var active = e.id === selId;
+                      var comp = getCompany(e.company);
+                      var bulletColor = comp ? comp.color : C.txM;
+                      var isResigned = !!(e.resign && e.resign.date);
+                      var statusColor = isResigned ? "#a1a1aa" : C.g;
+                      return (
+                        <div key={e.id} style={{
+                          display: "flex", alignItems: "center", gap: 9, padding: "6px 10px", cursor: "pointer",
+                          background: active ? C.gL : "transparent",
+                          borderLeft: active ? ("3px solid " + C.g) : "3px solid transparent",
+                          margin: "0 6px 1px", borderRadius: 6, transition: "all 0.12s",
+                          position: "relative",
+                        }}
+                          onMouseOver={function(ev){ if (!active) ev.currentTarget.style.background = "#fafafa"; var btn = ev.currentTarget.querySelector(".dot-rm"); if (btn) btn.style.opacity = "1"; }}
+                          onMouseOut={function(ev){ if (!active) ev.currentTarget.style.background = "transparent"; var btn = ev.currentTarget.querySelector(".dot-rm"); if (btn) btn.style.opacity = "0"; }}
+                          onClick={function () {
+                            setSelId(e.id);
+                            setTab("info");
+                            setTimeout(function(){
+                              var m = document.getElementById("synergy-main-content");
+                              if (m) m.scrollTop = 0;
+                              window.scrollTo({ top: 0, behavior: "smooth" });
+                            }, 0);
+                          }}>
+                          <div style={{ position: "relative", flexShrink: 0 }}>
+                            <Av n={e.name} sz={28} pic={e.pic} />
+                            <span title={isResigned ? "ลาออกแล้ว" : "Active"} style={{
+                              position: "absolute", bottom: -1, right: -1,
+                              width: 9, height: 9, borderRadius: "50%",
+                              background: statusColor, border: "2px solid #fff",
+                              boxSizing: "border-box",
+                            }}></span>
+                          </div>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div style={{ display: "flex", alignItems: "center", gap: 5 }}>
+                              <span title={comp ? comp.name : "ยังไม่ระบุบริษัท"} style={{ width: 5, height: 5, borderRadius: "50%", background: bulletColor, flexShrink: 0, opacity: comp ? 1 : 0.25 }}></span>
+                              <div style={{ fontSize: 12.5, fontWeight: active ? 700 : 600, color: active ? C.g : C.tx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", letterSpacing: "-0.005em" }}>{e.name || "(ไม่มีชื่อ)"}</div>
+                            </div>
+                            <div style={{ fontSize: 10.5, color: C.txS, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap", marginTop: 1 }}>
+                              {e.pos || "—"}{e.lv ? " · " + e.lv : ""}
+                            </div>
+                          </div>
+                          <button className="dot-rm" onClick={function (ev) { ev.stopPropagation(); rmEmp(e.id); }} style={{ background: "none", border: "none", color: C.txM, cursor: "pointer", fontSize: 12, opacity: 0, padding: 4, transition: "opacity 0.15s" }} title="ลบ"
+                            onMouseOver={function(ev){ ev.currentTarget.style.color = C.r; }}
+                            onMouseOut={function(ev){ ev.currentTarget.style.color = C.txM; }}>✕</button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              });
+            })()}
           </div>
         </aside>
 
@@ -15247,6 +17902,13 @@ export default function App() {
                 <li>จำกัดสิทธิ์การเข้าถึงตาม Role (RBAC 4-tier)</li>
               </ul>
             </div>
+            <div style={{ marginTop: 14, padding: 14, background: "#FEF3C7", border: "2px dashed #F59E0B", borderRadius: 8 }}>
+              <b style={{ color: "#92400E", fontSize: 13 }}>🔐 ขั้นต่อไป — ตั้ง PIN ปลดล็อกข้อมูล Sensitive</b>
+              <div style={{ marginTop: 6, fontSize: 12, color: "#92400E", lineHeight: 1.6 }}>
+                หลังจากกด "✅ ยอมรับและเข้าใช้งาน" ด้านล่าง → ระบบจะเปิดหน้าต่าง <b>ตั้ง PIN 4-6 หลัก</b> ให้อัตโนมัติ (ถ้ายังไม่เคยตั้ง)<br/>
+                ถ้าตั้งไปแล้วและต้องการเปลี่ยน → ไปที่ <b>⚙️ Settings → 🔐 ตั้งค่า PDPA</b>
+              </div>
+            </div>
             <p style={{ marginTop: 14, fontSize: 12, color: C.txS }}>💡 <b>ติดต่อ DPO:</b> ฝ่ายทรัพยากรบุคคล Synergy Group · เบอร์โทร 02-XXX-XXXX · อีเมล dpo@synergy.com</p>
           </div>
           <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end", background: "#FAFAF7", borderRadius: "0 0 14px 14px" }}>
@@ -15274,38 +17936,11 @@ export default function App() {
       {showWelcome && currentUser && (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.65)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2000, padding: 20 }} onClick={dismissWelcome}>
         <div style={{ background: "#fff", borderRadius: 14, padding: 0, maxWidth: 720, width: "100%", maxHeight: "90vh", overflowY: "auto", fontFamily: ff, boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }} onClick={function(e){ e.stopPropagation(); }}>
           <div style={{ padding: "24px 28px 18px", background: "linear-gradient(135deg, " + C.g + " 0%, #1D6B35 100%)", color: "#fff", borderRadius: "14px 14px 0 0" }}>
-            <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.9, letterSpacing: "0.06em" }}>SYNERGY HR SYSTEM</div>
+            <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.9 }}>SYNERGY HR SYSTEM</div>
             <div style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>👋 ยินดีต้อนรับ, {currentUser.name}!</div>
-            <div style={{ fontSize: 14, marginTop: 8, opacity: 0.92 }}>คู่มือเริ่มต้นใช้งานระบบ HR ของ Synergy Group</div>
           </div>
           <div style={{ padding: 24 }}>
-            <div style={{ fontSize: 16, fontWeight: 700, color: C.g, marginBottom: 14 }}>🎯 เริ่มต้นง่ายๆ ใน 4 ขั้นตอน:</div>
-            {[
-              { n: 1, ic: "👥", t: "ดูข้อมูลพนักงาน", d: "กดที่เมนู \"👥 พนักงาน\" ด้านบน → เลือกพนักงานจากรายการด้านซ้าย → แท็บข้อมูล 6 กลุ่ม (Profile / Development / Compensation / HR Operations / Reports)" },
-              { n: 2, ic: "📊", t: "ดูภาพรวมบริษัท", d: "กดที่ \"📊 รายงาน\" → เลือก Dashboard ผู้บริหาร / เงินเดือน / Survey / พนักงานลาออก" },
-              { n: 3, ic: "🎯", t: "บริหารพัฒนาคน", d: "กดที่ \"🎯 พัฒนาคน\" → ศูนย์อบรม (จัดการคลาส + Catalog) / Career Framework (Job Family + Competency)" },
-              { n: 4, ic: "⚙️", t: "ตั้งค่าระบบ", d: "กดที่ \"⚙️ ตั้งค่า\" → จัดการ User (เพิ่ม/แก้/ลบ user, ผูกกับพนักงาน, ตั้งสิทธิ์การเข้าถึง)" },
-            ].map(function(step){
-              return (<div key={step.n} style={{ display: "flex", gap: 14, padding: 12, marginBottom: 10, background: C.bL, borderRadius: 10, border: "1px solid " + C.border }}>
-                <div style={{ minWidth: 44, height: 44, borderRadius: 22, background: C.g, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 800 }}>{step.n}</div>
-                <div style={{ flex: 1 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, marginBottom: 3 }}>{step.ic} {step.t}</div>
-                  <div style={{ fontSize: 13, color: C.txS, lineHeight: 1.5 }}>{step.d}</div>
-                </div>
-              </div>);
-            })}
-            <div style={{ marginTop: 16, padding: 14, background: "#FFFBEB", border: "1px solid #F59E0B40", borderRadius: 8, fontSize: 13, color: "#92400E" }}>
-              💡 <b>ทิป:</b> สามารถกดปุ่ม ❓ ที่มุมขวาบนเพื่อเปิดคู่มือนี้อีกครั้งได้ทุกเวลา
-            </div>
-            <div style={{ marginTop: 12, padding: 14, background: "#EFF6FF", border: "1px solid #3B82F640", borderRadius: 8, fontSize: 13, color: "#1E40AF" }}>
-              ⌨️ <b>Keyboard Shortcuts (สำหรับคนใช้ keyboard):</b>
-              <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8, fontSize: 12 }}>
-                <div><kbd style={{ padding: "2px 6px", background: "#fff", border: "1px solid #3B82F6", borderRadius: 4, fontFamily: "monospace" }}>Ctrl + K</kbd> ค้นหาพนักงาน</div>
-                <div><kbd style={{ padding: "2px 6px", background: "#fff", border: "1px solid #3B82F6", borderRadius: 4, fontFamily: "monospace" }}>Ctrl + /</kbd> เปิด/ปิดคู่มือ</div>
-                <div><kbd style={{ padding: "2px 6px", background: "#fff", border: "1px solid #3B82F6", borderRadius: 4, fontFamily: "monospace" }}>Esc</kbd> ปิด modal/menu</div>
-                <div>🌙 ปุ่มมุมขวาบน = Eye Comfort</div>
-              </div>
-            </div>
+            <div style={{ fontSize: 14, color: C.tx }}>ระบบ HR Synergy Group · พร้อมใช้งาน</div>
           </div>
           <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end" }}>
             <button onClick={dismissWelcome} style={{ padding: "12px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>เข้าใจแล้ว เริ่มใช้งาน →</button>
