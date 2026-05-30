@@ -1,4 +1,4 @@
-# CLAUDE.md — Synergy Employee DB v14 (Phase A+B+C complete)
+# CLAUDE.md — Synergy Employee DB v18 (Phase A+B+C complete)
 
 A guide for Claude (or any AI coding assistant) to help Tum adjust this website.
 
@@ -11,7 +11,7 @@ A guide for Claude (or any AI coding assistant) to help Tum adjust this website.
 - **Single React file:** `src/App.jsx` (~18,000 lines, all features inline)
 - **Standalone HTML:** `Synergy-Employee-DB.html` (~1.4 MB after CDN-externals optimization)
 - **Build:** esbuild + custom Python script `build_optimized.py`
-- **Persistence:** localStorage (`synergy-emp-v3`) + optional Supabase
+- **Persistence:** localStorage (`synergy-emp-v3`) + optional Supabase. Data layer (`src/supabase.js`) now targets the **v2 normalized schema** (~50 tables) instead of the old JSONB `data` column; it maps v2 rows back to the legacy emp shape so `App.jsx` needs no changes.
 - **UI:** Thai (Sarabun font), 9-role RBAC, mobile responsive
 - **Owner:** Tum (non-developer) — prefer one-click flows over terminal
 
@@ -53,16 +53,33 @@ C:\synergy-app\
 ├── CLAUDE.md                    ← this file
 ├── HANDOFF.md                   ← full project context (read for handoff)
 ├── CHANGELOG.md                 ← recent changes log
+├── Supabase_Database_Diagram.html ← visual ER diagram of the v2 schema (open in browser)
 ├── package.json                 ← deps: react, react-dom, xlsx, @supabase/supabase-js
 ├── vite.config.js
 ├── index.html                   ← dev server entry
 ├── supabase/
-│   ├── schema.sql               ← Postgres tables + RLS
-│   └── seed-users.sql           ← demo profiles
+│   ├── schema.sql               ← v1 Postgres tables + RLS (legacy, JSONB-based)
+│   ├── seed-users.sql           ← demo profiles
+│   └── v2/                      ← v2 NORMALIZED schema (~50 tables) — see v2/README.md
+│       ├── 00_check_status.sql        ← inspect current DB state
+│       ├── 00b_ensure_lookups.sql     ← seed lookup/reference tables
+│       ├── 00c_ensure_ext_tables.sql  ← ensure extension tables exist
+│       ├── 00d_helpers.sql            ← helper functions (auth_role, my_emp_id, ...)
+│       ├── 01_schema_core.sql         ← core + profile ext + skills/training (18 tables)
+│       ├── 01b_alter_existing.sql     ← alter existing tables to v2 shape
+│       ├── 01c_fix_constraints.sql    ← constraint fixes
+│       ├── 02_schema_perf.sql         ← performance + compensation (14 tables)
+│       ├── 03_schema_ops.sql          ← HR ops + PDPA + docs (18 tables)
+│       ├── 03b_alter_audit_log.sql    ← audit_log alterations
+│       ├── 04_functions_triggers.sql  ← functions + triggers + RLS policies
+│       ├── 05_migration.sql           ← migrate v1 JSONB → v2 normalized
+│       ├── 05b_migration_v2.sql       ← migration revision
+│       ├── 05c_migration_safe.sql     ← idempotent / safe-to-rerun migration
+│       └── README.md                  ← full install + migration + RLS guide
 ├── src/
 │   ├── main.jsx                 ← mounts <App />
 │   ├── App.jsx                  ← THE ENTIRE APP — single file
-│   ├── supabase.js              ← data layer
+│   ├── supabase.js              ← data layer (v2 normalized; maps v2 rows ↔ legacy emp shape)
 │   ├── supabaseConfig.js        ← URL + key (with Vite env var fallback)
 │   └── letterheadImages.js      ← base64 PNG letterheads
 └── netlify-deploy/
@@ -100,6 +117,21 @@ C:\synergy-app\
 6. 👥 FM 12 — ใบขอกำลังคน
 7. ⚠️ FM 17 — หนังสือลงโทษทางวินัย
 8. 🎓 FM 19 — แบบฟอร์มปฐมนิเทศ
+
+---
+
+## Supabase v2 Schema (normalized)
+
+The DB moved from a JSONB-heavy v1 (`employees.data` column) to a **normalized v2 schema** (~50 tables across 8 modules). This fixes the timeout issues seen in v1 and is PDPA-aware. Full details, install order, RLS cheat sheet, and rollback plan live in `supabase/v2/README.md`.
+
+- **Install order:** run `00*` (status/lookups/ext/helpers) → `01*` (core) → `02` (perf) → `03*` (ops) → `04` (functions/triggers/RLS) → `05*` (migration). Prefer `05c_migration_safe.sql` (idempotent, safe to re-run).
+- **8 modules:** Core (7) · Profile Ext (6) · Skills+Training (5) · Performance+Dev (8) · Compensation (6) · HR Ops (7) · PDPA (4) · Docs+Off-board (7).
+- **PDPA:** columns ending `_enc` are encrypted (intended via pgsodium). RLS is strict on `discipline_records`; `audit_log` is read-only for admins.
+- **App impact:** `src/supabase.js` maps v2 rows → legacy emp shape (`v2RowToEmp`), so `App.jsx` is unchanged. Don't refactor `App.jsx` to consume v2 tables directly without explicit approval.
+- **Migration is non-destructive:** v1 `data` JSONB column stays until manually dropped (`05c` is safe to re-run). Always back up before running migrations.
+- **ER diagram:** open `Supabase_Database_Diagram.html` in a browser for a visual overview.
+
+⚠️ The v2 RLS roles (`coceo`, `cmo`, `cto`, `manager`, `asstMgr`, `officer`, ...) differ from the app's 9 frontend RBAC roles — see `supabase/v2/README.md` RLS cheat sheet. Keep these in sync conceptually when adding roles.
 
 ---
 

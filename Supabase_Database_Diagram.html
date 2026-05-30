@@ -1,0 +1,838 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR — Supabase Database Diagram</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.6.1/dist/mermaid.min.js"></script>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+  background: #f1f5f9; color: #1a1d1f; font-size: 14px; line-height: 1.6; padding: 24px;
+}
+.container { max-width: 1400px; margin: 0 auto; }
+.hero {
+  background: linear-gradient(135deg, #0F5132 0%, #1D6B35 100%);
+  color: #fff; padding: 24px 28px; border-radius: 14px; margin-bottom: 24px;
+}
+.hero h1 { font-size: 26px; font-weight: 800; margin-bottom: 8px; }
+.hero p { opacity: 0.92; font-size: 14px; }
+.section {
+  background: #fff; border-radius: 12px; padding: 0; margin-bottom: 22px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.08); overflow: hidden;
+}
+.sec-head { padding: 16px 22px; border-bottom: 1px solid #e4e4e7; background: linear-gradient(180deg, #fafafa, #fff); }
+.sec-head h2 { font-size: 18px; font-weight: 800; color: #0F5132; }
+.sec-head .sub { font-size: 12px; color: #71717a; margin-top: 2px; }
+.sec-body { padding: 22px; }
+
+/* Module cards */
+.modules { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.module {
+  background: #fff; border: 2px solid; border-radius: 10px; padding: 16px;
+}
+.module.m1 { border-color: #0F5132; }
+.module.m1 h3 { color: #0F5132; }
+.module.m2 { border-color: #2563EB; }
+.module.m2 h3 { color: #1E40AF; }
+.module.m3 { border-color: #B45309; }
+.module.m3 h3 { color: #92400E; }
+.module.m4 { border-color: #7C3AED; }
+.module.m4 h3 { color: #5B21B6; }
+.module.m5 { border-color: #0F766E; }
+.module.m5 h3 { color: #115E59; }
+.module.m6 { border-color: #DC2626; }
+.module.m6 h3 { color: #991B1B; }
+.module h3 { font-size: 15px; font-weight: 800; margin-bottom: 8px; }
+.module .count {
+  display: inline-block; padding: 2px 8px; background: #f4f4f5; color: #52525b;
+  border-radius: 999px; font-size: 11px; font-weight: 700; margin-left: 8px;
+}
+.module ul { list-style: none; padding: 0; font-size: 12px; }
+.module li {
+  padding: 4px 0; padding-left: 18px; position: relative; color: #1a1d1f;
+}
+.module li::before { content: "▸"; position: absolute; left: 0; color: #71717a; }
+.module li code {
+  background: #f9fafb; padding: 1px 6px; border-radius: 3px;
+  font-family: 'JetBrains Mono', monospace; font-size: 10.5px; color: #0F5132;
+}
+
+/* Tables */
+.tbl-spec {
+  background: #fff; border: 1px solid #e4e4e7; border-radius: 8px;
+  overflow: hidden; margin-bottom: 14px;
+}
+.tbl-spec .head {
+  padding: 10px 14px; background: #1F2937; color: #fff;
+  display: flex; align-items: center; gap: 10px;
+}
+.tbl-spec .head .tname { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 13px; }
+.tbl-spec .head .desc { font-size: 11px; opacity: 0.85; margin-left: auto; }
+.tbl-spec table {
+  width: 100%; border-collapse: collapse; font-size: 11.5px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.tbl-spec th {
+  background: #fafafa; padding: 6px 12px; text-align: left;
+  font-weight: 700; color: #52525b; border-bottom: 1px solid #e4e4e7;
+}
+.tbl-spec td { padding: 6px 12px; border-bottom: 1px solid #f4f4f5; }
+.tbl-spec .pk { color: #DC2626; font-weight: 700; }
+.tbl-spec .fk { color: #2563EB; font-weight: 600; }
+.tbl-spec .uniq { color: #B45309; font-weight: 600; }
+.tbl-spec .nn { color: #052E16; font-weight: 600; }
+.tag {
+  display: inline-block; padding: 1px 7px; border-radius: 3px; font-size: 9px;
+  font-weight: 700; margin-left: 4px;
+}
+.tag.pk { background: #FEE2E2; color: #991B1B; }
+.tag.fk { background: #DBEAFE; color: #1E40AF; }
+.tag.nn { background: #D1FAE5; color: #065F46; }
+.tag.uniq { background: #FEF3C7; color: #92400E; }
+.tag.idx { background: #F3E8FF; color: #5B21B6; }
+
+/* Mermaid diagram container */
+.mermaid {
+  background: #fff;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e4e4e7;
+  overflow-x: auto;
+}
+.mermaid svg { max-width: 100% !important; height: auto !important; }
+
+/* SQL code block */
+pre.sql {
+  background: #1F2937; color: #10B981; padding: 14px 18px; border-radius: 8px;
+  font-family: 'JetBrains Mono', monospace; font-size: 11.5px;
+  line-height: 1.6; overflow-x: auto;
+}
+pre.sql .kw { color: #F59E0B; font-weight: 700; }
+pre.sql .comment { color: #71717a; font-style: italic; }
+pre.sql .type { color: #2563EB; }
+pre.sql .str { color: #DC2626; }
+
+/* Design decisions */
+.decision {
+  padding: 14px 18px; border-radius: 8px; margin-bottom: 10px;
+  border-left: 4px solid;
+}
+.decision.good { background: #ECFDF5; border-color: #10B981; }
+.decision.warn { background: #FEF3C7; border-color: #F59E0B; }
+.decision.idea { background: #DBEAFE; border-color: #2563EB; }
+.decision h4 { font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.decision.good h4 { color: #065F46; }
+.decision.warn h4 { color: #92400E; }
+.decision.idea h4 { color: #1E40AF; }
+.decision p { font-size: 12px; }
+.decision.good p { color: #047857; }
+.decision.warn p { color: #78350F; }
+.decision.idea p { color: #1E40AF; }
+
+/* RLS table */
+.rls-grid {
+  display: grid; grid-template-columns: 1fr 100px 100px 100px 100px 100px;
+  gap: 0; border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden;
+  font-size: 11.5px;
+}
+.rls-grid > div {
+  padding: 8px 10px; background: #fff;
+  border-right: 1px solid #f4f4f5; border-bottom: 1px solid #f4f4f5;
+}
+.rls-grid > div.head {
+  background: #1F2937; color: #fff; font-weight: 700; text-align: center;
+}
+.rls-grid > div.row-lbl { font-weight: 600; font-family: 'JetBrains Mono', monospace; }
+.rls-grid > div.yes { background: #ECFDF5; color: #065F46; text-align: center; font-weight: 700; }
+.rls-grid > div.no { background: #FEE2E2; color: #991B1B; text-align: center; font-weight: 700; }
+.rls-grid > div.own { background: #FEF3C7; color: #92400E; text-align: center; font-weight: 700; font-size: 10px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="hero">
+    <h1>🗄 Synergy HR — Supabase Database Diagram</h1>
+    <p>Hybrid schema design · Normalized core + JSONB flexible fields · Full RLS · Optimized for PDPA & multi-company</p>
+  </div>
+
+  <!-- ════ 1. CURRENT STATE ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>📊 1. โครงสร้างปัจจุบัน vs ที่เสนอ</h2>
+    </div>
+    <div class="sec-body">
+      <div class="decision warn">
+        <h4>⚠ ปัจจุบัน — JSONB-heavy (3 tables)</h4>
+        <p>
+          <code>profiles</code> · <code>employees</code> (ทุก field อยู่ใน data jsonb) · <code>audit_log</code>
+          <br><b>ปัญหา:</b> ค้นหา KPI/Skills/Training ลำบาก · ไม่มี FK constraint · index ได้แค่ ec/dept · save batch ทั้ง row → timeout (ปัญหา 500 error ที่เห็นใน console)
+        </p>
+      </div>
+      <div class="decision good">
+        <h4>✅ ที่เสนอ — Hybrid (~40 tables) ใน 8 modules</h4>
+        <p>
+          Core fields = column ปกติ (indexed) · Complex/multi-row data = แยก table · Flexible attributes = JSONB
+          <br><b>ดีกว่า:</b> Query เร็ว · Index หลาย field · Update เฉพาะส่วน → ไม่ timeout · RLS แม่นยำต่อ module
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 2. ERD CORE ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>🗺 2. Core ERD — Diagram</h2>
+      <div class="sub">ความสัมพันธ์หลัก 12 tables · ที่เหลือ extend จาก employee_id FK</div>
+    </div>
+    <div class="sec-body">
+      <div class="mermaid">
+erDiagram
+    profiles ||--o{ employees : "1 user"
+    companies ||--o{ employees : "works at"
+    companies ||--o{ departments : has
+    departments ||--o{ employees : "belongs to"
+    employees ||--o{ bu_allocations : "splits time"
+    business_units ||--o{ bu_allocations : "allocated to"
+    employees ||--|| employees : "reports to (mgr_id)"
+    employees ||--o{ employee_skills : has
+    employees ||--o{ employee_education : has
+    employees ||--o{ employee_experience : has
+    employees ||--o{ kpi_sheets : has
+    kpi_sheets ||--o{ kpi_entries : contains
+    kpi_entries ||--o{ kpi_monthly : "12 months"
+    kpi_entries ||--o{ kpi_rubric_tiers : "scoring rules"
+    employees ||--o{ appraisals : has
+    employees ||--o{ training_registrations : "signs up"
+    training_sessions ||--o{ training_registrations : "people"
+    employees ||--o{ leaves : takes
+    employees ||--o{ payslips : receives
+    employees ||--o{ discipline_records : "PDPA-protected"
+    employees ||--o| resignations : "if resigned"
+    employees ||--o{ documents : "owns files"
+
+    profiles {
+        uuid id PK
+        text username UK
+        text role
+        text emp_code
+        timestamptz created_at
+    }
+    companies {
+        text code PK
+        text name
+        text color
+        text logo_url
+    }
+    departments {
+        bigint id PK
+        text company_code FK
+        text name
+        text manager_emp_id
+    }
+    employees {
+        text id PK
+        text ec UK
+        text name
+        text name_en
+        text nick
+        text title
+        date dob
+        text sex
+        text company_code FK
+        bigint dept_id FK
+        text pos
+        text lv
+        date start_date
+        text email
+        text phone
+        text mgr_id FK
+        text status
+        jsonb info
+        timestamptz updated_at
+    }
+    business_units {
+        text code PK
+        text name
+        text color
+    }
+    bu_allocations {
+        bigint id PK
+        text emp_id FK
+        text bu_code FK
+        numeric pct
+    }
+    kpi_sheets {
+        bigint id PK
+        text emp_id FK
+        int year
+        text position
+        text status
+        jsonb approvers
+        timestamptz created_at
+    }
+    kpi_entries {
+        bigint id PK
+        bigint sheet_id FK
+        text perspective
+        text category
+        text name
+        numeric weight
+        text unit
+        text aggregation
+        text h1_goal
+        text h2_goal
+        jsonb sub_targets
+    }
+    kpi_monthly {
+        bigint id PK
+        bigint entry_id FK
+        smallint month_no
+        numeric forecast
+        numeric actual
+    }
+    kpi_rubric_tiers {
+        bigint id PK
+        bigint entry_id FK
+        text op
+        numeric val_from
+        numeric val_to
+        smallint score
+    }
+      </div>
+      <div style="margin-top:12px;padding:10px 14px;background:#f4f4f5;border-radius:6px;font-size:11.5px;color:#52525b">
+        💡 <b>หมายเหตุ:</b> ERD นี้แสดงเฉพาะ core ที่สำคัญ — ตารางทั้งหมด 40 tables อยู่ในส่วน Module Overview ด้านล่าง
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 3. MODULE OVERVIEW ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>📦 3. 8 Modules — Tables ทั้งหมด</h2>
+    </div>
+    <div class="sec-body">
+      <div class="modules">
+
+        <div class="module m1">
+          <h3>🏢 Core <span class="count">7 tables</span></h3>
+          <ul>
+            <li><code>profiles</code> — auth + role + emp_code</li>
+            <li><code>companies</code> — SYNTECH/SYNHUB/KUSTO</li>
+            <li><code>departments</code> — dept + sub-cols</li>
+            <li><code>business_units</code> — SE/SS/SN/KT/SH</li>
+            <li><code>positions</code> — master position list</li>
+            <li><code>employees</code> — core profile (normalized)</li>
+            <li><code>bu_allocations</code> — n-to-n emp↔bu + %</li>
+          </ul>
+        </div>
+
+        <div class="module m2">
+          <h3>👤 Profile Extension <span class="count">6 tables</span></h3>
+          <ul>
+            <li><code>employee_education</code> — edu[]</li>
+            <li><code>employee_experience</code> — exp[]</li>
+            <li><code>employee_certificates</code> — cert[]</li>
+            <li><code>employee_languages</code> — lang[]</li>
+            <li><code>employee_licenses</code> — licenses[]</li>
+            <li><code>employee_family</code> — sp/ch/ecn/fa/mo</li>
+          </ul>
+        </div>
+
+        <div class="module m3">
+          <h3>📚 Skills & Training <span class="count">5 tables</span></h3>
+          <ul>
+            <li><code>employee_skills</code> — hs[] + ss[] + cs[]</li>
+            <li><code>training_sessions</code> — class catalog</li>
+            <li><code>training_registrations</code> — เลือก class</li>
+            <li><code>training_attendance</code> — เช็คชื่อ</li>
+            <li><code>training_evaluations</code> — FM 11 post</li>
+          </ul>
+        </div>
+
+        <div class="module m4">
+          <h3>📊 Performance & Dev <span class="count">8 tables</span></h3>
+          <ul>
+            <li><code>kpi_sheets</code> — KPI sheet header</li>
+            <li><code>kpi_entries</code> — แต่ละ KPI</li>
+            <li><code>kpi_monthly</code> — 12-month tracking</li>
+            <li><code>kpi_rubric_tiers</code> — scoring rules</li>
+            <li><code>appraisals</code> — performance review</li>
+            <li><code>idp_plans</code> — Individual Dev Plan</li>
+            <li><code>ai_adoption</code> — 10 Q + tools + cases</li>
+            <li><code>promotions</code> — career history</li>
+          </ul>
+        </div>
+
+        <div class="module m5">
+          <h3>💰 Compensation <span class="count">6 tables</span></h3>
+          <ul>
+            <li><code>compensation_current</code> — sal/pa/dil/ot</li>
+            <li><code>salary_history</code> — salH[]</li>
+            <li><code>payslips</code> — slip รายเดือน</li>
+            <li><code>bonuses</code> — bon[]</li>
+            <li><code>incentives</code> — inc[] รายเดือน</li>
+            <li><code>pay_info</code> — bank/tax/ssn/pvd</li>
+          </ul>
+        </div>
+
+        <div class="module m1">
+          <h3>📅 HR Operations <span class="count">7 tables</span></h3>
+          <ul>
+            <li><code>leaves</code> — leave applications</li>
+            <li><code>leave_balances</code> — sick/personal/vac</li>
+            <li><code>time_records</code> — clock in/out</li>
+            <li><code>ot_requests</code></li>
+            <li><code>offsite_requests</code></li>
+            <li><code>shifts</code> — ตารางกะ</li>
+            <li><code>document_requests</code> — ขอเอกสาร</li>
+          </ul>
+        </div>
+
+        <div class="module m6">
+          <h3>🔒 PDPA & Sensitive <span class="count">4 tables</span></h3>
+          <ul>
+            <li><code>discipline_records</code> — วินัย (RLS strict)</li>
+            <li><code>audit_log</code> — ทุก access log</li>
+            <li><code>pending_changes</code> — approval queue</li>
+            <li><code>pdpa_consent</code> — consent + PIN hash</li>
+          </ul>
+        </div>
+
+        <div class="module m4">
+          <h3>📁 Docs & Off-board <span class="count">7 tables</span></h3>
+          <ul>
+            <li><code>documents</code> — file vault per emp</li>
+            <li><code>document_library</code> — ISO/Policy</li>
+            <li><code>resignations</code> — ใบลาออก</li>
+            <li><code>onboarding_checklists</code></li>
+            <li><code>surveys</code> + <code>survey_responses</code></li>
+            <li><code>engagement_history</code></li>
+            <li><code>activities</code> — กิจกรรม</li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 4. KEY TABLES SQL ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>📋 4. Key Tables — Specifications</h2>
+      <div class="sub">ตารางสำคัญที่ออกแบบใหม่ (KPI Sheet + Training + Discipline)</div>
+    </div>
+    <div class="sec-body">
+
+      <!-- employees -->
+      <div class="tbl-spec">
+        <div class="head">
+          <span class="tname">employees</span>
+          <span class="desc">Core employee profile — normalized + JSONB extras</span>
+        </div>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Constraints</th><th>หมายเหตุ</th></tr>
+          <tr><td>id <span class="tag pk">PK</span></td><td>text</td><td class="pk">PRIMARY KEY</td><td>uuid v4 หรือ 16-char hex</td></tr>
+          <tr><td>ec <span class="tag uniq">UQ</span></td><td>text</td><td class="uniq">UNIQUE NOT NULL</td><td>SYN-001 — employee code</td></tr>
+          <tr><td>title</td><td>text</td><td></td><td>นาย/นาง/นางสาว</td></tr>
+          <tr><td>first_name, last_name</td><td>text</td><td class="nn">NOT NULL</td><td>แยกชื่อ-สกุล (สำหรับ search)</td></tr>
+          <tr><td>name <span class="tag idx">IDX</span></td><td>text</td><td>generated</td><td>full thai name — search</td></tr>
+          <tr><td>name_en, nick</td><td>text</td><td></td><td></td></tr>
+          <tr><td>dob</td><td>date</td><td></td><td>วันเกิด</td></tr>
+          <tr><td>sex</td><td>text</td><td>CHECK in ('ชาย','หญิง')</td><td></td></tr>
+          <tr><td>id_card_enc</td><td>text</td><td></td><td><b>เข้ารหัสก่อนเก็บ</b> (pgsodium)</td></tr>
+          <tr><td>company_code <span class="tag fk">FK</span></td><td>text</td><td>→ companies</td><td>SYNTECH/SYNHUB/KUSTO</td></tr>
+          <tr><td>dept_id <span class="tag fk">FK</span></td><td>bigint</td><td>→ departments</td><td></td></tr>
+          <tr><td>position</td><td>text</td><td></td><td></td></tr>
+          <tr><td>level <span class="tag idx">IDX</span></td><td>text</td><td>e.g., "PG 4"</td><td></td></tr>
+          <tr><td>group_name</td><td>text</td><td></td><td>Talent group</td></tr>
+          <tr><td>start_date <span class="tag idx">IDX</span></td><td>date</td><td></td><td>สำหรับคำนวณ tenure</td></tr>
+          <tr><td>email <span class="tag uniq">UQ</span></td><td>text</td><td></td><td></td></tr>
+          <tr><td>phone_enc</td><td>text</td><td></td><td>เข้ารหัส</td></tr>
+          <tr><td>mgr_id <span class="tag fk">FK</span></td><td>text</td><td>→ employees (self)</td><td>primary manager</td></tr>
+          <tr><td>employment_type</td><td>text</td><td>ประจำ/สัญญา/...</td><td></td></tr>
+          <tr><td>status <span class="tag idx">IDX</span></td><td>text</td><td>active/resigned/suspended</td><td></td></tr>
+          <tr><td>generation <span class="tag idx">IDX</span></td><td>text</td><td>generated from dob</td><td>auto: Boomer/X/Y/Z</td></tr>
+          <tr><td>profile_extra</td><td>jsonb</td><td></td><td>MBTI/DISC/POSSIBLE/blood/marital ฯลฯ</td></tr>
+          <tr><td>created_at, updated_at, updated_by</td><td>timestamptz</td><td></td><td></td></tr>
+        </table>
+      </div>
+
+      <!-- kpi_sheets -->
+      <div class="tbl-spec">
+        <div class="head">
+          <span class="tname">kpi_sheets</span>
+          <span class="desc">KPI sheet header (1 row ต่อ emp ต่อปี)</span>
+        </div>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Constraints</th><th>หมายเหตุ</th></tr>
+          <tr><td>id <span class="tag pk">PK</span></td><td>bigserial</td><td></td><td></td></tr>
+          <tr><td>emp_id <span class="tag fk">FK</span></td><td>text</td><td>→ employees ON DELETE CASCADE</td><td></td></tr>
+          <tr><td>year</td><td>int</td><td>UNIQUE (emp_id, year)</td><td></td></tr>
+          <tr><td>position</td><td>text</td><td></td><td>snapshot ณ ตอนสร้าง</td></tr>
+          <tr><td>status</td><td>text</td><td>draft/submitted/approved/closed</td><td></td></tr>
+          <tr><td>approvers</td><td>jsonb</td><td>[{role,name,signed_date}]</td><td>3 ผู้อนุมัติ</td></tr>
+          <tr><td>overall_score</td><td>numeric(4,2)</td><td>generated/computed</td><td></td></tr>
+          <tr><td>grade</td><td>text</td><td>A+/A/B+/B/C+/C</td><td></td></tr>
+          <tr><td>created_at, updated_at</td><td>timestamptz</td><td></td><td></td></tr>
+        </table>
+      </div>
+
+      <!-- kpi_entries -->
+      <div class="tbl-spec">
+        <div class="head">
+          <span class="tname">kpi_entries</span>
+          <span class="desc">แต่ละ KPI ใน sheet (Revenue, GP, Innovation, ...)</span>
+        </div>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Constraints</th><th>หมายเหตุ</th></tr>
+          <tr><td>id <span class="tag pk">PK</span></td><td>bigserial</td><td></td><td></td></tr>
+          <tr><td>sheet_id <span class="tag fk">FK</span></td><td>bigint</td><td>→ kpi_sheets CASCADE</td><td></td></tr>
+          <tr><td>perspective</td><td>text</td><td>'corporate' / 'individual'</td><td></td></tr>
+          <tr><td>category</td><td>text</td><td>Revenue/GP/Innovation/...</td><td></td></tr>
+          <tr><td>name</td><td>text</td><td>NOT NULL</td><td>"Revenue 181 M"</td></tr>
+          <tr><td>weight</td><td>numeric(5,2)</td><td>0-100</td><td>%</td></tr>
+          <tr><td>unit</td><td>text</td><td>M฿/%/cnt</td><td></td></tr>
+          <tr><td>aggregation</td><td>text</td><td>sum/avg</td><td></td></tr>
+          <tr><td>h1_goal, h2_goal</td><td>text</td><td></td><td></td></tr>
+          <tr><td>sub_targets</td><td>jsonb</td><td>[{name,target}]</td><td>flexible</td></tr>
+          <tr><td>auto_score</td><td>numeric(4,2)</td><td>computed</td><td>from monthly + rubric</td></tr>
+          <tr><td>order_idx</td><td>smallint</td><td></td><td>ลำดับใน sheet</td></tr>
+        </table>
+      </div>
+
+      <!-- kpi_monthly -->
+      <div class="tbl-spec">
+        <div class="head">
+          <span class="tname">kpi_monthly</span>
+          <span class="desc">12-month tracking (1 row ต่อเดือนต่อ KPI = 12 rows ต่อ entry)</span>
+        </div>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Constraints</th><th>หมายเหตุ</th></tr>
+          <tr><td>id <span class="tag pk">PK</span></td><td>bigserial</td><td></td><td></td></tr>
+          <tr><td>entry_id <span class="tag fk">FK</span></td><td>bigint</td><td>→ kpi_entries CASCADE</td><td></td></tr>
+          <tr><td>month_no</td><td>smallint</td><td>1-12, UNIQUE (entry_id, month_no)</td><td></td></tr>
+          <tr><td>forecast</td><td>numeric(12,2)</td><td></td><td>F/C</td></tr>
+          <tr><td>actual</td><td>numeric(12,2)</td><td></td><td></td></tr>
+          <tr><td>note</td><td>text</td><td></td><td></td></tr>
+          <tr><td>entered_by, entered_at</td><td></td><td></td><td>audit</td></tr>
+        </table>
+      </div>
+
+      <!-- discipline_records -->
+      <div class="tbl-spec">
+        <div class="head">
+          <span class="tname">discipline_records 🔒</span>
+          <span class="desc">PDPA-sensitive — strict RLS</span>
+        </div>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Constraints</th><th>หมายเหตุ</th></tr>
+          <tr><td>id <span class="tag pk">PK</span></td><td>bigserial</td><td></td><td></td></tr>
+          <tr><td>emp_id <span class="tag fk">FK</span></td><td>text</td><td>→ employees CASCADE</td><td></td></tr>
+          <tr><td>date</td><td>date</td><td>NOT NULL</td><td></td></tr>
+          <tr><td>type</td><td>text</td><td>verbal/written1/written2/suspension/termination</td><td></td></tr>
+          <tr><td>category</td><td>text</td><td></td><td>ขาด/มาสาย/ฯลฯ</td></tr>
+          <tr><td>description</td><td>text</td><td></td><td></td></tr>
+          <tr><td>action_taken</td><td>text</td><td></td><td></td></tr>
+          <tr><td>witness</td><td>text</td><td></td><td></td></tr>
+          <tr><td>signed_by_emp</td><td>boolean</td><td>default false</td><td></td></tr>
+          <tr><td>signed_by_mgr</td><td>boolean</td><td>default false</td><td></td></tr>
+          <tr><td>logged_by <span class="tag fk">FK</span></td><td>uuid</td><td>→ auth.users</td><td></td></tr>
+          <tr><td>logged_at</td><td>timestamptz</td><td></td><td></td></tr>
+          <tr><td>file_attachments</td><td>jsonb</td><td>[{url,name}]</td><td>หลักฐาน scan</td></tr>
+        </table>
+      </div>
+
+      <!-- training_sessions -->
+      <div class="tbl-spec">
+        <div class="head">
+          <span class="tname">training_sessions</span>
+          <span class="desc">Training class catalog (เปิดรับสมัคร)</span>
+        </div>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Constraints</th><th>หมายเหตุ</th></tr>
+          <tr><td>id <span class="tag pk">PK</span></td><td>bigserial</td><td></td><td></td></tr>
+          <tr><td>code, topic, category</td><td>text</td><td></td><td></td></tr>
+          <tr><td>description</td><td>text</td><td></td><td></td></tr>
+          <tr><td>instructor, location</td><td>text</td><td></td><td></td></tr>
+          <tr><td>session_date</td><td>date</td><td><span class="tag idx">IDX</span></td><td></td></tr>
+          <tr><td>session_time</td><td>text</td><td>"09:00-17:00"</td><td></td></tr>
+          <tr><td>duration_hours</td><td>numeric(4,1)</td><td></td><td></td></tr>
+          <tr><td>capacity</td><td>smallint</td><td></td><td></td></tr>
+          <tr><td>cost</td><td>numeric(10,2)</td><td></td><td></td></tr>
+          <tr><td>train_type</td><td>text</td><td>inHouse/external/online/hybrid</td><td></td></tr>
+          <tr><td>develops_skills</td><td>jsonb</td><td>[{name,type}]</td><td>สำหรับ match score</td></tr>
+          <tr><td>open_for_registration</td><td>boolean</td><td>default true</td><td></td></tr>
+          <tr><td>registration_deadline</td><td>date</td><td></td><td></td></tr>
+          <tr><td>status</td><td>text</td><td>scheduled/full/completed/cancelled</td><td></td></tr>
+        </table>
+      </div>
+
+      <!-- training_registrations -->
+      <div class="tbl-spec">
+        <div class="head">
+          <span class="tname">training_registrations</span>
+          <span class="desc">การลงทะเบียน 1 คน ต่อ 1 class</span>
+        </div>
+        <table>
+          <tr><th>Column</th><th>Type</th><th>Constraints</th><th>หมายเหตุ</th></tr>
+          <tr><td>id <span class="tag pk">PK</span></td><td>bigserial</td><td></td><td></td></tr>
+          <tr><td>session_id <span class="tag fk">FK</span></td><td>bigint</td><td>→ training_sessions</td><td></td></tr>
+          <tr><td>emp_id <span class="tag fk">FK</span></td><td>text</td><td>→ employees</td><td>UQ (session_id, emp_id)</td></tr>
+          <tr><td>reg_type</td><td>text</td><td>self/mgr-assigned/hr-assigned</td><td></td></tr>
+          <tr><td>reason</td><td>text</td><td>NOT NULL, min 30 chars</td><td></td></tr>
+          <tr><td>goals, application</td><td>text</td><td></td><td></td></tr>
+          <tr><td>match_score</td><td>numeric(5,2)</td><td>0-100</td><td>computed</td></tr>
+          <tr><td>status <span class="tag idx">IDX</span></td><td>text</td><td>pending-mgr/pending-hr/approved/cancelled/rejected/attended</td><td></td></tr>
+          <tr><td>mgr_approval</td><td>jsonb</td><td>{by,at,decision,comment}</td><td></td></tr>
+          <tr><td>hr_approval</td><td>jsonb</td><td>{by,at,decision,comment}</td><td></td></tr>
+          <tr><td>registered_at</td><td>timestamptz</td><td></td><td></td></tr>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 5. SAMPLE SQL ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>💾 5. Sample SQL — Migration Snippets</h2>
+    </div>
+    <div class="sec-body">
+      <pre class="sql"><span class="comment">-- ───── KPI Sheet schema ─────</span>
+<span class="kw">CREATE TABLE</span> public.kpi_sheets (
+  id           <span class="type">bigserial</span> <span class="kw">PRIMARY KEY</span>,
+  emp_id       <span class="type">text</span> <span class="kw">NOT NULL REFERENCES</span> public.employees(id) <span class="kw">ON DELETE CASCADE</span>,
+  year         <span class="type">int</span> <span class="kw">NOT NULL</span>,
+  position     <span class="type">text</span>,
+  status       <span class="type">text</span> <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="str">'draft'</span>,<span class="str">'submitted'</span>,<span class="str">'approved'</span>,<span class="str">'closed'</span>)) <span class="kw">DEFAULT</span> <span class="str">'draft'</span>,
+  approvers    <span class="type">jsonb</span> <span class="kw">DEFAULT</span> <span class="str">'[]'</span>::jsonb,
+  overall_score <span class="type">numeric</span>(4,2),
+  grade        <span class="type">text</span>,
+  created_at   <span class="type">timestamptz</span> <span class="kw">DEFAULT</span> <span class="kw">now</span>(),
+  updated_at   <span class="type">timestamptz</span> <span class="kw">DEFAULT</span> <span class="kw">now</span>(),
+  <span class="kw">UNIQUE</span> (emp_id, year)
+);
+
+<span class="kw">CREATE TABLE</span> public.kpi_entries (
+  id           <span class="type">bigserial</span> <span class="kw">PRIMARY KEY</span>,
+  sheet_id     <span class="type">bigint</span> <span class="kw">NOT NULL REFERENCES</span> public.kpi_sheets(id) <span class="kw">ON DELETE CASCADE</span>,
+  perspective  <span class="type">text</span> <span class="kw">CHECK</span> (perspective <span class="kw">IN</span> (<span class="str">'corporate'</span>,<span class="str">'individual'</span>)),
+  category     <span class="type">text</span>,
+  name         <span class="type">text</span> <span class="kw">NOT NULL</span>,
+  weight       <span class="type">numeric</span>(5,2) <span class="kw">CHECK</span> (weight <span class="kw">BETWEEN</span> 0 <span class="kw">AND</span> 100),
+  unit         <span class="type">text</span>,
+  aggregation  <span class="type">text</span> <span class="kw">CHECK</span> (aggregation <span class="kw">IN</span> (<span class="str">'sum'</span>,<span class="str">'avg'</span>)) <span class="kw">DEFAULT</span> <span class="str">'sum'</span>,
+  h1_goal, h2_goal <span class="type">text</span>,
+  sub_targets  <span class="type">jsonb</span> <span class="kw">DEFAULT</span> <span class="str">'[]'</span>::jsonb,
+  auto_score   <span class="type">numeric</span>(4,2),
+  order_idx    <span class="type">smallint</span> <span class="kw">DEFAULT</span> 0
+);
+
+<span class="kw">CREATE TABLE</span> public.kpi_monthly (
+  id           <span class="type">bigserial</span> <span class="kw">PRIMARY KEY</span>,
+  entry_id     <span class="type">bigint</span> <span class="kw">NOT NULL REFERENCES</span> public.kpi_entries(id) <span class="kw">ON DELETE CASCADE</span>,
+  month_no     <span class="type">smallint</span> <span class="kw">NOT NULL CHECK</span> (month_no <span class="kw">BETWEEN</span> 1 <span class="kw">AND</span> 12),
+  forecast     <span class="type">numeric</span>(12,2),
+  actual       <span class="type">numeric</span>(12,2),
+  note         <span class="type">text</span>,
+  entered_by   <span class="type">uuid</span> <span class="kw">REFERENCES</span> auth.users(id),
+  entered_at   <span class="type">timestamptz</span> <span class="kw">DEFAULT</span> <span class="kw">now</span>(),
+  <span class="kw">UNIQUE</span> (entry_id, month_no)
+);
+
+<span class="kw">CREATE TABLE</span> public.kpi_rubric_tiers (
+  id           <span class="type">bigserial</span> <span class="kw">PRIMARY KEY</span>,
+  entry_id     <span class="type">bigint</span> <span class="kw">NOT NULL REFERENCES</span> public.kpi_entries(id) <span class="kw">ON DELETE CASCADE</span>,
+  op           <span class="type">text</span> <span class="kw">CHECK</span> (op <span class="kw">IN</span> (<span class="str">'gte'</span>,<span class="str">'lte'</span>,<span class="str">'range'</span>)),
+  val_from     <span class="type">numeric</span>(12,2),
+  val_to       <span class="type">numeric</span>(12,2),
+  score        <span class="type">smallint</span> <span class="kw">CHECK</span> (score <span class="kw">BETWEEN</span> 0 <span class="kw">AND</span> 10),
+  order_idx    <span class="type">smallint</span>
+);
+
+<span class="comment">-- ───── Indexes for performance ─────</span>
+<span class="kw">CREATE INDEX</span> kpi_sheets_emp_year_idx <span class="kw">ON</span> public.kpi_sheets (emp_id, year <span class="kw">DESC</span>);
+<span class="kw">CREATE INDEX</span> kpi_entries_sheet_idx <span class="kw">ON</span> public.kpi_entries (sheet_id);
+<span class="kw">CREATE INDEX</span> kpi_monthly_entry_idx <span class="kw">ON</span> public.kpi_monthly (entry_id, month_no);
+
+<span class="comment">-- ───── Auto-update updated_at trigger ─────</span>
+<span class="kw">CREATE TRIGGER</span> kpi_sheets_set_updated_at <span class="kw">BEFORE UPDATE</span> <span class="kw">ON</span> public.kpi_sheets
+  <span class="kw">FOR EACH ROW EXECUTE FUNCTION</span> public.set_updated_at();</pre>
+    </div>
+  </div>
+
+  <!-- ════ 6. RLS POLICIES ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>🔒 6. Row-Level Security (RLS) Matrix</h2>
+      <div class="sub">ใครเห็น/แก้อะไรได้บ้าง — ผูกกับ role ใน profiles</div>
+    </div>
+    <div class="sec-body">
+      <div class="rls-grid">
+        <div class="head">Table</div>
+        <div class="head">Admin</div>
+        <div class="head">CEO</div>
+        <div class="head">HR Mgr</div>
+        <div class="head">Manager</div>
+        <div class="head">Officer</div>
+
+        <div class="row-lbl">employees (base)</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="own">TEAM</div><div class="own">SELF</div>
+
+        <div class="row-lbl">employees.salary</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="no">—</div><div class="own">SELF</div>
+
+        <div class="row-lbl">kpi_sheets</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="own">TEAM</div><div class="own">SELF</div>
+
+        <div class="row-lbl">appraisals</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="own">TEAM</div><div class="own">R/O SELF</div>
+
+        <div class="row-lbl">discipline_records 🔒</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="no">—</div><div class="no">—</div>
+
+        <div class="row-lbl">training_sessions</div>
+        <div class="yes">ALL</div><div class="yes">R/O</div><div class="yes">ALL</div>
+        <div class="yes">R/O</div><div class="yes">R/O</div>
+
+        <div class="row-lbl">training_registrations</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="own">TEAM</div><div class="own">SELF</div>
+
+        <div class="row-lbl">leaves</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="own">TEAM</div><div class="own">SELF</div>
+
+        <div class="row-lbl">payslips</div>
+        <div class="yes">ALL</div><div class="yes">ALL</div><div class="yes">ALL</div>
+        <div class="no">—</div><div class="own">SELF</div>
+
+        <div class="row-lbl">audit_log</div>
+        <div class="yes">R/O</div><div class="yes">R/O</div><div class="yes">R/O</div>
+        <div class="no">—</div><div class="no">—</div>
+      </div>
+
+      <div style="margin-top:14px;font-size:11.5px;color:#52525b">
+        <b>คำอธิบาย:</b>
+        <span class="yes" style="padding:1px 8px;border-radius:3px">ALL</span> = อ่าน+แก้ทั้งหมด ·
+        <span class="own" style="padding:1px 8px;border-radius:3px">TEAM</span> = เฉพาะลูกน้อง (mgr_id) ·
+        <span class="own" style="padding:1px 8px;border-radius:3px">SELF</span> = เฉพาะของตัวเอง ·
+        <span class="no" style="padding:1px 8px;border-radius:3px">—</span> = เข้าไม่ได้
+      </div>
+
+      <h3 style="font-size:13px;font-weight:800;margin-top:18px;color:#0F5132">ตัวอย่าง RLS policy:</h3>
+      <pre class="sql"><span class="comment">-- discipline_records: เฉพาะ Admin/CEO/HR เห็น</span>
+<span class="kw">ALTER TABLE</span> public.discipline_records <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="kw">CREATE POLICY</span> <span class="str">"hr_view_discipline"</span>
+  <span class="kw">ON</span> public.discipline_records <span class="kw">FOR SELECT</span>
+  <span class="kw">USING</span> (auth_role() <span class="kw">IN</span> (<span class="str">'admin'</span>,<span class="str">'ceo'</span>,<span class="str">'coceo'</span>,<span class="str">'hrMgr'</span>));
+
+<span class="kw">CREATE POLICY</span> <span class="str">"hr_manage_discipline"</span>
+  <span class="kw">ON</span> public.discipline_records <span class="kw">FOR ALL</span>
+  <span class="kw">USING</span> (auth_role() <span class="kw">IN</span> (<span class="str">'admin'</span>,<span class="str">'hrMgr'</span>));
+
+<span class="comment">-- training_registrations: officer เห็นเฉพาะของตัวเอง</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"officer_own_registrations"</span>
+  <span class="kw">ON</span> public.training_registrations <span class="kw">FOR SELECT</span>
+  <span class="kw">USING</span> (
+    auth_role() <span class="kw">IN</span> (<span class="str">'admin'</span>,<span class="str">'ceo'</span>,<span class="str">'coceo'</span>,<span class="str">'hrMgr'</span>)
+    <span class="kw">OR</span> emp_id <span class="kw">IN</span> (<span class="kw">SELECT</span> emp_code <span class="kw">FROM</span> public.profiles <span class="kw">WHERE</span> id = auth.uid())
+  );</pre>
+    </div>
+  </div>
+
+  <!-- ════ 7. DESIGN DECISIONS ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>💡 7. Key Design Decisions</h2>
+    </div>
+    <div class="sec-body">
+      <div class="decision idea">
+        <h4>1. ทำไม Hybrid (Normalized + JSONB)?</h4>
+        <p>Core fields (name/dept/pos/email) — column ปกติ เพื่อ <b>index/search/FK</b> · Complex/repeating data (KPI/training/skills) — แยก table เพื่อ <b>update เฉพาะส่วน</b> ไม่ rewrite ทั้ง row · Free-form attributes (POSSIBLE/MBTI/blood) — JSONB เพื่อ <b>flexibility</b></p>
+      </div>
+      <div class="decision good">
+        <h4>2. แก้ปัญหา timeout 500 อย่างไร?</h4>
+        <p>เดิม: save 58 emp × ทุก field JSONB = batch ใหญ่ → timeout · ใหม่: แต่ละ module update เฉพาะ row ที่เปลี่ยน · <b>kpi_monthly</b> update 1 cell → 1 row · ไม่กระทบ training/skills/etc.</p>
+      </div>
+      <div class="decision warn">
+        <h4>3. PDPA — Encryption สำคัญมาก</h4>
+        <p>Sensitive fields เก็บแบบเข้ารหัสด้วย <code>pgsodium</code>: <b>id_card_enc</b>, <b>phone_enc</b>, <b>bank_account_enc</b>, <b>salary_amount_enc</b> · Mask โดย default + ปลดล็อกด้วย PIN (มีอยู่แล้วใน app)</p>
+      </div>
+      <div class="decision idea">
+        <h4>4. Generated columns — auto computed</h4>
+        <p><code>employees.generation</code> = generated จาก dob (Boomer/X/Y/Z) · <code>employees.tenure_years</code> = generated จาก start_date · ลดงาน app layer · ค้นหา/filter ได้ทันที</p>
+      </div>
+      <div class="decision good">
+        <h4>5. Audit log — append-only</h4>
+        <p>ทุก INSERT/UPDATE/DELETE → trigger เขียนเข้า audit_log · เก็บ before/after ใน JSONB · เก็บ 90 วัน (cron job ลบเก่า) · PDPA-compliant</p>
+      </div>
+      <div class="decision warn">
+        <h4>6. Migration จาก JSONB เดิม</h4>
+        <p>Phase 1: สร้าง tables ใหม่ + เขียน migration script แยก JSONB → tables ใหม่ · Phase 2: dual-write (เขียน 2 ที่) ระหว่าง transition · Phase 3: ตัด JSONB เก่าออก · ใช้เวลา 2-3 สัปดาห์</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ 8. NEXT STEPS ════ -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>🚀 8. Implementation Roadmap</h2>
+    </div>
+    <div class="sec-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+        <div style="padding:16px;border:2px solid #10B981;border-radius:10px">
+          <h3 style="color:#065F46;font-size:15px;margin-bottom:8px">📅 Phase 1 — Foundation (Week 1-2)</h3>
+          <ul style="font-size:11.5px;color:#1a1d1f;padding-left:18px">
+            <li>เริ่ม commit schema.sql ใหม่</li>
+            <li>สร้าง 7 core tables</li>
+            <li>เขียน migration จาก JSONB</li>
+            <li>Setup auth_role() function</li>
+            <li>Basic RLS policies</li>
+          </ul>
+        </div>
+        <div style="padding:16px;border:2px solid #F59E0B;border-radius:10px">
+          <h3 style="color:#92400E;font-size:15px;margin-bottom:8px">📅 Phase 2 — Modules (Week 3-5)</h3>
+          <ul style="font-size:11.5px;color:#1a1d1f;padding-left:18px">
+            <li>Profile Extension tables</li>
+            <li>Skills + Training (5 tables)</li>
+            <li>Performance + Dev (8 tables)</li>
+            <li>Comp module (6 tables)</li>
+            <li>HR Ops (7 tables)</li>
+          </ul>
+        </div>
+        <div style="padding:16px;border:2px solid #7C3AED;border-radius:10px">
+          <h3 style="color:#5B21B6;font-size:15px;margin-bottom:8px">📅 Phase 3 — PDPA + Off-board (Week 6-7)</h3>
+          <ul style="font-size:11.5px;color:#1a1d1f;padding-left:18px">
+            <li>Encryption with pgsodium</li>
+            <li>PDPA tables + audit triggers</li>
+            <li>Docs + Library</li>
+            <li>Resignation + onboarding</li>
+            <li>Full RLS audit</li>
+          </ul>
+        </div>
+      </div>
+
+      <div style="margin-top:18px;padding:16px 20px;background:linear-gradient(135deg,#0F5132,#1D6B35);color:#fff;border-radius:10px;text-align:center">
+        <div style="font-size:15px;font-weight:700;margin-bottom:6px">📦 ทั้งหมด ~40 tables · 8 modules · ครอบคลุม HR ทุกฟังก์ชั่น</div>
+        <div style="font-size:12px;opacity:0.9">บอกผมว่าจะเริ่มจาก Phase 1 ตอนนี้ — ผม generate <code>schema.sql</code> ครบทุกตารางให้ + RLS + migration script จาก JSONB เดิมได้เลย</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+mermaid.initialize({ startOnLoad: true, theme: 'default', themeVariables: { primaryColor: '#0F5132', primaryTextColor: '#fff', primaryBorderColor: '#1D6B35', lineColor: '#52525b' } });
+</script>
+</body>
+</html>
+</content>

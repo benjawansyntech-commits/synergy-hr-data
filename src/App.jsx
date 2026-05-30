@@ -3239,14 +3239,14 @@ export default function App() {
         if (hasExplicitList) {
           me.managerIds.forEach(function(mid, idx){
             if (!mid) return;
-            var exp = compEmps.find(function(x){ return (x.ec || x.id) === mid; });
+            var exp = compEmps.find(function(x){ return x.ec === mid || x.id === mid; });
             if (exp) addMgrRel(exp.ec || exp.id, me, idx > 0);
           });
           me.__mgrSet = true;
           return;
         }
         if (hasLegacyMgr) {
-          var exp = compEmps.find(function(x){ return (x.ec || x.id) === me.managerId; });
+          var exp = compEmps.find(function(x){ return x.ec === me.managerId || x.id === me.managerId; });
           if (exp) addMgrRel(exp.ec || exp.id, me, false);
           me.__mgrSet = true;
         }
@@ -16319,7 +16319,7 @@ export default function App() {
                     <div style={{ fontSize: 11, color: C.txM, fontStyle: "italic", padding: "4px 0" }}>{ML.autoInfer}</div>
                   )}
                   {mgrList.map(function(mid, idx){
-                    var mgr = emps.find(function(x){ return (x.ec || x.id) === mid; });
+                    var mgr = emps.find(function(x){ return x.ec === mid || x.id === mid; });
                     if (!mgr) return null;
                     return (<div key={mid} style={{
                       display: "flex", alignItems: "center", gap: 8, padding: "5px 8px",
@@ -17947,6 +17947,10 @@ export default function App() {
           </div>
         </div>
       </div>)}
+    </div>
+  );
+}
+</div>)}
     </div>
   );
 }

@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synergy HR · CI Brand Final</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --font-main: "Noto Sans Thai", system-ui, -apple-system, sans-serif;
+
+  /* CI Brand Colors (from logo) */
+  --green-deep: #075f3f;
+  --green: #0e7a52;
+  --green-soft: #eaf5ee;
+  --green-tint: #f4faf6;
+  --blue: #00A8E0;
+  --blue-soft: #E0F4FB;
+  --yellow: #F5C842;
+  --yellow-deep: #d4a920;
+  --yellow-soft: #FDF4D4;
+
+  /* Neutrals */
+  --text-main: #111827;
+  --text-muted: #6b7280;
+  --text-soft: #9ca3af;
+  --bg-page: #FFFFFF;
+  --bg-soft: #f8faf9;
+  --bg-card: #ffffff;
+  --border: #e5e7eb;
+  --border-2: #d1d5db;
+
+  /* Status */
+  --red-warm: #E8896C;
+  --red-soft: #FDEDE6;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font-main);
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--text-main);
+  background: var(--bg-page);
+  -webkit-font-smoothing: antialiased;
+}
+strong, b { font-weight: 600; }
+
+/* Layout */
+.app { display:grid; grid-template-columns:80px 1fr; min-height:100vh; }
+
+/* Sidebar (floating icon-only, white) */
+.sidebar { background:#fff; border-right:1px solid var(--border); padding:18px 14px; display:flex; flex-direction:column; align-items:center; gap:6px; position:sticky; top:0; height:100vh; }
+.brand-logo { width:52px; height:52px; border-radius:14px; background:linear-gradient(135deg,var(--green-deep),var(--blue)); color:#fff; display:grid; place-items:center; font-size:22px; font-weight:700; margin-bottom:18px; box-shadow:0 4px 12px rgba(7,95,63,.2); }
+.nav-icon { width:48px; height:48px; border-radius:12px; background:transparent; color:var(--text-muted); display:grid; place-items:center; cursor:pointer; transition:.2s; border:none; position:relative; }
+.nav-icon:hover { background:var(--green-tint); color:var(--green-deep); }
+.nav-icon.active { background:var(--green-deep); color:#fff; }
+.nav-icon.active::before { content:""; position:absolute; left:-14px; top:50%; transform:translateY(-50%); width:4px; height:24px; background:var(--green-deep); border-radius:0 4px 4px 0; }
+.nav-icon svg { width:20px; height:20px; }
+.nav-icon .badge { position:absolute; top:6px; right:6px; width:8px; height:8px; border-radius:50%; background:var(--yellow); border:2px solid #fff; }
+.nav-spacer { flex:1; }
+.user-mini { width:42px; height:42px; border-radius:50%; background:linear-gradient(135deg,#7B5BC2,var(--blue)); color:#fff; display:grid; place-items:center; font-size:12px; font-weight:600; cursor:pointer; border:3px solid #fff; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+
+/* Main */
+.main { padding:24px 28px; min-width:0; }
+
+/* Topbar */
+.topbar { display:flex; align-items:center; gap:14px; margin-bottom:22px; }
+.greeting { flex:1; }
+.greeting h1 { font-size:26px; font-weight:600; line-height:1.2; letter-spacing:-0.01em; }
+.greeting p { font-size:13px; color:var(--text-muted); margin-top:2px; }
+.search-pill { display:flex; align-items:center; gap:8px; padding:10px 18px; background:var(--bg-soft); border:1px solid var(--border); border-radius:999px; width:320px; transition:.15s; }
+.search-pill:focus-within { background:#fff; border-color:var(--green-deep); box-shadow:0 0 0 3px var(--green-tint); }
+.search-pill svg { width:16px; height:16px; color:var(--text-soft); }
+.search-pill input { border:none; outline:none; background:transparent; flex:1; font:inherit; font-size:13px; }
+.icon-btn { width:42px; height:42px; border-radius:50%; background:var(--bg-soft); border:1px solid var(--border); display:grid; place-items:center; cursor:pointer; color:var(--text-main); position:relative; transition:.15s; }
+.icon-btn:hover { background:#fff; border-color:var(--green-deep); color:var(--green-deep); }
+.icon-btn svg { width:17px; height:17px; }
+.icon-btn .dot { position:absolute; top:8px; right:9px; width:8px; height:8px; border-radius:50%; background:var(--yellow); border:2px solid #fff; }
+
+.user-chip { display:flex; align-items:center; gap:10px; padding:5px 14px 5px 5px; background:var(--bg-soft); border:1px solid var(--border); border-radius:999px; cursor:pointer; }
+.user-chip:hover { background:#fff; border-color:var(--green-deep); }
+.user-chip .av { width:32px; height:32px; border-radius:50%; background:linear-gradient(135deg,var(--green-deep),var(--green)); color:#fff; display:grid; place-items:center; font-size:11.5px; font-weight:600; }
+.user-chip .info .nm { font-size:12.5px; font-weight:600; line-height:1.15; }
+.user-chip .info .rl { font-size:10.5px; color:var(--text-muted); }
+
+/* Section heading */
+.section-h { display:flex; align-items:flex-end; gap:12px; margin-bottom:14px; }
+.section-h h2 { font-size:18px; font-weight:600; letter-spacing:-0.01em; }
+.section-h .desc { font-size:12.5px; color:var(--text-muted); }
+.section-h .more { margin-left:auto; font-size:12.5px; color:var(--green-deep); font-weight:600; cursor:pointer; display:inline-flex; gap:5px; align-items:center; }
+.section-h .more svg { width:13px; height:13px; }
+
+/* Card */
+.card { background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); padding:20px; }
+.card-h { display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; gap:10px; }
+.card-h h3 { font-size:15px; font-weight:600; }
+.card-h .ds { font-size:11.5px; color:var(--text-muted); margin-top:2px; }
+.card-h .more-btn { width:30px; height:30px; border-radius:50%; background:var(--bg-soft); border:1px solid var(--border); display:grid; place-items:center; cursor:pointer; color:var(--text-muted); }
+.card-h .more-btn:hover { background:var(--green-tint); color:var(--green-deep); }
+.card-h .more-btn svg { width:13px; height:13px; }
+
+/* Pages */
+.page-content { display:none; }
+.page-content.active { display:block; }
+
+/* ═══ KPI ANIMAL CARDS ═══ */
+.kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:18px; }
+.kpi-anim-card { background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); padding:18px; position:relative; overflow:hidden; transition:.2s; }
+.kpi-anim-card:hover { border-color:var(--green-deep); transform:translateY(-2px); box-shadow:0 6px 20px rgba(7,95,63,.08); }
+.kpi-anim-card .label { font-size:11.5px; color:var(--text-muted); font-weight:600; letter-spacing:.04em; text-transform:uppercase; margin-bottom:6px; display:flex; align-items:center; gap:7px; }
+.kpi-anim-card .label svg { width:15px; height:15px; }
+.kpi-anim-card .value { font-size:30px; font-weight:600; letter-spacing:-0.02em; line-height:1.1; font-variant-numeric:tabular-nums; }
+.kpi-anim-card .value small { font-size:14px; color:var(--text-muted); font-weight:400; margin-left:3px; }
+.kpi-anim-card .trend { font-size:11.5px; margin-top:6px; display:flex; align-items:center; gap:4px; color:var(--green-deep); font-weight:500; }
+.kpi-anim-card .trend.down { color:var(--red-warm); }
+.kpi-anim-card .trend svg { width:12px; height:12px; }
+
+/* Progress with animal mascot */
+.anim-track { position:relative; height:10px; margin-top:22px; background:var(--bg-soft); border-radius:5px; overflow:visible; }
+.anim-track .anim-fill { height:100%; border-radius:5px; transition:width 1.4s cubic-bezier(.34,1.56,.64,1); }
+.anim-track .anim-fill.green { background:linear-gradient(90deg,var(--green-deep),var(--green)); }
+.anim-track .anim-fill.yellow { background:linear-gradient(90deg,var(--yellow-deep),var(--yellow)); }
+.anim-track .anim-fill.blue { background:linear-gradient(90deg,#0080A8,var(--blue)); }
+.anim-track .anim-fill.red { background:linear-gradient(90deg,#C56B4F,var(--red-warm)); }
+.anim-track .mascot { position:absolute; bottom:6px; transform:translateX(-50%); font-size:22px; transition:left 1.4s cubic-bezier(.34,1.56,.64,1); cursor:pointer; user-select:none; filter:drop-shadow(0 2px 3px rgba(0,0,0,.1)); }
+.anim-track .mascot:hover { animation:bounce .5s ease; }
+@keyframes bounce {
+  0%, 100% { transform:translateX(-50%) translateY(0) scale(1); }
+  50% { transform:translateX(-50%) translateY(-8px) scale(1.2); }
+}
+.anim-track .goal-line { position:absolute; top:-4px; bottom:-4px; width:2px; background:var(--border-2); border-radius:1px; }
+.anim-track .goal-line::after { content:"เป้า"; position:absolute; top:-14px; left:50%; transform:translateX(-50%); font-size:9px; color:var(--text-soft); font-weight:600; }
+
+/* Profile photo card */
+.profile-photo-card { background:#fff; border:1px solid var(--border); border-radius:var(--radius-xl); padding:0; overflow:hidden; }
+.profile-photo-card .photo { aspect-ratio:1.1; background:linear-gradient(135deg,var(--green-deep),var(--green),#0a8b5a); position:relative; display:grid; place-items:center; color:#fff; font-size:64px; font-weight:600; }
+.profile-photo-card .photo::after { content:""; position:absolute; bottom:0; left:0; right:0; height:60%; background:linear-gradient(to top,rgba(0,0,0,.35),transparent); pointer-events:none; }
+.profile-photo-card .badge-status { position:absolute; top:14px; right:14px; padding:6px 12px; background:rgba(255,255,255,.95); border-radius:999px; font-size:11.5px; font-weight:600; color:var(--green-deep); backdrop-filter:blur(10px); display:flex; align-items:center; gap:5px; }
+.profile-photo-card .badge-status .dot { width:7px; height:7px; border-radius:50%; background:var(--green); }
+.profile-photo-card .salary-badge { position:absolute; bottom:14px; right:14px; padding:8px 14px; background:linear-gradient(135deg,var(--yellow),var(--yellow-deep)); border-radius:999px; color:#3d2f08; font-size:12.5px; font-weight:700; backdrop-filter:blur(10px); }
+.profile-photo-card .salary-badge::before { content:"฿ "; font-weight:500; }
+.profile-photo-card .info-block { padding:18px 20px; }
+.profile-photo-card .name { font-size:17px; font-weight:600; line-height:1.2; }
+.profile-photo-card .role { font-size:12.5px; color:var(--text-muted); margin-top:3px; }
+.profile-photo-card .tags { display:flex; gap:5px; margin-top:12px; flex-wrap:wrap; }
+
+/* Pills (CI colored) */
+.pill { display:inline-flex; align-items:center; gap:5px; padding:4px 11px; border-radius:999px; font-size:11.5px; font-weight:600; }
+.pill .dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+.pill.green { background:var(--green-soft); color:var(--green-deep); }
+.pill.blue { background:var(--blue-soft); color:#005d7a; }
+.pill.yellow { background:var(--yellow-soft); color:#8a6d1f; }
+.pill.red { background:var(--red-soft); color:#a04722; }
+.pill.gray { background:#f3f4f6; color:#6b7280; }
+
+/* Stat row top */
+.stat-row { display:flex; gap:14px; padding:18px 20px; background:#fff; border:1px solid var(--border); border-radius:var(--radius-lg); }
+.stat-mini { flex:1; padding-right:14px; border-right:1px solid var(--border); }
+.stat-mini:last-child { border-right:none; padding-right:0; }
+.stat-mini .l { font-size:11px; color:var(--text-muted); font-weight:500; letter-spacing:.04em; text-transform:uppercase; display:flex; align-items:center; gap:6px; }
+.stat-mini .l svg { width:13px; height:13px; }
+.stat-mini .v { font-size:22px; font-weight:600; margin-top:4px; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+.stat-mini.green .v { color:var(--green-deep); }
+.stat-mini.yellow .v { color:var(--yellow-deep); }
+.stat-mini.blue .v { color:#0080A8; }
+.stat-mini.dark .v { color:var(--text-main); }
+.stat-mini .micro-track { height:5px; background:var(--bg-soft); border-radius:3px; margin-top:8px; overflow:hidden; }
+.stat-mini .micro-track .micro-fill { height:100%; border-radius:3px; transition:width 1s ease; }
+
+/* Big stats group */
+.big-stats { display:flex; gap:32px; align-items:center; padding:0 4px; }
+.big-stat { display:flex; align-items:center; gap:10px; }
+.big-stat .ico { width:34px; height:34px; border-radius:9px; background:var(--green-tint); color:var(--green-deep); display:grid; place-items:center; }
+.big-stat .ico svg { width:17px; height:17px; }
+.big-stat.yellow .ico { background:var(--yellow-soft); color:var(--yellow-deep); }
+.big-stat.blue .ico { background:var(--blue-soft); color:#0080A8; }
+.big-stat .v { font-size:26px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+.big-stat .l { font-size:11px; color:var(--text-muted); margin-top:3px; font-weight:500; }
+
+/* Dashboard grid */
+.dash-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:14px; }
+
+/* Bar chart mini (Crextio style with peak) */
+.bar-chart { display:flex; align-items:flex-end; gap:6px; height:90px; margin-top:14px; }
+.bar-chart .b { flex:1; background:var(--green-tint); border-radius:5px 5px 0 0; position:relative; transition:.3s; }
+.bar-chart .b.hi { background:var(--green-deep); }
+.bar-chart .b.peak { background:var(--yellow); }
+.bar-chart .b.peak::after { content:attr(data-tip); position:absolute; top:-26px; left:50%; transform:translateX(-50%); background:var(--text-main); color:#fff; font-size:10px; padding:3px 8px; border-radius:5px; white-space:nowrap; font-weight:500; }
+.bar-chart .b:hover { opacity:.85; }
+.bar-labels { display:flex; gap:6px; margin-top:6px; }
+.bar-labels span { flex:1; text-align:center; font-size:10px; color:var(--text-soft); }
+
+/* Time tracker */
+.time-tracker { position:relative; width:140px; height:140px; margin:8px auto; }
+.time-tracker .v { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.time-tracker .v .time { font-size:24px; font-weight:600; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+.time-tracker .v .lb { font-size:10px; color:var(--text-muted); margin-top:1px; }
+.tt-controls { display:flex; gap:8px; justify-content:center; margin-top:8px; }
+.tt-btn { width:34px; height:34px; border-radius:50%; background:var(--bg-soft); border:1px solid var(--border); display:grid; place-items:center; cursor:pointer; color:var(--text-main); }
+.tt-btn.primary { background:var(--green-deep); color:#fff; border-color:var(--green-deep); }
+.tt-btn:hover { transform:scale(1.05); }
+.tt-btn svg { width:13px; height:13px; }
+
+/* Tab pills */
+.tab-pills { display:inline-flex; padding:4px; background:var(--bg-soft); border:1px solid var(--border); border-radius:999px; gap:2px; }
+.tab-pill { padding:7px 16px; border-radius:999px; font-size:12.5px; font-weight:500; color:var(--text-muted); cursor:pointer; border:none; background:transparent; transition:.15s; }
+.tab-pill:hover { color:var(--text-main); }
+.tab-pill.active { background:var(--green-deep); color:#fff; font-weight:600; }
+
+/* Onboarding task list */
+.task-item { display:flex; align-items:center; gap:11px; padding:10px 0; border-bottom:1px solid var(--border); }
+.task-item:last-child { border-bottom:none; }
+.task-item .ico { width:30px; height:30px; border-radius:8px; background:var(--green-tint); color:var(--green-deep); display:grid; place-items:center; }
+.task-item .ico svg { width:14px; height:14px; }
+.task-item .info { flex:1; min-width:0; }
+.task-item .tt { font-size:12.5px; font-weight:500; }
+.task-item .dt { font-size:10.5px; color:var(--text-muted); margin-top:1px; }
+.task-item .check { width:22px; height:22px; border-radius:50%; border:2px solid var(--border); display:grid; place-items:center; }
+.task-item .check.done { background:var(--green-deep); border-color:var(--green-deep); color:#fff; }
+.task-item .check.done svg { width:11px; height:11px; }
+
+/* Calendar */
+.cal-header { display:flex; align-items:center; justify-content:space-between; }
+.cal-header h3 { font-size:14px; font-weight:600; }
+.cal-nav { display:flex; gap:4px; }
+.cal-nav button { width:28px; height:28px; border-radius:7px; background:var(--bg-soft); border:1px solid var(--border); display:grid; place-items:center; cursor:pointer; color:var(--text-main); }
+.cal-nav button:hover { background:var(--green-tint); border-color:var(--green-deep); color:var(--green-deep); }
+.cal-nav button svg { width:12px; height:12px; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:4px; margin-top:14px; }
+.cal-grid .wd { text-align:center; font-size:10.5px; color:var(--text-soft); font-weight:500; padding-bottom:4px; text-transform:uppercase; letter-spacing:.05em; }
+.cal-grid .day { aspect-ratio:1; border-radius:50%; display:grid; place-items:center; font-size:12.5px; cursor:pointer; position:relative; }
+.cal-grid .day:hover:not(.today) { background:var(--green-tint); }
+.cal-grid .day.today { background:var(--green-deep); color:#fff; font-weight:600; }
+.cal-grid .day.event::before { content:""; position:absolute; bottom:3px; left:50%; transform:translateX(-50%); width:5px; height:5px; border-radius:50%; background:var(--yellow); }
+.cal-grid .day.event-blue::before { background:var(--blue); }
+.cal-grid .day.other { color:var(--text-soft); }
+
+/* Activity list */
+.act-item { display:flex; align-items:center; gap:11px; padding:11px 0; border-bottom:1px solid var(--border); }
+.act-item:last-child { border-bottom:none; }
+.act-item .ico { width:34px; height:34px; border-radius:8px; display:grid; place-items:center; flex-shrink:0; }
+.act-item .ico svg { width:15px; height:15px; }
+.act-item .info { flex:1; min-width:0; }
+.act-item .tt { font-size:13px; font-weight:500; }
+.act-item .ds { font-size:11px; color:var(--text-muted); margin-top:1px; }
+.act-item .time { font-size:11px; color:var(--text-soft); flex-shrink:0; }
+
+/* Quick action grid */
+.quick-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.quick-card { padding:14px 12px; background:var(--bg-soft); border:1px solid var(--border); border-radius:12px; display:flex; flex-direction:column; align-items:center; gap:7px; cursor:pointer; transition:.15s; text-decoration:none; color:var(--text-main); }
+.quick-card:hover { background:#fff; border-color:var(--green-deep); transform:translateY(-2px); }
+.quick-card .ico { width:36px; height:36px; border-radius:10px; background:var(--green-tint); color:var(--green-deep); display:grid; place-items:center; }
+.quick-card.yellow .ico { background:var(--yellow-soft); color:var(--yellow-deep); }
+.quick-card.blue .ico { background:var(--blue-soft); color:#0080A8; }
+.quick-card .ico svg { width:18px; height:18px; }
+.quick-card .lb { font-size:11.5px; font-weight:600; text-align:center; }
+
+/* Compensation summary highlight */
+.comp-hero { background:linear-gradient(135deg,var(--green-deep),var(--green)); color:#fff; padding:22px; border-radius:var(--radius-lg); position:relative; overflow:hidden; margin-bottom:14px; }
+.comp-hero::after { content:""; position:absolute; right:-30px; bottom:-30px; width:140px; height:140px; border-radius:50%; background:rgba(255,255,255,.08); }
+.comp-hero::before { content:""; position:absolute; right:30px; top:-20px; width:80px; height:80px; border-radius:50%; background:rgba(245,200,66,.15); }
+.comp-hero .l { font-size:11px; font-weight:600; opacity:.85; letter-spacing:.05em; text-transform:uppercase; position:relative; }
+.comp-hero .v { font-size:32px; font-weight:600; margin-top:4px; letter-spacing:-0.02em; font-variant-numeric:tabular-nums; position:relative; }
+.comp-hero .v small { font-size:14px; font-weight:400; opacity:.8; margin-left:5px; }
+.comp-hero .d { font-size:11.5px; opacity:.85; margin-top:4px; position:relative; }
+
+/* List item */
+.list-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border); }
+.list-item:last-child { border-bottom:none; }
+.list-item .av { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:11.5px; font-weight:600; flex-shrink:0; }
+.list-item .av-square { border-radius:8px; }
+.list-item .tt { font-size:13px; font-weight:500; }
+.list-item .ds { font-size:11px; color:var(--text-muted); margin-top:1px; }
+.list-item .rt { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+
+/* Footer brand strip */
+.brand-strip { display:flex; align-items:center; justify-content:center; gap:18px; padding:14px; background:var(--green-tint); border:1px solid var(--green-soft); border-radius:var(--radius-lg); margin-top:20px; font-size:11.5px; color:var(--green-deep); }
+.brand-strip .sep { width:3px; height:3px; border-radius:50%; background:var(--green); opacity:.5; }
+.brand-strip svg { width:14px; height:14px; }
+
+/* View switcher */
+.vs { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--text-main); border-radius:999px; padding:5px; display:flex; gap:2px; box-shadow:0 8px 30px rgba(0,0,0,.18); z-index:100; }
+.vs button { padding:9px 18px; border:none; background:transparent; font:inherit; font-size:12.5px; font-weight:500; color:rgba(255,255,255,.6); border-radius:999px; cursor:pointer; }
+.vs button.active { background:#fff; color:var(--text-main); font-weight:600; }
+.vs button:not(.active):hover { color:#fff; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-ppl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+    <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-grad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/></symbol>
+    <symbol id="i-dollar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21,13.89 7,23 12,20 17,23 15.79,13.88"/></symbol>
+    <symbol id="i-chev-left" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></symbol>
+    <symbol id="i-chev-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9,18 15,12 9,6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><polygon points="13,2 3,14 12,14 11,22 21,10 12,10"/></symbol>
+  </defs>
+</svg>
+
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-logo">S</div>
+    <button class="nav-icon" data-nav="dashboard" title="Dashboard"><svg><use href="#i-dash"/></svg></button>
+    <button class="nav-icon active" data-nav="profile" title="Profile"><svg><use href="#i-ppl"/></svg><span class="badge"></span></button>
+    <button class="nav-icon" title="Reports"><svg><use href="#i-chart"/></svg></button>
+    <button class="nav-icon" title="Training"><svg><use href="#i-book"/></svg></button>
+    <button class="nav-icon" title="Calendar"><svg><use href="#i-cal"/></svg></button>
+    <button class="nav-icon" title="Settings"><svg><use href="#i-cog"/></svg></button>
+    <div class="nav-spacer"></div>
+    <div class="user-mini">บจ</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="page-content active" id="page-profile">
+
+      <!-- TOPBAR -->
+      <div class="topbar">
+        <div class="greeting">
+          <h1>สวัสดี, คุณ Benjawan 🌿</h1>
+          <p>วันศุกร์ที่ 30 พฤษภาคม 2569 · กระต่ายของคุณวันนี้กระโดดไปแล้ว 92%</p>
+        </div>
+        <div class="search-pill">
+          <svg><use href="#i-search"/></svg>
+          <input placeholder="ค้นหาพนักงาน, แผนก, รหัส..." />
+        </div>
+        <div class="tab-pills">
+          <button class="tab-pill active">Profile</button>
+          <button class="tab-pill">Performance</button>
+          <button class="tab-pill">Salary</button>
+          <button class="tab-pill">Training</button>
+        </div>
+        <button class="icon-btn"><svg><use href="#i-bell"/></svg><span class="dot"></span></button>
+        <div class="user-chip">
+          <div class="av">นม</div>
+          <div class="info"><div class="nm">นาย นิติ</div><div class="rl">CEO</div></div>
+        </div>
+      </div>
+
+      <!-- ═══ KPI ANIMAL CARDS ═══ -->
+      <div class="section-h">
+        <h2>ตัวชี้วัดทีม</h2>
+        <span class="desc">ลูกเล่นน่ารัก · เลื่อนสัตว์ตามเปอร์เซ็นต์ · กดเล่นได้</span>
+        <span class="more">ดูทั้งหมด <svg><use href="#i-arrow-up-right"/></svg></span>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-anim-card">
+          <div class="label"><svg style="color:var(--green-deep)"><use href="#i-grad"/></svg>การฝึกอบรม</div>
+          <div class="value">92<small>%</small></div>
+          <div class="trend"><svg><use href="#i-trend-up"/></svg>+8% เกินเป้าแล้ว</div>
+          <div class="anim-track">
+            <div class="anim-fill green" data-w="92"></div>
+            <div class="mascot" data-l="92" title="กระต่าย">🐇</div>
+            <div class="goal-line" style="left:95%"></div>
+          </div>
+        </div>
+
+        <div class="kpi-anim-card">
+          <div class="label"><svg style="color:var(--yellow-deep)"><use href="#i-target"/></svg>เป้าจ้างงาน Q2</div>
+          <div class="value">67<small>%</small></div>
+          <div class="trend"><svg><use href="#i-trend-up"/></svg>10/15 อัตรา</div>
+          <div class="anim-track">
+            <div class="anim-fill yellow" data-w="67"></div>
+            <div class="mascot" data-l="67" title="หมาจิ้งจอก">🦊</div>
+            <div class="goal-line" style="left:100%"></div>
+          </div>
+        </div>
+
+        <div class="kpi-anim-card">
+          <div class="label"><svg style="color:#0080A8"><use href="#i-heart"/></svg>Engagement</div>
+          <div class="value">78<small>%</small></div>
+          <div class="trend"><svg><use href="#i-trend-up"/></svg>+5 จาก survey 54 คน</div>
+          <div class="anim-track">
+            <div class="anim-fill blue" data-w="78"></div>
+            <div class="mascot" data-l="78" title="หมีโคอาลา">🐨</div>
+            <div class="goal-line" style="left:85%"></div>
+          </div>
+        </div>
+
+        <div class="kpi-anim-card">
+          <div class="label"><svg style="color:var(--green-deep)"><use href="#i-award"/></svg>OKR องค์กร</div>
+          <div class="value">85<small>%</small></div>
+          <div class="trend"><svg><use href="#i-trend-up"/></svg>17/20 เป้าหมาย</div>
+          <div class="anim-track">
+            <div class="anim-fill green" data-w="85"></div>
+            <div class="mascot" data-l="85" title="เต่า">🐢</div>
+            <div class="goal-line" style="left:100%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats row + big stats -->
+      <div style="display:flex;gap:14px;margin-bottom:14px">
+        <div class="stat-row" style="flex:1.5">
+          <div class="stat-mini green">
+            <div class="l"><svg><use href="#i-check"/></svg>Probation Done</div>
+            <div class="v">85%</div>
+            <div class="micro-track"><div class="micro-fill" style="width:85%;background:var(--green-deep)"></div></div>
+          </div>
+          <div class="stat-mini yellow">
+            <div class="l"><svg><use href="#i-target"/></svg>KPI Reviewed</div>
+            <div class="v">62%</div>
+            <div class="micro-track"><div class="micro-fill" style="width:62%;background:var(--yellow)"></div></div>
+          </div>
+          <div class="stat-mini blue">
+            <div class="l"><svg><use href="#i-grad"/></svg>Training Hr.</div>
+            <div class="v">85<span style="font-size:14px;color:var(--text-muted);font-weight:400">h</span></div>
+            <div class="micro-track"><div class="micro-fill" style="width:75%;background:var(--blue)"></div></div>
+          </div>
+          <div class="stat-mini">
+            <div class="l"><svg><use href="#i-spark"/></svg>Output Score</div>
+            <div class="v" style="color:var(--text-soft)">92</div>
+            <div class="micro-track"><div class="micro-fill" style="width:92%;background:var(--border-2)"></div></div>
+          </div>
+        </div>
+        <div class="card" style="padding:16px 22px;display:flex;align-items:center;flex:1">
+          <div class="big-stats">
+            <div class="big-stat">
+              <div class="ico"><svg><use href="#i-ppl"/></svg></div>
+              <div><div class="v">58</div><div class="l">Employees</div></div>
+            </div>
+            <div class="big-stat yellow">
+              <div class="ico"><svg><use href="#i-target"/></svg></div>
+              <div><div class="v">12</div><div class="l">Open KPI</div></div>
+            </div>
+            <div class="big-stat blue">
+              <div class="ico"><svg><use href="#i-grad"/></svg></div>
+              <div><div class="v">203</div><div class="l">Trainings</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main grid -->
+      <div class="dash-grid">
+
+        <!-- Profile photo card -->
+        <div style="grid-column:span 3">
+          <div class="profile-photo-card">
+            <div class="photo">
+              นม
+              <div class="badge-status"><span class="dot"></span>Active</div>
+              <div class="salary-badge">240,000 / ด</div>
+            </div>
+            <div class="info-block">
+              <div class="name">นาย นิติ เมฆหมอก</div>
+              <div class="role">CEO · Management · SYNTECH</div>
+              <div class="tags">
+                <span class="pill green"><span class="dot"></span>Top Performer</span>
+                <span class="pill yellow">PG 9 · 17.9 yr</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Work Time Bar Chart -->
+        <div style="grid-column:span 3">
+          <div class="card">
+            <div class="card-h">
+              <div><h3>Work Time</h3><div class="ds">สัปดาห์นี้</div></div>
+              <button class="more-btn"><svg><use href="#i-arrow-up-right"/></svg></button>
+            </div>
+            <div style="font-size:30px;font-weight:600;letter-spacing:-0.02em">6.1<span style="font-size:14px;color:var(--text-muted);font-weight:400">h</span></div>
+            <div class="bar-chart">
+              <div class="b" style="height:30%"></div>
+              <div class="b" style="height:50%"></div>
+              <div class="b hi" style="height:75%"></div>
+              <div class="b peak" style="height:95%" data-tip="5h 23m"></div>
+              <div class="b" style="height:60%"></div>
+              <div class="b" style="height:20%"></div>
+              <div class="b" style="height:15%"></div>
+            </div>
+            <div class="bar-labels">
+              <span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Time Tracker -->
+        <div style="grid-column:span 3">
+          <div class="card">
+            <div class="card-h">
+              <div><h3>Time Tracker</h3><div class="ds">วันนี้</div></div>
+              <button class="more-btn"><svg><use href="#i-arrow-up-right"/></svg></button>
+            </div>
+            <div class="time-tracker">
+              <svg width="140" height="140" viewBox="0 0 140 140">
+                <circle cx="70" cy="70" r="60" fill="none" stroke="var(--bg-soft)" stroke-width="10"/>
+                <circle cx="70" cy="70" r="60" fill="none" stroke="var(--yellow)" stroke-width="10" stroke-dasharray="377" stroke-dashoffset="120" stroke-linecap="round" transform="rotate(-90 70 70)"/>
+              </svg>
+              <div class="v"><div class="time">02:35</div><div class="lb">in progress</div></div>
+            </div>
+            <div class="tt-controls">
+              <button class="tt-btn"><svg><use href="#i-shield"/></svg></button>
+              <button class="tt-btn primary"><svg><use href="#i-pause"/></svg></button>
+              <button class="tt-btn"><svg><use href="#i-play"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onboarding Progress -->
+        <div style="grid-column:span 3">
+          <div class="card" style="background:linear-gradient(135deg,#fff,var(--yellow-soft));border-color:var(--yellow-soft)">
+            <div class="card-h">
+              <div><h3>Onboarding</h3><div class="ds">พนักงานใหม่</div></div>
+              <div style="font-size:22px;font-weight:600;color:var(--yellow-deep)">18%</div>
+            </div>
+            <div style="display:flex;gap:5px;margin-top:8px">
+              <div style="flex:1;height:8px;border-radius:4px;background:var(--yellow)"></div>
+              <div style="flex:1;height:8px;border-radius:4px;background:var(--yellow)"></div>
+              <div style="flex:1;height:8px;border-radius:4px;background:var(--text-main)"></div>
+              <div style="flex:1;height:8px;border-radius:4px;background:#fff;border:1px solid var(--border)"></div>
+              <div style="flex:1;height:8px;border-radius:4px;background:#fff;border:1px solid var(--border)"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;font-weight:500"><span style="color:var(--text-main)">30%</span><span>25%</span><span>0%</span></div>
+            <div style="margin-top:16px"><div style="font-size:11px;color:var(--text-muted)">Tasks complete</div><div style="font-size:24px;font-weight:600;letter-spacing:-0.01em">2 <span style="color:var(--text-muted);font-size:13px;font-weight:400">of 8</span></div></div>
+            <button style="margin-top:10px;width:100%;padding:9px;background:#fff;border:1px solid var(--border);border-radius:9px;font:inherit;font-size:12px;font-weight:600;cursor:pointer">View checklist →</button>
+          </div>
+        </div>
+
+        <!-- Compensation -->
+        <div style="grid-column:span 4">
+          <div class="card">
+            <div class="card-h">
+              <div><h3>Compensation</h3><div class="ds">เงินเดือนและสวัสดิการ</div></div>
+              <button class="more-btn"><svg><use href="#i-arrow-up-right"/></svg></button>
+            </div>
+            <div class="comp-hero">
+              <div class="l">TARGET TOTAL CASH</div>
+              <div class="v">฿4,484,000<small>/ปี</small></div>
+              <div class="d">รวมเงินเดือน + โบนัส + สวัสดิการ</div>
+            </div>
+            <div class="list-item">
+              <div class="av av-square" style="background:var(--green-deep)"><svg style="width:14px;height:14px;color:#fff"><use href="#i-dollar"/></svg></div>
+              <div style="flex:1"><div class="tt">Base Salary</div><div class="ds">240,000/เดือน × 12</div></div>
+              <div class="rt">฿2,880,000</div>
+            </div>
+            <div class="list-item">
+              <div class="av av-square" style="background:var(--yellow)"><svg style="width:14px;height:14px;color:var(--yellow-deep)"><use href="#i-award"/></svg></div>
+              <div style="flex:1"><div class="tt">Bonus (Target)</div><div class="ds">5 เดือน · ปี 2569</div></div>
+              <div class="rt">฿1,200,000</div>
+            </div>
+            <div class="list-item">
+              <div class="av av-square" style="background:var(--blue)"><svg style="width:14px;height:14px;color:#fff"><use href="#i-heart"/></svg></div>
+              <div style="flex:1"><div class="tt">Benefits & Welfare</div><div class="ds">ประกัน · PVD · กิจกรรม</div></div>
+              <div class="rt">฿404,000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar -->
+        <div style="grid-column:span 5">
+          <div class="card">
+            <div class="cal-header">
+              <div><h3>Training Calendar</h3><div class="ds" style="font-size:11.5px;color:var(--text-muted);margin-top:2px">กันยายน 2569</div></div>
+              <div class="cal-nav">
+                <button><svg><use href="#i-chev-left"/></svg></button>
+                <button><svg><use href="#i-chev-right"/></svg></button>
+              </div>
+            </div>
+            <div class="cal-grid">
+              <div class="wd">M</div><div class="wd">T</div><div class="wd">W</div><div class="wd">T</div><div class="wd">F</div><div class="wd">S</div><div class="wd">S</div>
+              <div class="day other">26</div><div class="day other">27</div><div class="day other">28</div><div class="day other">29</div><div class="day other">30</div><div class="day other">31</div><div class="day">1</div>
+              <div class="day">2</div><div class="day event">3</div><div class="day">4</div><div class="day">5</div><div class="day event-blue">6</div><div class="day">7</div><div class="day">8</div>
+              <div class="day">9</div><div class="day">10</div><div class="day">11</div><div class="day">12</div><div class="day today">13</div><div class="day">14</div><div class="day event">15</div>
+              <div class="day">16</div><div class="day event-blue">17</div><div class="day">18</div><div class="day">19</div><div class="day">20</div><div class="day">21</div><div class="day">22</div>
+              <div class="day">23</div><div class="day">24</div><div class="day event">25</div><div class="day">26</div><div class="day">27</div><div class="day">28</div><div class="day">29</div>
+            </div>
+            <div style="margin-top:14px;padding-top:14px;border-top:1px solid var(--border);font-size:11.5px;color:var(--text-muted);display:flex;gap:14px;align-items:center">
+              <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:var(--yellow)"></span>Training</span>
+              <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:var(--blue)"></span>Meeting</span>
+              <span style="display:inline-flex;align-items:center;gap:5px"><span style="width:6px;height:6px;border-radius:50%;background:var(--green-deep)"></span>วันนี้</span>
+              <button style="margin-left:auto;background:none;border:none;color:var(--green-deep);font:inherit;font-size:12px;font-weight:600;cursor:pointer">View all events →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onboarding Tasks -->
+        <div style="grid-column:span 3">
+          <div class="card">
+            <div class="card-h">
+              <div><h3>Onboarding Tasks</h3><div class="ds">วันนี้ · 13 ก.ย.</div></div>
+              <div style="font-size:13px;font-weight:700;background:var(--green-deep);color:#fff;padding:4px 12px;border-radius:999px">2 / 5</div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-ppl"/></svg></div>
+              <div class="info"><div class="tt">Interview Round 1</div><div class="dt">08:30 น.</div></div>
+              <div class="check done"><svg><use href="#i-check"/></svg></div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-cal"/></svg></div>
+              <div class="info"><div class="tt">Team Meeting</div><div class="dt">10:30 น.</div></div>
+              <div class="check done"><svg><use href="#i-check"/></svg></div>
+            </div>
+            <div class="task-item">
+              <div class="ico" style="background:var(--yellow-soft);color:var(--yellow-deep)"><svg><use href="#i-file"/></svg></div>
+              <div class="info"><div class="tt">Project Update</div><div class="dt">13:00 น.</div></div>
+              <div class="check"></div>
+            </div>
+            <div class="task-item">
+              <div class="ico" style="background:var(--blue-soft);color:#0080A8"><svg><use href="#i-target"/></svg></div>
+              <div class="info"><div class="tt">Q3 Goals Discussion</div><div class="dt">14:45 น.</div></div>
+              <div class="check"></div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-book"/></svg></div>
+              <div class="info"><div class="tt">HR Policy Review</div><div class="dt">16:30 น.</div></div>
+              <div class="check"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Brand footer -->
+      <div class="brand-strip">
+        <span style="font-weight:600">🌿 SYNERGY GROUP</span>
+        <span class="sep"></span>
+        <span>HR System · v2.0</span>
+        <span class="sep"></span>
+        <span>ข้อมูลปลอดภัย ระดับองค์กร</span>
+        <span class="sep"></span>
+        <span style="color:#0080A8;font-weight:600">SYNHUB</span>
+        <span class="sep"></span>
+        <span style="color:var(--yellow-deep);font-weight:600">SYNTECH</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="vs">
+  <button class="active">Modern + Gimmicks</button>
+</div>
+
+<script>
+// Animate KPI fills + mascots
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    document.querySelectorAll('.anim-fill').forEach(el => {
+      el.style.width = el.dataset.w + '%';
+    });
+    document.querySelectorAll('.mascot').forEach(el => {
+      el.style.left = el.dataset.l + '%';
+    });
+  }, 200);
+});
+
+// Click mascot = bounce
+document.querySelectorAll('.mascot').forEach(p => {
+  p.addEventListener('click', () => {
+    p.style.animation = 'none';
+    setTimeout(() => p.style.animation = 'bounce .5s ease', 10);
+  });
+});
+</script>
+</body>
+</html>
