@@ -9,7 +9,7 @@ echo    SAVE CHECKPOINT - Save current working version
 echo  ============================================================
 echo.
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 REM Remove stale lock file if exists
 if exist ".git\index.lock" (

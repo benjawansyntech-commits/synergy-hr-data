@@ -9,7 +9,7 @@ echo    Remove stale Git lock file
 echo  ============================================================
 echo.
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 if exist ".git\index.lock" (
     del /F /Q ".git\index.lock"

@@ -12,7 +12,7 @@ echo  Will restore src/App.jsx to the version saved in Git
 echo  Other files will NOT be affected.
 echo.
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo  Restoring src/App.jsx...
 git checkout HEAD -- src/App.jsx

@@ -10,7 +10,9 @@ echo    (bypasses all browser cache)
 echo  ============================================================
 echo.
 
-set "FILE=%~dp0Synergy-Employee-DB.html"
+pushd "%~dp0.."
+set "FILE=%CD%\Synergy-Employee-DB.html"
+popd
 set "URL=file:///%FILE:\=/%"
 
 echo  File: %FILE%

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Synergy HR — Home Redesign Gen Z (3 แบบใหม่)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Sarabun','Noto Sans Thai',sans-serif;background:#E9EAEE;color:#111;-webkit-font-smoothing:antialiased;}
+  .switcher{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid #E5E7EB;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .switcher .ttl{font-weight:800;font-size:15px;color:#7C3AED;margin-right:6px;}
+  .switcher .ttl span{color:#9CA3AF;font-weight:500;font-size:12.5px;}
+  .seg{display:inline-flex;background:#F1F3F5;border-radius:12px;padding:4px;gap:2px;}
+  .seg button{border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:700;color:#6B7280;padding:8px 15px;border-radius:9px;cursor:pointer;transition:all .15s;}
+  .seg button.on{background:#fff;color:#7C3AED;box-shadow:0 1px 4px rgba(0,0,0,.12);}
+  .hint{font-size:12px;color:#9CA3AF;}
+  .stage{padding:22px;}
+  .caption{max-width:1180px;margin:0 auto 14px;font-size:13px;color:#6B7280;padding:0 4px;}
+  .caption b{color:#111;}
+  .frame{max-width:1180px;margin:0 auto;border-radius:22px;overflow:hidden;box-shadow:0 12px 50px rgba(0,0,0,.16);}
+  .variant{display:none;} .variant.show{display:block;}
+  .variant-cap{display:none;} .variant-cap.show{display:block;}
+
+  /* =========================================================
+     D — BENTO VIBRANT  (modular boxes + gradients, light)
+     ========================================================= */
+  .vd{background:#F4F4F7;padding:22px;}
+  .bento{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:minmax(96px,auto);gap:16px;}
+  .vd .box{border-radius:24px;padding:22px;position:relative;overflow:hidden;}
+  .vd .hello{grid-column:span 2;grid-row:span 2;background:linear-gradient(135deg,#7C3AED 0%,#DB2777 55%,#F59E0B 120%);color:#fff;display:flex;flex-direction:column;justify-content:center;}
+  .vd .hello .eye{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;opacity:.9;}
+  .vd .hello h1{font-size:30px;font-weight:800;line-height:1.15;margin-top:10px;letter-spacing:-.01em;}
+  .vd .hello .sub{font-size:13px;opacity:.92;margin-top:12px;}
+  .vd .hello .blob{position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.18);right:-50px;bottom:-60px;}
+  .vd .tile{background:#fff;box-shadow:0 6px 22px rgba(20,20,40,.06);}
+  .vd .tile .lbl{font-size:12.5px;color:#6B7280;font-weight:600;}
+  .vd .tile .num{font-size:34px;font-weight:800;line-height:1;margin-top:8px;letter-spacing:-.02em;}
+  .vd .tile .dl{font-size:11px;color:#9CA3AF;margin-top:8px;}
+  .vd .n-g{background:linear-gradient(135deg,#10B981,#059669);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vd .n-b{background:linear-gradient(135deg,#3B82F6,#2563EB);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vd .n-y{background:linear-gradient(135deg,#F59E0B,#D97706);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vd .n-p{background:linear-gradient(135deg,#8B5CF6,#7C3AED);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vd .metrics{grid-column:span 2;grid-row:span 2;background:#fff;box-shadow:0 6px 22px rgba(20,20,40,.06);}
+  .vd .metrics h3{font-size:15px;font-weight:800;color:#1F2937;margin-bottom:14px;}
+  .vd .mrow{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .vd .mrow .ml{width:84px;font-size:12.5px;font-weight:600;color:#4B5563;}
+  .vd .mbar{flex:1;height:10px;border-radius:6px;background:#EEF0F4;overflow:hidden;}
+  .vd .mbar>i{display:block;height:100%;border-radius:6px;}
+  .vd .mrow .mp{width:42px;text-align:right;font-size:13px;font-weight:800;color:#1F2937;}
+  .vd .act{grid-column:span 1;background:#fff;box-shadow:0 6px 22px rgba(20,20,40,.06);cursor:pointer;transition:transform .12s;display:flex;flex-direction:column;justify-content:center;}
+  .vd .act:hover{transform:translateY(-3px);}
+  .vd .act .ai{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;margin-bottom:10px;}
+  .vd .act .at{font-size:14px;font-weight:800;color:#1F2937;}
+  .vd .act .ad{font-size:11.5px;color:#9CA3AF;margin-top:3px;}
+
+  /* =========================================================
+     E — AURORA GLASS  (dark + glassmorphism + neon)
+     ========================================================= */
+  .ve{position:relative;background:#0B1020;padding:34px;overflow:hidden;}
+  .ve .aurora{position:absolute;inset:0;z-index:0;filter:blur(60px);opacity:.85;}
+  .ve .aurora .b1{position:absolute;width:420px;height:420px;border-radius:50%;background:#7C3AED;left:-80px;top:-120px;}
+  .ve .aurora .b2{position:absolute;width:360px;height:360px;border-radius:50%;background:#06B6D4;right:-60px;top:-40px;}
+  .ve .aurora .b3{position:absolute;width:380px;height:380px;border-radius:50%;background:#DB2777;right:120px;bottom:-160px;}
+  .ve .aurora .b4{position:absolute;width:300px;height:300px;border-radius:50%;background:#22C55E;left:160px;bottom:-140px;}
+  .ve .inner{position:relative;z-index:1;}
+  .ve .glass{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:22px;backdrop-filter:blur(18px);box-shadow:0 8px 30px rgba(0,0,0,.25);}
+  .ve .hdr{padding:26px 28px;margin-bottom:18px;}
+  .ve .eye{font-size:12px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#A78BFA;}
+  .ve .hdr h1{font-size:28px;font-weight:800;color:#fff;margin-top:8px;}
+  .ve .hdr .sub{font-size:13px;color:#9FB0C9;margin-top:8px;}
+  .ve .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;}
+  .ve .stat{padding:20px;}
+  .ve .stat .lbl{font-size:12px;color:#9FB0C9;font-weight:500;}
+  .ve .stat .num{font-size:34px;font-weight:800;line-height:1;margin-top:8px;}
+  .ve .ng{background:linear-gradient(135deg,#34D399,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .ve .nb{background:linear-gradient(135deg,#38BDF8,#0EA5E9);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .ve .ny{background:linear-gradient(135deg,#FBBF24,#F59E0B);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .ve .np{background:linear-gradient(135deg,#C084FC,#A855F7);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .ve .stat .dl{font-size:11px;color:#7E8DA5;margin-top:8px;}
+  .ve h3{font-size:15px;font-weight:800;color:#fff;margin:6px 0 14px;}
+  .ve .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;}
+  .ve .mcard{padding:18px;text-align:center;}
+  .ve .ring{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;display:flex;align-items:center;justify-content:center;}
+  .ve .ring .ic{width:70px;height:70px;border-radius:50%;background:#0B1020;display:flex;align-items:center;justify-content:center;color:#fff;font-size:19px;font-weight:800;}
+  .ve .mcard .ml{font-size:13px;font-weight:700;color:#E5ECF6;}
+  .ve .mcard .ms{font-size:11px;color:#7E8DA5;margin-top:2px;}
+  .ve .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .ve .act{padding:20px;cursor:pointer;display:flex;gap:14px;align-items:center;transition:transform .12s;}
+  .ve .act:hover{transform:translateY(-3px);}
+  .ve .act .ai{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;background:rgba(255,255,255,.12);}
+  .ve .act .at{font-size:14.5px;font-weight:700;color:#fff;}
+  .ve .act .ad{font-size:11.5px;color:#9FB0C9;margin-top:3px;}
+
+  /* =========================================================
+     F — NEO-BRUTALISM POP  (bright flat + thick border + hard shadow)
+     ========================================================= */
+  .vf{background:#FFF7E6;padding:26px;}
+  .vf .nb{border:3px solid #111;border-radius:18px;box-shadow:6px 6px 0 #111;}
+  .vf .hdr{background:#C4F042;padding:24px 26px;margin-bottom:18px;}
+  .vf .eye{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#111;background:#fff;border:2px solid #111;display:inline-block;padding:3px 10px;border-radius:8px;}
+  .vf .hdr h1{font-size:30px;font-weight:800;color:#111;margin-top:12px;letter-spacing:-.01em;}
+  .vf .hdr .sub{font-size:13px;color:#3a3a1a;margin-top:8px;font-weight:600;}
+  .vf .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px;}
+  .vf .stat{padding:18px;background:#fff;}
+  .vf .stat.s1{background:#A7F3D0;} .vf .stat.s2{background:#BFDBFE;} .vf .stat.s3{background:#FDE68A;} .vf .stat.s4{background:#DDD6FE;}
+  .vf .stat .lbl{font-size:12.5px;font-weight:800;color:#111;}
+  .vf .stat .num{font-size:38px;font-weight:800;line-height:1;margin-top:6px;color:#111;}
+  .vf .stat .dl{font-size:11px;font-weight:700;color:#333;margin-top:8px;}
+  .vf .badge{display:inline-block;font-size:10px;font-weight:800;background:#FF5CA8;color:#fff;border:2px solid #111;padding:2px 8px;border-radius:20px;transform:rotate(-3deg);}
+  .vf h3{font-size:17px;font-weight:800;color:#111;margin:4px 0 14px;}
+  .vf .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:20px;}
+  .vf .mcard{padding:18px;background:#fff;}
+  .vf .mtop{display:flex;justify-content:space-between;align-items:center;}
+  .vf .mcard .ml{font-size:13px;font-weight:800;color:#111;}
+  .vf .mcard .emo{font-size:20px;}
+  .vf .mcard .mp{font-size:30px;font-weight:800;color:#111;margin:8px 0 4px;}
+  .vf .mcard .ms{font-size:11px;font-weight:700;color:#555;margin-bottom:12px;}
+  .vf .mbar{height:14px;border:2px solid #111;border-radius:10px;background:#fff;overflow:hidden;}
+  .vf .mbar>i{display:block;height:100%;}
+  .vf .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;}
+  .vf .act{padding:20px;background:#fff;cursor:pointer;transition:transform .1s,box-shadow .1s;}
+  .vf .act:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 #111;}
+  .vf .act .ai{width:50px;height:50px;border:2px solid #111;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:12px;}
+  .vf .act .at{font-size:15px;font-weight:800;color:#111;}
+  .vf .act .ad{font-size:11.5px;font-weight:600;color:#555;margin-top:3px;}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <div class="ttl">Synergy HR · Gen Z Redesign <span>— เทรนด์โลก 2025-26</span></div>
+  <div class="seg">
+    <button data-v="d" class="on" onclick="pick('d',this)">D · Bento Vibrant</button>
+    <button data-v="e" onclick="pick('e',this)">E · Aurora Glass 🌙</button>
+    <button data-v="f" onclick="pick('f',this)">F · Neo-Brutalism</button>
+  </div>
+  <div class="hint">ฟีลสดใส Gen Z · ข้อมูลจริง 58 คน</div>
+</div>
+
+<div class="stage">
+
+  <!-- ====== D ====== -->
+  <div class="caption variant-cap show" data-vc="d">แบบ <b>D · Bento Vibrant</b> — เลย์เอาต์ Bento (กล่องขนาดต่างกันต่อเป็นโมเสก) การ์ดทักทายไล่สี ม่วง→ชมพู→ส้ม ตัวเลขเป็น gradient · สไตล์ Apple/SaaS ยุคใหม่</div>
+  <div class="frame variant show" data-vv="d">
+    <div class="vd">
+      <div class="bento">
+        <div class="box hello">
+          <div class="eye">☀ Good Morning</div>
+          <h1>สวัสดีตอนเช้า<br>คุณเบญจวรรณ 👋</h1>
+          <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+          <div class="blob"></div>
+        </div>
+        <div class="box tile"><div class="lbl">👥 พนักงานทั้งหมด</div><div class="num n-g">58</div><div class="dl">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+        <div class="box tile"><div class="lbl">✅ ทำงานอยู่</div><div class="num n-b">57</div><div class="dl">ลาออก 1 คน</div></div>
+        <div class="box tile"><div class="lbl">⏳ รออนุมัติ</div><div class="num n-y">0</div><div class="dl">ไม่มีคำขอ</div></div>
+        <div class="box tile"><div class="lbl">📚 อบรมเดือนนี้</div><div class="num n-p">0</div><div class="dl">คลาส</div></div>
+        <div class="box metrics">
+          <h3>🎯 ตัวชี้วัดทีม</h3>
+          <div class="mrow"><div class="ml">Training</div><div class="mbar"><i style="width:92%;background:linear-gradient(90deg,#10B981,#34D399)"></i></div><div class="mp">92%</div></div>
+          <div class="mrow"><div class="ml">จ้างงาน</div><div class="mbar"><i style="width:67%;background:linear-gradient(90deg,#F59E0B,#FBBF24)"></i></div><div class="mp">67%</div></div>
+          <div class="mrow"><div class="ml">Engagement</div><div class="mbar"><i style="width:78%;background:linear-gradient(90deg,#3B82F6,#60A5FA)"></i></div><div class="mp">78%</div></div>
+          <div class="mrow" style="margin-bottom:0"><div class="ml">KPI</div><div class="mbar"><i style="width:85%;background:linear-gradient(90deg,#8B5CF6,#A78BFA)"></i></div><div class="mp">85%</div></div>
+        </div>
+        <div class="box act"><div class="ai" style="background:#EDE9FE">👥</div><div class="at">รายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข</div></div>
+        <div class="box act"><div class="ai" style="background:#DBEAFE">📊</div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">ภาพรวมบริษัท</div></div>
+        <div class="box act"><div class="ai" style="background:#FEF3C7">📚</div><div class="at">ศูนย์อบรม</div><div class="ad">Training & Catalog</div></div>
+        <div class="box act"><div class="ai" style="background:#FCE7F3">📌</div><div class="at">กิจกรรมล่าสุด</div><div class="ad">ดูทั้งหมด</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== E ====== -->
+  <div class="caption variant-cap" data-vc="e">แบบ <b>E · Aurora Glass</b> — โหมดมืด พื้นหลังออโรร่าไล่สีฟุ้ง การ์ดกระจกฝ้า (glassmorphism) ตัวเลขนีออน วงแหวนเรืองแสง · ดรีมมี่ พรีเมียม สาย Gen Z จัด</div>
+  <div class="frame variant" data-vv="e">
+    <div class="ve">
+      <div class="aurora"><div class="b1"></div><div class="b2"></div><div class="b3"></div><div class="b4"></div></div>
+      <div class="inner">
+        <div class="glass hdr">
+          <div class="eye">☀ Good Morning</div>
+          <h1>สวัสดีตอนเช้า คุณเบญจวรรณ 👋</h1>
+          <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+        </div>
+        <div class="stats">
+          <div class="glass stat"><div class="lbl">👥 พนักงานทั้งหมด</div><div class="num ng">58</div><div class="dl">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+          <div class="glass stat"><div class="lbl">✅ ทำงานอยู่</div><div class="num nb">57</div><div class="dl">ลาออก 1 คน</div></div>
+          <div class="glass stat"><div class="lbl">⏳ รออนุมัติ</div><div class="num ny">0</div><div class="dl">ไม่มีคำขอ</div></div>
+          <div class="glass stat"><div class="lbl">📚 อบรมเดือนนี้</div><div class="num np">0</div><div class="dl">คลาส</div></div>
+        </div>
+        <h3>🎯 ตัวชี้วัดทีม</h3>
+        <div class="metrics">
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#34D399 92%,rgba(255,255,255,.1) 0)"><div class="ic">92%</div></div><div class="ml">Training</div><div class="ms">0 คลาส</div></div>
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#FBBF24 67%,rgba(255,255,255,.1) 0)"><div class="ic">67%</div></div><div class="ml">จ้างงาน</div><div class="ms">เข้าใหม่ 0 คน</div></div>
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#38BDF8 78%,rgba(255,255,255,.1) 0)"><div class="ic">78%</div></div><div class="ml">Engagement</div><div class="ms">เฉลี่ย 3.9/5</div></div>
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#C084FC 85%,rgba(255,255,255,.1) 0)"><div class="ic">85%</div></div><div class="ml">KPI</div><div class="ms">องค์กร</div></div>
+        </div>
+        <h3>🚀 ทำต่อจากที่ค้าง</h3>
+        <div class="acts">
+          <div class="glass act"><div class="ai">👥</div><div><div class="at">รายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข / เพิ่มข้อมูล</div></div></div>
+          <div class="glass act"><div class="ai">📊</div><div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">สรุปภาพรวมบริษัท</div></div></div>
+          <div class="glass act"><div class="ai">📚</div><div><div class="at">ศูนย์อบรม</div><div class="ad">จัดการ Training & Catalog</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== F ====== -->
+  <div class="caption variant-cap" data-vc="f">แบบ <b>F · Neo-Brutalism Pop</b> — สีจัดแบนๆ (เขียวมิ้นต์/ฟ้า/เหลือง/ม่วง) เส้นขอบดำหนา เงาแข็ง 3 มิติ ป้ายสติกเกอร์เอียง · ขี้เล่น กล้า โดดเด่นสุด สาย Gen Z แท้</div>
+  <div class="frame variant" data-vv="f">
+    <div class="vf">
+      <div class="nb hdr">
+        <span class="eye">☀ Good Morning</span>
+        <h1>สวัสดีตอนเช้า คุณเบญจวรรณ 👋</h1>
+        <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+      </div>
+      <div class="stats">
+        <div class="nb stat s1"><div class="lbl">👥 พนักงานทั้งหมด</div><div class="num">58</div><div class="dl">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+        <div class="nb stat s2"><div class="lbl">✅ ทำงานอยู่</div><div class="num">57</div><div class="dl">ลาออก 1 คน</div></div>
+        <div class="nb stat s3"><div class="lbl">⏳ รออนุมัติ</div><div class="num">0</div><div class="dl">ไม่มีคำขอ</div></div>
+        <div class="nb stat s4"><div class="lbl">📚 อบรมเดือนนี้</div><div class="num">0</div><div class="dl">คลาส</div></div>
+      </div>
+      <h3>🎯 ตัวชี้วัดทีม <span class="badge">LIVE</span></h3>
+      <div class="metrics">
+        <div class="nb mcard"><div class="mtop"><div class="ml">Training</div><div class="emo">🐰</div></div><div class="mp">92%</div><div class="ms">0 คลาส</div><div class="mbar"><i style="width:92%;background:#34D399"></i></div></div>
+        <div class="nb mcard"><div class="mtop"><div class="ml">จ้างงาน</div><div class="emo">🦊</div></div><div class="mp">67%</div><div class="ms">เข้าใหม่ 0 คน</div><div class="mbar"><i style="width:67%;background:#FBBF24"></i></div></div>
+        <div class="nb mcard"><div class="mtop"><div class="ml">Engagement</div><div class="emo">🐨</div></div><div class="mp">78%</div><div class="ms">เฉลี่ย 3.9/5</div><div class="mbar"><i style="width:78%;background:#60A5FA"></i></div></div>
+        <div class="nb mcard"><div class="mtop"><div class="ml">KPI</div><div class="emo">🐢</div></div><div class="mp">85%</div><div class="ms">องค์กร</div><div class="mbar"><i style="width:85%;background:#A78BFA"></i></div></div>
+      </div>
+      <h3>🚀 ทำต่อจากที่ค้าง</h3>
+      <div class="acts">
+        <div class="nb act"><div class="ai" style="background:#A7F3D0">👥</div><div class="at">รายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข / เพิ่มข้อมูล</div></div>
+        <div class="nb act"><div class="ai" style="background:#BFDBFE">📊</div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">สรุปภาพรวมบริษัท</div></div>
+        <div class="nb act"><div class="ai" style="background:#FDE68A">📚</div><div class="at">ศูนย์อบรม</div><div class="ad">จัดการ Training & Catalog</div></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function pick(v,btn){
+    document.querySelectorAll('.seg button').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    document.querySelectorAll('.variant').forEach(function(el){el.classList.toggle('show',el.getAttribute('data-vv')===v);});
+    document.querySelectorAll('.variant-cap').forEach(function(el){el.classList.toggle('show',el.getAttribute('data-vc')===v);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>

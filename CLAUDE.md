@@ -45,18 +45,30 @@ python3 build_optimized.py
 ---
 
 ## File Structure
+
+> **Root is kept clean — only essentials live here.** One-time scripts, demos, docs,
+> reference material, and backups were moved into dedicated folders (see "Project folders" below).
+
 ```
 C:\synergy-app\
 ├── Synergy-Employee-DB.html     ← standalone build (open this)
+├── Synergy-Document-Generator.html ← standalone Document Generator build
 ├── app.appbundle.js             ← esbuild output (intermediate)
 ├── build_optimized.py           ← Python build script
 ├── CLAUDE.md                    ← this file
-├── HANDOFF.md                   ← full project context (read for handoff)
-├── CHANGELOG.md                 ← recent changes log
-├── Supabase_Database_Diagram.html ← visual ER diagram of the v2 schema (open in browser)
+├── README.md                    ← entry doc
 ├── package.json                 ← deps: react, react-dom, xlsx, @supabase/supabase-js
 ├── vite.config.js
 ├── index.html                   ← dev server entry
+│
+│   ── Project folders (organized 2026-05-31) ──
+├── _archive/                    ← one-time build/migration scripts (insert_*, parse_*, phase_*, pdpa_*) — done their job
+├── design-mockups/              ← standalone HTML design previews & demos (not the live app)
+├── tools/                       ← double-click .bat helpers (SAVE_CHECKPOINT, ROLLBACK, OPEN_INCOGNITO, ...) — paths fixed to run from root
+├── reference/                   ← source docs (Competency Framework, RBAC matrices, IDP demo)
+├── backups/                     ← App.jsx.* backups + stale build artifacts + vite temp junk
+├── docs/                        ← secondary docs (HANDOFF.md, CHANGELOG.md, Supabase_Database_Diagram.html ER diagram, ...)
+│
 ├── supabase/
 │   ├── schema.sql               ← v1 Postgres tables + RLS (legacy, JSONB-based)
 │   ├── seed-users.sql           ← demo profiles
@@ -129,7 +141,7 @@ The DB moved from a JSONB-heavy v1 (`employees.data` column) to a **normalized v
 - **PDPA:** columns ending `_enc` are encrypted (intended via pgsodium). RLS is strict on `discipline_records`; `audit_log` is read-only for admins.
 - **App impact:** `src/supabase.js` maps v2 rows → legacy emp shape (`v2RowToEmp`), so `App.jsx` is unchanged. Don't refactor `App.jsx` to consume v2 tables directly without explicit approval.
 - **Migration is non-destructive:** v1 `data` JSONB column stays until manually dropped (`05c` is safe to re-run). Always back up before running migrations.
-- **ER diagram:** open `Supabase_Database_Diagram.html` in a browser for a visual overview.
+- **ER diagram:** open `docs/Supabase_Database_Diagram.html` in a browser for a visual overview.
 
 ⚠️ The v2 RLS roles (`coceo`, `cmo`, `cto`, `manager`, `asstMgr`, `officer`, ...) differ from the app's 9 frontend RBAC roles — see `supabase/v2/README.md` RLS cheat sheet. Keep these in sync conceptually when adding roles.
 

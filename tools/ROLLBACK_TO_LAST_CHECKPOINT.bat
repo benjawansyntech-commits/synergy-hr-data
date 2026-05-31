@@ -15,7 +15,7 @@ echo.
 echo  WARNING: Uncommitted changes will be lost!
 echo.
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 REM Remove stale lock file if exists
 if exist ".git\index.lock" (

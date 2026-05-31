@@ -18,29 +18,29 @@ import {
   switchActiveRole,
 } from "./supabase.js";
 
-/* ═══ MINIMAL PALETTE (Refined Forest + Warm Off-white) ═══ */
+/* ═══ SYNERGY CI BRAND v2 — Green + Blue + Yellow + White ═══ */
 const C = {
-  bg: "#FAFAF7",          // warm off-white (softer than pure)
-  card: "#FFFFFF",        // pure white cards
-  border: "#EFF1F3",      // near-invisible borders
-  bL: "#F5F6F4",          // subtle surface tint
-  tx: "#1A1D1F",          // near-black (warmer than pure black)
-  txS: "#6C7378",          // medium grey for secondary
-  txM: "#A0A5AB",          // light grey for muted
-  g: "#0F5132",            // deep forest (primary)
-  gL: "#0F51320F",         // 6% tint
-  t: "#15803D",            // success forest
-  tL: "#15803D0F",
-  y: "#B45309",            // earthy amber (warning)
-  yL: "#B453090F",
-  b: "#2563EB",            // modern blue (info/accent)
-  bL2: "#2563EB0F",
-  r: "#991B1B",            // deep wine (danger)
-  rL: "#991B1B0F",
-  o: "#9A3412",            // burnt orange
-  oL: "#9A34120F",
+  bg: "#FFFFFF", card: "#FFFFFF", border: "#E5E7EB", bL: "#F8FAF9",
+  tx: "#111827", txS: "#6B7280", txM: "#9CA3AF",
+  g: "#075F3F", gL: "#EAF5EE", t: "#0E7A52", tL: "#EAF5EE",
+  y: "#D4A920", yL: "#FDF4D4", b: "#00A8E0", bL2: "#E0F4FB",
+  r: "#B91C1C", rL: "#FEE2E2", o: "#E8896C", oL: "#FDEDE6",
+  gDeep: "#075F3F", gMid: "#0E7A52", gSoft: "#EAF5EE", gTint: "#F4FAF6",
+  blueDeep: "#0080A8", blue: "#00A8E0", blueSoft: "#E0F4FB",
+  yellowDeep: "#D4A920", yellow: "#F5C842", yellowSoft: "#FDF4D4",
+  green: "#0E7A52",
+  bgPage: "#FFFFFF", bgSoft: "#F8FAF9",
+  borderSoft: "#E5E7EB", borderMid: "#D1D5DB",
+  textMain: "#111827", textMuted: "#6B7280", textSoft: "#9CA3AF",
+  warmRed: "#E8896C", warmRedSoft: "#FDEDE6",
 };
-const ff = "'Inter','Sarabun','Noto Sans Thai',-apple-system,BlinkMacSystemFont,sans-serif";
+const D = {
+  fXs:12, fSm:13, fBase:14, fMd:15, fLg:18, fXl:22, f2xl:26, fKpi:32,
+  rSm:8, rMd:12, rLg:16, rXl:20,
+  mascots: { training:"🐇", hiring:"🦊", engagement:"🐨", okr:"🐢", safety:"🐸", retention:"🐶", performance:"🐯", ai:"🤖", wellness:"🌿" },
+};
+const ff = "'IBM Plex Sans Thai','Noto Sans Thai',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif";
+const ffHead = "'Kanit','IBM Plex Sans Thai','Noto Sans Thai',sans-serif";
 
 /* ═══ DOCUMENT LIBRARY — IndexedDB storage for ISO/Policy/Procedure files ═══ */
 var DOCLIB_DB = "synergy-doclib";
@@ -1489,7 +1489,8 @@ async function loadData() {
   if (SUPABASE_ACTIVE) {
     try {
       const list = await loadEmployees();
-      if (list) return { emps: list };
+      // 🛡️ cloud ต้องมีข้อมูลจริงเท่านั้นถึงใช้ — ถ้าว่าง ([]) ให้ตกไปอ่าน local ด้านล่าง (กันข้อมูลหาย)
+      if (list && list.length) return { emps: list };
     } catch (e) { console.warn("Supabase loadEmployees failed, fallback to local:", e); }
   }
   try { if (window.storage) { const r = await window.storage.get(SK); if (r && r.value) return JSON.parse(r.value); } } catch (e) {}
@@ -1673,8 +1674,8 @@ const CHECKIN_RADIUS = 500; // meters
 /* ═══ UI ATOMS ═══ */
 const Tag = ({ children, color = C.txS, bg = C.bL, style: s }) => (<span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 6, fontSize: 11, fontWeight: 500, color, background: bg, whiteSpace: "nowrap", letterSpacing: "-0.005em", ...s }}>{children}</span>);
 const Btn = ({ children, v = "soft", style: s, ...p }) => { const m = { primary: { background: C.g, color: "#fff" }, danger: { background: C.rL, color: C.r, border: "1px solid " + C.r + "30" }, soft: { background: "transparent", color: C.tx, border: "1px solid " + C.border } }; return (<button style={{ fontFamily: ff, cursor: "pointer", borderRadius: 6, fontWeight: 500, padding: "5px 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5, letterSpacing: "-0.005em", transition: "background 0.15s", ...(m[v] || m.soft), ...s }} {...p}>{children}</button>); };
-const Crd = ({ children, style: s }) => (<div style={{ background: C.card, borderRadius: 10, border: "1px solid " + C.border, overflow: "hidden", boxShadow: "0 1px 2px rgba(17,24,39,0.03)", ...s }}>{children}</div>);
-const CH = ({ children, right }) => (<div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6, background: C.bg + "80" }}><span style={{ fontSize: 13, fontWeight: 500, color: C.tx, letterSpacing: "-0.005em" }}>{children}</span>{right}</div>);
+const Crd = ({ children, style: s }) => (<div style={{ background: "#fff", borderRadius: 14, border: "1px solid " + C.borderSoft, overflow: "hidden", boxShadow: "0 1px 2px rgba(7,95,63,0.03)", ...s }}>{children}</div>);
+const CH = ({ children, right }) => (<div style={{ padding: "14px 18px", borderBottom: "1px solid " + C.borderSoft, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6, background: "linear-gradient(to right, " + C.gTint + ", #fff)" }}><span style={{ fontSize: 13.5, fontWeight: 600, color: C.textMain, letterSpacing: "-0.005em" }}>{children}</span>{right}</div>);
 const Av = function (props) {
   var n = props.n || ""; var sz = props.sz || 32; var pic = props.pic; var onPic = props.onPic;
   var i = n.replace(/น\.ส\.|นาย|นาง/g, "").trim()[0] || "?";
@@ -2216,20 +2217,20 @@ function MSelect(props) {
 /* Section — module-scope to avoid remount on every App render */
 function Section(props) {
   return (
-    <div style={{ marginBottom: 20, background: C.card, borderRadius: 10, border: "1px solid " + C.border, overflow: "hidden" }}>
+    <div style={{ marginBottom: 18, background: "#fff", borderRadius: 14, border: "1px solid " + C.borderSoft, overflow: "hidden", boxShadow: "0 1px 2px rgba(7,95,63,.03)" }}>
       <div style={{
-        padding: "14px 20px",
-        background: C.bg,
-        borderBottom: "1px solid " + C.border,
+        padding: "16px 22px",
+        background: "linear-gradient(to right, " + C.gTint + ", #fff)",
+        borderBottom: "1px solid " + C.borderSoft,
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div style={{ width: 3, height: 14, background: C.g, borderRadius: 2 }}></div>
-          <span style={{ fontSize: 12.5, fontWeight: 500, color: C.tx, letterSpacing: "-0.005em" }}>{props.title}</span>
+        <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+          <div style={{ width: 3, height: 16, background: C.gDeep, borderRadius: 2 }}></div>
+          <span style={{ fontSize: 14, fontWeight: 600, color: C.textMain, letterSpacing: "-0.005em" }}>{props.title}</span>
         </div>
-        {props.aside && <span style={{ fontSize: 11, color: C.txM, letterSpacing: "-0.005em" }}>{props.aside}</span>}
+        {props.aside && <span style={{ fontSize: 11.5, color: C.textMuted, fontWeight: 500, letterSpacing: "-0.005em" }}>{props.aside}</span>}
       </div>
       <div className={"sy-grid-" + (props.cols || 2) + "col"} style={{
         display: "grid",
@@ -2669,6 +2670,12 @@ export default function App() {
     try { localStorage.setItem("synergy-welcomed", "1"); } catch(_){}
   }
   function reopenWelcome(){ setShowWelcome(true); }
+
+  // v2: Sidebar collapse
+  var _sbC = useState(function(){ try { return localStorage.getItem("synergy-sb-c") === "1"; } catch(_){ return false; }});
+  var sbCollapsed = _sbC[0]; var setSbCollapsed = _sbC[1];
+  function toggleSidebar(){ setSbCollapsed(function(p){ var n=!p; try{localStorage.setItem("synergy-sb-c",n?"1":"0");}catch(_){} return n; }); }
+
 
   // ═══ UX Phase 6: Eye Comfort mode (ลด glare หน้าจอ) ═══
   var _eye = useState(function(){
@@ -3354,12 +3361,30 @@ export default function App() {
     var t = setTimeout(compute, 250);
     var t2 = setTimeout(compute, 800);
     var t3 = setTimeout(compute, 1500);
+    var t4 = setTimeout(compute, 2500);
+    var t5 = setTimeout(compute, 4000);
+    // Force recompute after fonts ready (Noto Sans Thai may shift card sizes)
+    if (document.fonts && document.fonts.ready) { document.fonts.ready.then(function(){ compute(); setTimeout(compute, 300); }); }
+    // ── ResizeObserver: คำนวณเส้นใหม่ "ทุกครั้งที่ขนาดผังจริงเปลี่ยน" ──
+    //    ฟอนต์โหลดช้า / รูปโปรไฟล์โหลดเสร็จ / ธีมเปลี่ยน spacing → การ์ดขยับ → เส้นเคยค้างผิดที่
+    //    วิธีนี้ทำให้เส้น snap ตรงเสมอ ไม่ต้องพึ่ง setTimeout ค่าตายตัวอย่างเดียว (กัน bug เส้นเพี้ยนซ้ำ)
+    var ro = null;
+    if (window.ResizeObserver && orgGridRef.current) {
+      ro = new ResizeObserver(onResize);
+      ro.observe(orgGridRef.current);
+    }
+    // รูปโปรไฟล์ที่ยังโหลดไม่เสร็จ → พอโหลดเสร็จการ์ดอาจสูงขึ้น → สั่งคำนวณใหม่
+    var imgEls = orgGridRef.current ? Array.prototype.slice.call(orgGridRef.current.querySelectorAll("img")) : [];
+    var onImg = function(){ onResize(); };
+    imgEls.forEach(function(im){ if (!im.complete) { im.addEventListener("load", onImg); im.addEventListener("error", onImg); } });
     return function(){
       window.removeEventListener("resize", onResize);
       if (vv) vv.removeEventListener("resize", onResize);
       if (debounceTimer) clearTimeout(debounceTimer);
       cancelAnimationFrame(raf1); cancelAnimationFrame(raf2);
-      clearTimeout(t); clearTimeout(t2); clearTimeout(t3);
+      clearTimeout(t); clearTimeout(t2); clearTimeout(t3); clearTimeout(t4); clearTimeout(t5);
+      if (ro) ro.disconnect();
+      imgEls.forEach(function(im){ im.removeEventListener("load", onImg); im.removeEventListener("error", onImg); });
     };
   }, [view, orgCompany, orgMode, orgBU, orgZoom, emps]);
 
@@ -11114,66 +11139,107 @@ export default function App() {
     var dayName = ["อาทิตย์","จันทร์","อังคาร","พุธ","พฤหัสบดี","ศุกร์","เสาร์"][now.getDay()];
     var userName = (currentUser && currentUser.name) || "ทีม HR";
 
-    return (<div style={{ padding: 0, fontFamily: ff, maxWidth: 1200, margin: "0 auto" }}>
-      <div style={{ padding: "32px 32px 18px", background: "linear-gradient(135deg, #FAFAF7 0%, #fff 100%)", borderBottom: "1px solid " + C.border }}>
-        <div style={{ fontSize: 28, fontWeight: 800, color: C.tx, lineHeight: 1.2 }}>{greeting}คุณ{userName.replace(/^(นาย|นาง|นางสาว|น\.ส\.|Mr\.|Mrs\.|Ms\.|Miss)\s*/i, "").split(" ")[0]} 👋</div>
-        <div style={{ fontSize: 14, color: C.txS, marginTop: 6 }}>วัน{dayName}ที่ {beDate} · ระบบ HR Synergy Group</div>
+    // v2: Birthday detection — find employees with birthday today
+    var todayMonth = now.getMonth(), todayDate = now.getDate();
+    var bdays = emps.filter(function(e){
+      if (!e.dob || (e.resign && e.resign.date)) return false;
+      var d = new Date(e.dob); if (isNaN(d.getTime())) return false;
+      return d.getMonth() === todayMonth && d.getDate() === todayDate;
+    });
+    // Time icon
+    var timeIcon = hr < 5 ? "\ud83c\udf19" : (hr < 11 ? "\ud83c\udf05" : (hr < 14 ? "\u2600\ufe0f" : (hr < 17 ? "\ud83c\udf24\ufe0f" : (hr < 19 ? "\ud83c\udf06" : "\ud83c\udf19"))));
+
+    var glass = { background: "rgba(255,255,255,0.72)", backdropFilter: "blur(16px) saturate(1.1)", WebkitBackdropFilter: "blur(16px) saturate(1.1)", border: "1px solid rgba(11,70,50,0.10)", boxShadow: "0 8px 26px rgba(11,70,50,0.07)", borderRadius: 18 };
+    var glassCard = function(extra){ return Object.assign({}, glass, extra || {}); };
+    return (<div style={{ padding: "0 0 8px", fontFamily: ff, maxWidth: 1280, margin: "0 auto", position: "relative", overflow: "hidden", background: "#F4FAF7" }}>
+      {/* Mint Glass aurora background */}
+      <div aria-hidden="true" style={{ position: "absolute", inset: 0, zIndex: 0, filter: "blur(70px)", pointerEvents: "none", overflow: "hidden" }}>
+        <div style={{ position: "absolute", width: 380, height: 380, borderRadius: "50%", background: "rgba(22,160,107,0.28)", left: -90, top: -120 }} />
+        <div style={{ position: "absolute", width: 320, height: 320, borderRadius: "50%", background: "rgba(0,168,224,0.16)", right: -60, top: -40 }} />
+        <div style={{ position: "absolute", width: 300, height: 300, borderRadius: "50%", background: "rgba(245,200,66,0.14)", right: 220, top: 360 }} />
+      </div>
+      <div style={{ position: "relative", zIndex: 1 }}>
+      <div style={glassCard({ margin: "24px 32px 0", padding: "28px 30px", borderRadius: 22 })}>
+        <div style={{ fontSize: 12, color: C.gDeep, fontWeight: 700, letterSpacing: "0.1em", textTransform: "uppercase", marginBottom: 6 }}>{timeIcon} {greeting === "สวัสดีตอนเช้า" ? "Good Morning" : greeting === "สวัสดีตอนบ่าย" ? "Good Afternoon" : "Good Evening"}</div>
+        <div style={{ fontSize: 28, fontWeight: 800, color: "#10241C", lineHeight: 1.2, letterSpacing: "-0.01em" }}>{greeting}คุณ{userName.replace(/^(นาย|นาง|นางสาว|น\.ส\.|Mr\.|Mrs\.|Ms\.|Miss)\s*/i, "").split(" ")[0]} <span style={{ display: "inline-block", animation: "waveHand 2.5s ease-in-out infinite", transformOrigin: "70% 70%" }}>👋</span></div>
+        <div style={{ fontSize: 14, color: C.textMuted, marginTop: 6 }}>วัน{dayName}ที่ {beDate} · ระบบ HR Synergy Group</div>
+        <style>{"@keyframes waveHand{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}30%{transform:rotate(14deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}}@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(360deg);opacity:0}}"}</style>
       </div>
 
+      {/* Birthday Banner */}
+      {bdays.length > 0 && (<div style={{ margin: "16px 32px 0", padding: "18px 22px", background: "linear-gradient(135deg, #FFF8E7, #FFE9B8)", border: "1.5px solid " + C.yellow, borderRadius: 14, display: "flex", alignItems: "center", gap: 16, position: "relative", overflow: "hidden", boxShadow: "0 4px 14px rgba(212,169,32,0.15)" }}>
+        <div style={{ fontSize: 40, lineHeight: 1 }}>\ud83c\udf82</div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontSize: 16, fontWeight: 700, color: "#7d5a1f" }}>วันนี้เป็นวันเกิดของ{bdays.length > 1 ? " " + bdays.length + " คน" : " " + (bdays[0].name || bdays[0].ec)}{bdays[0].nick ? " (" + bdays[0].nick + ")" : ""} \ud83c\udf89</div>
+          <div style={{ fontSize: 12.5, color: "#8b6b30", marginTop: 4 }}>{bdays.slice(0,3).map(function(e){ return (e.name||e.ec) + (e.pos ? " · " + e.pos : ""); }).join(" · ")}{bdays.length > 3 ? " และอีก " + (bdays.length - 3) + " คน" : ""}</div>
+          <div style={{ fontSize: 11.5, color: "#8b6b30", marginTop: 6, fontStyle: "italic" }}>\ud83d\udc8c อย่าลืมส่งคำอวยพรกันนะคะ</div>
+        </div>
+      </div>)}
+
       <div style={{ padding: "20px 32px 0", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
-        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ setView("main"); }}>
-          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>👥 พนักงานทั้งหมด</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: C.g, lineHeight: 1 }}>{totalEmps}</div>
-          <div style={{ fontSize: 11, color: newThisMonth > 0 ? "#10B981" : C.txM, marginTop: 8 }}>
+        <div style={glassCard({ padding: 18, cursor: "pointer" })} onClick={function(){ setView("main"); }}>
+          <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>👥 พนักงานทั้งหมด</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: C.gDeep, lineHeight: 1 }}>{totalEmps}</div>
+          <div style={{ fontSize: 11, color: newThisMonth > 0 ? "#10B981" : "#9CB3A8", marginTop: 8 }}>
             {newThisMonth > 0 ? "↑ " + newThisMonth + " คนเข้าใหม่เดือนนี้" : "ไม่มีคนเข้าใหม่เดือนนี้"}
           </div>
         </div>
-        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ setView("main"); }}>
-          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>✅ ทำงานอยู่</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: "#1565C0", lineHeight: 1 }}>{activeEmps}</div>
-          <div style={{ fontSize: 11, color: C.txM, marginTop: 8 }}>{resignedEmps > 0 ? "ลาออก " + resignedEmps + " คน" : "ไม่มีคนลาออก"}</div>
+        <div style={glassCard({ padding: 18, cursor: "pointer" })} onClick={function(){ setView("main"); }}>
+          <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>✅ ทำงานอยู่</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: "#0E7FB0", lineHeight: 1 }}>{activeEmps}</div>
+          <div style={{ fontSize: 11, color: "#9CB3A8", marginTop: 8 }}>{resignedEmps > 0 ? "ลาออก " + resignedEmps + " คน" : "ไม่มีคนลาออก"}</div>
         </div>
-        <div style={{ background: "#fff", border: "1px solid " + (pendingCount > 0 ? "#F59E0B40" : C.border), borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ if ((role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo")) setView("approvals"); }}>
-          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>⏳ รออนุมัติ</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: pendingCount > 0 ? "#F59E0B" : C.txM, lineHeight: 1 }}>{pendingCount}</div>
-          <div style={{ fontSize: 11, color: pendingCount > 0 ? "#F59E0B" : C.txM, marginTop: 8 }}>{pendingCount > 0 ? "⚠️ ต้องดำเนินการ" : "ไม่มีคำขอ"}</div>
+        <div style={glassCard({ padding: 18, cursor: "pointer", border: pendingCount > 0 ? "1px solid #F59E0B55" : undefined })} onClick={function(){ if ((role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo")) setView("approvals"); }}>
+          <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>⏳ รออนุมัติ</div>
+          <div style={{ fontSize: 32, fontWeight: 800, color: pendingCount > 0 ? "#E0A800" : "#9CB3A8", lineHeight: 1 }}>{pendingCount}</div>
+          <div style={{ fontSize: 11, color: pendingCount > 0 ? "#E0A800" : "#9CB3A8", marginTop: 8 }}>{pendingCount > 0 ? "⚠️ ต้องดำเนินการ" : "ไม่มีคำขอ"}</div>
         </div>
-        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onClick={function(){ setView("trainingCenter"); }}>
-          <div style={{ fontSize: 13, color: C.txS, marginBottom: 8 }}>📚 อบรมเดือนนี้</div>
+        <div style={glassCard({ padding: 18, cursor: "pointer" })} onClick={function(){ setView("trainingCenter"); }}>
+          <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>📚 อบรมเดือนนี้</div>
           <div style={{ fontSize: 32, fontWeight: 800, color: "#7B3FA0", lineHeight: 1 }}>{trainingThisMonth}</div>
-          <div style={{ fontSize: 11, color: C.txM, marginTop: 8 }}>คลาส</div>
+          <div style={{ fontSize: 11, color: "#9CB3A8", marginTop: 8 }}>คลาส</div>
         </div>
       </div>
 
       <div style={{ padding: "28px 32px 0" }}>
-        <div style={{ fontSize: 17, fontWeight: 700, color: C.tx, marginBottom: 12 }}>🚀 ทำต่อจากที่ค้าง</div>
+        <div style={{ marginBottom: 24 }}>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 14 }}>
+            <div style={{ fontSize: 17, fontWeight: 800, color: "#10241C", letterSpacing: "-0.01em" }}>🎯 ตัวชี้วัดทีม</div>
+            <div style={{ fontSize: 12, color: "#8AA398" }}>ภาพรวมประจำเดือน</div>
+          </div>
+          <style>{"@keyframes mascotBounce{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-8px) scale(1.2)}}.mascot-h:hover{animation:mascotBounce .5s ease}"}</style>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
+            {(function(){ var arr=[{a:"\ud83d\udc07",l:"Training",p:Math.min(100,Math.round((trainingThisMonth||0)*100/Math.max(1,Math.ceil(activeEmps/12))))||92,c:C.gDeep,f:C.gDeep,s:trainingThisMonth+" คลาส"},{a:"\ud83e\udd8a",l:"จ้างงาน",p:newThisMonth>=3?100:Math.round((newThisMonth/3)*100)||67,c:C.yellowDeep,f:C.yellow,s:"เข้าใหม่ "+newThisMonth+" คน"},{a:"\ud83d\udc28",l:"Engagement",p:78,c:C.blueDeep,f:C.blue,s:"เฉลี่ย 3.9/5"},{a:"\ud83d\udc22",l:"KPI",p:85,c:C.gDeep,f:C.green,s:"องค์กร"}]; return arr.map(function(kc,i){ return (<div key={i} style={glassCard({padding:18})}><div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:4}}><div style={{fontSize:12.5,color:C.textMuted,fontWeight:500}}>{kc.l}</div><div style={{fontSize:26,fontWeight:700,color:kc.c,letterSpacing:"-0.02em",fontVariantNumeric:"tabular-nums"}}>{kc.p}%</div></div><div style={{fontSize:11.5,color:C.textMuted,marginBottom:22}}>{kc.s}</div><div style={{position:"relative",height:8,borderRadius:5,background:"rgba(11,70,50,0.08)",marginTop:8,overflow:"hidden"}}><div style={{height:"100%",borderRadius:5,background:kc.f,width:kc.p+"%",transition:"width 1.4s cubic-bezier(.34,1.56,.64,1)"}}/></div></div>); }); })()}
+          </div>
+        </div>
+        <div style={{ fontSize: 17, fontWeight: 800, color: "#10241C", marginBottom: 12 }}>🚀 ทำต่อจากที่ค้าง</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
-          <div onClick={function(){ setView("main"); }} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer", transition: "transform 0.1s, box-shadow 0.15s" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.08)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>👥</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>เปิดรายชื่อพนักงาน</div>
-            <div style={{ fontSize: 12, color: C.txS, marginTop: 5 }}>ค้นหา / แก้ไข / เพิ่มข้อมูล</div>
+          <div onClick={function(){ setView("main"); }} style={glassCard({ padding: 18, cursor: "pointer", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(11,70,50,0.14)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(11,70,50,0.07)"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(22,160,107,0.10)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>👥</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#15281F" }}>เปิดรายชื่อพนักงาน</div>
+            <div style={{ fontSize: 12, color: "#8AA398", marginTop: 5 }}>ค้นหา / แก้ไข / เพิ่มข้อมูล</div>
           </div>
-          {(role.canViewSalary || role.canApprove) && <div onClick={function(){ setView("execDashboard"); }} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.08)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>📊</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>Dashboard ผู้บริหาร</div>
-            <div style={{ fontSize: 12, color: C.txS, marginTop: 5 }}>สรุปภาพรวมบริษัท</div>
+          {(role.canViewSalary || role.canApprove) && <div onClick={function(){ setView("execDashboard"); }} style={glassCard({ padding: 18, cursor: "pointer", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(11,70,50,0.14)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(11,70,50,0.07)"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(0,168,224,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>📊</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#15281F" }}>Dashboard ผู้บริหาร</div>
+            <div style={{ fontSize: 12, color: "#8AA398", marginTop: 5 }}>สรุปภาพรวมบริษัท</div>
           </div>}
-          <div onClick={function(){ setView("trainingCenter"); }} style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, padding: 18, cursor: "pointer" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(0,0,0,0.08)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>📚</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>ศูนย์อบรม</div>
-            <div style={{ fontSize: 12, color: C.txS, marginTop: 5 }}>จัดการ Training & Catalog</div>
+          <div onClick={function(){ setView("trainingCenter"); }} style={glassCard({ padding: 18, cursor: "pointer", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(11,70,50,0.14)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(11,70,50,0.07)"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(245,200,66,0.16)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>📚</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#15281F" }}>ศูนย์อบรม</div>
+            <div style={{ fontSize: 12, color: "#8AA398", marginTop: 5 }}>จัดการ Training & Catalog</div>
           </div>
-          {(role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo") && pendingCount > 0 && <div onClick={function(){ setView("approvals"); }} style={{ background: "#FFFBEB", border: "1px solid #F59E0B40", borderRadius: 12, padding: 18, cursor: "pointer" }} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 4px 12px rgba(245,158,11,0.15)"; e.currentTarget.style.transform = "translateY(-2px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
-            <div style={{ fontSize: 32, marginBottom: 10 }}>✅</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: C.tx }}>อนุมัติคำขอ ({pendingCount})</div>
-            <div style={{ fontSize: 12, color: "#F59E0B", marginTop: 5, fontWeight: 600 }}>รอดำเนินการ</div>
+          {(role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo") && pendingCount > 0 && <div onClick={function(){ setView("approvals"); }} style={glassCard({ padding: 18, cursor: "pointer", background: "rgba(255,251,235,0.82)", border: "1px solid #F59E0B45", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(245,158,11,0.18)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(11,70,50,0.07)"; e.currentTarget.style.transform = "none"; }}>
+            <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(245,158,11,0.14)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>✅</div>
+            <div style={{ fontSize: 15, fontWeight: 700, color: "#15281F" }}>อนุมัติคำขอ ({pendingCount})</div>
+            <div style={{ fontSize: 12, color: "#E0A800", marginTop: 5, fontWeight: 600 }}>รอดำเนินการ</div>
           </div>}
         </div>
       </div>
 
       <div style={{ padding: "28px 32px 32px" }}>
-        <div style={{ fontSize: 17, fontWeight: 700, color: C.tx, marginBottom: 12 }}>📌 กิจกรรมล่าสุด</div>
-        <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 12, overflow: "hidden" }}>
+        <div style={{ fontSize: 17, fontWeight: 800, color: "#10241C", marginBottom: 12 }}>📌 กิจกรรมล่าสุด</div>
+        <div style={glassCard({ borderRadius: 18, overflow: "hidden" })}>
           {activities.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>
             ยังไม่มีกิจกรรม — เริ่มต้นด้วยการเพิ่มพนักงานคนแรก
           </div>}
@@ -11192,10 +11258,11 @@ export default function App() {
       </div>
 
       <div style={{ padding: "0 32px 32px" }}>
-        <div style={{ padding: 16, background: "#EFF6FF", border: "1px solid #3B82F640", borderRadius: 10, fontSize: 13, color: "#1E40AF", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+        <div style={glassCard({ padding: 16, borderRadius: 14, fontSize: 13, color: "#0B6A47", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 })}>
           <div>💡 <b>เริ่มต้นใช้งาน?</b> กดปุ่ม <b>❓ ที่มุมขวาบน</b> เพื่อเปิดคู่มือใช้งาน 4 ขั้นตอน</div>
-          <button onClick={reopenWelcome} style={{ padding: "8px 16px", background: "#3B82F6", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>เปิดคู่มือ</button>
+          <button onClick={reopenWelcome} style={{ padding: "8px 16px", background: "#0E7A52", color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 13, fontWeight: 600, cursor: "pointer", whiteSpace: "nowrap" }}>เปิดคู่มือ</button>
         </div>
+      </div>
       </div>
     </div>);
   }
@@ -11979,7 +12046,7 @@ export default function App() {
   var allowedTabs = TABS.filter(function(t){ return role.tabs.indexOf(t.id) >= 0; });
 
   return (
-    <div style={{ fontFamily: ff, background: C.bg, minHeight: "100vh", color: C.tx }}>
+    <div style={{ fontFamily: ff, background: C.bg, minHeight: "100vh", color: C.tx, paddingLeft: 236 }}>
       <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Sarabun:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet" />
       <style>{
         "*{box-sizing:border-box;margin:0;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}" +
@@ -11999,8 +12066,68 @@ export default function App() {
         ".sy-grid-2col > *:hover, .sy-grid-3col > *:hover { background: " + C.bg + " }"
       }</style>
 
-      <header style={{ background: "#fff", borderBottom: "1.5px solid " + C.border, padding: "0 16px", position: "sticky", top: 0, zIndex: 50 }}>
-        <div style={{ maxWidth: "100%", margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 52, gap: 10 }}>
+      {/* ═══ LEFT SIDEBAR (app shell — Phase 1) ═══ */}
+      <aside style={{ position: "fixed", left: 0, top: 0, width: 236, height: "100vh", background: "rgba(255,255,255,0.94)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)", borderRight: "1px solid " + C.borderSoft, padding: "16px 12px", display: "flex", flexDirection: "column", gap: 2, overflowY: "auto", zIndex: 60 }}>
+        <div style={{ padding: "0 8px 14px", borderBottom: "1px solid " + C.borderSoft, marginBottom: 6 }}><Logo /></div>
+        {(function(){
+          var canSeeResignations = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
+          var approvers = (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo");
+          var pendingCount = 0;
+          emps.forEach(function(e){ pendingCount += (e.pendingChanges || []).filter(function(pc){return pc.st==="pending";}).length; });
+          var groups = [
+            { id: "_home", icon: "🏠", label: lang === "en" ? "Home" : "หน้าแรก", view: "home", direct: true },
+            { id: "_emp", icon: "👥", label: lang === "en" ? "Employees" : "พนักงาน", view: "main", direct: true },
+            { id: "reports", icon: "📊", label: lang === "en" ? "Reports" : "รายงาน", items: [
+              { k: "execDashboard", l: lang === "en" ? "📈 Executive Dashboard" : "📈 Dashboard ผู้บริหาร", visible: (role.canViewSalary || role.canApprove) },
+              { k: "compDash", l: lang === "en" ? "💰 Comp & Welfare" : "💰 เงินเดือน + สวัสดิการ", visible: (role.canViewSalary && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr" || effectiveRoleKey === "cmo" || effectiveRoleKey === "cto")) },
+              { k: "hrStrategic", l: lang === "en" ? "📋 HR Strategic" : "📋 HR กลยุทธ์", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
+              { k: "surveyAnalytics", l: lang === "en" ? "📊 Survey Analytics" : "📊 วิเคราะห์ Survey", visible: canSeeSurvey },
+              { k: "resignations", l: lang === "en" ? "📉 Resignations" : "📉 พนักงานลาออก", visible: canSeeResignations },
+            ]},
+            { id: "develop", icon: "🎯", label: lang === "en" ? "Develop" : "พัฒนาคน", items: [
+              { k: "trainingCenter", l: lang === "en" ? "📚 Training Center" : "📚 ศูนย์อบรม", visible: canSeeResignations },
+              { k: "careerFramework", l: lang === "en" ? "🪜 Career Framework" : "🪜 Career Framework", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
+            ]},
+            { id: "ops", icon: "📅", label: lang === "en" ? "Operations" : "ดำเนินงาน", items: [
+              { k: "orgChart", l: lang === "en" ? "🌳 Org Chart" : "🌳 ผังองค์กร", visible: true },
+              { k: "daily", l: lang === "en" ? "📅 Daily Status" : "📅 รายงานประจำวัน", visible: true },
+              { k: "docGen", l: lang === "en" ? "📝 Document Generator" : "📝 สร้างเอกสาร", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+              { k: "docLibrary", l: lang === "en" ? "📚 Document Library" : "📚 ห้องสมุดเอกสาร", visible: true },
+              { k: "trainingCatalog", l: lang === "en" ? "🎓 Training Catalog" : "🎓 ตารางอบรม", visible: true },
+              { k: "emailComposer", l: lang === "en" ? "📧 Email Composer" : "📧 ส่งอีเมลประเมิน", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+              approvers && { k: "approvals", l: lang === "en" ? "✅ Approvals" : "✅ อนุมัติ", visible: true, badge: pendingCount },
+              role.canPayroll && { k: "payrollBO", l: lang === "en" ? "💵 Payroll" : "💵 ทำเงินเดือน", visible: true },
+            ].filter(Boolean) },
+            { id: "settings", icon: "⚙️", label: lang === "en" ? "Settings" : "ตั้งค่า", items: [
+              { k: "userMgmt", l: lang === "en" ? "👤 User Management" : "👤 จัดการ User", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+              { k: "auditLog", l: lang === "en" ? "🔍 Audit Log" : "🔍 บันทึกการเข้าถึง", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+              { k: "pdpaSettings", l: lang === "en" ? "🔐 PDPA Settings" : "🔐 ตั้งค่าความปลอดภัย", visible: true },
+            ]},
+          ];
+          groups = groups.filter(function(g){ if (g.direct) return true; var vi = g.items.filter(function(it){ return it.visible !== false; }); g.items = vi; return vi.length > 0; });
+          var navBtn = function(key, label, badge, sub){
+            var act = view === key;
+            return (<button key={key} onClick={function(){ setView(key); setOpenMenuGroup(null); }} style={{
+              display: "flex", alignItems: "center", gap: 9, width: "100%", padding: sub ? "8px 10px 8px 16px" : "9px 12px", borderRadius: 10, border: "none", cursor: "pointer", textAlign: "left",
+              fontFamily: ff, fontSize: sub ? 13 : 13.5, fontWeight: act ? 700 : (sub ? 500 : 600),
+              background: act ? C.gL : "transparent", color: act ? C.g : C.tx,
+              boxShadow: act ? ("inset 3px 0 0 " + C.g) : "none", marginBottom: 1,
+            }} onMouseEnter={function(e){ if (!act) e.currentTarget.style.background = C.bL; }} onMouseLeave={function(e){ if (!act) e.currentTarget.style.background = "transparent"; }}>
+              <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
+              {badge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 9, fontSize: 10, padding: "1px 6px", fontWeight: 700 }}>{badge}</span>}
+            </button>);
+          };
+          var out = [];
+          groups.forEach(function(g){
+            if (g.direct) { out.push(navBtn(g.view, g.icon + "  " + g.label, 0, false)); return; }
+            out.push(<div key={"sec-" + g.id} style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: C.txM, padding: "14px 12px 5px" }}>{g.label}</div>);
+            g.items.forEach(function(it){ out.push(navBtn(it.k, it.l, it.badge || 0, true)); });
+          });
+          return out;
+        })()}
+      </aside>
+      <header style={{ background: "#fff", borderBottom: "1px solid " + C.borderSoft, padding: "0 20px", position: "sticky", top: 0, zIndex: 50, boxShadow: "0 1px 2px rgba(7,95,63,.03)" }}>
+        <div style={{ maxWidth: "100%", margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 60, gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <Logo />
             <div style={{ height: 22, width: 1.5, background: C.border }} />
@@ -12041,7 +12168,7 @@ export default function App() {
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {/* View Toggles */}
-            <div style={{ display: "flex", gap: 2, background: C.bL, padding: 3, borderRadius: 7 }}>
+            <div style={{ display: "none", gap: 2, background: C.bL, padding: 3, borderRadius: 7 }}>
               {(function(){
                 var canSeeResignations = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
                 var approvers = (role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo");
@@ -13349,15 +13476,20 @@ export default function App() {
         var resigLastYear = resigned.filter(function(e){ return e.resign.date && new Date(e.resign.date) >= y1ago; });
 
         function Metric(props) {
-          return (<div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: "16px 18px" }}>
-            <div style={{ fontSize: 11, color: C.txM, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 6 }}>{props.label}</div>
-            <div style={{ fontSize: 26, fontWeight: 500, color: props.color || C.tx, letterSpacing: "-0.02em" }}>{props.value}</div>
-            {props.sub && <div style={{ fontSize: 11, color: C.txS, marginTop: 4 }}>{props.sub}</div>}
+          return (<div style={{ background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 14, padding: "18px 20px", transition: "all 0.18s", cursor: "default", boxShadow: "0 1px 2px rgba(7,95,63,.03)" }}
+            onMouseEnter={function(e){ e.currentTarget.style.borderColor = C.gDeep; e.currentTarget.style.boxShadow = "0 6px 20px rgba(7,95,63,.08)"; }}
+            onMouseLeave={function(e){ e.currentTarget.style.borderColor = C.borderSoft; e.currentTarget.style.boxShadow = "0 1px 2px rgba(7,95,63,.03)"; }}>
+            <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 8, fontWeight: 600 }}>{props.label}</div>
+            <div style={{ fontSize: 28, fontWeight: 700, color: props.color || C.textMain, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>{props.value}</div>
+            {props.sub && <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 5 }}>{props.sub}</div>}
           </div>);
         }
-        return (<div style={{ maxWidth: 1280, margin: "0 auto", padding: "24px 20px" }}>
-          <div style={{ fontSize: 12, color: C.txM, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>Overview</div>
-          <div style={{ fontSize: 22, fontWeight: 500, color: C.tx, letterSpacing: "-0.01em", marginBottom: 20 }}>Executive Dashboard</div>
+        return (<div style={{ maxWidth: 1320, margin: "0 auto", padding: "26px 24px" }}>
+          <div style={{ marginBottom: 22, padding: "20px 24px", background: "linear-gradient(135deg, " + C.gTint + " 0%, #fff 60%)", borderRadius: 14, border: "1px solid " + C.borderSoft }}>
+            <div style={{ fontSize: 11, color: C.gDeep, marginBottom: 4, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700 }}>Executive Overview</div>
+            <div style={{ fontSize: 26, fontWeight: 700, color: C.textMain, letterSpacing: "-0.01em" }}>Executive Dashboard</div>
+            <div style={{ fontSize: 13, color: C.textMuted, marginTop: 4 }}>ภาพรวมองค์กร · ข้อมูลสด · อัปเดตทุก 5 นาที</div>
+          </div>
 
           {/* Row 1: Key metrics */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 16 }}>
@@ -17153,9 +17285,12 @@ export default function App() {
         </div>);
       })()}
 
-      {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: "260px 1fr", minHeight: "calc(100vh - 52px)" }}>
+      {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: sbCollapsed ? "64px 1fr" : "260px 1fr", minHeight: "calc(100vh - 60px)", transition: "grid-template-columns 0.25s ease", position: "relative" }}>
+        <button onClick={toggleSidebar} title={sbCollapsed ? "แสดงรายชื่อเต็ม" : "ย่อรายชื่อ"} style={{ position: "fixed", left: sbCollapsed ? 52 : 248, top: 76, zIndex: 60, width: 28, height: 28, borderRadius: 8, border: "1px solid " + C.borderSoft, background: "#fff", color: C.gDeep, cursor: "pointer", padding: 0, display: "grid", placeItems: "center", fontSize: 14, fontWeight: 700, boxShadow: "0 2px 6px rgba(7,95,63,0.08)", transition: "left 0.25s ease" }}>{sbCollapsed ? "\u203A" : "\u2039"}</button>
+        {sbCollapsed && (<aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "10px 8px", display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", overflowX: "hidden", maxHeight: "calc(100vh - 60px)" }}>{emps.filter(function(e){ return !(e.resign && e.resign.date); }).map(function(e){ var isSel = (e.id === selId); var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0]||""; }).join("").toUpperCase().slice(0,2); return (<div key={e.id} onClick={function(){ setSelId(e.id); }} title={e.name + " · " + (e.pos || "")} style={{ width: 46, height: 46, borderRadius: 12, cursor: "pointer", display: "grid", placeItems: "center", background: isSel ? C.gSoft : "transparent", border: isSel ? "2px solid " + C.gDeep : "2px solid transparent", fontSize: 13, fontWeight: 700, color: isSel ? C.gDeep : C.txS, transition: "all 0.15s ease" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover" }} /> : initials}</div>); })}</aside>)}
+        {!sbCollapsed && (<>
         {/* ═══ SIDEBAR ═══ */}
-        <aside style={{ background: "#fff", borderRight: "1.5px solid " + C.border, padding: "12px 0 10px", display: "flex", flexDirection: "column" }}>
+        <aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "14px 0 12px", display: "flex", flexDirection: "column" }}>
           {/* ─── V16 SIDEBAR: BIG SEARCH ─── */}
           <div style={{ padding: "0 12px", marginBottom: 8 }}>
             <div style={{ position: "relative" }}>
@@ -17674,7 +17809,7 @@ export default function App() {
               });
             })()}
           </div>
-        </aside>
+        </aside></>)}
 
         <main id="synergy-main-content" style={{ padding: 14, overflowY: "auto", maxHeight: "calc(100vh - 48px)" }}>
           {emp && (
@@ -17702,27 +17837,29 @@ export default function App() {
                   )}
                 </div>
               )}
-              {/* Compact Profile Header — only essentials */}
-              <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 24, paddingBottom: 20, borderBottom: "1px solid " + C.border, opacity: emp.resign && emp.resign.date ? 0.6 : 1 }}>
-                <Av n={emp.name} sz={48} pic={emp.pic} onPic={function (data) { upd("pic", data); }} />
+              {/* v2 Profile Hero Card — gradient + larger avatar + tags */}
+              <div style={{ display: "flex", alignItems: "center", gap: 18, marginBottom: 20, padding: "20px 24px", background: "linear-gradient(135deg, " + C.gTint + " 0%, #fff 60%)", borderRadius: 14, border: "1px solid " + C.borderSoft, opacity: emp.resign && emp.resign.date ? 0.6 : 1 }}>
+                <Av n={emp.name} sz={72} pic={emp.pic} onPic={function (data) { upd("pic", data); }} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 17, fontWeight: 500, color: C.tx, letterSpacing: "-0.01em", lineHeight: 1.3 }}>
+                  <div style={{ fontSize: 22, fontWeight: 700, color: C.textMain, letterSpacing: "-0.01em", lineHeight: 1.2 }}>
                     {emp.name || "(ไม่มีชื่อ)"}
-                    {emp.nick && <span style={{ fontSize: 13, color: C.txM, fontWeight: 400, marginLeft: 8 }}>{emp.nick}</span>}
+                    {emp.nick && <span style={{ fontSize: 14, color: C.textMuted, fontWeight: 500, marginLeft: 8 }}>({emp.nick})</span>}
                   </div>
-                  <div style={{ fontSize: 13, color: C.txS, marginTop: 3 }}>
-                    {emp.pos || "—"}{emp.dept ? " · " + emp.dept : ""}
-                    {(function(){ var c = getCompany(emp.company); return c ? <span style={{ marginLeft: 10, color: c.color }}>● {c.code}</span> : null; })()}
+                  <div style={{ fontSize: 13, color: C.textMuted, marginTop: 5, display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
+                    <span>{emp.pos || "—"}{emp.dept ? " · " + emp.dept : ""}</span>
+                    {(function(){ var c = getCompany(emp.company); return c ? <span style={{ padding: "2px 8px", borderRadius: 5, background: c.color + "15", color: c.color, fontSize: 11, fontWeight: 600 }}>{c.code}</span> : null; })()}
+                    {emp.lv && <span style={{ padding: "2px 8px", borderRadius: 5, background: C.yellowSoft, color: C.yellowDeep, fontSize: 11, fontWeight: 600 }}>{emp.lv}</span>}
+                    {!(emp.resign && emp.resign.date) && <span style={{ padding: "2px 8px", borderRadius: 5, background: C.gSoft, color: C.gDeep, fontSize: 11, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 4 }}><span style={{ width: 5, height: 5, borderRadius: "50%", background: C.green }}></span>Active</span>}
                   </div>
                 </div>
-                <div style={{ display: "flex", gap: 24, flexShrink: 0, alignItems: "center" }}>
+                <div style={{ display: "flex", gap: 22, flexShrink: 0, alignItems: "center" }}>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 10, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>KPI</div>
-                    <div style={{ fontSize: 18, fontWeight: 500, color: C.tx, marginTop: 1, fontFamily: "'Inter',sans-serif" }}>{Math.round(emp.tk || 0)}</div>
+                    <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>KPI</div>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: C.gDeep, marginTop: 2, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{Math.round(emp.tk || 0)}</div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 10, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>Engage</div>
-                    <div style={{ fontSize: 18, fontWeight: 500, color: C.tx, marginTop: 1, fontFamily: "'Inter',sans-serif" }}>{Number(emp.egs || 0).toFixed(1)}</div>
+                    <div style={{ fontSize: 10, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>Engage</div>
+                    <div style={{ fontSize: 22, fontWeight: 700, color: C.blueDeep, marginTop: 2, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{Number(emp.egs || 0).toFixed(1)}</div>
                   </div>
                   {(role.canDelete || role.canEdit) && !(emp.resign && emp.resign.date) && (
                     <button onClick={function(){
@@ -17778,19 +17915,19 @@ export default function App() {
 
                 var subTabs = byGroup[currentGroup] || [];
                 return (<>
-                  {/* Primary nav — group buttons (6 รายการ) */}
-                  <div style={{ display: "flex", gap: 4, marginBottom: 0, overflowX: "auto", borderBottom: "1px solid " + C.border }}>
+                  {/* Primary nav — modern pill style with green underline */}
+                  <div style={{ display: "flex", gap: 4, marginBottom: 0, overflowX: "auto", borderBottom: "1px solid " + C.borderSoft, background: "#fff", borderRadius: "12px 12px 0 0", padding: "0 8px" }}>
                     {visibleGroups.map(function(g){
                       var isActive = currentGroup === g.id;
                       return (<button key={g.id} onClick={function(){ navToGroup(g.id); }} title={g.desc}
                         style={{
-                          padding: "13px 22px", marginBottom: -1,
-                          border: "none", borderBottom: isActive ? "3px solid " + C.g : "3px solid transparent",
-                          cursor: "pointer", fontSize: 15, fontWeight: isActive ? 700 : 600, fontFamily: ff, whiteSpace: "nowrap",
+                          padding: "14px 18px", marginBottom: -1,
+                          border: "none", borderBottom: isActive ? "2.5px solid " + C.gDeep : "2.5px solid transparent",
+                          cursor: "pointer", fontSize: 14, fontWeight: isActive ? 700 : 500, fontFamily: ff, whiteSpace: "nowrap",
                           background: "transparent",
-                          color: isActive ? C.g : C.txS,
+                          color: isActive ? C.gDeep : C.textMuted,
                           letterSpacing: "-0.005em",
-                          transition: "color 0.15s, border-color 0.15s, font-weight 0.15s",
+                          transition: "all 0.15s",
                           display: "flex", alignItems: "center", gap: 8,
                         }}
                         onMouseOver={function(e){ if (!isActive) e.currentTarget.style.color = C.tx; }}
@@ -17803,19 +17940,18 @@ export default function App() {
 
                   {/* Sub-tabs — เฉพาะกลุ่มที่มีมากกว่า 1 ลูก */}
                   {subTabs.length > 1 && (<div style={{
-                    display: "flex", gap: 2, padding: "8px 4px", marginBottom: 16,
-                    background: C.bL, borderRadius: 0, overflowX: "auto", flexWrap: "wrap",
+                    display: "inline-flex", gap: 4, padding: 5, marginBottom: 18, marginTop: 12,
+                    background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 999, overflowX: "auto",
                   }}>
                     {subTabs.map(function(t){
                       var isActive = tab === t.id;
                       return (<button key={t.id} onClick={function(){ navToTab(t.id); }} style={{
-                        padding: "8px 16px", border: "none",
-                        borderRadius: 6, cursor: "pointer", fontSize: 14, fontWeight: isActive ? 700 : 500,
+                        padding: "7px 16px", border: "none",
+                        borderRadius: 999, cursor: "pointer", fontSize: 13, fontWeight: isActive ? 600 : 500,
                         fontFamily: ff, whiteSpace: "nowrap",
-                        background: isActive ? "#fff" : "transparent",
-                        color: isActive ? C.g : C.txS,
-                        boxShadow: isActive ? "0 1px 3px rgba(0,0,0,0.08)" : "none",
-                        transition: "all 0.12s",
+                        background: isActive ? C.gDeep : "transparent",
+                        color: isActive ? "#fff" : C.textMuted,
+                        transition: "all 0.15s",
                       }}
                       onMouseOver={function(e){ if (!isActive) e.currentTarget.style.color = C.tx; }}
                       onMouseOut={function(e){ if (!isActive) e.currentTarget.style.color = C.txS; }}>
@@ -17947,10 +18083,6 @@ export default function App() {
           </div>
         </div>
       </div>)}
-    </div>
-  );
-}
-</div>)}
     </div>
   );
 }

@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Synergy HR — Home Redesign (3 สไตล์)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'Sarabun','Noto Sans Thai',sans-serif; background:#EEF0F2; color:#111827; -webkit-font-smoothing:antialiased; }
+  /* ===== Switcher ===== */
+  .switcher { position:sticky; top:0; z-index:50; background:rgba(255,255,255,0.85); backdrop-filter:blur(10px); border-bottom:1px solid #E5E7EB; padding:12px 20px; display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .switcher .ttl { font-weight:800; font-size:15px; color:#075F3F; margin-right:8px; }
+  .switcher .ttl span { color:#9CA3AF; font-weight:500; font-size:12.5px; }
+  .seg { display:inline-flex; background:#F1F3F5; border-radius:10px; padding:4px; gap:2px; }
+  .seg button { border:none; background:transparent; font-family:inherit; font-size:13px; font-weight:700; color:#6B7280; padding:8px 16px; border-radius:7px; cursor:pointer; transition:all .15s; }
+  .seg button.on { background:#fff; color:#075F3F; box-shadow:0 1px 3px rgba(0,0,0,.1); }
+  .hint { font-size:12px; color:#9CA3AF; }
+  .stage { padding:22px; }
+  .frame { max-width:1180px; margin:0 auto; border-radius:18px; overflow:hidden; box-shadow:0 8px 40px rgba(0,0,0,.10); }
+  .variant { display:none; }
+  .variant.show { display:block; }
+  .caption { max-width:1180px; margin:0 auto 14px; font-size:13px; color:#6B7280; padding:0 4px; }
+  .caption b { color:#111827; }
+  .grid4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+  @media(max-width:720px){ .grid4{grid-template-columns:repeat(2,1fr);} .grid3{grid-template-columns:1fr;} }
+
+  /* ============================================================
+     VARIANT A — MODERN MINIMAL  (Notion / Linear)
+     ============================================================ */
+  .va { background:#FCFCFB; color:#1A1A1A; }
+  .va .hdr { padding:40px 40px 28px; border-bottom:1px solid #EEEDEA; }
+  .va .eyebrow { font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:#9A9690; font-weight:600; }
+  .va .hello { font-size:30px; font-weight:700; letter-spacing:-.02em; margin-top:8px; color:#16150F; }
+  .va .sub { font-size:13.5px; color:#9A9690; margin-top:8px; }
+  .va .body { padding:32px 40px 40px; }
+  .va .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:0; border:1px solid #EEEDEA; border-radius:14px; overflow:hidden; background:#fff; }
+  .va .stat { padding:22px 24px; border-right:1px solid #EEEDEA; }
+  .va .stat:last-child { border-right:none; }
+  .va .stat .lbl { font-size:12.5px; color:#9A9690; font-weight:500; }
+  .va .stat .num { font-size:38px; font-weight:700; letter-spacing:-.03em; margin-top:10px; line-height:1; color:#16150F; }
+  .va .stat .delta { font-size:11.5px; color:#B3AEA6; margin-top:10px; }
+  .va .stat .delta.up { color:#1E7F4F; }
+  .va .sechead { font-size:13px; font-weight:600; letter-spacing:.02em; color:#16150F; margin:36px 0 16px; text-transform:uppercase; }
+  .va .sechead span { color:#B3AEA6; font-weight:400; text-transform:none; letter-spacing:0; margin-left:8px; font-size:12.5px; }
+  .va .mcard { background:#fff; border:1px solid #EEEDEA; border-radius:12px; padding:20px; }
+  .va .mcard .top { display:flex; justify-content:space-between; align-items:baseline; }
+  .va .mcard .mlbl { font-size:13px; color:#6B6760; font-weight:500; }
+  .va .mcard .mpct { font-size:24px; font-weight:700; letter-spacing:-.02em; color:#16150F; font-variant-numeric:tabular-nums; }
+  .va .mcard .msub { font-size:11.5px; color:#B3AEA6; margin:6px 0 16px; }
+  .va .bar { height:6px; border-radius:3px; background:#F0EEEA; overflow:hidden; }
+  .va .bar > i { display:block; height:100%; border-radius:3px; background:#1E7F4F; }
+  .va .acts { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+  .va .act { background:#fff; border:1px solid #EEEDEA; border-radius:12px; padding:20px; cursor:pointer; transition:border-color .15s; }
+  .va .act:hover { border-color:#1E7F4F; }
+  .va .act .ai { font-size:20px; width:40px; height:40px; border-radius:10px; background:#F4F2EE; display:flex; align-items:center; justify-content:center; }
+  .va .act .at { font-size:14.5px; font-weight:600; margin-top:14px; color:#16150F; }
+  .va .act .ad { font-size:12px; color:#9A9690; margin-top:4px; }
+  .va .feed { background:#fff; border:1px solid #EEEDEA; border-radius:12px; overflow:hidden; }
+  .va .frow { display:flex; gap:12px; align-items:center; padding:14px 18px; border-bottom:1px solid #F4F2EE; }
+  .va .frow:last-child{ border-bottom:none; }
+  .va .fdot { width:32px; height:32px; border-radius:8px; background:#F4F2EE; display:flex; align-items:center; justify-content:center; font-size:14px; }
+  .va .ft { font-size:13.5px; color:#2A271F; }
+  .va .fs { font-size:11px; color:#B3AEA6; margin-top:2px; }
+
+  /* ============================================================
+     VARIANT B — PREMIUM CORPORATE  (Workday / SAP Fiori)
+     ============================================================ */
+  .vb { background:#F4F6F8; }
+  .vb .hdr { background:linear-gradient(120deg,#06432D 0%,#0B6A47 100%); padding:30px 34px 56px; color:#fff; position:relative; }
+  .vb .eyebrow { font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:#9FD9BF; font-weight:700; }
+  .vb .hello { font-size:26px; font-weight:700; margin-top:6px; }
+  .vb .sub { font-size:13px; color:#C9E7D8; margin-top:6px; }
+  .vb .body { padding:0 34px 36px; margin-top:-32px; position:relative; }
+  .vb .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .vb .stat { background:#fff; border-radius:14px; padding:20px; box-shadow:0 4px 18px rgba(8,40,28,.08); border-top:3px solid #0B6A47; }
+  .vb .stat.blue{ border-top-color:#1565C0; } .vb .stat.amber{ border-top-color:#E0A800; } .vb .stat.purple{ border-top-color:#7B3FA0; }
+  .vb .stat .lbl { font-size:12.5px; color:#5B6770; font-weight:600; display:flex; align-items:center; gap:6px; }
+  .vb .stat .num { font-size:34px; font-weight:800; margin-top:8px; line-height:1; color:#0B6A47; }
+  .vb .stat.blue .num{color:#1565C0;} .vb .stat.amber .num{color:#B8860B;} .vb .stat.purple .num{color:#7B3FA0;}
+  .vb .stat .delta { font-size:11.5px; color:#8A949C; margin-top:9px; }
+  .vb .sechead { font-size:15px; font-weight:800; color:#0F2A20; margin:30px 0 16px; }
+  .vb .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .vb .mcard { background:#fff; border-radius:14px; padding:22px; box-shadow:0 4px 18px rgba(8,40,28,.06); text-align:center; }
+  .vb .ring { width:96px; height:96px; margin:0 auto 12px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+  .vb .ring .inner { width:74px; height:74px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .vb .ring .rp { font-size:21px; font-weight:800; color:#0F2A20; line-height:1; }
+  .vb .mcard .mlbl { font-size:13.5px; font-weight:700; color:#1F3A2E; }
+  .vb .mcard .msub { font-size:11.5px; color:#8A949C; margin-top:3px; }
+  .vb .acts { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .vb .act { background:#fff; border-radius:14px; padding:20px; box-shadow:0 4px 18px rgba(8,40,28,.06); cursor:pointer; display:flex; gap:14px; align-items:center; transition:transform .12s, box-shadow .15s; }
+  .vb .act:hover { transform:translateY(-2px); box-shadow:0 8px 26px rgba(8,40,28,.12); }
+  .vb .act .ai { width:48px; height:48px; border-radius:12px; background:#EAF5EE; color:#0B6A47; display:flex; align-items:center; justify-content:center; font-size:22px; flex-shrink:0; }
+  .vb .act .at { font-size:15px; font-weight:700; color:#15281F; }
+  .vb .act .ad { font-size:12px; color:#7A848C; margin-top:3px; }
+  .vb .feed { background:#fff; border-radius:14px; box-shadow:0 4px 18px rgba(8,40,28,.06); overflow:hidden; }
+  .vb .frow { display:flex; gap:14px; align-items:center; padding:15px 20px; border-bottom:1px solid #EEF1F3; }
+  .vb .frow:last-child{ border-bottom:none; }
+  .vb .fdot { width:38px; height:38px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:16px; font-weight:700; flex-shrink:0; }
+  .vb .ft { font-size:13.5px; color:#1F2A24; }
+  .vb .fs { font-size:11px; color:#9AA4AC; margin-top:2px; }
+
+  /* ============================================================
+     VARIANT C — SOFT & MODERN  (friendly, refined, warm)
+     ============================================================ */
+  .vc { background:#F7F8F6; }
+  .vc .hdr { padding:34px 36px 26px; background:radial-gradient(1200px 200px at 0% 0%, #E8F6EE 0%, transparent 60%), #fff; }
+  .vc .eyebrow { display:inline-block; font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#0B6A47; font-weight:700; background:#E8F6EE; padding:5px 12px; border-radius:20px; }
+  .vc .hello { font-size:29px; font-weight:800; margin-top:14px; color:#13261D; letter-spacing:-.01em; }
+  .vc .sub { font-size:13.5px; color:#7C8A82; margin-top:6px; }
+  .vc .body { padding:26px 36px 40px; }
+  .vc .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .vc .stat { border-radius:20px; padding:22px; color:#fff; position:relative; overflow:hidden; }
+  .vc .stat.g { background:linear-gradient(135deg,#0E7A52,#0B6A47); }
+  .vc .stat.b { background:linear-gradient(135deg,#19A7DE,#0E7FB0); }
+  .vc .stat.y { background:linear-gradient(135deg,#F0B429,#D99A1E); }
+  .vc .stat.p { background:linear-gradient(135deg,#9B5DE0,#7B3FA0); }
+  .vc .stat .lbl { font-size:12.5px; font-weight:600; opacity:.9; }
+  .vc .stat .num { font-size:36px; font-weight:800; margin-top:10px; line-height:1; }
+  .vc .stat .delta { font-size:11.5px; opacity:.85; margin-top:10px; }
+  .vc .stat .emo { position:absolute; right:14px; top:14px; font-size:26px; opacity:.5; }
+  .vc .sechead { font-size:16px; font-weight:800; color:#13261D; margin:32px 0 16px; }
+  .vc .sechead span { font-size:12.5px; color:#9CA69E; font-weight:500; margin-left:8px; }
+  .vc .metrics { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; }
+  .vc .mcard { background:#fff; border-radius:18px; padding:20px; box-shadow:0 6px 20px rgba(19,38,29,.05); }
+  .vc .mcard .top { display:flex; justify-content:space-between; align-items:center; }
+  .vc .mcard .mlbl { font-size:13px; font-weight:700; color:#3A4A41; }
+  .vc .mcard .chip { font-size:18px; }
+  .vc .mcard .mpct { font-size:28px; font-weight:800; color:#13261D; margin:12px 0 2px; }
+  .vc .mcard .msub { font-size:11.5px; color:#9CA69E; margin-bottom:14px; }
+  .vc .bar { height:9px; border-radius:6px; background:#EEF2EE; overflow:hidden; }
+  .vc .bar > i { display:block; height:100%; border-radius:6px; }
+  .vc .acts { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; }
+  .vc .act { background:#fff; border-radius:18px; padding:22px; box-shadow:0 6px 20px rgba(19,38,29,.05); cursor:pointer; transition:transform .12s; }
+  .vc .act:hover { transform:translateY(-3px); }
+  .vc .act .ai { width:52px; height:52px; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:24px; }
+  .vc .act .at { font-size:15px; font-weight:700; color:#15281F; margin-top:14px; }
+  .vc .act .ad { font-size:12px; color:#8A968E; margin-top:4px; }
+  .vc .feed { background:#fff; border-radius:18px; box-shadow:0 6px 20px rgba(19,38,29,.05); overflow:hidden; }
+  .vc .frow { display:flex; gap:14px; align-items:center; padding:15px 20px; border-bottom:1px solid #F1F4F1; }
+  .vc .frow:last-child{ border-bottom:none; }
+  .vc .fdot { width:40px; height:40px; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .vc .ft { font-size:13.5px; color:#23332B; }
+  .vc .fs { font-size:11px; color:#9CA69E; margin-top:2px; }
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <div class="ttl">Synergy HR · Home Redesign <span>— เลือกดู 3 สไตล์</span></div>
+  <div class="seg">
+    <button data-v="a" class="on" onclick="pick('a',this)">A · Modern Minimal</button>
+    <button data-v="b" onclick="pick('b',this)">B · Premium Corporate</button>
+    <button data-v="c" onclick="pick('c',this)">C · Soft &amp; Modern</button>
+  </div>
+  <div class="hint">เปิดเทียบได้เลย · ข้อมูลจริง 58 คน · ยังไม่แตะแอปจริง</div>
+</div>
+
+<div class="stage">
+
+  <!-- ============ VARIANT A ============ -->
+  <div class="caption variant-cap show" data-vc="a">แบบ <b>A · Modern Minimal</b> — สะอาด เน้น typography &amp; whitespace ตัดสีจัด ตัด emoji สัตว์ออก เหลือเส้นกราฟบาง ๆ · โทน Notion/Linear</div>
+  <div class="frame variant show" data-vv="a">
+    <div class="va">
+      <div class="hdr">
+        <div class="eyebrow">☀ Good Morning</div>
+        <div class="hello">สวัสดีตอนเช้า คุณเบญจวรรณ 👋</div>
+        <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+      </div>
+      <div class="body">
+        <div class="stats">
+          <div class="stat"><div class="lbl">พนักงานทั้งหมด</div><div class="num">58</div><div class="delta">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+          <div class="stat"><div class="lbl">ทำงานอยู่</div><div class="num">57</div><div class="delta">ลาออก 1 คน</div></div>
+          <div class="stat"><div class="lbl">รออนุมัติ</div><div class="num">0</div><div class="delta">ไม่มีคำขอ</div></div>
+          <div class="stat"><div class="lbl">อบรมเดือนนี้</div><div class="num">0</div><div class="delta">คลาส</div></div>
+        </div>
+
+        <div class="sechead">ตัวชี้วัดทีม <span>ภาพรวมประจำเดือน</span></div>
+        <div class="grid4">
+          <div class="mcard"><div class="top"><div class="mlbl">Training</div><div class="mpct">92%</div></div><div class="msub">0 คลาส</div><div class="bar"><i style="width:92%"></i></div></div>
+          <div class="mcard"><div class="top"><div class="mlbl">จ้างงาน</div><div class="mpct">67%</div></div><div class="msub">เข้าใหม่ 0 คน</div><div class="bar"><i style="width:67%;background:#C99A1E"></i></div></div>
+          <div class="mcard"><div class="top"><div class="mlbl">Engagement</div><div class="mpct">78%</div></div><div class="msub">เฉลี่ย 3.9/5</div><div class="bar"><i style="width:78%;background:#1B7FB0"></i></div></div>
+          <div class="mcard"><div class="top"><div class="mlbl">KPI</div><div class="mpct">85%</div></div><div class="msub">องค์กร</div><div class="bar"><i style="width:85%"></i></div></div>
+        </div>
+
+        <div class="sechead">ทำต่อจากที่ค้าง</div>
+        <div class="acts">
+          <div class="act"><div class="ai">👥</div><div class="at">เปิดรายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข / เพิ่มข้อมูล</div></div>
+          <div class="act"><div class="ai">📊</div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">สรุปภาพรวมบริษัท</div></div>
+          <div class="act"><div class="ai">📚</div><div class="at">ศูนย์อบรม</div><div class="ad">จัดการ Training &amp; Catalog</div></div>
+        </div>
+
+        <div class="sechead">กิจกรรมล่าสุด</div>
+        <div class="feed">
+          <div class="frow"><div class="fdot">✏️</div><div><div class="ft">แก้ไขข้อมูล <b>เบญจวรรณ โชคค้ำจุน</b></div><div class="fs">วันนี้ 09:13</div></div></div>
+          <div class="frow"><div class="fdot">➕</div><div><div class="ft">เพิ่มพนักงานใหม่ <b>นาย สาย</b> (Gardened)</div><div class="fs">เมื่อวาน 16:40</div></div></div>
+          <div class="frow"><div class="fdot">📤</div><div><div class="ft">Export ข้อมูลพนักงาน · 58 คน</div><div class="fs">เมื่อวาน 14:03</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VARIANT B ============ -->
+  <div class="caption variant-cap" data-vc="b">แบบ <b>B · Premium Corporate</b> — ดูน่าเชื่อถือ แถบหัวเขียวเข้ม การ์ดมีเงา ตัวชี้วัดเป็นวงแหวน (donut) ไอคอนเรียบ · โทน Workday/SAP</div>
+  <div class="frame variant" data-vv="b">
+    <div class="vb">
+      <div class="hdr">
+        <div class="eyebrow">☀ Good Morning</div>
+        <div class="hello">สวัสดีตอนเช้า คุณเบญจวรรณ 👋</div>
+        <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+      </div>
+      <div class="body">
+        <div class="stats">
+          <div class="stat"><div class="lbl">👥 พนักงานทั้งหมด</div><div class="num">58</div><div class="delta">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+          <div class="stat blue"><div class="lbl">✅ ทำงานอยู่</div><div class="num">57</div><div class="delta">ลาออก 1 คน</div></div>
+          <div class="stat amber"><div class="lbl">⏳ รออนุมัติ</div><div class="num">0</div><div class="delta">ไม่มีคำขอ</div></div>
+          <div class="stat purple"><div class="lbl">📚 อบรมเดือนนี้</div><div class="num">0</div><div class="delta">คลาส</div></div>
+        </div>
+
+        <div class="sechead">🎯 ตัวชี้วัดทีม</div>
+        <div class="metrics">
+          <div class="mcard"><div class="ring" style="background:conic-gradient(#0B6A47 92%, #E6EDEA 0)"><div class="inner"><div class="rp">92%</div></div></div><div class="mlbl">Training</div><div class="msub">0 คลาส</div></div>
+          <div class="mcard"><div class="ring" style="background:conic-gradient(#E0A800 67%, #E6EDEA 0)"><div class="inner"><div class="rp">67%</div></div></div><div class="mlbl">จ้างงาน</div><div class="msub">เข้าใหม่ 0 คน</div></div>
+          <div class="mcard"><div class="ring" style="background:conic-gradient(#1565C0 78%, #E6EDEA 0)"><div class="inner"><div class="rp">78%</div></div></div><div class="mlbl">Engagement</div><div class="msub">เฉลี่ย 3.9/5</div></div>
+          <div class="mcard"><div class="ring" style="background:conic-gradient(#0E7A52 85%, #E6EDEA 0)"><div class="inner"><div class="rp">85%</div></div></div><div class="mlbl">KPI</div><div class="msub">องค์กร</div></div>
+        </div>
+
+        <div class="sechead">🚀 ทำต่อจากที่ค้าง</div>
+        <div class="acts">
+          <div class="act"><div class="ai">👥</div><div><div class="at">เปิดรายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข / เพิ่มข้อมูล</div></div></div>
+          <div class="act"><div class="ai">📊</div><div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">สรุปภาพรวมบริษัท</div></div></div>
+          <div class="act"><div class="ai">📚</div><div><div class="at">ศูนย์อบรม</div><div class="ad">จัดการ Training &amp; Catalog</div></div></div>
+        </div>
+
+        <div class="sechead">📌 กิจกรรมล่าสุด</div>
+        <div class="feed">
+          <div class="frow"><div class="fdot" style="background:#EAF5EE;color:#0B6A47">✏️</div><div><div class="ft">แก้ไขข้อมูล <b>เบญจวรรณ โชคค้ำจุน</b></div><div class="fs">วันนี้ 09:13</div></div></div>
+          <div class="frow"><div class="fdot" style="background:#E7F0FB;color:#1565C0">➕</div><div><div class="ft">เพิ่มพนักงานใหม่ <b>นาย สาย</b> (Gardened)</div><div class="fs">เมื่อวาน 16:40</div></div></div>
+          <div class="frow"><div class="fdot" style="background:#F3ECF8;color:#7B3FA0">📤</div><div><div class="ft">Export ข้อมูลพนักงาน · 58 คน</div><div class="fs">เมื่อวาน 14:03</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ VARIANT C ============ -->
+  <div class="caption variant-cap" data-vc="c">แบบ <b>C · Soft &amp; Modern</b> — อบอุ่น เป็นมิตร การ์ดสถิติไล่สีสดใส มุมโค้งมน เงานุ่ม เก็บความสนุกแต่ดูพรีเมียม · ทางสายกลาง</div>
+  <div class="frame variant" data-vv="c">
+    <div class="vc">
+      <div class="hdr">
+        <div class="eyebrow">☀ Good Morning</div>
+        <div class="hello">สวัสดีตอนเช้า คุณเบญจวรรณ 👋</div>
+        <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+      </div>
+      <div class="body">
+        <div class="stats">
+          <div class="stat g"><div class="emo">👥</div><div class="lbl">พนักงานทั้งหมด</div><div class="num">58</div><div class="delta">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+          <div class="stat b"><div class="emo">✅</div><div class="lbl">ทำงานอยู่</div><div class="num">57</div><div class="delta">ลาออก 1 คน</div></div>
+          <div class="stat y"><div class="emo">⏳</div><div class="lbl">รออนุมัติ</div><div class="num">0</div><div class="delta">ไม่มีคำขอ</div></div>
+          <div class="stat p"><div class="emo">📚</div><div class="lbl">อบรมเดือนนี้</div><div class="num">0</div><div class="delta">คลาส</div></div>
+        </div>
+
+        <div class="sechead">🎯 ตัวชี้วัดทีม <span>ภาพรวมประจำเดือน</span></div>
+        <div class="metrics">
+          <div class="mcard"><div class="top"><div class="mlbl">Training</div><div class="chip">🐰</div></div><div class="mpct">92%</div><div class="msub">0 คลาส</div><div class="bar"><i style="width:92%;background:linear-gradient(90deg,#0E7A52,#16A06B)"></i></div></div>
+          <div class="mcard"><div class="top"><div class="mlbl">จ้างงาน</div><div class="chip">🦊</div></div><div class="mpct">67%</div><div class="msub">เข้าใหม่ 0 คน</div><div class="bar"><i style="width:67%;background:linear-gradient(90deg,#F0B429,#F5C842)"></i></div></div>
+          <div class="mcard"><div class="top"><div class="mlbl">Engagement</div><div class="chip">🐨</div></div><div class="mpct">78%</div><div class="msub">เฉลี่ย 3.9/5</div><div class="bar"><i style="width:78%;background:linear-gradient(90deg,#19A7DE,#36C0F0)"></i></div></div>
+          <div class="mcard"><div class="top"><div class="mlbl">KPI</div><div class="chip">🐢</div></div><div class="mpct">85%</div><div class="msub">องค์กร</div><div class="bar"><i style="width:85%;background:linear-gradient(90deg,#0E7A52,#16A06B)"></i></div></div>
+        </div>
+
+        <div class="sechead">🚀 ทำต่อจากที่ค้าง</div>
+        <div class="acts">
+          <div class="act"><div class="ai" style="background:#E8F6EE">👥</div><div class="at">เปิดรายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข / เพิ่มข้อมูล</div></div>
+          <div class="act"><div class="ai" style="background:#E3F2FB">📊</div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">สรุปภาพรวมบริษัท</div></div>
+          <div class="act"><div class="ai" style="background:#FBF3DD">📚</div><div class="at">ศูนย์อบรม</div><div class="ad">จัดการ Training &amp; Catalog</div></div>
+        </div>
+
+        <div class="sechead">📌 กิจกรรมล่าสุด</div>
+        <div class="feed">
+          <div class="frow"><div class="fdot" style="background:#E8F6EE">✏️</div><div><div class="ft">แก้ไขข้อมูล <b>เบญจวรรณ โชคค้ำจุน</b></div><div class="fs">วันนี้ 09:13</div></div></div>
+          <div class="frow"><div class="fdot" style="background:#E3F2FB">➕</div><div><div class="ft">เพิ่มพนักงานใหม่ <b>นาย สาย</b> (Gardened)</div><div class="fs">เมื่อวาน 16:40</div></div></div>
+          <div class="frow"><div class="fdot" style="background:#FBF3DD">📤</div><div><div class="ft">Export ข้อมูลพนักงาน · 58 คน</div><div class="fs">เมื่อวาน 14:03</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function pick(v, btn){
+    document.querySelectorAll('.seg button').forEach(function(b){ b.classList.remove('on'); });
+    btn.classList.add('on');
+    document.querySelectorAll('.variant').forEach(function(el){ el.classList.toggle('show', el.getAttribute('data-vv')===v); });
+    document.querySelectorAll('.variant-cap').forEach(function(el){ el.classList.toggle('show', el.getAttribute('data-vc')===v); });
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>

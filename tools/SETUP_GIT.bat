@@ -9,7 +9,7 @@ echo    Synergy Employee DB - Setup Git Backup System
 echo  ============================================================
 echo.
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo  [Step 1/6] Checking Git installation...
 where git >nul 2>&1

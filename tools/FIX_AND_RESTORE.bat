@@ -9,7 +9,7 @@ echo    FIX AND RESTORE
 echo  ============================================================
 echo.
 
-cd /d "%~dp0"
+cd /d "%~dp0.."
 
 echo  [Step 1/3] Removing stale lock file...
 if exist ".git\index.lock" (

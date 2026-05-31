@@ -377,6 +377,17 @@ export async function loadEmployees() {
   if (!SUPABASE_ACTIVE) return null;
   try {
     const list = await loadEmployeesV2();
+    // 🛡️ SAFETY: ถ้า cloud ว่าง (ยังไม่ push ขึ้น / ดึงไม่เห็นเพราะ RLS / ยังไม่ login)
+    //    ห้ามเขียนทับ local cache ที่มีข้อมูลอยู่ → คืน null ให้ caller fallback ไปใช้ local
+    //    (กันข้อมูลหายจากการที่ cloud ว่างไปทับ local 58 คน)
+    if (!list || list.length === 0) {
+      const cached = lsGet(LK_EMPS);
+      if (cached && cached.emps && cached.emps.length > 0) {
+        console.warn("[Synergy] Cloud employees ว่าง — คงข้อมูล local ไว้ (ไม่เขียนทับ)");
+        return null;
+      }
+      return list; // ทั้ง cloud และ local ว่าง → ไม่มีอะไรให้เสีย
+    }
     lsSet(LK_EMPS, { emps: list });
     return list;
   } catch (e) {
@@ -472,64 +483,6 @@ export async function changeOwnPassword(currentPassword, newPassword) {
   if (!currentPassword || !newPassword) return { error: { message: "กรุณากรอกรหัสเก่าและรหัสใหม่" } };
   if (newPassword.length < 12) return { error: { message: "รหัสใหม่ต้องยาว 12+ ตัว" } };
   const { data: userData } = await sb.auth.getUser();
-  if (!userData || !userData.user) return { error: { message: "กรุณา login ก่อน" } };
-  const { error: reAuthErr } = await sb.auth.signInWithPassword({ email: userData.user.email, password: currentPassword });
-  if (reAuthErr) return { error: { message: "รหัสผ่านเก่าไม่ถูกต้อง" } };
-  const { error } = await sb.auth.updateUser({ password: newPassword });
-  if (error) return { error };
-  return { ok: true };
-}
-
-export function statusText() {
-  if (!SUPABASE_ACTIVE) return "⚠️ โหมด Local (ยังไม่เชื่อม Supabase)";
-  return "☁️ เชื่อม Supabase v2 (normalized)";
-}
-2 (normalized)";
-}
-s_token) {
-      const { error: sErr } = await sb.auth.setSession({ access_token, refresh_token: refresh_token || "" });
-      if (sErr) return { error: sErr };
-    } else if (code) {
-      const { error: eErr } = await sb.auth.exchangeCodeForSession(code);
-      if (eErr) return { error: eErr };
-    } else return { error: { message: "ไม่พบ token ใน URL" } };
-    const { error: uErr } = await sb.auth.updateUser({ password: newPassword });
-    if (uErr) return { error: uErr };
-    await sb.auth.signOut();
-    return { ok: true };
-  } catch (e) { return { error: { message: (e && e.message) || "เกิดข้อผิดพลาด" } }; }
-}
-
-export async function changeOwnPassword(currentPassword, newPassword) {
-  if (!SUPABASE_ACTIVE) return { error: { message: "Supabase ไม่ได้ตั้งค่า" } };
-  if (!currentPassword || !newPassword) return { error: { message: "กรุณากรอกรหัสเก่าและรหัสใหม่" } };
-  if (newPassword.length < 12) return { error: { message: "รหัสใหม่ต้องยาว 12+ ตัว" } };
-  const { data: userData } = await sb.auth.getUser();
-  if (!userData || !userData.user) return { error: { message: "กรุณา login ก่อน" } };
-  const { error: reAuthErr } = await sb.auth.signInWithPassword({ email: userData.user.email, password: currentPassword });
-  if (reAuthErr) return { error: { message: "รหัสผ่านเก่าไม่ถูกต้อง" } };
-  const { error } = await sb.auth.updateUser({ password: newPassword });
-  if (error) return { error };
-  return { ok: true };
-}
-
-export function statusText() {
-  if (!SUPABASE_ACTIVE) return "⚠️ โหมด Local (ยังไม่เชื่อม Supabase)";
-  return "☁️ เชื่อม Supabase v2 (normalized)";
-}
-sage: "กรุณา login ก่อน" } };
-  const { error: reAuthErr } = await sb.auth.signInWithPassword({ email: userData.user.email, password: currentPassword });
-  if (reAuthErr) return { error: { message: "รหัสผ่านเก่าไม่ถูกต้อง" } };
-  const { error } = await sb.auth.updateUser({ password: newPassword });
-  if (error) return { error };
-  return { ok: true };
-}
-
-export function statusText() {
-  if (!SUPABASE_ACTIVE) return "⚠️ โหมด Local (ยังไม่เชื่อม Supabase)";
-  return "☁️ เชื่อม Supabase v2 (normalized)";
-}
- = await sb.auth.getUser();
   if (!userData || !userData.user) return { error: { message: "กรุณา login ก่อน" } };
   const { error: reAuthErr } = await sb.auth.signInWithPassword({ email: userData.user.email, password: currentPassword });
   if (reAuthErr) return { error: { message: "รหัสผ่านเก่าไม่ถูกต้อง" } };
