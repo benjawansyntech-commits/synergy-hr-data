@@ -2217,19 +2217,15 @@ function MSelect(props) {
 /* Section — module-scope to avoid remount on every App render */
 function Section(props) {
   return (
-    <div style={{ marginBottom: 18, background: "#fff", borderRadius: 14, border: "1px solid " + C.borderSoft, overflow: "hidden", boxShadow: "0 1px 2px rgba(28,82,57,.03)" }}>
+    <div style={{ marginBottom: 16, background: "#fff", borderRadius: 16, border: "1px solid " + C.borderSoft, overflow: "hidden", boxShadow: "0 1px 3px rgba(28,82,57,.05)" }}>
       <div style={{
-        padding: "16px 22px",
-        background: "linear-gradient(to right, " + C.gTint + ", #fff)",
+        padding: "15px 20px 12px",
         borderBottom: "1px solid " + C.borderSoft,
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
       }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-          <div style={{ width: 3, height: 16, background: C.gDeep, borderRadius: 2 }}></div>
-          <span style={{ fontSize: 14, fontWeight: 600, color: C.textMain, letterSpacing: "-0.005em" }}>{props.title}</span>
-        </div>
+        <span style={{ fontSize: 12.5, fontWeight: 700, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase" }}>{props.title}</span>
         {props.aside && <span style={{ fontSize: 11.5, color: C.textMuted, fontWeight: 500, letterSpacing: "-0.005em" }}>{props.aside}</span>}
       </div>
       <div className={"sy-grid-" + (props.cols || 2) + "col"} style={{
