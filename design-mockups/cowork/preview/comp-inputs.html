@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="_card.css">
+<style>
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px;}
+.field label{font-family:var(--font-body);font-size:13px;font-weight:600;color:var(--fg1);}
+.input{font-family:var(--font-body);font-size:15px;padding:11px 14px;border:1.5px solid var(--line-strong);border-radius:var(--r-sm);background:#fff;color:var(--fg1);}
+.input::placeholder{color:var(--fg3);}
+.input.focus{border-color:var(--brand-primary);box-shadow:var(--sh-focus);outline:none;}
+.row2{display:flex;gap:14px;}
+.row2 .field{flex:1;}
+</style>
+</head>
+<body class="brand-syntech">
+<p class="lbl">Form inputs · default + focus</p>
+<div class="row2">
+  <div class="field"><label>ชื่อบริษัท / Company</label><input class="input" placeholder="Acme Co., Ltd."></div>
+  <div class="field"><label>อีเมล / Email</label><input class="input focus" value="hello@acme.co"></div>
+</div>
+</body></html>

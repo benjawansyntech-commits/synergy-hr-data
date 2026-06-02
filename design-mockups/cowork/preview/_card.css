@@ -1,0 +1,17 @@
+/* Shared styling for Design System preview cards (~700px wide specimens) */
+*{box-sizing:border-box;}
+html,body{margin:0;}
+body{
+  font-family:var(--font-body);
+  color:var(--fg1);
+  background:var(--bg1);
+  -webkit-font-smoothing:antialiased;
+  padding:22px 24px;
+}
+.card-row{display:flex;gap:14px;flex-wrap:wrap;align-items:stretch;}
+.swatch{border-radius:10px;border:1px solid rgba(0,0,0,.06);padding:12px;display:flex;flex-direction:column;justify-content:flex-end;min-height:84px;}
+.swatch .nm{font-family:var(--font-en);font-size:12px;font-weight:600;}
+.swatch .hex{font-family:var(--font-mono);font-size:11px;opacity:.8;letter-spacing:.02em;}
+.lbl{font-family:var(--font-en);font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--fg3);margin:0 0 12px;}
+.mono{font-family:var(--font-mono);}
+.en{font-family:var(--font-en);}

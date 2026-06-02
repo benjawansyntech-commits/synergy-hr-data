@@ -1,0 +1,145 @@
+/* ============================================================================
+   SYNERGY GROUP — Design Tokens (colors + type)
+   Source of truth: "CI Logo All Brand 2025.pdf" + brand logos
+   ----------------------------------------------------------------------------
+   THREE brands live under one group. Keep them visually SEPARATE.
+   Scope a brand by adding a class to a wrapper:
+       <body class="brand-syntech">  ·  .brand-synhub  ·  .brand-kusto  ·  .brand-group
+   Brand-specific tokens (--brand-*) are remapped per scope; the GLOBAL
+   foundations (neutrals, spacing, radius, shadow, type scale) are shared.
+   ============================================================================ */
+
+@import url('https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=Archivo:wght@400;500;600;700;800&family=Nunito:wght@400;500;600;700;800&family=Kanit:wght@300;400;500;600;700&family=Jost:wght@300;400;500;600&display=swap');
+
+:root {
+  /* ---- BRAND PALETTE (exact, sampled from logos) ------------------------- */
+  --syn-green:        #286E50;   /* shared "Synergy" green — anchors the group */
+  --syn-green-deep:   #1C4F39;
+  --syn-green-soft:   #E7F0EB;
+  --syn-yellow:       #FFD20A;   /* SYNTECH accent */
+  --syn-yellow-deep:  #E0B500;
+  --syn-cyan:         #00A0DC;   /* SYNHUB accent */
+  --syn-cyan-deep:    #0086BB;
+  --syn-cyan-soft:    #E3F4FB;
+  --kusto-ink:        #111111;   /* KUSTO mono ink */
+  --kusto-stone:      #6E6E6E;   /* KUSTO grey from CI */
+  --kusto-clay:       #B8A38C;   /* eco/lifestyle warm accent (extended) */
+  --kusto-paper:      #F6F3EC;   /* warm off-white */
+
+  /* ---- NEUTRALS (shared) ------------------------------------------------- */
+  --ink-900:#13201A; --ink-800:#1F2D26; --ink-700:#33433B;
+  --ink-600:#4E5F57; --ink-500:#6B7A72; --ink-400:#94A19A;
+  --ink-300:#C2CCC7; --ink-200:#E2E8E5; --ink-100:#F0F3F1; --ink-050:#F8FAF9;
+  --white:#FFFFFF;
+
+  /* ---- SEMANTIC STATUS (shared) ------------------------------------------ */
+  --ok:#2F9E5F; --warn:#E0A100; --danger:#D2493B; --info:#00A0DC;
+
+  /* ---- DEFAULT BRAND BINDINGS (group / neutral) -------------------------- */
+  --brand-primary:    var(--syn-green);
+  --brand-primary-deep:var(--syn-green-deep);
+  --brand-secondary:  var(--syn-cyan);
+  --brand-accent:     var(--syn-yellow);
+  --brand-tint:       var(--syn-green-soft);
+  --brand-on-primary: #FFFFFF;
+
+  /* ---- TEXT / SURFACE (shared, can be brand-overridden) ------------------ */
+  --fg1: var(--ink-900);    /* primary text */
+  --fg2: var(--ink-600);    /* secondary text */
+  --fg3: var(--ink-400);    /* muted / captions */
+  --bg1: var(--white);      /* page surface */
+  --bg2: var(--ink-050);    /* raised / subtle */
+  --bg3: var(--ink-100);    /* sunken / fill */
+  --line: var(--ink-200);   /* hairline border */
+  --line-strong: var(--ink-300);
+
+  /* ---- TYPE: families ---------------------------------------------------- */
+  --font-display: 'Prompt', 'Noto Sans Thai', 'Sarabun', system-ui, sans-serif;
+  --font-body:    'Prompt', 'Sarabun', 'Noto Sans Thai', system-ui, sans-serif;
+  --font-en:      'Archivo', 'Prompt', system-ui, sans-serif;     /* Latin display */
+  --font-mono:    'JetBrains Mono','SFMono-Regular',ui-monospace,Menlo,monospace;
+
+  /* ---- TYPE: scale (1.250 major-third, 16px base) ------------------------ */
+  --fs-display: clamp(40px, 6vw, 64px);
+  --fs-h1: 44px; --fs-h2: 34px; --fs-h3: 26px; --fs-h4: 20px;
+  --fs-lg: 18px; --fs-base: 16px; --fs-sm: 14px; --fs-xs: 12.5px; --fs-eyebrow: 12px;
+  --lh-tight: 1.1; --lh-snug: 1.28; --lh-body: 1.62;
+  --tracking-eyebrow: 0.14em; --tracking-tight: -0.02em;
+  --fw-light:300; --fw-regular:400; --fw-medium:500; --fw-semibold:600; --fw-bold:700;
+
+  /* ---- SPACING (4px base) ------------------------------------------------ */
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:24px;
+  --sp-6:32px; --sp-7:48px; --sp-8:64px; --sp-9:96px; --sp-10:128px;
+
+  /* ---- RADIUS ------------------------------------------------------------ */
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:18px; --r-xl:26px; --r-pill:999px;
+
+  /* ---- ELEVATION (soft, green-tinted shadows) ---------------------------- */
+  --sh-1: 0 1px 2px rgba(19,32,26,.06), 0 1px 3px rgba(19,32,26,.05);
+  --sh-2: 0 2px 6px rgba(19,32,26,.07), 0 6px 16px rgba(19,32,26,.07);
+  --sh-3: 0 8px 24px rgba(19,32,26,.10), 0 18px 48px rgba(19,32,26,.10);
+  --sh-focus: 0 0 0 3px color-mix(in srgb, var(--brand-primary) 35%, transparent);
+
+  /* ---- MOTION ------------------------------------------------------------ */
+  --ease-out: cubic-bezier(.2,.7,.2,1);
+  --ease-soft: cubic-bezier(.4,0,.2,1);
+  --dur-fast:120ms; --dur:200ms; --dur-slow:360ms;
+}
+
+/* ============================================================================
+   BRAND SCOPES — remap brand tokens (and KUSTO's neutral character)
+   ============================================================================ */
+.brand-syntech {
+  --brand-primary: var(--syn-green);
+  --brand-primary-deep: var(--syn-green-deep);
+  --brand-secondary: var(--syn-yellow);
+  --brand-accent: var(--syn-yellow);
+  --brand-tint: var(--syn-green-soft);
+  --brand-on-primary:#FFFFFF;
+  --font-en:'Archivo','Prompt',system-ui,sans-serif;
+}
+.brand-synhub {
+  --brand-primary: var(--syn-cyan);
+  --brand-primary-deep: var(--syn-cyan-deep);
+  --brand-secondary: var(--syn-green);
+  --brand-accent: var(--syn-green);
+  --brand-tint: var(--syn-cyan-soft);
+  --brand-on-primary:#FFFFFF;
+  --font-en:'Nunito','Prompt',system-ui,sans-serif;
+  --r-md:14px; --r-lg:22px; --r-xl:30px;   /* SYNHUB rounder, friendlier */
+}
+.brand-kusto {
+  --brand-primary: var(--kusto-ink);
+  --brand-primary-deep:#000000;
+  --brand-secondary: var(--kusto-stone);
+  --brand-accent: var(--kusto-clay);
+  --brand-tint: var(--kusto-paper);
+  --brand-on-primary:#FFFFFF;
+  --fg1:#161310; --fg2:#5C534A; --fg3:#9A8F82;
+  --bg1:#FFFFFF; --bg2: var(--kusto-paper); --bg3:#EFE9DE;
+  --line:#E5DDCF; --line-strong:#D8CDBA;
+  --font-display:'Kanit','Noto Sans Thai',system-ui,sans-serif;
+  --font-body:'Kanit','Sarabun','Noto Sans Thai',system-ui,sans-serif;
+  --font-en:'Jost','Kanit',system-ui,sans-serif;  /* substitutes Sukhumvit Set */
+  --r-xs:2px; --r-sm:4px; --r-md:6px; --r-lg:10px; --r-xl:14px; /* tighter, refined */
+}
+.brand-group {
+  --brand-primary: var(--syn-green);
+  --brand-secondary: var(--syn-cyan);
+  --brand-accent: var(--syn-yellow);
+}
+
+/* ============================================================================
+   SEMANTIC ELEMENT DEFAULTS (opt-in via .ds-type on a container)
+   ============================================================================ */
+.ds-type { color: var(--fg1); font-family: var(--font-body); font-size: var(--fs-base); line-height: var(--lh-body); }
+.ds-type .display { font-family:var(--font-display); font-weight:var(--fw-bold); font-size:var(--fs-display); line-height:var(--lh-tight); letter-spacing:var(--tracking-tight); }
+.ds-type h1,.ds-type .h1 { font-family:var(--font-display); font-weight:var(--fw-bold); font-size:var(--fs-h1); line-height:var(--lh-tight); letter-spacing:var(--tracking-tight); margin:0; }
+.ds-type h2,.ds-type .h2 { font-family:var(--font-display); font-weight:var(--fw-semibold); font-size:var(--fs-h2); line-height:var(--lh-snug); margin:0; }
+.ds-type h3,.ds-type .h3 { font-family:var(--font-display); font-weight:var(--fw-semibold); font-size:var(--fs-h3); line-height:var(--lh-snug); margin:0; }
+.ds-type h4,.ds-type .h4 { font-family:var(--font-display); font-weight:var(--fw-medium); font-size:var(--fs-h4); line-height:var(--lh-snug); margin:0; }
+.ds-type .eyebrow { font-family:var(--font-en); font-weight:var(--fw-semibold); font-size:var(--fs-eyebrow); letter-spacing:var(--tracking-eyebrow); text-transform:uppercase; color:var(--brand-primary); }
+.ds-type p,.ds-type .body { font-size:var(--fs-base); line-height:var(--lh-body); color:var(--fg2); margin:0; text-wrap:pretty; }
+.ds-type .lead { font-size:var(--fs-lg); line-height:1.5; color:var(--fg1); }
+.ds-type small,.ds-type .caption { font-size:var(--fs-sm); color:var(--fg3); }
+.ds-type code,.ds-type .mono { font-family:var(--font-mono); font-size:.92em; }

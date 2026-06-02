@@ -57,10 +57,10 @@ HTML_TEMPLATE = """<!doctype html>
 <title>Synergy Employee DB v14</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 <style>
   html, body, #root { height: 100%; margin: 0; padding: 0; }
-  body { font-family: 'Sarabun','Noto Sans Thai',sans-serif; background: #f5f6f0; }
+  body { font-family: 'IBM Plex Sans Thai','Sarabun','Noto Sans Thai',sans-serif; background: #f7f6f1; }
   #loader { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: #f5f6f0; color: #1D6B35; font-weight: 700; font-size: 16px; flex-direction: column; gap: 12px; }
   #loader .spin { width: 36px; height: 36px; border: 3px solid #e0e0e0; border-top-color: #1D6B35; border-radius: 50%; animation: spin 0.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }

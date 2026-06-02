@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>เปรียบเทียบฟอนต์ · Font Comparison — Synergy HR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700&family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Anuphan:wght@300;400;500;600;700&family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --green:#286E50; --green-deep:#1C4F39; --green-soft:#E7F0EB; --yellow:#FFD20A;
+    --ink-900:#13201A; --ink-700:#33433B; --fg2:#4E5F57; --fg3:#94A19A;
+    --line:#E2E8E5; --line-strong:#C2CCC7; --bg:#F8FAF9;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink-900);font-family:'IBM Plex Sans Thai',sans-serif;-webkit-font-smoothing:antialiased;}
+  .wrap{max-width:1200px;margin:0 auto;padding:40px 36px 80px;}
+  .head{margin-bottom:8px;}
+  .eyebrow{font-family:'Archivo',sans-serif;font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--green);}
+  h1{font-family:'IBM Plex Sans Thai',sans-serif;font-size:34px;font-weight:600;letter-spacing:-.01em;margin:10px 0 6px;}
+  .lead{font-size:16px;line-height:1.7;color:var(--fg2);max-width:60ch;margin:0 0 14px;}
+  .controls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:18px 0 30px;padding:14px 16px;background:#fff;border:1px solid var(--line);border-radius:14px;}
+  .controls b{font-size:13px;color:var(--fg2);font-weight:600;}
+  .seg{display:flex;background:#F0F3F1;border-radius:999px;padding:3px;}
+  .seg button{font-family:inherit;font-size:13px;font-weight:600;color:var(--fg3);background:none;border:0;border-radius:999px;padding:6px 14px;cursor:pointer;}
+  .seg button.on{background:#fff;color:var(--green-deep);box-shadow:0 1px 3px rgba(0,0,0,.08);}
+
+  .spec{display:grid;grid-template-columns:264px 1fr;gap:0;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:18px;transition:box-shadow .2s,border-color .2s;}
+  .spec.reco{border-color:var(--green);box-shadow:0 0 0 3px var(--green-soft);}
+  .spec__info{padding:24px;border-right:1px solid var(--line);background:#FCFDFC;}
+  .rank{font-family:'Archivo',sans-serif;font-size:12px;font-weight:700;color:var(--fg3);letter-spacing:.05em;}
+  .reco .rank{color:var(--green);}
+  .fname{font-size:22px;font-weight:600;margin:8px 0 2px;}
+  .fmeta{font-family:'Archivo',sans-serif;font-size:11px;font-weight:600;letter-spacing:.04em;color:var(--fg3);text-transform:uppercase;}
+  .fnote{font-size:13.5px;line-height:1.6;color:var(--fg2);margin:14px 0 0;}
+  .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;margin-top:14px;}
+  .pill.good{background:var(--green-soft);color:var(--green-deep);}
+  .pill.cur{background:#FFF3C4;color:#8A6300;}
+  .chips{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap;}
+  .chip{font-family:'Archivo',sans-serif;font-size:10.5px;font-weight:700;color:var(--fg2);background:#F0F3F1;border-radius:6px;padding:3px 7px;}
+
+  .spec__demo{padding:24px 28px;display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:start;}
+  .demo-eyebrow{font-family:'Archivo',sans-serif;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--green);}
+  .demo-h{font-size:27px;font-weight:600;letter-spacing:-.01em;line-height:1.2;margin:6px 0 0;}
+  .demo-body{font-size:14.5px;line-height:1.72;color:var(--fg2);margin:14px 0 0;}
+  .kpi{display:flex;align-items:flex-end;gap:12px;margin-top:4px;}
+  .kpi__n{font-size:46px;font-weight:700;line-height:.9;letter-spacing:-.02em;}
+  .kpi__l{font-size:13px;color:var(--fg3);line-height:1.4;padding-bottom:4px;}
+  .kpi__l b{display:block;color:var(--ink-900);font-size:14px;font-weight:600;}
+  table{width:100%;border-collapse:collapse;margin-top:16px;}
+  th{font-family:'Archivo',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:var(--fg3);text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);}
+  td{font-size:13px;padding:8px;border-bottom:1px solid var(--line);}
+  td:last-child{text-align:right;}
+  .mono{font-family:'Archivo',sans-serif;font-size:12px;color:var(--fg2);}
+  .sb{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px;}
+  .sb .d{width:6px;height:6px;border-radius:50%;}
+  .sb.ok{background:#E4F4EA;color:#1E7A45;} .sb.ok .d{background:#2F9E5F;}
+  .sb.warn{background:#FFF3C4;color:#8A6300;} .sb.warn .d{background:#E0A100;}
+
+  /* font + weight binding */
+  .spec__demo, .spec__demo *{font-family:var(--ff)!important;}
+  body.light .demo-h{font-weight:var(--hw,500)!important;}
+  .demo-h{font-weight:600;}
+
+  @media(max-width:920px){.spec{grid-template-columns:1fr;}.spec__info{border-right:0;border-bottom:1px solid var(--line);}.spec__demo{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="head">
+    <div class="eyebrow">Synergy HR · Typography</div>
+    <h1>เปรียบเทียบฟอนต์ — เลือกตัวที่เรียวและอ่านง่ายที่สุด</h1>
+    <p class="lead">เนื้อหาตัวอย่างเดียวกันทุกบล็อก (หัวข้อ ตัวเลข KPI ย่อหน้า และตาราง) แสดงด้วยฟอนต์ต่างกัน เพื่อให้เทียบความหนา-เรียวและความอ่านง่ายได้ทันที — ทั้งไทยและอังกฤษ บอกผมได้เลยว่าชอบเบอร์ไหน แล้วจะเปลี่ยนให้ทั้งระบบ</p>
+  </div>
+
+  <div class="controls">
+    <b>น้ำหนักหัวข้อ / Heading weight:</b>
+    <div class="seg" id="wseg">
+      <button data-w="600" class="on">ปกติ 600</button>
+      <button data-w="500">เบาลง 500</button>
+      <button data-w="400">บางสุด 400</button>
+    </div>
+    <span style="font-size:12.5px;color:var(--fg3);">เคล็ดลับ: ฟอนต์ที่เรียวอยู่แล้ว + น้ำหนัก 500 มักดู “ไม่อ้วน” และพรีเมียมขึ้น</span>
+  </div>
+
+  <div id="specs"></div>
+</div>
+
+<script>
+const FONTS = [
+  { name:'IBM Plex Sans Thai', ff:"'IBM Plex Sans Thai'", reco:true, rank:'แนะนำที่สุด · TOP PICK',
+    meta:'Humanist Sans · TH+EN', note:'เรียว เป็นมืออาชีพ มีบุคลิกแบบวิศวกรรม/เทคโนโลยี อ่านง่ายมากในตารางข้อมูลหนาแน่น และเป็นฟอนต์ที่โค้ดเดิมของระบบใช้อยู่แล้ว — เข้ากับโทน B2B ของ SYNTECH', pill:'good', pillTxt:'เรียว · อ่านง่าย · มืออาชีพ', chips:['Thai','Latin','ตัวเลขชัด','7 น้ำหนัก'] },
+  { name:'Sarabun', ff:"'Sarabun'", rank:'เบาสุด · LIGHTEST',
+    meta:'Thai Standard · TH+EN', note:'ฟอนต์มาตรฐานราชการไทย เส้นบาง เรียว สูง อ่านสบายตาที่สุดในขนาดเล็ก เหมาะกับเอกสาร/ตารางจำนวนมาก แต่บุคลิกเป็นทางการ-เรียบกว่า', pill:'good', pillTxt:'บางที่สุด · ทางการ', chips:['Thai','Latin','เอกสาร','หนาแน่นได้'] },
+  { name:'Anuphan', ff:"'Anuphan'", rank:'ทันสมัย · MODERN',
+    meta:'Modern Sans · TH+EN', note:'เรียว ทันสมัย โค้งมนพอดี ดูสะอาดและร่วมสมัย กลางๆ ระหว่าง Prompt กับ Sarabun เหมาะถ้าอยากได้ลุคใหม่แต่ยังนุ่มนวล', pill:'good', pillTxt:'เรียว · ร่วมสมัย', chips:['Thai','Latin','โมเดิร์น'] },
+  { name:'Noto Sans Thai', ff:"'Noto Sans Thai'", rank:'เป็นกลาง · NEUTRAL',
+    meta:'Neutral Sans · TH+EN', note:'เป็นกลาง คมชัด ปลอดภัย รองรับทุกอักขระ อ่านง่ายมาก แต่ตัวกว้างกว่าเล็กน้อย จึงไม่ “เรียว” เท่าสามตัวบน', pill:'good', pillTxt:'ปลอดภัย · คมชัด', chips:['Thai','Latin','รองรับครบ'] },
+  { name:'Prompt', ff:"'Prompt'", cur:true, rank:'ปัจจุบัน · CURRENT',
+    meta:'Geometric Sans · TH+EN', note:'ตัวที่ใช้อยู่ตอนนี้ — เรขาคณิต โค้งมน มีคาแรกเตอร์ แต่ที่น้ำหนัก 600–700 จะรู้สึก “อ้วน” และกินพื้นที่ในตารางข้อมูลเยอะ', pill:'cur', pillTxt:'ปัจจุบัน — รู้สึกหนา', chips:['Thai','Latin','เรขาคณิต'] },
+];
+
+function demo(){
+  return `
+    <div>
+      <div class="demo-eyebrow">Good morning · สวัสดีตอนเช้า</div>
+      <div class="demo-h">สวัสดีตอนเช้า คุณเบญจวรรณ 👋</div>
+      <div class="kpi"><div class="kpi__n">58</div><div class="kpi__l">พนักงานทั้งหมด<b>ทำงานอยู่ 57 · ลาออก 1</b></div></div>
+      <p class="demo-body">ระบบบริหารทรัพยากรบุคคลของ SYNERGY GROUP รองรับทั้งภาษาไทยและอังกฤษ — The quick brown fox jumps over 1,234 employees. ฿1,250,000 · 99.9%</p>
+    </div>
+    <div>
+      <table>
+        <thead><tr><th>รหัส</th><th>ชื่อ-สกุล</th><th>แผนก</th><th>สถานะ</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">SYN-014</td><td>นาย ปกรณ์ วงศ์สุวรรณ</td><td>วิศวกรรม</td><td><span class="sb ok"><span class="d"></span>ทำงานอยู่</span></td></tr>
+          <tr><td class="mono">SYN-052</td><td>นาย ภูริช เจริญสุข</td><td>ไอที</td><td><span class="sb warn"><span class="d"></span>ทดลองงาน</span></td></tr>
+          <tr><td class="mono">SYN-022</td><td>น.ส. ศิริพร แก้วมณี</td><td>การเงิน</td><td><span class="sb ok"><span class="d"></span>ทำงานอยู่</span></td></tr>
+        </tbody>
+      </table>
+    </div>`;
+}
+
+document.getElementById('specs').innerHTML = FONTS.map((f,i)=>`
+  <div class="spec ${f.reco?'reco':''}" style="--ff:${f.ff}">
+    <div class="spec__info">
+      <div class="rank">${f.reco?'★ ':''}${f.rank}</div>
+      <div class="fname" style="font-family:${f.ff}">${f.name}</div>
+      <div class="fmeta">${f.meta}</div>
+      <p class="fnote">${f.note}</p>
+      <span class="pill ${f.pill}">${f.pillTxt}</span>
+      <div class="chips">${f.chips.map(c=>`<span class="chip">${c}</span>`).join('')}</div>
+    </div>
+    <div class="spec__demo">${demo()}</div>
+  </div>`).join('');
+
+// heading weight control
+document.getElementById('wseg').addEventListener('click', e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#wseg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  document.querySelectorAll('.demo-h').forEach(h=>h.style.fontWeight=b.dataset.w);
+});
+</script>
+</body>
+</html>
