@@ -17957,36 +17957,32 @@ export default function App() {
                   }, 0);
                 }
 
-                return (<div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
-                  {/* Vertical sidenav — mockup pf-sidenav style */}
-                  <aside style={{ width: 208, flexShrink: 0, background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 16, padding: 10, boxShadow: "0 1px 3px rgba(28,82,57,.05)", position: "sticky", top: 8, maxHeight: "calc(100vh - 90px)", overflowY: "auto" }}>
+                return (<div style={{ display: "flex", flexDirection: "column", gap: 0, alignItems: "stretch" }}>
+                  {/* ── Horizontal tab bar (tabs เรียงแนวนอน scroll ได้) ── */}
+                  <div style={{ position: "sticky", top: 0, zIndex: 15, background: "#fff", borderBottom: "1px solid " + C.border, marginBottom: 16, display: "flex", alignItems: "stretch", gap: 2, overflowX: "auto", padding: "0 2px", WebkitOverflowScrolling: "touch" }}>
                     {visibleGroups.map(function(grp){
                       var tabsInGroup = byGroup[grp.id] || [];
                       if (tabsInGroup.length === 0) return null;
-                      var grpCollapsed = !!pgCollapsed[grp.id];
-                      return (<div key={grp.id} style={{ marginBottom: 6 }}>
-                        <button onClick={function(){ setPgCollapsed(function(p){ var n = Object.assign({}, p); n[grp.id] = !n[grp.id]; return n; }); }} style={{ display: "flex", alignItems: "center", gap: 6, width: "100%", border: "none", background: "transparent", cursor: "pointer", padding: "9px 11px 4px", fontSize: 10, fontWeight: 500, color: C.textSoft, letterSpacing: "0.07em", textTransform: "uppercase", fontFamily: ff }}>
-                          <span style={{ fontSize: 12 }}>{grp.icon}</span><span style={{ flex: 1, textAlign: "left" }}>{grp.l}</span><span style={{ fontSize: 9, transform: grpCollapsed ? "rotate(-90deg)" : "none", transition: "transform 0.15s" }}>▾</span>
-                        </button>
-                        {!grpCollapsed && tabsInGroup.map(function(tb){
-                          var isActive = tab === tb.id;
-                          var label = (tb.tk && T[lang] && T[lang][tb.tk]) ? T[lang][tb.tk] : tb.l;
-                          return (<button key={tb.id} onClick={function(){ navToTab(tb.id); }} style={{
-                            display: "flex", alignItems: "center", gap: 9, width: "100%", border: "none", cursor: "pointer",
-                            fontFamily: ff, fontSize: 13, fontWeight: isActive ? 600 : 500, textAlign: "left",
-                            padding: "8px 11px 8px 18px", borderRadius: 8, marginBottom: 1,
-                            background: isActive ? C.gL : "transparent",
-                            color: isActive ? C.gDeep : C.textMuted,
-                            transition: "all 0.12s", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                          }}
-                          onMouseOver={function(e){ if (!isActive) { e.currentTarget.style.background = C.gL; e.currentTarget.style.color = C.gDeep; } }}
-                          onMouseOut={function(e){ if (!isActive) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.textMuted; } }}>
-                            {label}
-                          </button>);
-                        })}
-                      </div>);
+                      return tabsInGroup.map(function(tb){
+                        var isActive = tab === tb.id;
+                        var label = (tb.tk && T[lang] && T[lang][tb.tk]) ? T[lang][tb.tk] : tb.l;
+                        return (<button key={tb.id} onClick={function(){ navToTab(tb.id); }} style={{
+                          display: "flex", alignItems: "center", gap: 6, border: "none", cursor: "pointer",
+                          fontFamily: ff, fontSize: 13, fontWeight: isActive ? 700 : 500,
+                          padding: "11px 14px", borderRadius: 0, marginBottom: -1, whiteSpace: "nowrap", flexShrink: 0,
+                          background: "transparent",
+                          color: isActive ? C.gDeep : C.textMuted,
+                          borderBottom: isActive ? "2px solid " + C.t : "2px solid transparent",
+                          transition: "all 0.12s",
+                        }}
+                        onMouseOver={function(e){ if (!isActive) e.currentTarget.style.color = C.tx; }}
+                        onMouseOut={function(e){ if (!isActive) e.currentTarget.style.color = C.textMuted; }}>
+                          {label}
+                        </button>);
+                      });
                     })}
-                  </aside>
+                  </div>
+                  {/* ── Content เต็มความกว้าง ── */}
                   <div style={{ flex: 1, minWidth: 0 }}>{renderTab()}</div>
                 </div>);
               })()}
