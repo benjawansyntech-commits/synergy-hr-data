@@ -1675,7 +1675,7 @@ const CHECKIN_RADIUS = 500; // meters
 const Tag = ({ children, color = C.txS, bg = C.bL, style: s }) => (<span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 6, fontSize: 11, fontWeight: 500, color, background: bg, whiteSpace: "nowrap", letterSpacing: "-0.005em", ...s }}>{children}</span>);
 const Btn = ({ children, v = "soft", style: s, ...p }) => { const m = { primary: { background: C.g, color: "#fff" }, danger: { background: C.rL, color: C.r, border: "1px solid " + C.r + "30" }, soft: { background: "transparent", color: C.tx, border: "1px solid " + C.border } }; return (<button style={{ fontFamily: ff, cursor: "pointer", borderRadius: 6, fontWeight: 500, padding: "5px 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5, letterSpacing: "-0.005em", transition: "background 0.15s", ...(m[v] || m.soft), ...s }} {...p}>{children}</button>); };
 const Crd = ({ children, style: s }) => (<div style={{ background: "#fff", borderRadius: 16, border: "1px solid " + C.borderSoft, overflow: "hidden", boxShadow: "0 1px 3px rgba(28,82,57,.05)", ...s }}>{children}</div>);
-const CH = ({ children, right }) => (<div style={{ padding: "14px 18px 11px", borderBottom: "1px solid " + C.borderSoft, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span style={{ fontSize: 12.5, fontWeight: 700, color: C.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>{children}</span>{right}</div>);
+const CH = ({ children, right }) => (<div style={{ padding: "14px 18px 11px", borderBottom: "1px solid " + C.borderSoft, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span style={{ fontSize: 12.5, fontWeight: 500, color: C.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>{children}</span>{right}</div>);
 const Av = function (props) {
   var n = props.n || ""; var sz = props.sz || 32; var pic = props.pic; var onPic = props.onPic;
   var i = n.replace(/น\.ส\.|นาย|นาง/g, "").trim()[0] || "?";
@@ -1711,7 +1711,7 @@ const Av = function (props) {
     reader.readAsDataURL(file);
   }
   var imgStyle = { width: sz, height: sz, borderRadius: "50%", objectFit: "cover", border: "2px solid " + C.border, flexShrink: 0 };
-  var initialsStyle = { width: sz, height: sz, borderRadius: "50%", background: "linear-gradient(135deg," + C.g + "," + C.t + ")", display: "flex", alignItems: "center", justifyContent: "center", fontSize: sz * 0.36, fontWeight: 800, color: "#fff", flexShrink: 0 };
+  var initialsStyle = { width: sz, height: sz, borderRadius: "50%", background: "linear-gradient(135deg," + C.g + "," + C.t + ")", display: "flex", alignItems: "center", justifyContent: "center", fontSize: sz * 0.36, fontWeight: 600, color: "#fff", flexShrink: 0 };
   return (
     <div style={{ position: "relative", cursor: onPic ? "pointer" : "default", flexShrink: 0 }} onClick={function () { if (onPic && fileRef.current) fileRef.current.click(); }}>
       {pic ? <img src={pic} alt="" style={imgStyle} /> : <div style={initialsStyle}>{i}</div>}
@@ -2133,7 +2133,7 @@ function MSelect(props) {
 
   return (
     <div style={{ marginBottom: 5 }}>
-      <div style={{ fontSize: 9, fontWeight: 700, color: "#8a9a8a", marginBottom: 2 }}>{label}</div>
+      <div style={{ fontSize: 9, fontWeight: 500, color: "#8a9a8a", marginBottom: 2 }}>{label}</div>
       <button onClick={function(){ setOpen(!open); setSearch(""); }} style={{
         width: "100%", padding: "4px 6px", borderRadius: 5,
         border: "1px solid " + (activeState ? "#1D6B35" : "#dde0d5"),
@@ -2159,14 +2159,14 @@ function MSelect(props) {
                 border: sortDir === "asc" ? "1.5px solid #1D6B35" : "1px solid #dde0d5",
                 background: sortDir === "asc" ? "#1D6B3515" : "#fff",
                 color: sortDir === "asc" ? "#1D6B35" : "#4a5e4a",
-                fontSize: 10, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
               }}>🔼 Sort A-Z</button>
               <button onClick={function(){ onSort && onSort("desc"); }} style={{
                 flex: 1, padding: "4px 6px", borderRadius: 4,
                 border: sortDir === "desc" ? "1.5px solid #1D6B35" : "1px solid #dde0d5",
                 background: sortDir === "desc" ? "#1D6B3515" : "#fff",
                 color: sortDir === "desc" ? "#1D6B35" : "#4a5e4a",
-                fontSize: 10, fontWeight: 700, cursor: "pointer", fontFamily: "inherit",
+                fontSize: 10, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
               }}>🔽 Sort Z-A</button>
             </div>
           )}
@@ -2179,11 +2179,11 @@ function MSelect(props) {
           {selected.length > 0 && (
             <button onClick={function(){ onChange([]); }} style={{
               width: "100%", padding: "3px 6px", borderRadius: 4, border: "none",
-              background: "#C0392B12", color: "#C0392B", fontSize: 9, fontWeight: 700,
+              background: "#C0392B12", color: "#C0392B", fontSize: 9, fontWeight: 500,
               cursor: "pointer", marginBottom: 6, fontFamily: "inherit",
             }}>✕ ล้าง Filter ({selected.length})</button>
           )}
-          <label style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 2px", borderBottom: "1px solid #eceee6", cursor: "pointer", fontSize: 10, fontWeight: 700 }}>
+          <label style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 2px", borderBottom: "1px solid #eceee6", cursor: "pointer", fontSize: 10, fontWeight: 500 }}>
             <input type="checkbox" checked={allSel} onChange={function(){
               if (allSel) onChange([]); else onChange(opts.map(function(o){ return o.v; }));
             }} />
@@ -2225,7 +2225,7 @@ function Section(props) {
         justifyContent: "space-between",
         alignItems: "center",
       }}>
-        <span style={{ fontSize: 12.5, fontWeight: 700, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase" }}>{props.title}</span>
+        <span style={{ fontSize: 12.5, fontWeight: 500, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase" }}>{props.title}</span>
         {props.aside && <span style={{ fontSize: 11.5, color: C.textMuted, fontWeight: 500, letterSpacing: "-0.005em" }}>{props.aside}</span>}
       </div>
       <div className={"sy-grid-" + (props.cols || 2) + "col"} style={{
@@ -2252,6 +2252,8 @@ export default function App() {
     return USERS.slice();
   });
   var userList = _uL[0]; var setUserList = _uL[1];
+  // Profile sidenav — collapsed category map (click header to toggle)
+  var _pgc = useState({}); var pgCollapsed = _pgc[0]; var setPgCollapsed = _pgc[1];
   function saveUserList(newList) {
     setUserList(newList);
     try { localStorage.setItem("synergy-users-v1", JSON.stringify(newList)); } catch(_){}
@@ -2424,7 +2426,7 @@ export default function App() {
     return (<div style={{ padding: "10px 12px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", gap: 14, minHeight: 44 }}>
       <div style={{ fontSize: 11.5, fontWeight: 500, color: C.txS, letterSpacing: "-0.005em", flexShrink: 0, minWidth: 130 }}>🔒 {label}</div>
       <span style={{ flex: 1, fontFamily: "monospace", color: C.txM, fontSize: 13 }}>{mask(value)}</span>
-      <button onClick={function(e){ e.stopPropagation(); e.preventDefault(); setPinTarget(empId); setPinMode("unlock"); setPinInput(""); setPinError(""); }} style={{ background: "#FEF3C7", color: "#92400E", border: "1px solid #F59E0B40", borderRadius: 4, padding: "3px 9px", fontSize: 10.5, fontWeight: 700, cursor: "pointer", fontFamily: ff, flexShrink: 0 }}>🔓 ดู</button>
+      <button onClick={function(e){ e.stopPropagation(); e.preventDefault(); setPinTarget(empId); setPinMode("unlock"); setPinInput(""); setPinError(""); }} style={{ background: "#FEF3C7", color: "#92400E", border: "1px solid #F59E0B40", borderRadius: 4, padding: "3px 9px", fontSize: 10.5, fontWeight: 500, cursor: "pointer", fontFamily: ff, flexShrink: 0 }}>🔓 ดู</button>
     </div>);
   }
 
@@ -4589,14 +4591,14 @@ export default function App() {
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 2 }}>
         <span style={{ fontSize: 12, fontWeight: 600 }}>{s.nm}</span>
         <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color: SCLR[s.lv] }}>{SLV[s.lv]}</span>
+          <span style={{ fontSize: 11, fontWeight: 500, color: SCLR[s.lv] }}>{SLV[s.lv]}</span>
           {s.rq > 0 && s.lv < s.rq && <Tag color={C.r} bg={C.rL} style={{ fontSize: 9, padding: "1px 5px" }}>+{s.rq - s.lv}</Tag>}
           {s.rq > 0 && s.lv >= s.rq && <Tag color={C.g} bg={C.gL} style={{ fontSize: 9, padding: "1px 5px" }}>✓</Tag>}
           <button onClick={function () { rmA(fld, s.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11, padding: 0 }}>✕</button>
         </div>
       </div>
-      <div style={{ display: "flex", gap: 2 }}>{[0, 1, 2, 3, 4, 5].map(function (lv) { return (<button key={lv} onClick={function () { updA(fld, s.id, "lv", lv); }} style={{ flex: 1, height: 18, borderRadius: 4, border: "1.5px solid " + (s.lv >= lv && lv > 0 ? SCLR[lv] : C.border), background: s.lv >= lv && lv > 0 ? SCLR[lv] + "20" : "transparent", color: s.lv >= lv && lv > 0 ? SCLR[lv] : C.txM, fontSize: 9, fontWeight: 700, cursor: "pointer", fontFamily: ff }}>{lv}</button>); })}</div>
-      <div style={{ display: "flex", gap: 2, marginTop: 2, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, marginRight: 2 }}>Req:</span>{[0, 1, 2, 3, 4, 5].map(function (lv) { return (<button key={lv} onClick={function () { updA(fld, s.id, "rq", lv); }} style={{ width: 16, height: 14, borderRadius: 3, border: "1px solid " + (s.rq >= lv && lv > 0 ? C.r : C.border), background: s.rq >= lv && lv > 0 ? C.r + "15" : "transparent", color: s.rq >= lv && lv > 0 ? C.r : C.txM, fontSize: 8, fontWeight: 700, cursor: "pointer", fontFamily: ff, padding: 0 }}>{lv}</button>); })}</div>
+      <div style={{ display: "flex", gap: 2 }}>{[0, 1, 2, 3, 4, 5].map(function (lv) { return (<button key={lv} onClick={function () { updA(fld, s.id, "lv", lv); }} style={{ flex: 1, height: 18, borderRadius: 4, border: "1.5px solid " + (s.lv >= lv && lv > 0 ? SCLR[lv] : C.border), background: s.lv >= lv && lv > 0 ? SCLR[lv] + "20" : "transparent", color: s.lv >= lv && lv > 0 ? SCLR[lv] : C.txM, fontSize: 9, fontWeight: 500, cursor: "pointer", fontFamily: ff }}>{lv}</button>); })}</div>
+      <div style={{ display: "flex", gap: 2, marginTop: 2, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, marginRight: 2 }}>Req:</span>{[0, 1, 2, 3, 4, 5].map(function (lv) { return (<button key={lv} onClick={function () { updA(fld, s.id, "rq", lv); }} style={{ width: 16, height: 14, borderRadius: 3, border: "1px solid " + (s.rq >= lv && lv > 0 ? C.r : C.border), background: s.rq >= lv && lv > 0 ? C.r + "15" : "transparent", color: s.rq >= lv && lv > 0 ? C.r : C.txM, fontSize: 8, fontWeight: 500, cursor: "pointer", fontFamily: ff, padding: 0 }}>{lv}</button>); })}</div>
     </div>);
   }
 
@@ -4687,7 +4689,7 @@ export default function App() {
     function quickAction(icon, label, color, onClick) {
       return (<button onClick={onClick} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6, padding: 12, background: "#fff", border: "1.5px solid " + C.border, borderRadius: 14, cursor: "pointer", fontFamily: ff, transition: "all 0.15s" }} onMouseOver={function(e){e.currentTarget.style.borderColor=color;e.currentTarget.style.transform="translateY(-2px)";}} onMouseOut={function(e){e.currentTarget.style.borderColor=C.border;e.currentTarget.style.transform="";}}>
         <div style={{ width: 56, height: 56, borderRadius: "50%", background: color, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 26, boxShadow: "0 4px 12px " + color + "60" }}>{icon}</div>
-        <span style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>{label}</span>
+        <span style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>{label}</span>
       </button>);
     }
 
@@ -4701,24 +4703,24 @@ export default function App() {
           </div>
           <div style={{ textAlign: "center", padding: "16px 0" }}>
             <div style={{ fontSize: 13, color: C.txM }}>{todayThai}</div>
-            <div style={{ fontSize: 56, fontWeight: 800, color: statusColor, lineHeight: 1, marginTop: 6, fontFamily: "'Sarabun',sans-serif" }}>{nowHM} <span style={{ fontSize: 24, fontWeight: 600 }}>น.</span></div>
-            <div style={{ fontSize: 13, color: statusColor, fontWeight: 700, marginTop: 6 }}>{statusLabel}</div>
+            <div style={{ fontSize: 56, fontWeight: 600, color: statusColor, lineHeight: 1, marginTop: 6, fontFamily: "'Sarabun',sans-serif" }}>{nowHM} <span style={{ fontSize: 24, fontWeight: 600 }}>น.</span></div>
+            <div style={{ fontSize: 13, color: statusColor, fontWeight: 500, marginTop: 6 }}>{statusLabel}</div>
           </div>
           {!todayLeave && <div style={{ display: "flex", justifyContent: "space-between", padding: "12px 0", borderTop: "1px dashed " + C.border, fontSize: 12 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: C.g }} />
               <span style={{ color: C.txM }}>เข้างาน</span>
-              <span style={{ fontWeight: 800, color: C.g }}>{(todayRec && todayRec.in1) || "—"}</span>
+              <span style={{ fontWeight: 600, color: C.g }}>{(todayRec && todayRec.in1) || "—"}</span>
             </div>
             <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
               <span style={{ width: 8, height: 8, borderRadius: "50%", background: C.b }} />
               <span style={{ color: C.txM }}>ออกงาน</span>
-              <span style={{ fontWeight: 800, color: C.b }}>{(todayRec && todayRec.out1) || "—"}</span>
+              <span style={{ fontWeight: 600, color: C.b }}>{(todayRec && todayRec.out1) || "—"}</span>
             </div>
           </div>}
           {!todayLeave && <div style={{ marginTop: 4 }}>
             <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: C.txM, marginBottom: 4 }}>
-              <span>เวลาทำงาน</span><span style={{ fontWeight: 800, color: statusColor }}>{workProgress}%</span>
+              <span>เวลาทำงาน</span><span style={{ fontWeight: 600, color: statusColor }}>{workProgress}%</span>
             </div>
             <div style={{ height: 8, background: C.bL, borderRadius: 8, overflow: "hidden" }}>
               <div style={{ width: workProgress + "%", height: "100%", background: "linear-gradient(90deg," + statusColor + " 0%," + statusColor + "80 100%)", borderRadius: 8, transition: "width .5s" }} />
@@ -4729,7 +4731,7 @@ export default function App() {
         {/* RIGHT: Monthly Stats Grid */}
         <div style={{ background: "#fff", borderRadius: 18, padding: 18, border: "1.5px solid " + C.border }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 10 }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: C.txS }}>เวลาทำงาน</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: C.txS }}>เวลาทำงาน</div>
             <div style={{ display: "flex", gap: 4, fontSize: 10, color: C.txM, alignItems: "center" }}>
               <span>📅</span>
               <span style={{ padding: "3px 8px", background: C.bL, borderRadius: 12 }}>{THM[now.getMonth()+1]}</span>
@@ -4750,7 +4752,7 @@ export default function App() {
               return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 8, padding: "8px 10px", background: "#fff", border: "1px solid " + C.border, borderRadius: 10 }}>
                 <div style={{ width: 30, height: 30, borderRadius: 8, background: s.bg, color: s.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, flexShrink: 0 }}>{s.ic}</div>
                 <div style={{ flex: 1, fontSize: 11, color: C.txS }}>{s.l}</div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: s.c }}>{s.v}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: s.c }}>{s.v}</div>
               </div>);
             })}
           </div>
@@ -4759,7 +4761,7 @@ export default function App() {
 
       {/* ═══ MIDDLE: Quick Actions ═══ */}
       <div style={{ background: "#fff", borderRadius: 18, padding: 18, border: "1.5px solid " + C.border, marginBottom: 14 }}>
-        <div style={{ fontSize: 13, fontWeight: 800, color: C.txS, marginBottom: 12 }}>⚡ Quick Actions</div>
+        <div style={{ fontSize: 13, fontWeight: 600, color: C.txS, marginBottom: 12 }}>⚡ Quick Actions</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(6,1fr)", gap: 10 }}>
           {quickAction("📷", "สแกนหน้า", "#9E9E9E", function(){ setLvSec("checkin"); setTab("leave"); })}
           {quickAction("📍", "เข้างาน", "#2196F3", function(){ setLvSec("checkin"); setTab("leave"); })}
@@ -4775,7 +4777,7 @@ export default function App() {
         {/* Leave Balance Bars */}
         <div style={{ background: "#fff", borderRadius: 18, padding: 18, border: "1.5px solid " + C.border }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: C.txS }}>วันลาที่ใช้ไป ประจำปี {now.getFullYear()+543}</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: C.txS }}>วันลาที่ใช้ไป ประจำปี {now.getFullYear()+543}</div>
             <Tag color={C.o} bg={C.oL}>{leaveDays} วัน</Tag>
           </div>
           {LT.map(function(t) {
@@ -4786,7 +4788,7 @@ export default function App() {
             return (<div key={t.k} style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4, fontSize: 12 }}>
                 <span style={{ color: C.txS, fontWeight: 600 }}>{t.l}</span>
-                <span style={{ fontWeight: 800, color: t.c }}>{used} / {total} <span style={{ color: C.txM, fontSize: 10, fontWeight: 400 }}>(เหลือ {remain})</span></span>
+                <span style={{ fontWeight: 600, color: t.c }}>{used} / {total} <span style={{ color: C.txM, fontSize: 10, fontWeight: 400 }}>(เหลือ {remain})</span></span>
               </div>
               <div style={{ height: 10, background: C.bL, borderRadius: 10, overflow: "hidden", position: "relative" }}>
                 <div style={{ width: pct + "%", height: "100%", background: "linear-gradient(90deg," + t.c + " 0%," + t.c + "cc 100%)", borderRadius: 10, transition: "width .5s" }} />
@@ -4798,7 +4800,7 @@ export default function App() {
         {/* Pending Requests */}
         <div style={{ background: "#fff", borderRadius: 18, padding: 18, border: "1.5px solid " + C.border }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
-            <div style={{ fontSize: 13, fontWeight: 800, color: C.txS }}>คำขออื่นๆ ที่ใช้ไป</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: C.txS }}>คำขออื่นๆ ที่ใช้ไป</div>
             <Tag color={totalPending > 0 ? C.o : C.g} bg={totalPending > 0 ? C.oL : C.gL}>{totalPending} ครั้ง</Tag>
           </div>
           {[
@@ -4809,7 +4811,7 @@ export default function App() {
             return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", marginBottom: 6, background: r.v > 0 ? r.c + "08" : C.bL, borderRadius: 10, border: "1px solid " + (r.v > 0 ? r.c + "30" : C.border) }}>
               <div style={{ width: 28, height: 28, borderRadius: 8, background: r.c + "15", color: r.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 13 }}>{r.ic}</div>
               <span style={{ flex: 1, fontSize: 12, color: C.txS, fontWeight: 600 }}>{r.l}</span>
-              <span style={{ fontSize: 16, fontWeight: 800, color: r.v > 0 ? r.c : C.txM }}>{r.v}</span>
+              <span style={{ fontSize: 16, fontWeight: 600, color: r.v > 0 ? r.c : C.txM }}>{r.v}</span>
             </div>);
           })}
         </div>
@@ -4892,7 +4894,7 @@ export default function App() {
                       {a.bu && BU_LIST.indexOf(a.bu) < 0 && <option value={a.bu}>{a.bu} (custom)</option>}
                     </select>
                     <div style={{ display: "flex", alignItems: "center", gap: 3 }}>
-                      <input type="number" min={0} max={100} value={a.pct || 0} onChange={function(e){ updateAlloc(i, "pct", Number(e.target.value)); }} style={{ flex: 1, padding: "4px 5px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11.5, fontWeight: 700, fontFamily: ff, outline: "none", textAlign: "right" }} />
+                      <input type="number" min={0} max={100} value={a.pct || 0} onChange={function(e){ updateAlloc(i, "pct", Number(e.target.value)); }} style={{ flex: 1, padding: "4px 5px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11.5, fontWeight: 500, fontFamily: ff, outline: "none", textAlign: "right" }} />
                       <span style={{ fontSize: 10, color: C.txM }}>%</span>
                     </div>
                     <button onClick={function(){ removeAlloc(i); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button>
@@ -5031,7 +5033,7 @@ export default function App() {
 
   function TResume() { if (!emp) return null; return (<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}><div><Crd style={{ marginBottom: 10 }}><CH right={<Btn v="primary" onClick={function () { addA("edu", { lv: "", deg: "", mj: "", ins: "", gpa: "", yr: "" }); }}>+ เพิ่ม</Btn>}>🎓 การศึกษา</CH><div style={{ padding: 10 }}>{(emp.edu || []).map(function (ed) { return (<div key={ed.id} style={{ padding: 8, background: C.bL, borderRadius: 8, marginBottom: 6 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><button onClick={function () { rmA("edu", ed.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕ ลบ</button></div>{[["ระดับ", "lv"], ["วุฒิ", "deg"], ["สาขา", "mj"], ["สถาบัน", "ins"], ["GPA", "gpa"], ["ปี", "yr"]].map(function (x) { return (<div key={x[1]} style={{ display: "flex", gap: 4, marginBottom: 2, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 40 }}>{x[0]}</span><input value={ed[x[1]] || ""} onChange={function (e) { updA("edu", ed.id, x[1], e.target.value); }} style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /></div>); })}</div>); })}{(emp.edu || []).length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มี</div>}</div></Crd><Crd><CH right={<Btn v="primary" onClick={function () { addA("lang", { nm: "", lv: "", sc: "" }); }}>+ เพิ่ม</Btn>}>🌐 ภาษา</CH><div style={{ padding: 10 }}>{(emp.lang || []).map(function (l) { return (<div key={l.id} style={{ display: "flex", gap: 4, marginBottom: 4, alignItems: "center" }}><input value={l.nm || ""} onChange={function (e) { updA("lang", l.id, "nm", e.target.value); }} placeholder="ภาษา" style={{ width: 55, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /><input value={l.lv || ""} onChange={function (e) { updA("lang", l.id, "lv", e.target.value); }} placeholder="ระดับ" style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /><input value={l.sc || ""} onChange={function (e) { updA("lang", l.id, "sc", e.target.value); }} placeholder="คะแนน" style={{ width: 70, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /><button onClick={function () { rmA("lang", l.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>); })}</div></Crd></div><div><Crd style={{ marginBottom: 10 }}><CH right={<Btn v="primary" onClick={function () { addA("exp", { co: "", ps: "", fr: "", to: "", sal: "", rsn: "" }); }}>+ เพิ่ม</Btn>}>💼 ประสบการณ์</CH><div style={{ padding: 10 }}>{(emp.exp || []).map(function (ex) { return (<div key={ex.id} style={{ padding: 8, background: C.bL, borderRadius: 8, marginBottom: 6 }}><div style={{ display: "flex", justifyContent: "flex-end" }}><button onClick={function () { rmA("exp", ex.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕ ลบ</button></div>{[["บริษัท", "co"], ["ตำแหน่ง", "ps"], ["จาก", "fr"], ["ถึง", "to"], ["เงินเดือน", "sal"], ["เหตุผล", "rsn"]].map(function (x) { return (<div key={x[1]} style={{ display: "flex", gap: 4, marginBottom: 2, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 45 }}>{x[0]}</span><input value={ex[x[1]] || ""} onChange={function (e) { updA("exp", ex.id, x[1], e.target.value); }} style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /></div>); })}</div>); })}{(emp.exp || []).length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มี</div>}</div></Crd><Crd><CH right={<Btn v="primary" onClick={function () { addA("cert", { nm: "", iss: "", dt: "", exp: "" }); }}>+ เพิ่ม</Btn>}>📜 ใบรับรอง</CH><div style={{ padding: 10 }}>{(emp.cert || []).map(function (c) { return (<div key={c.id} style={{ display: "flex", gap: 4, marginBottom: 4, alignItems: "center", flexWrap: "wrap" }}><input value={c.nm || ""} onChange={function (e) { updA("cert", c.id, "nm", e.target.value); }} placeholder="ชื่อ" style={{ flex: 1, minWidth: 70, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /><input value={c.iss || ""} onChange={function (e) { updA("cert", c.id, "iss", e.target.value); }} placeholder="ออกโดย" style={{ width: 60, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /><input value={c.exp || ""} onChange={function (e) { updA("cert", c.id, "exp", e.target.value); }} placeholder="หมดอายุ" style={{ width: 75, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /><button onClick={function () { rmA("cert", c.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>); })}</div></Crd></div></div>); }
 
-  function TSkill() { if (!emp) return null; var cAvg = emp.cs ? emp.cs.reduce(function (a, b) { return a + b; }, 0) / emp.cs.length : 0; return (<div><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 10 }}><Crd style={{ padding: 12 }}><div style={{ fontSize: 10, color: C.txM }}>MBTI</div><select value={emp.mbti || ""} onChange={function (e) { upd("mbti", e.target.value); }} style={{ fontSize: 20, fontWeight: 800, color: C.g, border: "none", background: "transparent", fontFamily: ff, cursor: "pointer", outline: "none", width: "100%" }}><option value="">—</option>{["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"].map(function (m) { return <option key={m} value={m}>{m}</option>; })}</select></Crd><Crd style={{ padding: 12 }}><div style={{ fontSize: 10, color: C.txM }}>DISC</div><select value={emp.disc || ""} onChange={function (e) { upd("disc", e.target.value); }} style={{ fontSize: 13, fontWeight: 800, color: C.b, border: "none", background: "transparent", fontFamily: ff, cursor: "pointer", outline: "none", width: "100%" }}><option value="">—</option>{["D - Dominance","I - Influence","S - Steadiness","C - Conscientiousness"].map(function (d) { return <option key={d} value={d}>{d}</option>; })}</select></Crd><Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>POSSIBLE</div><div style={{ fontSize: 20, fontWeight: 800, color: "#2E7D52" }}>{cAvg.toFixed(1)}/10</div></Crd></div>{(function(){
+  function TSkill() { if (!emp) return null; var cAvg = emp.cs ? emp.cs.reduce(function (a, b) { return a + b; }, 0) / emp.cs.length : 0; return (<div><div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10, marginBottom: 10 }}><Crd style={{ padding: 12 }}><div style={{ fontSize: 10, color: C.txM }}>MBTI</div><select value={emp.mbti || ""} onChange={function (e) { upd("mbti", e.target.value); }} style={{ fontSize: 20, fontWeight: 600, color: C.g, border: "none", background: "transparent", fontFamily: ff, cursor: "pointer", outline: "none", width: "100%" }}><option value="">—</option>{["INTJ","INTP","ENTJ","ENTP","INFJ","INFP","ENFJ","ENFP","ISTJ","ISFJ","ESTJ","ESFJ","ISTP","ISFP","ESTP","ESFP"].map(function (m) { return <option key={m} value={m}>{m}</option>; })}</select></Crd><Crd style={{ padding: 12 }}><div style={{ fontSize: 10, color: C.txM }}>DISC</div><select value={emp.disc || ""} onChange={function (e) { upd("disc", e.target.value); }} style={{ fontSize: 13, fontWeight: 600, color: C.b, border: "none", background: "transparent", fontFamily: ff, cursor: "pointer", outline: "none", width: "100%" }}><option value="">—</option>{["D - Dominance","I - Influence","S - Steadiness","C - Conscientiousness"].map(function (d) { return <option key={d} value={d}>{d}</option>; })}</select></Crd><Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>POSSIBLE</div><div style={{ fontSize: 20, fontWeight: 600, color: "#2E7D52" }}>{cAvg.toFixed(1)}/10</div></Crd></div>{(function(){
   var hardSuggested = suggestHardSkills(emp);
   var hardCurrent = (emp.hs || []).map(function(s){ return (s.nm || "").toLowerCase().trim(); });
   var hardChips = hardSuggested.filter(function(s){ return hardCurrent.indexOf(s.toLowerCase()) < 0; });
@@ -5041,7 +5043,7 @@ export default function App() {
   function ChipRow(chips, fld, color) {
     if (chips.length === 0) return null;
     return (<div style={{ marginBottom: 10, padding: 8, background: color + "08", borderRadius: 6, border: "1px dashed " + color + "44" }}>
-      <div style={{ fontSize: 10, color: color, fontWeight: 700, marginBottom: 6, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+      <div style={{ fontSize: 10, color: color, fontWeight: 500, marginBottom: 6, letterSpacing: "0.04em", textTransform: "uppercase" }}>
         💡 แนะนำ ({chips.length}) — กดเพื่อเพิ่ม
       </div>
       <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
@@ -5080,7 +5082,7 @@ export default function App() {
       </div>
     </Crd>
   </div>);
-})()}<Crd style={{ marginBottom: 10 }}><CH>📊 POSSIBLE Radar Chart</CH><div style={{ padding: 12, display: "flex", justifyContent: "center" }}><svg viewBox="0 0 300 300" width="280" height="280">{(function () { var cx = 150, cy = 150, R = 120, n = 10; var scores = (emp.cs || []).slice(); while (scores.length < n) scores.push(0); var reqs = POS.map(function (p) { return p.rq; }); function pt(i, r) { var a = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; } var els = []; [2, 4, 6, 8, 10].forEach(function (lv, li) { var pts = ""; for (var i = 0; i < n; i++) { var p = pt(i, (R * lv) / 10); pts += p[0] + "," + p[1] + " "; } els.push(<polygon key={"grid" + li} points={pts} fill="none" stroke={C.border} strokeWidth={li === 4 ? 1.5 : 0.5} />); }); for (var i = 0; i < n; i++) { var p = pt(i, R); els.push(<line key={"ln" + i} x1={cx} y1={cy} x2={p[0]} y2={p[1]} stroke={C.border} strokeWidth={0.5} />); } var rpts = ""; for (var i = 0; i < n; i++) { var p = pt(i, (R * reqs[i]) / 10); rpts += p[0] + "," + p[1] + " "; } els.push(<polygon key="req" points={rpts} fill={C.r + "15"} stroke={C.r} strokeWidth={1.5} strokeDasharray="4,3" />); var spts = ""; for (var i = 0; i < n; i++) { var p = pt(i, (R * scores[i]) / 10); spts += p[0] + "," + p[1] + " "; } els.push(<polygon key="sc" points={spts} fill={C.g + "25"} stroke={C.g} strokeWidth={2} />); for (var i = 0; i < n; i++) { var p = pt(i, (R * scores[i]) / 10); els.push(<circle key={"dot" + i} cx={p[0]} cy={p[1]} r={3.5} fill={scores[i] >= reqs[i] ? C.g : C.o} />); var lp = pt(i, R + 18); els.push(<text key={"lbl" + i} x={lp[0]} y={lp[1]} textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill={C.txS} fontFamily={ff}>{POS[i].n}</text>); var sp = pt(i, (R * scores[i]) / 10 + 14); els.push(<text key={"sv" + i} x={sp[0]} y={sp[1]} textAnchor="middle" fontSize="8" fontWeight="800" fill={scores[i] >= reqs[i] ? C.g : C.o} fontFamily={ff}>{scores[i]}</text>); } return els; })()}</svg></div><div style={{ display: "flex", justifyContent: "center", gap: 12, paddingBottom: 10, fontSize: 11 }}><span><span style={{ display: "inline-block", width: 12, height: 3, background: C.g, borderRadius: 2, marginRight: 4 }}></span>คะแนนจริง</span><span><span style={{ display: "inline-block", width: 12, height: 3, background: C.r, borderRadius: 2, marginRight: 4 }}></span>Required</span></div></Crd><Crd><CH>🌟 POSSIBLE Culture (0-10)</CH><div style={{ padding: 12 }}>{POS.map(function (pv, i) { var sc = (emp.cs || [])[i] || 0; var gap = pv.rq - sc; return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 0", borderBottom: "1px solid " + C.bL }}><div style={{ width: 22, height: 22, borderRadius: 7, background: C.gL, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 800, color: C.g, flexShrink: 0 }}>{pv.k}</div><span style={{ fontSize: 12, fontWeight: 700, minWidth: 90 }}>{pv.n}</span><div style={{ flex: 1 }} /><input type="number" min={0} max={10} value={sc} onChange={function (e) { var cs = (emp.cs || []).slice(); cs[i] = Math.max(0, Math.min(10, Number(e.target.value) || 0)); upd("cs", cs); }} style={{ width: 46, padding: "4px 6px", borderRadius: 8, border: "1px solid " + C.border, fontSize: 14, fontWeight: 800, fontFamily: ffHead, color: gap > 0 ? C.o : C.g, textAlign: "center", outline: "none" }} /><span style={{ fontSize: 11, color: C.txM, marginLeft: 2 }}>/10</span>{gap > 0 ? <Tag color={C.o} bg={C.oL} style={{ fontSize: 9, minWidth: 44 }}>เป้า {pv.rq}</Tag> : <Tag color={C.g} bg={C.gL} style={{ fontSize: 9, minWidth: 28 }}>✓</Tag>}</div>); })}</div></Crd></div>); }
+})()}<Crd style={{ marginBottom: 10 }}><CH>📊 POSSIBLE Radar Chart</CH><div style={{ padding: 12, display: "flex", justifyContent: "center" }}><svg viewBox="0 0 300 300" width="280" height="280">{(function () { var cx = 150, cy = 150, R = 120, n = 10; var scores = (emp.cs || []).slice(); while (scores.length < n) scores.push(0); var reqs = POS.map(function (p) { return p.rq; }); function pt(i, r) { var a = (Math.PI * 2 * i) / n - Math.PI / 2; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; } var els = []; [2, 4, 6, 8, 10].forEach(function (lv, li) { var pts = ""; for (var i = 0; i < n; i++) { var p = pt(i, (R * lv) / 10); pts += p[0] + "," + p[1] + " "; } els.push(<polygon key={"grid" + li} points={pts} fill="none" stroke={C.border} strokeWidth={li === 4 ? 1.5 : 0.5} />); }); for (var i = 0; i < n; i++) { var p = pt(i, R); els.push(<line key={"ln" + i} x1={cx} y1={cy} x2={p[0]} y2={p[1]} stroke={C.border} strokeWidth={0.5} />); } var rpts = ""; for (var i = 0; i < n; i++) { var p = pt(i, (R * reqs[i]) / 10); rpts += p[0] + "," + p[1] + " "; } els.push(<polygon key="req" points={rpts} fill={C.r + "15"} stroke={C.r} strokeWidth={1.5} strokeDasharray="4,3" />); var spts = ""; for (var i = 0; i < n; i++) { var p = pt(i, (R * scores[i]) / 10); spts += p[0] + "," + p[1] + " "; } els.push(<polygon key="sc" points={spts} fill={C.g + "25"} stroke={C.g} strokeWidth={2} />); for (var i = 0; i < n; i++) { var p = pt(i, (R * scores[i]) / 10); els.push(<circle key={"dot" + i} cx={p[0]} cy={p[1]} r={3.5} fill={scores[i] >= reqs[i] ? C.g : C.o} />); var lp = pt(i, R + 18); els.push(<text key={"lbl" + i} x={lp[0]} y={lp[1]} textAnchor="middle" dominantBaseline="central" fontSize="9" fontWeight="700" fill={C.txS} fontFamily={ff}>{POS[i].n}</text>); var sp = pt(i, (R * scores[i]) / 10 + 14); els.push(<text key={"sv" + i} x={sp[0]} y={sp[1]} textAnchor="middle" fontSize="8" fontWeight="800" fill={scores[i] >= reqs[i] ? C.g : C.o} fontFamily={ff}>{scores[i]}</text>); } return els; })()}</svg></div><div style={{ display: "flex", justifyContent: "center", gap: 12, paddingBottom: 10, fontSize: 11 }}><span><span style={{ display: "inline-block", width: 12, height: 3, background: C.g, borderRadius: 2, marginRight: 4 }}></span>คะแนนจริง</span><span><span style={{ display: "inline-block", width: 12, height: 3, background: C.r, borderRadius: 2, marginRight: 4 }}></span>Required</span></div></Crd><Crd><CH>🌟 POSSIBLE Culture (0-10)</CH><div style={{ padding: 12 }}>{POS.map(function (pv, i) { var sc = (emp.cs || [])[i] || 0; var gap = pv.rq - sc; return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 6, padding: "5px 0", borderBottom: "1px solid " + C.bL }}><div style={{ width: 22, height: 22, borderRadius: 7, background: C.gL, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, color: C.g, flexShrink: 0 }}>{pv.k}</div><span style={{ fontSize: 12, fontWeight: 500, minWidth: 90 }}>{pv.n}</span><div style={{ flex: 1 }} /><input type="number" min={0} max={10} value={sc} onChange={function (e) { var cs = (emp.cs || []).slice(); cs[i] = Math.max(0, Math.min(10, Number(e.target.value) || 0)); upd("cs", cs); }} style={{ width: 46, padding: "4px 6px", borderRadius: 8, border: "1px solid " + C.border, fontSize: 14, fontWeight: 600, fontFamily: ffHead, color: gap > 0 ? C.o : C.g, textAlign: "center", outline: "none" }} /><span style={{ fontSize: 11, color: C.txM, marginLeft: 2 }}>/10</span>{gap > 0 ? <Tag color={C.o} bg={C.oL} style={{ fontSize: 9, minWidth: 44 }}>เป้า {pv.rq}</Tag> : <Tag color={C.g} bg={C.gL} style={{ fontSize: 9, minWidth: 28 }}>✓</Tag>}</div>); })}</div></Crd></div>); }
 
   // ═══════════════════════════════════════════════════════════════
   // ═══ FM 14 — บันทึกการฝึกอบรม (Training Record Form ISO)  ═══
@@ -5789,7 +5791,7 @@ export default function App() {
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: "14px 16px", display: "flex", alignItems: "center", gap: 12 }}>
             <div style={{ width: 40, height: 40, borderRadius: 10, background: s.icBg, color: s.icC, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>{s.ic}</div>
             <div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: "#1E2A22", lineHeight: 1 }}>{s.v}<span style={{ fontSize: 11, color: "#888780", marginLeft: 3 }}>{s.em}</span></div>
+              <div style={{ fontSize: 22, fontWeight: 500, color: "#1E2A22", lineHeight: 1 }}>{s.v}<span style={{ fontSize: 11, color: "#888780", marginLeft: 3 }}>{s.em}</span></div>
               <div style={{ fontSize: 11, color: "#5F6770", marginTop: 4 }}>{s.l}</div>
             </div>
           </div>);
@@ -5818,7 +5820,7 @@ export default function App() {
               var color = isDone ? "#fff" : (isCurrent ? "#1C5239" : "#888780");
               var border = isDone ? "#1C5239" : (isCurrent ? "#1C5239" : "#D8DDE2");
               return (<div key={i} style={{ textAlign: "center", position: "relative" }}>
-                <div style={{ width: 36, height: 36, borderRadius: "50%", background: bg, color: color, border: "3px solid " + border, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700, margin: "0 auto", position: "relative", zIndex: 1, boxShadow: isCurrent ? "0 0 0 4px rgba(15,110,86,0.15)" : "none" }}>{isDone ? "✓" : (isCurrent ? "◉" : i + 1)}</div>
+                <div style={{ width: 36, height: 36, borderRadius: "50%", background: bg, color: color, border: "3px solid " + border, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 500, margin: "0 auto", position: "relative", zIndex: 1, boxShadow: isCurrent ? "0 0 0 4px rgba(15,110,86,0.15)" : "none" }}>{isDone ? "✓" : (isCurrent ? "◉" : i + 1)}</div>
                 <div style={{ fontSize: 10, color: "#888780", marginTop: 8, fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.3px" }}>{s.stage}</div>
                 <div style={{ fontSize: 12, fontWeight: 600, color: isCurrent ? "#1C5239" : "#1E2A22", marginTop: 3, lineHeight: 1.3 }}>{s.title}</div>
               </div>);
@@ -5831,7 +5833,7 @@ export default function App() {
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 18px", background: "linear-gradient(135deg, #E1ECF7 0%, #fff 100%)", border: "1px solid #B4D1EA", borderRadius: 10, marginBottom: 16 }}>
         <div style={{ width: 38, height: 38, borderRadius: 8, background: "#185FA5", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>📋</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#185FA5" }}>ISO Form FM 14 · บันทึกการฝึกอบรม</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#185FA5" }}>ISO Form FM 14 · บันทึกการฝึกอบรม</div>
           <div style={{ fontSize: 11.5, color: "#5F6770", marginTop: 2 }}>เลือกพนักงานที่เข้าอบรม → กรอกรายละเอียด → พิมพ์ HTML หรือ Excel</div>
         </div>
         <button onClick={function(){
@@ -5847,7 +5849,7 @@ export default function App() {
             selectedIds: [emp.id], search: "", companyFilter: "ALL"
           });
           setFm14Open(true);
-        }} style={{ padding: "9px 16px", background: "#fff", border: "1px solid #185FA5", color: "#185FA5", borderRadius: 6, fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: ff }}>🖨️ เปิดเทมเพลต FM 14 →</button>
+        }} style={{ padding: "9px 16px", background: "#fff", border: "1px solid #185FA5", color: "#185FA5", borderRadius: 6, fontSize: 12, fontWeight: 500, cursor: "pointer", fontFamily: ff }}>🖨️ เปิดเทมเพลต FM 14 →</button>
       </div>
 
       {/* ═══ 2-COL: Training History + IDP ═══ */}
@@ -5875,19 +5877,19 @@ export default function App() {
             var isInternal = (t.tp || "").indexOf("In") >= 0 || (t.tp || "").indexOf("ใน") >= 0;
             return (<div key={t.id} style={{ display: "grid", gridTemplateColumns: "56px 1fr auto", gap: 14, padding: "12px 0", borderBottom: i === arr.length - 1 ? "none" : "1px solid #F4F6F8", alignItems: "center" }}>
               <div style={{ textAlign: "center", padding: "6px 0", background: "#F4F8F6", borderRadius: 6 }}>
-                <div style={{ fontSize: 9.5, color: "#1C5239", fontWeight: 700, letterSpacing: "0.5px" }}>{typeof dt === "object" ? dt.m : "—"}</div>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#1E2A22", lineHeight: 1 }}>{typeof dt === "object" ? dt.d : "—"}</div>
+                <div style={{ fontSize: 9.5, color: "#1C5239", fontWeight: 500, letterSpacing: "0.5px" }}>{typeof dt === "object" ? dt.m : "—"}</div>
+                <div style={{ fontSize: 18, fontWeight: 500, color: "#1E2A22", lineHeight: 1 }}>{typeof dt === "object" ? dt.d : "—"}</div>
               </div>
               <div>
                 <div style={{ fontSize: 13, fontWeight: 600, color: "#1E2A22" }}>{t.nm || "—"}</div>
                 <div style={{ fontSize: 11, color: "#5F6770", marginTop: 4, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-                  <span style={{ padding: "1px 7px", background: isInternal ? "#EDEBFB" : "#E1ECF7", color: isInternal ? "#534AB7" : "#185FA5", borderRadius: 8, fontSize: 9.5, fontWeight: 700 }}>{t.tp || "—"}</span>
+                  <span style={{ padding: "1px 7px", background: isInternal ? "#EDEBFB" : "#E1ECF7", color: isInternal ? "#534AB7" : "#185FA5", borderRadius: 8, fontSize: 9.5, fontWeight: 500 }}>{t.tp || "—"}</span>
                   {t.trn && <span>{t.trn}</span>}
                   {t.res && <span>· {t.res}</span>}
                 </div>
               </div>
               <div style={{ textAlign: "right" }}>
-                <div style={{ fontSize: 18, fontWeight: 700, color: "#1C5239", lineHeight: 1 }}>{t.hr || 0}</div>
+                <div style={{ fontSize: 18, fontWeight: 500, color: "#1C5239", lineHeight: 1 }}>{t.hr || 0}</div>
                 <div style={{ fontSize: 10, color: "#888780", marginTop: 2 }}>ชม.</div>
               </div>
             </div>);
@@ -5905,7 +5907,7 @@ export default function App() {
               <div style={{ width: 28, height: 28, borderRadius: 7, background: "#FAEEDA", color: "#BA7517", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>◎</div>
               <div style={{ fontSize: 14, fontWeight: 600, color: "#1E2A22" }}>IDP</div>
             </div>
-            <span style={{ padding: "3px 10px", borderRadius: 10, fontSize: 10, fontWeight: 700, background: idpStatusMeta.bg, color: idpStatusMeta.c }}>{idpStatusMeta.l}</span>
+            <span style={{ padding: "3px 10px", borderRadius: 10, fontSize: 10, fontWeight: 500, background: idpStatusMeta.bg, color: idpStatusMeta.c }}>{idpStatusMeta.l}</span>
           </div>
 
           {!jf && <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "10px 12px", background: "#FAEEDA", border: "1px solid #F2D88E", borderRadius: 8, fontSize: 11.5, color: "#854F0B", marginBottom: 14 }}>
@@ -5929,7 +5931,7 @@ export default function App() {
               return (<div key={i} style={{ marginBottom: 14 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
                   <div style={{ fontSize: 12.5, fontWeight: 600, color: "#1E2A22", flex: 1, minWidth: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{g.topic || g.name || "—"}</div>
-                  <div style={{ fontSize: 12.5, fontWeight: 700, color: statusC, marginLeft: 8 }}>{pct}%</div>
+                  <div style={{ fontSize: 12.5, fontWeight: 500, color: statusC, marginLeft: 8 }}>{pct}%</div>
                 </div>
                 <div style={{ height: 6, background: "#F4F6F8", borderRadius: 3, overflow: "hidden" }}>
                   <div style={{ height: "100%", width: pct + "%", background: barFill, borderRadius: 3 }}></div>
@@ -5944,7 +5946,7 @@ export default function App() {
 
           <div style={{ display: "flex", gap: 6, marginTop: 14 }}>
             <button onClick={function(){ setIdpTab("goal"); setIdpOpen(true); }} style={{ flex: 1, padding: "9px 14px", background: "#fff", border: "1px solid #E6E4DB", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#1E2A22", cursor: "pointer", fontFamily: ff }}>✏️ แก้ไข IDP</button>
-            <button onClick={genIdpExcel} style={{ flex: 1, padding: "9px 14px", background: "#1C5239", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 700, color: "#fff", cursor: "pointer", fontFamily: ff }}>📥 Export</button>
+            <button onClick={genIdpExcel} style={{ flex: 1, padding: "9px 14px", background: "#1C5239", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 500, color: "#fff", cursor: "pointer", fontFamily: ff }}>📥 Export</button>
           </div>
         </div>
       </div>
@@ -5955,7 +5957,7 @@ export default function App() {
           {/* Header */}
           <div style={{ padding: "14px 18px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <div>
-              <div style={{ fontSize: 16, fontWeight: 800, color: C.g }}>📋 FM 14 — บันทึกการฝึกอบรม</div>
+              <div style={{ fontSize: 16, fontWeight: 600, color: C.g }}>📋 FM 14 — บันทึกการฝึกอบรม</div>
               <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>ISO Training Record Form Rev.03 Ref.HR-P-01</div>
             </div>
             <button onClick={function(){ setFm14Open(false); }} style={{ background: "none", border: "none", fontSize: 20, color: C.txM, cursor: "pointer" }}>✕</button>
@@ -5964,7 +5966,7 @@ export default function App() {
           {/* Body — scroll area */}
           <div style={{ padding: 16, overflowY: "auto", flex: 1 }}>
             {/* Form template chooser (logo + company name on printed form only) */}
-            <div style={{ fontSize: 10.5, color: C.txM, marginBottom: 5, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase" }}>📝 รูปแบบฟอร์ม (เลือกโลโก้และชื่อบริษัทที่จะปรากฏบนเอกสาร)</div>
+            <div style={{ fontSize: 10.5, color: C.txM, marginBottom: 5, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase" }}>📝 รูปแบบฟอร์ม (เลือกโลโก้และชื่อบริษัทที่จะปรากฏบนเอกสาร)</div>
             <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
               {["SYNTECH", "SYNINNO"].map(function(c){
                 var active = fm14.company === c;
@@ -5973,7 +5975,7 @@ export default function App() {
                   flex: 1, padding: "10px 14px", borderRadius: 8,
                   border: active ? "2px solid " + brand : "1.5px solid " + C.border,
                   background: active ? brand + "15" : "#fff",
-                  color: active ? brand : C.tx, fontFamily: ff, fontSize: 13, fontWeight: 800, cursor: "pointer"
+                  color: active ? brand : C.tx, fontFamily: ff, fontSize: 13, fontWeight: 600, cursor: "pointer"
                 }}>{c === "SYNTECH" ? "🏢 SYNTECH (Synergy Technology)" : "🏢 SYNINNO (Synergy Innovation)"}</button>);
               })}
             </div>
@@ -5981,24 +5983,24 @@ export default function App() {
             {/* Top inputs */}
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 10 }}>
               <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>หัวข้อเรื่อง *</label>
+                <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>หัวข้อเรื่อง *</label>
                 <input value={fm14.topic} onChange={function(e){ setFm14(Object.assign({}, fm14, { topic: e.target.value })); }} placeholder="เช่น ISO 9001 Awareness" style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 3 }} />
               </div>
               <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>ผู้ฝึกอบรม *</label>
+                <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>ผู้ฝึกอบรม *</label>
                 <input value={fm14.instructor} onChange={function(e){ setFm14(Object.assign({}, fm14, { instructor: e.target.value })); }} placeholder="ชื่อวิทยากร" style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 3 }} />
               </div>
               <div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>สถานที่ฝึกอบรม</label>
+                <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>สถานที่ฝึกอบรม</label>
                 <input value={fm14.location} onChange={function(e){ setFm14(Object.assign({}, fm14, { location: e.target.value })); }} placeholder="เช่น ห้องประชุมใหญ่" style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 3 }} />
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
                 <div>
-                  <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>วันที่</label>
+                  <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>วันที่</label>
                   <input value={fm14.date} onChange={function(e){ setFm14(Object.assign({}, fm14, { date: e.target.value })); }} placeholder="dd/mm/yyyy" style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 3 }} />
                 </div>
                 <div>
-                  <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เวลา</label>
+                  <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>เวลา</label>
                   <input value={fm14.time} onChange={function(e){ setFm14(Object.assign({}, fm14, { time: e.target.value })); }} placeholder="09:00-12:00" style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 3 }} />
                 </div>
               </div>
@@ -6027,7 +6029,7 @@ export default function App() {
             {/* Employee selector — ALL companies by default */}
             <div style={{ borderTop: "1px solid " + C.border, paddingTop: 10 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8, flexWrap: "wrap", gap: 6 }}>
-                <div style={{ fontSize: 13, fontWeight: 800 }}>👥 เลือกพนักงานที่เข้าอบรม
+                <div style={{ fontSize: 13, fontWeight: 600 }}>👥 เลือกพนักงานที่เข้าอบรม
                   <Tag color={C.g} bg={C.gL} style={{ marginLeft: 8 }}>เลือกแล้ว {nSelected} คน</Tag>
                   <span style={{ fontSize: 11, color: C.txM, marginLeft: 8 }}>(แสดง {visibleEmps.length} / {emps.length} คน)</span>
                 </div>
@@ -6037,8 +6039,8 @@ export default function App() {
                     {COMPANIES.map(function(co){ return <option key={co.code} value={co.code}>{co.code} — {co.name}</option>; })}
                   </select>
                   <input value={fm14.search} onChange={function(e){ setFm14(Object.assign({}, fm14, { search: e.target.value })); }} placeholder="🔍 ค้นหา ชื่อ / รหัส / แผนก" style={{ padding: "6px 10px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", width: 200 }} />
-                  <button onClick={selectAllVisible} style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid " + C.g, background: "#fff", color: C.g, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>✓ เลือกทั้งหมดที่เห็น</button>
-                  <button onClick={clearAllSelected} style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid " + C.r, background: "#fff", color: C.r, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>✕ ล้าง</button>
+                  <button onClick={selectAllVisible} style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid " + C.g, background: "#fff", color: C.g, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>✓ เลือกทั้งหมดที่เห็น</button>
+                  <button onClick={clearAllSelected} style={{ padding: "6px 10px", borderRadius: 6, border: "1px solid " + C.r, background: "#fff", color: C.r, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>✕ ล้าง</button>
                 </div>
               </div>
               <div style={{ maxHeight: 280, overflowY: "auto", border: "1px solid " + C.border, borderRadius: 6 }}>
@@ -6083,12 +6085,12 @@ export default function App() {
                 if (nSelected === 0) { alert("กรุณาเลือกพนักงานอย่างน้อย 1 คน"); return; }
                 fm14GenExcel();
                 if (fm14.saveSession !== false) fm14SaveSession();
-              }} style={{ padding: "10px 18px", background: "#fff", color: "#107C41", border: "1.5px solid #107C41", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>📥 FM 14 Excel</button>
+              }} style={{ padding: "10px 18px", background: "#fff", color: "#107C41", border: "1.5px solid #107C41", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>📥 FM 14 Excel</button>
               <button onClick={function(){
                 if (nSelected === 0) { alert("กรุณาเลือกพนักงานอย่างน้อย 1 คน"); return; }
                 fm14GenHTML();
                 if (fm14.saveSession !== false) fm14SaveSession();
-              }} style={{ padding: "10px 18px", background: meta.brand, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 800, cursor: "pointer" }}>🖨️ พิมพ์ FM 14 + บันทึก</button>
+              }} style={{ padding: "10px 18px", background: meta.brand, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>🖨️ พิมพ์ FM 14 + บันทึก</button>
             </div>
           </div>
         </div>
@@ -6109,19 +6111,19 @@ export default function App() {
           var items = cur[bucket] || [];
           return (<div>
             <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 8 }}>
-              <div style={{ fontSize: 13, fontWeight: 700, color: color }}>{letter} — รวม {items.length} หัวข้อ · งบ ฿{items.reduce(function(a,b){ return a + (Number(b.budget)||0); }, 0).toLocaleString()}</div>
-              <button onClick={function(){ addIdpItem(bucket); }} style={{ padding: "5px 12px", background: color, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>+ เพิ่มแถว</button>
+              <div style={{ fontSize: 13, fontWeight: 500, color: color }}>{letter} — รวม {items.length} หัวข้อ · งบ ฿{items.reduce(function(a,b){ return a + (Number(b.budget)||0); }, 0).toLocaleString()}</div>
+              <button onClick={function(){ addIdpItem(bucket); }} style={{ padding: "5px 12px", background: color, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>+ เพิ่มแถว</button>
             </div>
             {items.length === 0 && <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12, background: C.bL, borderRadius: 6 }}>ยังไม่มีรายการ — กดปุ่ม "+ เพิ่มแถว" หรือ "🪄 Auto-fill จาก Catalog"</div>}
             {items.map(function(it, i){ return (<div key={it.id} style={{ padding: 10, background: colorBg, borderRadius: 6, marginBottom: 8, border: "1px solid " + color + "30" }}>
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: color }}>{letter}{i+1}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: color }}>{letter}{i+1}</div>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
                   <label style={{ fontSize: 10, color: C.txM, cursor: "pointer" }}><input type="checkbox" checked={!!it.done} onChange={function(e){ updIdpItem(bucket, it.id, "done", e.target.checked); }} style={{ marginRight: 4 }} />เสร็จแล้ว</label>
                   <button onClick={function(){ if (confirm("ลบรายการนี้?")) rmIdpItem(bucket, it.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕</button>
                 </div>
               </div>
-              <input value={it.topic || ""} onChange={function(e){ updIdpItem(bucket, it.id, "topic", e.target.value); }} placeholder="หัวข้อ Competency ที่ยังขาดอยู่" style={{ width: "100%", padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", fontWeight: 700, marginBottom: 5 }} />
+              <input value={it.topic || ""} onChange={function(e){ updIdpItem(bucket, it.id, "topic", e.target.value); }} placeholder="หัวข้อ Competency ที่ยังขาดอยู่" style={{ width: "100%", padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", fontWeight: 500, marginBottom: 5 }} />
               <textarea value={it.method || ""} onChange={function(e){ updIdpItem(bucket, it.id, "method", e.target.value); }} placeholder="รูปแบบ / แนวทาง / วิธีการพัฒนา" rows={2} style={{ width: "100%", padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none", marginBottom: 5, resize: "vertical" }} />
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 5, marginBottom: 5 }}>
                 <input value={it.result || ""} onChange={function(e){ updIdpItem(bucket, it.id, "result", e.target.value); }} placeholder="ผลคาดหวังที่เป็นรูปธรรม" style={{ padding: "6px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none" }} />
@@ -6140,7 +6142,7 @@ export default function App() {
             {/* Header */}
             <div style={{ padding: "14px 18px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 800, color: C.g }}>🎯 IDP Editor — {emp.name}</div>
+                <div style={{ fontSize: 16, fontWeight: 600, color: C.g }}>🎯 IDP Editor — {emp.name}</div>
                 <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>IDP-{cur.year}-{emp.ec || emp.id} · {cur.version} · ปี {cur.year}{cur.updatedAt ? " · บันทึก " + new Date(cur.updatedAt).toLocaleString("th-TH") : ""}</div>
               </div>
               <button onClick={function(){ setIdpOpen(false); }} style={{ background: "none", border: "none", fontSize: 20, color: C.txM, cursor: "pointer" }}>✕</button>
@@ -6156,7 +6158,7 @@ export default function App() {
               <div><b style={{ color: "#107C41", fontSize: 14 }}>฿{totalBudget.toLocaleString()}</b> <span style={{ color: C.txM }}>งบรวม</span></div>
               <div style={{ marginLeft: "auto" }}>
                 <span style={{ color: C.txM, marginRight: 6 }}>Status:</span>
-                <select value={cur.status || "draft"} onChange={function(e){ saveIdp(Object.assign({}, cur, { status: e.target.value })); }} style={{ padding: "5px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, background: "#fff", cursor: "pointer", fontWeight: 700 }}>
+                <select value={cur.status || "draft"} onChange={function(e){ saveIdp(Object.assign({}, cur, { status: e.target.value })); }} style={{ padding: "5px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, background: "#fff", cursor: "pointer", fontWeight: 500 }}>
                   <option value="draft">📝 Draft</option>
                   <option value="in_progress">🔄 In-progress</option>
                   <option value="approved">✅ Approved</option>
@@ -6171,18 +6173,18 @@ export default function App() {
                 return (<button key={t[0]} onClick={function(){ setIdpTab(t[0]); }} style={{ padding: "8px 14px", border: "none", borderRadius: 6, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? C.tx : C.txS, fontFamily: ff, fontSize: 12, fontWeight: active ? 700 : 500, boxShadow: active ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>);
               })}
               <div style={{ flex: 1 }}></div>
-              <button onClick={autoFillIdpFromCatalog} style={{ padding: "5px 11px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>🪄 Auto-fill จาก Catalog</button>
+              <button onClick={autoFillIdpFromCatalog} style={{ padding: "5px 11px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>🪄 Auto-fill จาก Catalog</button>
             </div>
             {/* Body */}
             <div style={{ padding: 18, overflowY: "auto", flex: 1 }}>
               {cur.status === "approved" && idpTab !== "approval" && idpTab !== "history" && <div style={{ padding: 10, background: "#FEE2E2", borderRadius: 6, fontSize: 11.5, color: "#7F1D1D", marginBottom: 12, fontWeight: 600 }}>🔒 IDP นี้ได้รับการอนุมัติแล้ว — กำลังแสดงในโหมดอ่านอย่างเดียว หากต้องการแก้ไข กรุณายกเลิกการลงนามก่อนที่แท็บ Approval</div>}
               {idpTab === "goal" && (<div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: C.g, marginBottom: 10 }}>🎯 เป้าหมายอาชีพ (Career Goal)</div>
-                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เป้าหมายระยะสั้น (1 ปี)</label>
+                <div style={{ fontSize: 13, fontWeight: 500, color: C.g, marginBottom: 10 }}>🎯 เป้าหมายอาชีพ (Career Goal)</div>
+                <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>เป้าหมายระยะสั้น (1 ปี)</label>
                 <textarea value={cur.goal1y || ""} onChange={function(e){ saveIdp(Object.assign({}, cur, { goal1y: e.target.value })); }} placeholder="เช่น เลื่อนเป็น HR Asst.Manager — ได้ Certified First-time Manager" rows={2} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 4, marginBottom: 12 }} />
-                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เป้าหมายระยะกลาง (3 ปี)</label>
+                <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>เป้าหมายระยะกลาง (3 ปี)</label>
                 <textarea value={cur.goal3y || ""} onChange={function(e){ saveIdp(Object.assign({}, cur, { goal3y: e.target.value })); }} placeholder="เช่น HR Manager — รับผิดชอบ Strategic HR" rows={2} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 4, marginBottom: 12 }} />
-                <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เป้าหมายระยะยาว (5+ ปี)</label>
+                <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>เป้าหมายระยะยาว (5+ ปี)</label>
                 <textarea value={cur.goal5y || ""} onChange={function(e){ saveIdp(Object.assign({}, cur, { goal5y: e.target.value })); }} placeholder="เช่น HR Director — กำกับ HR Strategy ของ Synergy Group ทั้งระบบ" rows={2} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none", marginTop: 4, marginBottom: 12 }} />
               </div>)}
               {idpTab === "k" && renderItemTable("kItems", "#1565C0", "#DBEAFE", "K — Knowledge (ความรู้)")}
@@ -6196,18 +6198,18 @@ export default function App() {
                   var color = role === "employee" ? "#1565C0" : role === "supervisor" ? "#E65100" : "#0F5132";
                   var bg = role === "employee" ? "#DBEAFE" : role === "supervisor" ? "#FED7AA" : "#D1FAE5";
                   return (<div style={{ padding: 16, background: s ? bg : "#fff", borderRadius: 8, border: "2px solid " + (s ? color : C.border), textAlign: "center", minHeight: 180 }}>
-                    <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, letterSpacing: "0.05em", textTransform: "uppercase" }}>{label}</div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: C.tx, marginTop: 8 }}>{defaultName}</div>
+                    <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, letterSpacing: "0.05em", textTransform: "uppercase" }}>{label}</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: C.tx, marginTop: 8 }}>{defaultName}</div>
                     {s ? (<div style={{ marginTop: 14 }}>
                       <div style={{ fontSize: 32, color: color }}>✅</div>
-                      <div style={{ fontSize: 11, color: color, fontWeight: 700, marginTop: 4 }}>ลงนามเรียบร้อย</div>
+                      <div style={{ fontSize: 11, color: color, fontWeight: 500, marginTop: 4 }}>ลงนามเรียบร้อย</div>
                       <div style={{ fontSize: 10, color: C.txM, marginTop: 4 }}>โดย: {s.name || s.by}</div>
                       <div style={{ fontSize: 10, color: C.txM }}>{new Date(s.ts).toLocaleString("th-TH")}</div>
                       {!locked && <button onClick={function(){ unsignIdp(role); }} style={{ marginTop: 8, padding: "4px 10px", background: "transparent", color: C.r, border: "1px solid " + C.r, borderRadius: 5, fontSize: 10, fontFamily: ff, cursor: "pointer" }}>ยกเลิกลงนาม</button>}
                     </div>) : (<div style={{ marginTop: 14 }}>
                       <div style={{ fontSize: 32, color: C.txM }}>📝</div>
                       <div style={{ fontSize: 11, color: C.txM, marginTop: 4 }}>ยังไม่ได้ลงนาม</div>
-                      <button onClick={function(){ if (confirm("ลงนามเป็น " + label + "?")) signIdp(role); }} style={{ marginTop: 8, padding: "8px 18px", background: color, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontFamily: ff, fontWeight: 700, cursor: "pointer" }}>✍️ ลงนาม</button>
+                      <button onClick={function(){ if (confirm("ลงนามเป็น " + label + "?")) signIdp(role); }} style={{ marginTop: 8, padding: "8px 18px", background: color, color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontFamily: ff, fontWeight: 500, cursor: "pointer" }}>✍️ ลงนาม</button>
                     </div>)}
                   </div>);
                 }
@@ -6215,10 +6217,10 @@ export default function App() {
                 return (<div>
                   <div style={{ padding: 12, background: locked ? "#D1FAE5" : C.bL, borderRadius: 8, marginBottom: 14, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                     <div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: locked ? "#065F46" : C.tx }}>{locked ? "🔒 IDP ได้รับอนุมัติแล้ว — ปิดการแก้ไข" : "⏳ รอลงนาม " + (3 - nSigned) + " คน"}</div>
+                      <div style={{ fontSize: 13, fontWeight: 500, color: locked ? "#065F46" : C.tx }}>{locked ? "🔒 IDP ได้รับอนุมัติแล้ว — ปิดการแก้ไข" : "⏳ รอลงนาม " + (3 - nSigned) + " คน"}</div>
                       <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>ลงนามแล้ว {nSigned}/3 คน · {locked ? "ห้ามแก้ไขเนื้อหา IDP จนกว่าจะยกเลิกการอนุมัติ" : "เมื่อทุกคนลงนามครบ Status จะเปลี่ยนเป็น Approved อัตโนมัติ"}</div>
                     </div>
-                    {!sigs.supervisor && sigs.employee && <button onClick={notifySupervisor} style={{ padding: "8px 16px", background: "#F59E0B", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontFamily: ff, fontWeight: 700, cursor: "pointer" }}>📧 ส่งแจ้งหัวหน้า</button>}
+                    {!sigs.supervisor && sigs.employee && <button onClick={notifySupervisor} style={{ padding: "8px 16px", background: "#F59E0B", color: "#fff", border: "none", borderRadius: 6, fontSize: 11, fontFamily: ff, fontWeight: 500, cursor: "pointer" }}>📧 ส่งแจ้งหัวหน้า</button>}
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
                     {SigCard("employee", "พนักงาน (Employee)", emp.name || "—")}
@@ -6245,7 +6247,7 @@ export default function App() {
                   autofilled: { l: "🪄 Auto-fill จาก Catalog", c: "#7B3FA0" }
                 };
                 return (<div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: C.g, marginBottom: 12 }}>📜 ประวัติการเปลี่ยนแปลง — {hist.length} เหตุการณ์</div>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: C.g, marginBottom: 12 }}>📜 ประวัติการเปลี่ยนแปลง — {hist.length} เหตุการณ์</div>
                   {hist.length === 0 && <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12, background: C.bL, borderRadius: 6 }}>ยังไม่มีประวัติ</div>}
                   <div style={{ position: "relative", paddingLeft: 24 }}>
                     {hist.length > 0 && <div style={{ position: "absolute", left: 9, top: 6, bottom: 6, width: 2, background: C.border }}></div>}
@@ -6254,7 +6256,7 @@ export default function App() {
                       return (<div key={i} style={{ marginBottom: 14, position: "relative" }}>
                         <div style={{ position: "absolute", left: -19, top: 4, width: 14, height: 14, borderRadius: 7, background: "#fff", border: "2px solid " + m.c }}></div>
                         <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 2 }}>
-                          <span style={{ fontSize: 12, fontWeight: 700, color: m.c }}>{m.l}</span>
+                          <span style={{ fontSize: 12, fontWeight: 500, color: m.c }}>{m.l}</span>
                           <span style={{ fontSize: 10, color: C.txM }}>{new Date(h.ts).toLocaleString("th-TH")}</span>
                         </div>
                         <div style={{ fontSize: 11, color: C.txS }}>โดย: {h.by || "—"}{h.detail ? " · " + h.detail : ""}</div>
@@ -6268,8 +6270,8 @@ export default function App() {
             <div style={{ padding: "12px 18px", borderTop: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center", background: "#FAFAF7" }}>
               <div style={{ fontSize: 10, color: C.txM }}>💾 บันทึกอัตโนมัติทุกการแก้ไข · ข้อมูลเก็บใน localStorage</div>
               <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={genIdpExcel} style={{ padding: "9px 18px", background: "#107C41", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>📥 Export Excel</button>
-                <button onClick={function(){ setIdpOpen(false); }} style={{ padding: "9px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>✓ เสร็จสิ้น</button>
+                <button onClick={genIdpExcel} style={{ padding: "9px 18px", background: "#107C41", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>📥 Export Excel</button>
+                <button onClick={function(){ setIdpOpen(false); }} style={{ padding: "9px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>✓ เสร็จสิ้น</button>
               </div>
             </div>
           </div>
@@ -6280,20 +6282,20 @@ export default function App() {
   }
 
   function TComp() { if (!emp) return null; var tc = ((emp.sal || 0) + (emp.pa || 0) + (emp.dil || 0)) * 12; return (<div>
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 10 }}>{[["เงินเดือน", "sal", C.g], ["ค่าตำแหน่ง", "pa", C.b], ["เบี้ยขยัน", "dil", C.t], ["OT(ชม.)", "ot", C.o]].map(function (x) { return (<Crd key={x[1]} style={{ padding: 12 }}><div style={{ fontSize: 10, color: C.txM }}>{x[0]}</div><input type="number" value={emp[x[1]] || 0} onChange={function (e) { upd(x[1], Number(e.target.value)); }} style={{ fontSize: 18, fontWeight: 800, color: x[2], border: "none", background: "transparent", fontFamily: ff, outline: "none", width: "100%" }} /></Crd>); })}</div>
+    <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 8, marginBottom: 10 }}>{[["เงินเดือน", "sal", C.g], ["ค่าตำแหน่ง", "pa", C.b], ["เบี้ยขยัน", "dil", C.t], ["OT(ชม.)", "ot", C.o]].map(function (x) { return (<Crd key={x[1]} style={{ padding: 12 }}><div style={{ fontSize: 10, color: C.txM }}>{x[0]}</div><input type="number" value={emp[x[1]] || 0} onChange={function (e) { upd(x[1], Number(e.target.value)); }} style={{ fontSize: 18, fontWeight: 600, color: x[2], border: "none", background: "transparent", fontFamily: ff, outline: "none", width: "100%" }} /></Crd>); })}</div>
     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
       <div>
         {/* ═══ ANNUAL SALARY + PERFORMANCE ═══ */}
         <Crd style={{ marginBottom: 10 }}><CH right={<Btn v="primary" onClick={function () { addA("salH", { dt: "", amt: 0, prevAmt: 0, pct: 0, score: 0, grade: "", nt: "" }); }}>+ เพิ่ม</Btn>}>📈 ประวัติเงินเดือน & Performance</CH>
           <div style={{ padding: 10 }}>{(emp.salH || []).map(function (sh) { return (<div key={sh.id} style={{ padding: 10, background: C.bL, borderRadius: 8, marginBottom: 6, border: sh.grade && sh.grade.indexOf("A") === 0 ? "1.5px solid " + C.g + "40" : "none" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}><span style={{ fontSize: 12, fontWeight: 700 }}>📅 {sh.dt || "—"}</span><button onClick={function(){rmA("salH",sh.id);}} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}><span style={{ fontSize: 12, fontWeight: 500 }}>📅 {sh.dt || "—"}</span><button onClick={function(){rmA("salH",sh.id);}} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 4 }}>
               <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>ช่วงเวลา</span><input value={sh.dt || ""} onChange={function (e) { updA("salH", sh.id, "dt", e.target.value); }} placeholder="ปี-เดือน" style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /></div>
               <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>เดิม</span><input type="number" value={sh.prevAmt || 0} onChange={function (e) { updA("salH", sh.id, "prevAmt", Number(e.target.value)); }} style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /></div>
               <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>ใหม่</span><input type="number" value={sh.amt || 0} onChange={function (e) { var newAmt = Number(e.target.value); var pctVal = sh.prevAmt > 0 ? Math.round(((newAmt - sh.prevAmt) / sh.prevAmt * 100) * 10) / 10 : 0; var arr = (emp.salH || []).slice(); for (var ai = 0; ai < arr.length; ai++) { if (arr[ai].id === sh.id) { arr[ai] = Object.assign({}, arr[ai], { amt: newAmt, pct: pctVal }); break; } } upd("salH", arr); }} style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /></div>
-              <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>ปรับ %</span><span style={{ fontSize: 12, fontWeight: 800, color: (sh.pct || 0) > 0 ? C.g : C.txM }}>{sh.pct || 0}%</span></div>
+              <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>ปรับ %</span><span style={{ fontSize: 12, fontWeight: 600, color: (sh.pct || 0) > 0 ? C.g : C.txM }}>{sh.pct || 0}%</span></div>
               <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>Score</span><input type="number" value={sh.score || 0} onChange={function (e) { var sc = Number(e.target.value); var arr = (emp.salH || []).slice(); for (var ai = 0; ai < arr.length; ai++) { if (arr[ai].id === sh.id) { arr[ai] = Object.assign({}, arr[ai], { score: sc, grade: getGrade(sc) }); break; } } upd("salH", arr); }} style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff, outline: "none" }} /></div>
-              <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>Grade</span><span style={{ fontSize: 14, fontWeight: 800, color: gradeColor(sh.grade), background: gradeColor(sh.grade) + "15", padding: "2px 10px", borderRadius: 6 }}>{sh.grade || "—"}</span></div>
+              <div style={{ display: "flex", gap: 4, alignItems: "center" }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>Grade</span><span style={{ fontSize: 14, fontWeight: 600, color: gradeColor(sh.grade), background: gradeColor(sh.grade) + "15", padding: "2px 10px", borderRadius: 6 }}>{sh.grade || "—"}</span></div>
             </div>
             <div style={{ display: "flex", gap: 4, alignItems: "center", marginTop: 4 }}><span style={{ fontSize: 10, color: C.txM, minWidth: 50 }}>หมายเหตุ</span><input value={sh.nt || ""} onChange={function (e) { updA("salH", sh.id, "nt", e.target.value); }} style={{ flex: 1, padding: "2px 5px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff, outline: "none" }} /></div>
           </div>); })}</div>
@@ -6302,7 +6304,7 @@ export default function App() {
         {/* ═══ PROMOTION HISTORY ═══ */}
         <Crd style={{ marginBottom: 10 }}><CH right={<Btn v="primary" onClick={function () { addA("promo", { dt: "", fromPos: "", toPos: "", fromLv: "", toLv: "", nt: "" }); }}>+ เพิ่ม</Btn>}>🚀 ประวัติ Promote / เลื่อนตำแหน่ง</CH>
           <div style={{ padding: 10 }}>{(emp.promo || []).map(function (pr) { return (<div key={pr.id} style={{ padding: 8, background: C.bL, borderRadius: 8, marginBottom: 6, borderLeft: "3px solid " + C.g }}>
-            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}><span style={{ fontSize: 11, fontWeight: 700 }}>🚀</span><button onClick={function(){rmA("promo",pr.id);}} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>
+            <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}><span style={{ fontSize: 11, fontWeight: 500 }}>🚀</span><button onClick={function(){rmA("promo",pr.id);}} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button></div>
             {[["วันที่","dt"],["ตำแหน่งเดิม","fromPos"],["ตำแหน่งใหม่","toPos"],["ระดับเดิม","fromLv"],["ระดับใหม่","toLv"],["หมายเหตุ","nt"]].map(function(x){return(<div key={x[1]} style={{display:"flex",gap:4,marginBottom:2,alignItems:"center"}}><span style={{fontSize:10,color:C.txM,minWidth:55}}>{x[0]}</span><input value={pr[x[1]]||""} onChange={function(e){updA("promo",pr.id,x[1],e.target.value);}} style={{flex:1,padding:"2px 5px",borderRadius:5,border:"1px solid "+C.border,fontSize:11,fontWeight:600,fontFamily:ff,outline:"none"}}/></div>);})}
           </div>); })}{(emp.promo || []).length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มี</div>}</div>
         </Crd>
@@ -6316,7 +6318,7 @@ export default function App() {
         {/* ═══ GRADE TABLE ═══ */}
         <Crd><CH>📋 เกณฑ์ Performance Grade</CH><div style={{ padding: 10 }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}><thead><tr style={{ background: C.bL }}><th style={{ padding: "4px 8px", textAlign: "left", borderBottom: "1px solid " + C.border }}>Score</th><th style={{ padding: "4px 8px", textAlign: "center", borderBottom: "1px solid " + C.border }}>Grade</th></tr></thead>
-          <tbody>{GRADE_TABLE.map(function(g,i){return(<tr key={i} style={{ borderBottom: "1px solid " + C.bL }}><td style={{ padding: "3px 8px" }}>{g.min === 93 ? "> 92.99" : g.min + " - " + g.max}</td><td style={{ padding: "3px 8px", textAlign: "center", fontWeight: 800, color: gradeColor(g.g) }}>{g.g}</td></tr>);})}</tbody></table>
+          <tbody>{GRADE_TABLE.map(function(g,i){return(<tr key={i} style={{ borderBottom: "1px solid " + C.bL }}><td style={{ padding: "3px 8px" }}>{g.min === 93 ? "> 92.99" : g.min + " - " + g.max}</td><td style={{ padding: "3px 8px", textAlign: "center", fontWeight: 600, color: gradeColor(g.g) }}>{g.g}</td></tr>);})}</tbody></table>
         </div></Crd>
       </div>
     </div>
@@ -6342,22 +6344,22 @@ export default function App() {
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 12 }}>
               <div style={{ padding: "10px 12px", background: C.bL, borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: C.txM }}>Cash / เดือน</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: C.tx }}>฿{cost.cashMonth.toLocaleString()}</div>
+                <div style={{ fontSize: 16, fontWeight: 500, color: C.tx }}>฿{cost.cashMonth.toLocaleString()}</div>
                 <div style={{ fontSize: 9.5, color: C.txS }}>เงินเดือน + ค่าตำแหน่ง + เบี้ยขยัน</div>
               </div>
               <div style={{ padding: "10px 12px", background: "#FEF3C7", borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: C.txM }}>Benefit / เดือน</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: "#92400E" }}>฿{cost.benefitMonth.toLocaleString()}</div>
+                <div style={{ fontSize: 16, fontWeight: 500, color: "#92400E" }}>฿{cost.benefitMonth.toLocaleString()}</div>
                 <div style={{ fontSize: 9.5, color: C.txS }}>{effective.filter(function(b){ return b.freq === "monthly"; }).length} รายการต่อเดือน</div>
               </div>
               <div style={{ padding: "10px 12px", background: "#E6F1FB", borderRadius: 8 }}>
                 <div style={{ fontSize: 10, color: C.txM }}>Benefit / ปี</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: "#185FA5" }}>฿{(cost.benefitYear + cost.benefitOneTime).toLocaleString()}</div>
+                <div style={{ fontSize: 16, fontWeight: 500, color: "#185FA5" }}>฿{(cost.benefitYear + cost.benefitOneTime).toLocaleString()}</div>
                 <div style={{ fontSize: 9.5, color: C.txS }}>รายปี + ครั้งเดียว</div>
               </div>
               <div style={{ padding: "10px 12px", background: C.gL, borderRadius: 8, border: "1.5px solid " + C.g + "40" }}>
                 <div style={{ fontSize: 10, color: C.txM }}>Total Cost / ปี (CTC)</div>
-                <div style={{ fontSize: 18, fontWeight: 800, color: C.g }}>฿{cost.totalYear.toLocaleString()}</div>
+                <div style={{ fontSize: 18, fontWeight: 600, color: C.g }}>฿{cost.totalYear.toLocaleString()}</div>
                 <div style={{ fontSize: 9.5, color: C.txS }}>+ โบนัส ฿{cost.bonusYear.toLocaleString()}</div>
               </div>
             </div>
@@ -6367,7 +6369,7 @@ export default function App() {
               var meta = BENEFIT_CATEGORIES[cat];
               var items = byCat[cat];
               return (<div key={cat} style={{ marginBottom: 10 }}>
-                <div style={{ fontSize: 10.5, fontWeight: 700, color: meta.color, marginBottom: 5, letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                <div style={{ fontSize: 10.5, fontWeight: 500, color: meta.color, marginBottom: 5, letterSpacing: "0.04em", textTransform: "uppercase" }}>
                   {meta.icon} {meta.l} · {meta.en} ({items.length})
                 </div>
                 <div style={{ display: "grid", gap: 4 }}>
@@ -6382,7 +6384,7 @@ export default function App() {
                     }}>
                       <span style={{ fontSize: 16, textAlign: "center" }}>{b.icon || meta.icon}</span>
                       <span style={{ fontWeight: 600, color: C.tx }}>{b.name}{b.formula && <span style={{ fontSize: 9, color: C.txM, marginLeft: 5, fontWeight: 400 }}>(สูตรอัตโนมัติ)</span>}</span>
-                      <span style={{ textAlign: "right", color: meta.color, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>฿{amt.toLocaleString()}</span>
+                      <span style={{ textAlign: "right", color: meta.color, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>฿{amt.toLocaleString()}</span>
                       <span style={{ fontSize: 11, color: C.txS }}>{freqLbl}</span>
                       <span style={{ fontSize: 10, color: C.txM, textAlign: "right" }}>{b.scope === "all" ? "ทุกคน" : "เฉพาะกลุ่ม"}</span>
                     </div>);
@@ -6396,7 +6398,7 @@ export default function App() {
           {canEditCatalog && (<div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px dashed " + C.border }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
               <div>
-                <div style={{ fontSize: 11.5, fontWeight: 700, color: C.tx, letterSpacing: "-0.005em" }}>📋 จัดการสวัสดิการ (Catalog)</div>
+                <div style={{ fontSize: 11.5, fontWeight: 500, color: C.tx, letterSpacing: "-0.005em" }}>📋 จัดการสวัสดิการ (Catalog)</div>
                 <div style={{ fontSize: 10.5, color: C.txM, marginTop: 2 }}>ติ๊ก ✓ เพื่อกำหนดว่า <b>{emp.name}</b> ได้รับสวัสดิการนี้หรือไม่ · แก้ไข catalog มีผลต่อทุกคนทันที</div>
               </div>
               <button onClick={function(){
@@ -6466,9 +6468,9 @@ export default function App() {
                       <td style={{ padding: "7px 8px", color: C.txS, fontSize: 11 }}>{(BENEFIT_FREQ[b.freq] || BENEFIT_FREQ.monthly).l}</td>
                       <td style={{ padding: "7px 8px" }}>
                         {b.scope === "all" ? (
-                          <span style={{ padding: "1px 8px", background: C.gL, color: C.g, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>ทุกคน</span>
+                          <span style={{ padding: "1px 8px", background: C.gL, color: C.g, borderRadius: 10, fontSize: 10, fontWeight: 500 }}>ทุกคน</span>
                         ) : (
-                          <span style={{ padding: "1px 8px", background: "#FEF3C7", color: "#92400E", borderRadius: 10, fontSize: 10, fontWeight: 700 }}>เฉพาะ {(b.empIds || []).length} คน</span>
+                          <span style={{ padding: "1px 8px", background: "#FEF3C7", color: "#92400E", borderRadius: 10, fontSize: 10, fontWeight: 500 }}>เฉพาะ {(b.empIds || []).length} คน</span>
                         )}
                       </td>
                       <td style={{ padding: "7px 8px", textAlign: "center" }}>
@@ -6495,7 +6497,7 @@ export default function App() {
     {/* Bottom: Total Cost summary (legacy compatible) */}
     <div style={{ marginTop: 10, padding: 12, background: C.gL, borderRadius: 10, textAlign: "center" }}>
       <span style={{ fontSize: 11, color: C.txM }}>💰 Total Cost (เก่า — Cash only) / ปี</span>
-      <div style={{ fontSize: 22, fontWeight: 800, color: C.g }}>฿{tc.toLocaleString()}</div>
+      <div style={{ fontSize: 22, fontWeight: 600, color: C.g }}>฿{tc.toLocaleString()}</div>
     </div>
   </div>); }
 
@@ -6525,9 +6527,9 @@ export default function App() {
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
       {/* Insight bar */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700, flexShrink: 0 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500, flexShrink: 0 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>KPI Insight · Q2 {new Date().getFullYear()}</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>KPI Insight · Q2 {new Date().getFullYear()}</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>บรรลุ <b style={{ color: "#1E2A22" }}>{achieved} จาก {kpiRows.length}</b> KPIs · <b style={{ color: "#1D9E75" }}>Revenue Growth</b> เกินเป้า · <b style={{ color: "#B84545" }}>Customer NPS</b> ต้องเร่ง</div>
         </div>
       </div>
@@ -6538,7 +6540,7 @@ export default function App() {
           <div style={{ position: "absolute", top: -40, right: -40, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}></div>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 8, position: "relative" }}>Overall KPI Score · Q2</div>
           <div style={{ position: "relative" }}>
-            <span style={{ fontSize: 36, fontWeight: 700, lineHeight: 1 }}>{overallScore.toFixed(1)}</span>
+            <span style={{ fontSize: 36, fontWeight: 500, lineHeight: 1 }}>{overallScore.toFixed(1)}</span>
             <span style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", marginLeft: 6 }}>/100</span>
           </div>
           <div style={{ fontSize: 11.5, marginTop: 6, position: "relative" }}>
@@ -6558,7 +6560,7 @@ export default function App() {
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: "18px 20px", minHeight: 150, display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <div style={{ fontSize: 11, color: "#888780", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 10 }}>{c.l}</div>
             <div>
-              <span style={{ fontSize: 32, fontWeight: 700, color: c.c, lineHeight: 1 }}>{c.v}</span>
+              <span style={{ fontSize: 32, fontWeight: 500, color: c.c, lineHeight: 1 }}>{c.v}</span>
               <span style={{ fontSize: 13, color: "#5F6770", marginLeft: 6 }}>{c.u}</span>
             </div>
             <div style={{ fontSize: 11.5, marginTop: 8, color: c.trendC }}>{c.trend}</div>
@@ -6580,7 +6582,7 @@ export default function App() {
           var barColor = k.status === "success" ? "linear-gradient(90deg, #1D9E75, #1C5239)" : (k.status === "warn" ? "linear-gradient(90deg, #BA7517, #E0A04A)" : "linear-gradient(90deg, #B84545, #BA7517)");
           var pctColor = k.status === "success" ? "#1D9E75" : (k.status === "warn" ? "#BA7517" : "#B84545");
           return (<div key={i} style={{ padding: "14px 20px", borderBottom: i === kpiRows.length - 1 ? "none" : "1px solid #F4F6F8", display: "grid", gridTemplateColumns: "32px 1fr 180px 88px 70px 110px", gap: 14, alignItems: "center" }}>
-            <div style={{ width: 32, height: 32, background: k.color, color: "#fff", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{k.code}</div>
+            <div style={{ width: 32, height: 32, background: k.color, color: "#fff", borderRadius: 6, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 500 }}>{k.code}</div>
             <div>
               <div style={{ fontSize: 13, fontWeight: 600, color: "#1E2A22", marginBottom: 2 }}>{k.title}</div>
               <div style={{ fontSize: 11, color: "#5F6770" }}>{k.desc} · <span style={{ color: k.catC }}>{k.cat}</span> · Weight {k.weight}%</div>
@@ -6595,14 +6597,14 @@ export default function App() {
               </div>
             </div>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 18, fontWeight: 700, color: pctColor }}>{k.pct}%</div>
+              <div style={{ fontSize: 18, fontWeight: 500, color: pctColor }}>{k.pct}%</div>
               <div style={{ fontSize: 10, color: "#5F6770" }}>{k.status === "success" ? "เกินเป้า" : (k.status === "warn" ? "ใกล้เป้า" : "ต่ำกว่าเป้า")}</div>
             </div>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: k.status === "warn" || k.status === "danger" ? pctColor : "#1E2A22" }}>{k.score}</div>
+              <div style={{ fontSize: 16, fontWeight: 500, color: k.status === "warn" || k.status === "danger" ? pctColor : "#1E2A22" }}>{k.score}</div>
               <div style={{ fontSize: 10, color: "#5F6770" }}>{k.scoreMax ? "/ " + k.scoreMax : "คะแนน"}</div>
             </div>
-            <span style={{ padding: "5px 12px", background: statusBg, color: statusC, borderRadius: 12, fontSize: 11, fontWeight: 700, textAlign: "center" }}>{k.statusL}</span>
+            <span style={{ padding: "5px 12px", background: statusBg, color: statusC, borderRadius: 12, fontSize: 11, fontWeight: 500, textAlign: "center" }}>{k.statusL}</span>
           </div>);
         })}
       </div>
@@ -6658,8 +6660,8 @@ export default function App() {
               { l: "Learning", v: 10, max: 10, c: "#1D9E75", bg: "#E3F4ED", border: "#B7DDCC", status: "100% Score", statusC: "#1D9E75" }
             ].map(function(p, i){
               return (<div key={i} style={{ background: "linear-gradient(135deg, " + p.bg + " 0%, #fff 100%)", padding: 14, borderRadius: 6, border: "1px solid " + p.border }}>
-                <div style={{ fontSize: 10, color: p.c, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>{p.l}</div>
-                <div style={{ fontSize: 22, fontWeight: 700, marginTop: 4 }}>{p.v}<span style={{ fontSize: 11, color: "#5F6770", fontWeight: 400 }}>/{p.max}</span></div>
+                <div style={{ fontSize: 10, color: p.c, fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px" }}>{p.l}</div>
+                <div style={{ fontSize: 22, fontWeight: 500, marginTop: 4 }}>{p.v}<span style={{ fontSize: 11, color: "#5F6770", fontWeight: 400 }}>/{p.max}</span></div>
                 <div style={{ fontSize: 10, color: p.statusC, fontWeight: 600 }}>● {p.status}</div>
               </div>);
             })}
@@ -6727,9 +6729,9 @@ export default function App() {
 
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>Career Insight</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>Career Insight</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>อยู่ในตำแหน่ง <b style={{ color: "#1E2A22" }}>{emp.pos || "—"}</b> · ทำงานทั้งหมด <b>{yrsF(emp.sd)} ปี</b> · <b style={{ color: "#1C5239" }}>Successor พร้อมรับช่วง {pipeline.length} คน</b></div>
         </div>
       </div>
@@ -6752,7 +6754,7 @@ export default function App() {
                   var isCurrent = (2 - row) === potB && col === perfB;
                   return (<div key={row + "-" + col} style={{ background: boxColors[row][col], padding: 8, borderRadius: 4, position: "relative", fontSize: 9, color: row === 0 ? "#2D6927" : (row === 1 ? "#854F0B" : "#8B2E2E"), fontWeight: col === 2 && row === 0 ? 700 : 400 }}>
                     {boxLabels[row][col]}
-                    {isCurrent && <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 28, height: 28, borderRadius: "50%", background: "#534AB7", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700, border: "3px solid white", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}>{initials}</div>}
+                    {isCurrent && <div style={{ position: "absolute", top: "50%", left: "50%", transform: "translate(-50%, -50%)", width: 28, height: 28, borderRadius: "50%", background: "#534AB7", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 500, border: "3px solid white", boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}>{initials}</div>}
                   </div>);
                 });
               })}
@@ -6779,7 +6781,7 @@ export default function App() {
               return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: "14px 16px" }}>
                 <div style={{ fontSize: 10, color: "#888780", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>{c.l}</div>
                 <div style={{ marginTop: 6 }}>
-                  <span style={{ fontSize: 22, fontWeight: 700, color: c.c }}>{c.v}</span>
+                  <span style={{ fontSize: 22, fontWeight: 500, color: c.c }}>{c.v}</span>
                   {c.u && <span style={{ fontSize: 11, color: "#5F6770", marginLeft: 4 }}>{c.u}</span>}
                 </div>
               </div>);
@@ -6813,7 +6815,7 @@ export default function App() {
                   </div>
                   <div style={{ fontSize: 10, marginTop: 2, color: barC, fontWeight: 600, textAlign: "center" }}>{ready}% ready</div>
                 </div>
-                <span style={{ padding: "4px 10px", background: statusBg, color: statusC, borderRadius: 12, fontSize: 10, fontWeight: 700, textAlign: "center" }}>{status}</span>
+                <span style={{ padding: "4px 10px", background: statusBg, color: statusC, borderRadius: 12, fontSize: 10, fontWeight: 500, textAlign: "center" }}>{status}</span>
               </div>);
             })}
           </div>
@@ -6832,9 +6834,9 @@ export default function App() {
           <div style={{ position: "relative", display: "grid", gridTemplateColumns: "repeat(" + careerSteps.length + ", 1fr)", gap: 12 }}>
             {careerSteps.map(function(s, i){
               return (<div key={i} style={{ textAlign: "center" }}>
-                <div style={{ width: s.current ? 36 : 32, height: s.current ? 36 : 32, borderRadius: "50%", margin: "0 auto 12px", background: s.c, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: s.current ? 14 : 12, boxShadow: "0 0 0 4px white, 0 0 0 5px " + s.c + (s.current ? ", 0 0 0 10px " + s.c + "33" : ""), position: "relative", zIndex: 1 }}>{s.n}</div>
-                <div style={{ fontSize: 10, color: s.current ? s.c : "#5F6770", textTransform: "uppercase", fontWeight: 700 }}>{s.yr}</div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: "#1E2A22", margin: "2px 0" }}>{s.title}</div>
+                <div style={{ width: s.current ? 36 : 32, height: s.current ? 36 : 32, borderRadius: "50%", margin: "0 auto 12px", background: s.c, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 500, fontSize: s.current ? 14 : 12, boxShadow: "0 0 0 4px white, 0 0 0 5px " + s.c + (s.current ? ", 0 0 0 10px " + s.c + "33" : ""), position: "relative", zIndex: 1 }}>{s.n}</div>
+                <div style={{ fontSize: 10, color: s.current ? s.c : "#5F6770", textTransform: "uppercase", fontWeight: 500 }}>{s.yr}</div>
+                <div style={{ fontSize: 12, fontWeight: 500, color: "#1E2A22", margin: "2px 0" }}>{s.title}</div>
                 <div style={{ fontSize: 10, color: "#5F6770" }}>{s.company}</div>
               </div>);
             })}
@@ -6901,9 +6903,9 @@ export default function App() {
 
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700, flexShrink: 0 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500, flexShrink: 0 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>Engagement Snapshot</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>Engagement Snapshot</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>eNPS อยู่ที่ <b style={{ color: "#1C5239" }}>+{enps}</b> (Good zone) · Engagement Index <b>{engIdx.toFixed(1)}/5</b> · พบความ <b style={{ color: "#BA7517" }}>เสี่ยง burnout</b> จาก work hours และ workload</div>
         </div>
       </div>
@@ -6914,7 +6916,7 @@ export default function App() {
           <div style={{ position: "absolute", top: -40, right: -40, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}></div>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 8, position: "relative" }}>eNPS Score</div>
           <div style={{ position: "relative" }}>
-            <span style={{ fontSize: 36, fontWeight: 700, lineHeight: 1 }}>+{enps}</span>
+            <span style={{ fontSize: 36, fontWeight: 500, lineHeight: 1 }}>+{enps}</span>
           </div>
           <div style={{ fontSize: 11.5, marginTop: 6, position: "relative" }}>Promoter 52% · Detractor 14%</div>
           <div style={{ position: "relative", marginTop: 12, height: 8, background: "rgba(255,255,255,0.15)", borderRadius: 4, overflow: "hidden", display: "flex" }}>
@@ -6934,7 +6936,7 @@ export default function App() {
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: "18px 20px", minHeight: 150, display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <div style={{ fontSize: 11, color: "#888780", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 10 }}>{c.l}</div>
             <div>
-              <span style={{ fontSize: c.l === "Burnout Risk" ? 28 : 32, fontWeight: 700, color: c.c, lineHeight: 1 }}>{c.v}</span>
+              <span style={{ fontSize: c.l === "Burnout Risk" ? 28 : 32, fontWeight: 500, color: c.c, lineHeight: 1 }}>{c.v}</span>
               <span style={{ fontSize: 13, color: "#5F6770", marginLeft: 6 }}>{c.u}</span>
             </div>
             <div style={{ fontSize: 11.5, marginTop: 8, color: c.trendC }}>{c.trend}</div>
@@ -6959,8 +6961,8 @@ export default function App() {
                   <div style={{ position: "absolute", left: d.bench + "%", top: -4, bottom: -4, width: 2, background: "#1E2A22" }}></div>
                   <div style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", fontSize: 10, color: "#fff", fontWeight: 600 }}>{d.v}</div>
                 </div>
-                <div style={{ fontSize: 13, fontWeight: 700, color: d.c, textAlign: "right" }}>{d.trend}</div>
-                <div style={{ width: 22, height: 22, borderRadius: "50%", background: d.c, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700 }}>{d.chip}</div>
+                <div style={{ fontSize: 13, fontWeight: 500, color: d.c, textAlign: "right" }}>{d.trend}</div>
+                <div style={{ width: 22, height: 22, borderRadius: "50%", background: d.c, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 500 }}>{d.chip}</div>
               </div>);
             })}
           </div>
@@ -7034,14 +7036,14 @@ export default function App() {
               <div style={{ fontSize: 10, color: "#888780" }}>{p.desc}</div>
             </div>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#1D9E75" }}>{p.resp}%</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "#1D9E75" }}>{p.resp}%</div>
               <div style={{ fontSize: 9, color: "#888780" }}>Response</div>
             </div>
             <div style={{ textAlign: "center" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#1E2A22" }}>{p.avg}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "#1E2A22" }}>{p.avg}</div>
               <div style={{ fontSize: 9, color: "#888780" }}>Avg Score</div>
             </div>
-            <span style={{ padding: "4px 12px", background: "#E3F4ED", color: "#0d3a25", borderRadius: 12, fontSize: 10, fontWeight: 700, textAlign: "center" }}>Completed</span>
+            <span style={{ padding: "4px 12px", background: "#E3F4ED", color: "#0d3a25", borderRadius: 12, fontSize: 10, fontWeight: 500, textAlign: "center" }}>Completed</span>
           </div>);
         })}
       </div>
@@ -7060,9 +7062,9 @@ export default function App() {
 
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>Incentive Status · ปี {(new Date()).getFullYear() + 543}</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>Incentive Status · ปี {(new Date()).getFullYear() + 543}</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>รับ <b style={{ color: "#1E2A22" }}>{bonusMonths} เดือน</b> โบนัสประจำปี · <b>Stock Option Pool</b> 50,000 shares · <b style={{ color: "#1C5239" }}>Long-term Incentive Plan</b></div>
         </div>
         <button style={{ padding: "7px 14px", background: "#1C5239", color: "#fff", border: "none", borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: ff }}>→ Vest Now</button>
@@ -7074,7 +7076,7 @@ export default function App() {
           <div style={{ position: "absolute", top: -40, right: -40, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}></div>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 8, position: "relative" }}>Total Variable Pay {(new Date()).getFullYear() + 543}</div>
           <div style={{ position: "relative" }}>
-            <span style={{ fontSize: 32, fontWeight: 700, lineHeight: 1 }}>฿{(bonus + 2400000).toLocaleString(undefined, {maximumFractionDigits: 0})}</span>
+            <span style={{ fontSize: 32, fontWeight: 500, lineHeight: 1 }}>฿{(bonus + 2400000).toLocaleString(undefined, {maximumFractionDigits: 0})}</span>
           </div>
           <div style={{ fontSize: 11, marginTop: 6, position: "relative", color: "rgba(255,255,255,0.85)" }}>โบนัส + Commission + LTI</div>
         </div>
@@ -7086,7 +7088,7 @@ export default function App() {
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: "18px 20px", minHeight: 140, display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <div style={{ fontSize: 11, color: "#888780", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 8 }}>{c.l}</div>
             <div>
-              <span style={{ fontSize: 28, fontWeight: 700, color: c.c, lineHeight: 1 }}>{c.v}</span>
+              <span style={{ fontSize: 28, fontWeight: 500, color: c.c, lineHeight: 1 }}>{c.v}</span>
               {c.u && <span style={{ fontSize: 12, color: "#5F6770", marginLeft: 6 }}>{c.u}</span>}
             </div>
             <div style={{ fontSize: 10.5, color: "#888780", marginTop: 8 }}>{c.sub}</div>
@@ -7100,28 +7102,28 @@ export default function App() {
           <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
             <div style={{ width: 28, height: 28, borderRadius: 7, background: "#FAEEDA", color: "#BA7517", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>★</div>
             <div style={{ fontSize: 14, fontWeight: 600, color: "#1E2A22", flex: 1 }}>Bonus Calculation · {(new Date()).getFullYear() + 543}</div>
-            <span style={{ padding: "3px 10px", background: "#FAEEDA", color: "#854F0B", borderRadius: 12, fontSize: 10, fontWeight: 700 }}>รอการอนุมัติ BOARD</span>
+            <span style={{ padding: "3px 10px", background: "#FAEEDA", color: "#854F0B", borderRadius: 12, fontSize: 10, fontWeight: 500 }}>รอการอนุมัติ BOARD</span>
           </div>
           <div style={{ fontSize: 11, color: "#5F6770", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 600 }}>สูตรคำนวณ</div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 14px 1fr 14px 1fr 14px 1fr", gap: 8, alignItems: "center", marginBottom: 16 }}>
             <div style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 6, padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 9, color: "#888780", textTransform: "uppercase" }}>Base Salary</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#1E2A22" }}>฿{Math.round(monthlyBase).toLocaleString()}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "#1E2A22" }}>฿{Math.round(monthlyBase).toLocaleString()}</div>
             </div>
             <div style={{ fontSize: 16, color: "#888780", textAlign: "center" }}>×</div>
             <div style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 6, padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 9, color: "#888780", textTransform: "uppercase" }}>Bonus Months</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#BA7517" }}>{bonusMonths}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "#BA7517" }}>{bonusMonths}</div>
             </div>
             <div style={{ fontSize: 16, color: "#888780", textAlign: "center" }}>×</div>
             <div style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 6, padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 9, color: "#888780", textTransform: "uppercase" }}>Achievement</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#1D9E75" }}>{kpiAchievement}%</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "#1D9E75" }}>{kpiAchievement}%</div>
             </div>
             <div style={{ fontSize: 16, color: "#888780", textAlign: "center" }}>=</div>
             <div style={{ background: "#1C5239", color: "#fff", borderRadius: 6, padding: "8px 10px", textAlign: "center" }}>
               <div style={{ fontSize: 9, opacity: 0.9, textTransform: "uppercase" }}>Estimated Bonus</div>
-              <div style={{ fontSize: 14, fontWeight: 700 }}>฿{Math.round(bonus * kpiAchievement / 100).toLocaleString()}</div>
+              <div style={{ fontSize: 14, fontWeight: 500 }}>฿{Math.round(bonus * kpiAchievement / 100).toLocaleString()}</div>
             </div>
           </div>
           <div style={{ fontSize: 11, color: "#5F6770", marginBottom: 10, textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 600 }}>องค์ประกอบ BONUS MULTIPLIER</div>
@@ -7136,7 +7138,7 @@ export default function App() {
               <div style={{ height: 6, background: "#F4F6F8", borderRadius: 3, overflow: "hidden" }}>
                 <div style={{ width: m.pct + "%", height: "100%", background: m.c }}></div>
               </div>
-              <div style={{ fontSize: 11, fontWeight: 700, color: m.c, textAlign: "right" }}>{m.v}</div>
+              <div style={{ fontSize: 11, fontWeight: 500, color: m.c, textAlign: "right" }}>{m.v}</div>
             </div>);
           })}
         </div>
@@ -7162,16 +7164,16 @@ export default function App() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 14 }}>
             <div style={{ background: "#F4F6F8", borderRadius: 6, padding: "10px 12px" }}>
               <div style={{ fontSize: 10, color: "#888780", textTransform: "uppercase", fontWeight: 600 }}>VESTED</div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: "#1D9E75", marginTop: 4 }}>12,500<span style={{ fontSize: 11, color: "#5F6770", marginLeft: 3 }}>sh</span></div>
+              <div style={{ fontSize: 22, fontWeight: 500, color: "#1D9E75", marginTop: 4 }}>12,500<span style={{ fontSize: 11, color: "#5F6770", marginLeft: 3 }}>sh</span></div>
             </div>
             <div style={{ background: "#F4F6F8", borderRadius: 6, padding: "10px 12px" }}>
               <div style={{ fontSize: 10, color: "#888780", textTransform: "uppercase", fontWeight: 600 }}>UNVESTED</div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: "#888780", marginTop: 4 }}>37,500<span style={{ fontSize: 11, color: "#5F6770", marginLeft: 3 }}>sh</span></div>
+              <div style={{ fontSize: 22, fontWeight: 500, color: "#888780", marginTop: 4 }}>37,500<span style={{ fontSize: 11, color: "#5F6770", marginLeft: 3 }}>sh</span></div>
             </div>
           </div>
           <div style={{ padding: "12px 14px", background: "#EDEBFB", borderRadius: 6 }}>
             <div style={{ fontSize: 11, color: "#534AB7", fontWeight: 600, marginBottom: 4 }}>📊 Estimated Value</div>
-            <div style={{ fontSize: 22, fontWeight: 700, color: "#1E2A22" }}>฿2.4M</div>
+            <div style={{ fontSize: 22, fontWeight: 500, color: "#1E2A22" }}>฿2.4M</div>
             <div style={{ fontSize: 10, color: "#5F6770", marginTop: 2 }}>@ ฿48/share (Q1 fair value)</div>
           </div>
         </div>
@@ -7197,7 +7199,7 @@ export default function App() {
             var lH = (y.lti / max) * 100;
             var sH = (y.spot / max) * 100;
             return (<div key={i} style={{ flex: 1, display: "flex", flexDirection: "column", alignItems: "center", gap: 4, height: "100%" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: i === 4 ? "#1D9E75" : "#1E2A22" }}>฿{y.total}</div>
+              <div style={{ fontSize: 11, fontWeight: 500, color: i === 4 ? "#1D9E75" : "#1E2A22" }}>฿{y.total}</div>
               <div style={{ flex: 1, width: "60%", display: "flex", flexDirection: "column", justifyContent: "flex-end" }}>
                 <div style={{ width: "100%", height: sH * 2 + "%", background: "#534AB7", borderRadius: "3px 3px 0 0" }}></div>
                 <div style={{ width: "100%", height: lH * 2 + "%", background: "#185FA5" }}></div>
@@ -7230,7 +7232,7 @@ export default function App() {
           ].map(function(a, i){
             return (<div key={i} style={{ background: a.bg, borderRadius: 10, padding: 16, textAlign: "center" }}>
               <div style={{ fontSize: 28, marginBottom: 8 }}>{a.ic}</div>
-              <div style={{ fontSize: 13, fontWeight: 700, color: a.c, marginBottom: 4 }}>{a.title}</div>
+              <div style={{ fontSize: 13, fontWeight: 500, color: a.c, marginBottom: 4 }}>{a.title}</div>
               <div style={{ fontSize: 10, color: "#5F6770", marginBottom: 6 }}>{a.sub}</div>
               <div style={{ fontSize: 10, color: a.c, fontWeight: 600 }}>{a.reward}</div>
             </div>);
@@ -7293,9 +7295,9 @@ export default function App() {
 
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>HR Status Summary</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>HR Status Summary</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>{pendingTotal > 0 ? <b style={{ color: "#BA7517" }}>{pendingTotal} รายการ ต้องดำเนินการ</b> : <b style={{ color: "#1D9E75" }}>✓ ไม่มีงานค้าง</b>} — ใบสำคัญแสดงเงินเดือนเดือน รอลงนาม · เอกสารต่อสัญญาประกันใกล้หมดอายุ 14 วัน</div>
         </div>
         <button style={{ padding: "7px 14px", background: "#fff", border: "1px solid #DDF0E8", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#1E2A22", cursor: "pointer", fontFamily: ff }}>ตรวจสอบ →</button>
@@ -7312,7 +7314,7 @@ export default function App() {
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: "16px 20px" }}>
             <div style={{ fontSize: 11, color: "#888780", fontWeight: 600, textTransform: "uppercase", letterSpacing: "0.5px" }}>{s.l}</div>
             <div style={{ marginTop: 8 }}>
-              <span style={{ fontSize: 28, fontWeight: 700, color: s.c, lineHeight: 1 }}>{s.v}</span>
+              <span style={{ fontSize: 28, fontWeight: 500, color: s.c, lineHeight: 1 }}>{s.v}</span>
               <span style={{ fontSize: 11, color: "#5F6770", marginLeft: 4 }}>{s.u}</span>
             </div>
             <div style={{ fontSize: 11, color: s.subC || "#5F6770", marginTop: 6 }}>{s.sub}</div>
@@ -7340,8 +7342,8 @@ export default function App() {
             {Object.keys(leaveTypes).map(function(k){
               var lt = leaveTypes[k];
               return (<div key={k} style={{ padding: "10px 12px", background: lt.bg, borderRadius: 6, borderLeft: "3px solid " + lt.c }}>
-                <div style={{ fontSize: 10, color: lt.c, fontWeight: 700, textTransform: "uppercase" }}>{lt.l}</div>
-                <div style={{ marginTop: 4 }}><span style={{ fontSize: 20, fontWeight: 700, color: lt.c }}>{lt.used}</span><span style={{ fontSize: 11, color: "#5F6770", marginLeft: 3 }}>/ {lt.total} วัน</span></div>
+                <div style={{ fontSize: 10, color: lt.c, fontWeight: 500, textTransform: "uppercase" }}>{lt.l}</div>
+                <div style={{ marginTop: 4 }}><span style={{ fontSize: 20, fontWeight: 500, color: lt.c }}>{lt.used}</span><span style={{ fontSize: 11, color: "#5F6770", marginLeft: 3 }}>/ {lt.total} วัน</span></div>
               </div>);
             })}
           </div>
@@ -7377,7 +7379,7 @@ export default function App() {
               return (<div key={lv.id || i} style={{ display: "grid", gridTemplateColumns: "100px 1fr 90px 60px", gap: 10, padding: "8px 10px", borderBottom: "1px solid #F4F6F8", fontSize: 12, alignItems: "center" }}>
                 <div style={{ color: "#5F6770", fontSize: 11 }}>{lv.dt || lv.fr || "—"}</div>
                 <div><span style={{ fontWeight: 600, color: "#1E2A22" }}>{ltN[lv.tp] || lv.tp}</span> <span style={{ color: "#5F6770" }}>— {lv.reason || "—"}</span></div>
-                <span style={{ padding: "3px 9px", background: stMeta.bg, color: stMeta.c, borderRadius: 10, fontSize: 10, fontWeight: 700, textAlign: "center" }}>{stMeta.l}</span>
+                <span style={{ padding: "3px 9px", background: stMeta.bg, color: stMeta.c, borderRadius: 10, fontSize: 10, fontWeight: 500, textAlign: "center" }}>{stMeta.l}</span>
                 <div style={{ textAlign: "right", color: "#5F6770" }}>{lv.days || 0} วัน</div>
               </div>);
             })}
@@ -7398,12 +7400,12 @@ export default function App() {
               { l: "PDPA Consent ปี 2026", sub: consentGiven ? "ลงนามแล้ว" : "ยังไม่ลงนาม · ครบกำหนด 30 พ.ค.", status: consentGiven ? "VALID" : "ด่วน", c: consentGiven ? "#0d3a25" : "#8B2E2E", bg: consentGiven ? "#E3F4ED" : "#FBE9E9", ic: consentGiven ? "✓" : "!" }
             ].map(function(d, i){
               return (<div key={i} style={{ display: "flex", gap: 10, padding: "10px 0", borderBottom: i === 3 ? "none" : "1px solid #F4F6F8", alignItems: "center" }}>
-                <div style={{ width: 24, height: 24, borderRadius: "50%", background: d.bg, color: d.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, flexShrink: 0 }}>{d.ic}</div>
+                <div style={{ width: 24, height: 24, borderRadius: "50%", background: d.bg, color: d.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 500, flexShrink: 0 }}>{d.ic}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: "#1E2A22" }}>{d.l}</div>
                   <div style={{ fontSize: 10.5, color: "#5F6770" }}>{d.sub}</div>
                 </div>
-                <span style={{ padding: "3px 8px", background: d.bg, color: d.c, borderRadius: 10, fontSize: 9.5, fontWeight: 700, flexShrink: 0 }}>{d.status}</span>
+                <span style={{ padding: "3px 8px", background: d.bg, color: d.c, borderRadius: 10, fontSize: 9.5, fontWeight: 500, flexShrink: 0 }}>{d.status}</span>
               </div>);
             })}
           </div>
@@ -7416,12 +7418,12 @@ export default function App() {
             <div style={{ fontSize: 11, color: "#5F6770", marginBottom: 10 }}>เวลาเข้า-ออกเฉลี่ย (30 วัน)</div>
             <div style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "center" }}>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 28, fontWeight: 700, color: "#1C5239" }}>07:48</div>
+                <div style={{ fontSize: 28, fontWeight: 500, color: "#1C5239" }}>07:48</div>
                 <div style={{ fontSize: 10, color: "#5F6770", marginTop: 4 }}>เข้างานเฉลี่ย</div>
               </div>
               <div style={{ fontSize: 18, color: "#888780" }}>→</div>
               <div style={{ textAlign: "center" }}>
-                <div style={{ fontSize: 28, fontWeight: 700, color: "#185FA5" }}>19:23</div>
+                <div style={{ fontSize: 28, fontWeight: 500, color: "#185FA5" }}>19:23</div>
                 <div style={{ fontSize: 10, color: "#5F6770", marginTop: 4 }}>ออกงานเฉลี่ย</div>
               </div>
             </div>
@@ -7437,7 +7439,7 @@ export default function App() {
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
           <div style={{ width: 28, height: 28, borderRadius: 7, background: "#EDEBFB", color: "#534AB7", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14 }}>⌬</div>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#1E2A22", flex: 1 }}>Integration Status</div>
-          <span style={{ padding: "3px 10px", background: "#E3F4ED", color: "#0d3a25", borderRadius: 12, fontSize: 10, fontWeight: 700 }}>● ALL SYSTEMS OPERATIONAL</span>
+          <span style={{ padding: "3px 10px", background: "#E3F4ED", color: "#0d3a25", borderRadius: 12, fontSize: 10, fontWeight: 500 }}>● ALL SYSTEMS OPERATIONAL</span>
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12 }}>
           {[
@@ -7447,7 +7449,7 @@ export default function App() {
             { ic: "B", l: "Bank Transfer", sub: "Last: 25 พ.ค.", c: "#BA7517", bg: "#FAEEDA" }
           ].map(function(s, i){
             return (<div key={i} style={{ display: "flex", gap: 10, padding: 12, background: "#F2F1EA", borderRadius: 8, border: "1px solid #E6E4DB", alignItems: "center" }}>
-              <div style={{ width: 36, height: 36, borderRadius: 8, background: s.bg, color: s.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 700 }}>{s.ic}</div>
+              <div style={{ width: 36, height: 36, borderRadius: 8, background: s.bg, color: s.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 14, fontWeight: 500 }}>{s.ic}</div>
               <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 12, fontWeight: 600, color: "#1E2A22" }}>{s.l}</div>
                 <div style={{ fontSize: 10, color: "#1D9E75" }}>● {s.sub}</div>
@@ -7483,7 +7485,7 @@ export default function App() {
             return (<div key={dc.id} style={{ padding: 10, marginBottom: 8, background: C.bL, borderRadius: 8, borderLeft: "4px solid " + stInfo.c }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <Tag color={C.b} bg={C.bL2} style={{ fontWeight: 700 }}>📄 {dc.tp}</Tag>
+                  <Tag color={C.b} bg={C.bL2} style={{ fontWeight: 500 }}>📄 {dc.tp}</Tag>
                   <Tag color={stInfo.c} bg={stInfo.c+"15"}>{stInfo.l}</Tag>
                   <span style={{ fontSize: 10, color: C.txM }}>วันที่ขอ: {dc.reqDt}</span>
                 </div>
@@ -7548,9 +7550,9 @@ export default function App() {
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
       {/* Snapshot */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>Payroll Snapshot · {thisMonth}</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>Payroll Snapshot · {thisMonth}</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>เงินเดือนสุทธิ <b style={{ color: "#1E2A22" }}>฿{netPay.toLocaleString(undefined, {maximumFractionDigits: 0})}</b> · YTD <b style={{ color: "#1C5239" }}>฿{ytdGross.toLocaleString(undefined, {maximumFractionDigits: 0})}</b> · ภาษี YTD <b>฿{Math.round(ytdTax).toLocaleString()}</b></div>
         </div>
         <button style={{ padding: "7px 14px", background: "#fff", border: "1px solid #DDF0E8", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#1E2A22", cursor: "pointer", fontFamily: ff }}>↓ Download PDF</button>
@@ -7569,7 +7571,7 @@ export default function App() {
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 24 }}>
           {/* Earnings */}
           <div>
-            <div style={{ fontSize: 11, color: "#888780", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 12 }}>รายรับ · EARNINGS</div>
+            <div style={{ fontSize: 11, color: "#888780", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 12 }}>รายรับ · EARNINGS</div>
             {[
               { l: "เงินเดือนพื้นฐาน", v: monthlyBase, edit: "sal" },
               { l: "ค่าตำแหน่ง", v: posAllow, edit: "pa" },
@@ -7582,14 +7584,14 @@ export default function App() {
                 : <span style={{ color: "#1E2A22", fontWeight: 600 }}>{r.v.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>}
               </div>);
             })}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 6px", marginTop: 6, borderTop: "1px solid #E6E4DB", fontSize: 13, fontWeight: 700 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 6px", marginTop: 6, borderTop: "1px solid #E6E4DB", fontSize: 13, fontWeight: 500 }}>
               <span>รวมรายรับ</span>
               <span style={{ color: "#1D9E75" }}>{gross.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
             </div>
           </div>
           {/* Deductions */}
           <div>
-            <div style={{ fontSize: 11, color: "#888780", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 12 }}>รายการหัก · DEDUCTIONS</div>
+            <div style={{ fontSize: 11, color: "#888780", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 12 }}>รายการหัก · DEDUCTIONS</div>
             {[
               { l: "ภาษีหัก ณ ที่จ่าย", v: tax },
               { l: "ประกันสังคม (5%)", v: sst },
@@ -7601,18 +7603,18 @@ export default function App() {
                 <span style={{ color: r.dash ? "#888780" : "#1E2A22", fontWeight: 600 }}>{r.dash ? "—" : r.v.toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
               </div>);
             })}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 6px", marginTop: 6, borderTop: "1px solid #E6E4DB", fontSize: 13, fontWeight: 700 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 6px", marginTop: 6, borderTop: "1px solid #E6E4DB", fontSize: 13, fontWeight: 500 }}>
               <span>รวมรายการหัก</span>
               <span style={{ color: "#B84545" }}>{(sst + pvd + tax).toLocaleString(undefined, {minimumFractionDigits: 2})}</span>
             </div>
           </div>
           {/* Net Pay */}
           <div>
-            <div style={{ fontSize: 11, color: "#888780", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 12 }}>เงินสุทธิ · NET PAY</div>
+            <div style={{ fontSize: 11, color: "#888780", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px", marginBottom: 12 }}>เงินสุทธิ · NET PAY</div>
             <div style={{ background: "linear-gradient(135deg, #1C5239 0%, #0d3a25 100%)", color: "#fff", padding: "20px 22px", borderRadius: 10, position: "relative", overflow: "hidden" }}>
               <div style={{ position: "absolute", top: -30, right: -30, width: 120, height: 120, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}></div>
               <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", marginBottom: 4, position: "relative" }}>เงินสุทธิรับโอน</div>
-              <div style={{ fontSize: 32, fontWeight: 700, lineHeight: 1, position: "relative" }}>฿{netPay.toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
+              <div style={{ fontSize: 32, fontWeight: 500, lineHeight: 1, position: "relative" }}>฿{netPay.toLocaleString(undefined, {maximumFractionDigits: 0})}</div>
               <div style={{ marginTop: 14, position: "relative" }}>
                 <span style={{ padding: "3px 9px", background: "rgba(255,255,255,0.2)", borderRadius: 10, fontSize: 10, fontWeight: 600 }}>● PAID</span>
                 <span style={{ marginLeft: 8, fontSize: 11, color: "rgba(255,255,255,0.85)" }}>{now.getDate()} {thMonthsAbbr[now.getMonth()]} {String(now.getFullYear()+543).slice(-2)}</span>
@@ -7666,7 +7668,7 @@ export default function App() {
             </svg>
             <div>
               <div style={{ fontSize: 11, color: "#5F6770" }}>รายได้สะสม</div>
-              <div style={{ fontSize: 22, fontWeight: 700, color: "#1E2A22" }}>฿{Math.round(ytdGross).toLocaleString()}</div>
+              <div style={{ fontSize: 22, fontWeight: 500, color: "#1E2A22" }}>฿{Math.round(ytdGross).toLocaleString()}</div>
               <div style={{ fontSize: 10, color: "#888780", marginTop: 2 }}>ม.ค. – {thMonthsAbbr[now.getMonth()]} {(now.getFullYear() + 543)}</div>
             </div>
           </div>
@@ -7706,7 +7708,7 @@ export default function App() {
             <div style={{ textAlign: "right", color: "#1E2A22", fontFamily: "monospace" }}>{Math.round(d.gross).toLocaleString()}</div>
             <div style={{ textAlign: "right", color: "#B84545", fontFamily: "monospace" }}>{Math.round(d.gross * 0.12).toLocaleString()}</div>
             <div style={{ textAlign: "right", color: "#1E2A22", fontWeight: 600, fontFamily: "monospace" }}>{Math.round(d.net).toLocaleString()}</div>
-            <div style={{ textAlign: "center" }}><span style={{ padding: "3px 9px", background: isBonus ? "#FAEEDA" : "#E3F4ED", color: isBonus ? "#854F0B" : "#0d3a25", borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{isBonus ? "★ BONUS" : "PAID"}</span></div>
+            <div style={{ textAlign: "center" }}><span style={{ padding: "3px 9px", background: isBonus ? "#FAEEDA" : "#E3F4ED", color: isBonus ? "#854F0B" : "#0d3a25", borderRadius: 10, fontSize: 10, fontWeight: 500 }}>{isBonus ? "★ BONUS" : "PAID"}</span></div>
           </div>);
         })}
       </div>
@@ -7759,9 +7761,9 @@ export default function App() {
 
       {/* Insight Bar */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>Survey Insight</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>Survey Insight</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>
             คะแนนเฉลี่ย <b style={{ color: avgScore >= 8 ? "#1C5239" : avgScore >= 6 ? "#BA7517" : "#B84545" }}>{avgScore.toFixed(1)}/10</b>
             {topStrengths.length > 0 && <span> · จุดแข็ง: <b style={{ color: "#1D9E75" }}>{topStrengths[0].name}</b></span>}
@@ -7777,7 +7779,7 @@ export default function App() {
           <div style={{ position: "absolute", top: -40, right: -40, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}></div>
           <div style={{ fontSize: 11, color: "rgba(255,255,255,0.85)", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 8, position: "relative" }}>คะแนนเฉลี่ยรวม</div>
           <div style={{ position: "relative" }}>
-            <span style={{ fontSize: 38, fontWeight: 700, lineHeight: 1 }}>{avgScore.toFixed(1)}</span>
+            <span style={{ fontSize: 38, fontWeight: 500, lineHeight: 1 }}>{avgScore.toFixed(1)}</span>
             <span style={{ fontSize: 14, color: "rgba(255,255,255,0.8)", marginLeft: 6 }}>/10</span>
           </div>
           <div style={{ fontSize: 11.5, marginTop: 8, position: "relative", color: "rgba(255,255,255,0.85)" }}>{done} แบบสำรวจ · {qArr.length} คำถาม</div>
@@ -7790,7 +7792,7 @@ export default function App() {
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: "18px 20px", minHeight: 140, display: "flex", flexDirection: "column", justifyContent: "center" }}>
             <div style={{ fontSize: 11, color: "#888780", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase", marginBottom: 10 }}>{c.l}</div>
             <div>
-              <span style={{ fontSize: 32, fontWeight: 700, color: c.c, lineHeight: 1 }}>{c.v}</span>
+              <span style={{ fontSize: 32, fontWeight: 500, color: c.c, lineHeight: 1 }}>{c.v}</span>
               <span style={{ fontSize: 13, color: "#5F6770", marginLeft: 6 }}>{c.u}</span>
             </div>
             <div style={{ fontSize: 11.5, marginTop: 8, color: "#5F6770" }}>{c.sub}</div>
@@ -7807,9 +7809,9 @@ export default function App() {
           </div>
           {topStrengths.map(function(q, i){
             return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i === topStrengths.length - 1 ? "none" : "1px dashed #E6E4DB" }}>
-              <div style={{ width: 26, height: 26, borderRadius: 13, background: "#E3F4ED", color: "#0d3a25", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{i + 1}</div>
+              <div style={{ width: 26, height: 26, borderRadius: 13, background: "#E3F4ED", color: "#0d3a25", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 500 }}>{i + 1}</div>
               <div style={{ flex: 1, fontSize: 12.5, color: "#1E2A22", fontWeight: 500 }}>{q.name}</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#1D9E75" }}>{q.avg.toFixed(1)}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "#1D9E75" }}>{q.avg.toFixed(1)}</div>
             </div>);
           })}
         </div>
@@ -7820,9 +7822,9 @@ export default function App() {
           </div>
           {devAreas.map(function(q, i){
             return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 0", borderBottom: i === devAreas.length - 1 ? "none" : "1px dashed #E6E4DB" }}>
-              <div style={{ width: 26, height: 26, borderRadius: 13, background: "#FAEEDA", color: "#854F0B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{i + 1}</div>
+              <div style={{ width: 26, height: 26, borderRadius: 13, background: "#FAEEDA", color: "#854F0B", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 500 }}>{i + 1}</div>
               <div style={{ flex: 1, fontSize: 12.5, color: "#1E2A22", fontWeight: 500 }}>{q.name}</div>
-              <div style={{ fontSize: 14, fontWeight: 700, color: "#BA7517" }}>{q.avg.toFixed(1)}</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: "#BA7517" }}>{q.avg.toFixed(1)}</div>
             </div>);
           })}
         </div>
@@ -7842,12 +7844,12 @@ export default function App() {
             return (<div key={i} style={{ display: "grid", gridTemplateColumns: "22px 1fr 60px", gap: 8, alignItems: "center", padding: "4px 0" }}>
               <div style={{ fontSize: 10, color: "#888780", textAlign: "right", fontFamily: "monospace" }}>{i + 1}.</div>
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 11.5, color: "#1E2A22", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 3 }}>{q.key ? <span style={{ color: c, fontWeight: 700, marginRight: 4 }}>{q.key}</span> : null}{q.name}</div>
+                <div style={{ fontSize: 11.5, color: "#1E2A22", fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis", marginBottom: 3 }}>{q.key ? <span style={{ color: c, fontWeight: 500, marginRight: 4 }}>{q.key}</span> : null}{q.name}</div>
                 <div style={{ height: 5, background: "#F4F6F8", borderRadius: 2, overflow: "hidden" }}>
                   <div style={{ height: "100%", width: pct + "%", background: c, borderRadius: 2 }}></div>
                 </div>
               </div>
-              <div style={{ textAlign: "right", fontSize: 11.5, fontWeight: 700, color: c }}>{q.avg.toFixed(1)}<span style={{ color: "#888780", fontWeight: 400, fontSize: 10, marginLeft: 2 }}>/10</span></div>
+              <div style={{ textAlign: "right", fontSize: 11.5, fontWeight: 500, color: c }}>{q.avg.toFixed(1)}<span style={{ color: "#888780", fontWeight: 400, fontSize: 10, marginLeft: 2 }}>/10</span></div>
             </div>);
           })}
         </div>
@@ -7877,7 +7879,7 @@ export default function App() {
             return (<div key={i} style={{ marginBottom: 12 }}>
               <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 4 }}>
                 <span style={{ color: "#1E2A22", fontWeight: 500 }}>{d.l}</span>
-                <span style={{ color: d.c, fontWeight: 700 }}>{d.n} ข้อ ({pct.toFixed(0)}%)</span>
+                <span style={{ color: d.c, fontWeight: 500 }}>{d.n} ข้อ ({pct.toFixed(0)}%)</span>
               </div>
               <div style={{ height: 8, background: d.bg, borderRadius: 4, overflow: "hidden" }}>
                 <div style={{ height: "100%", width: pct + "%", background: d.c, borderRadius: 4 }}></div>
@@ -7909,7 +7911,7 @@ export default function App() {
               return (<div key={i} style={{ marginBottom: 10 }}>
                 <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
                   <span style={{ color: "#1E2A22" }}>{k}</span>
-                  <span style={{ color: "#185FA5", fontWeight: 700 }}>{assByYr[k]} คน ({pct.toFixed(0)}%)</span>
+                  <span style={{ color: "#185FA5", fontWeight: 500 }}>{assByYr[k]} คน ({pct.toFixed(0)}%)</span>
                 </div>
                 <div style={{ height: 6, background: "#F4F6F8", borderRadius: 3, overflow: "hidden" }}>
                   <div style={{ height: "100%", width: pct + "%", background: "#185FA5", borderRadius: 3 }}></div>
@@ -7940,9 +7942,9 @@ export default function App() {
             return (<div key={sv.id} style={{ padding: 12, marginBottom: 8, background: "#F2F1EA", borderRadius: 8, borderLeft: "4px solid " + tpI.c }}>
               <div style={{ display: "grid", gridTemplateColumns: "1fr auto auto auto auto", gap: 10, alignItems: "center" }}>
                 <input value={sv.nm||""} onChange={function(e){updA("surveys",sv.id,"nm",e.target.value);}} style={{ padding: "5px 9px", borderRadius: 5, border: "1px solid #E6E4DB", fontSize: 13, fontWeight: 600, fontFamily: ff, outline: "none", background: "#fff", color: "#1E2A22" }} />
-                <span style={{ padding: "3px 10px", background: tpI.c + "15", color: tpI.c, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{tpI.l}</span>
-                <span style={{ padding: "3px 10px", background: stI.bg, color: stI.c, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{stI.l}</span>
-                {sv.st === "completed" && sv.score > 0 && <span style={{ padding: "3px 10px", background: scoreC + "15", color: scoreC, borderRadius: 10, fontSize: 11, fontWeight: 700 }}>{sv.score.toFixed(1)}/10</span>}
+                <span style={{ padding: "3px 10px", background: tpI.c + "15", color: tpI.c, borderRadius: 10, fontSize: 10, fontWeight: 500 }}>{tpI.l}</span>
+                <span style={{ padding: "3px 10px", background: stI.bg, color: stI.c, borderRadius: 10, fontSize: 10, fontWeight: 500 }}>{stI.l}</span>
+                {sv.st === "completed" && sv.score > 0 && <span style={{ padding: "3px 10px", background: scoreC + "15", color: scoreC, borderRadius: 10, fontSize: 11, fontWeight: 500 }}>{sv.score.toFixed(1)}/10</span>}
                 <button onClick={function(){if(confirm("ลบ?")) rmA("surveys",sv.id);}} style={{ background: "none", border: "none", color: "#B84545", cursor: "pointer", fontSize: 14 }}>✕</button>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr 100px", gap: 8, marginTop: 8, fontSize: 11 }}>
@@ -8088,10 +8090,10 @@ export default function App() {
     return (<div>
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 10 }}>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>เริ่มงาน</div><div style={{ fontSize: 14, fontWeight: 800, color: C.g }}>{ob.startDate || "—"}</div></Crd>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>Task เสร็จแล้ว</div><div style={{ fontSize: 22, fontWeight: 800, color: C.g }}>{done}/{tasks.length}</div></Crd>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>เอกสารครบ</div><div style={{ fontSize: 22, fontWeight: 800, color: docDone === docs.length ? C.g : C.o }}>{docDone}/{docs.length}</div></Crd>
-        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>ความคืบหน้า</div><div style={{ fontSize: 22, fontWeight: 800, color: pct === 100 ? C.g : C.b }}>{pct}%</div></Crd>
+        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>เริ่มงาน</div><div style={{ fontSize: 14, fontWeight: 600, color: C.g }}>{ob.startDate || "—"}</div></Crd>
+        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>Task เสร็จแล้ว</div><div style={{ fontSize: 22, fontWeight: 600, color: C.g }}>{done}/{tasks.length}</div></Crd>
+        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>เอกสารครบ</div><div style={{ fontSize: 22, fontWeight: 600, color: docDone === docs.length ? C.g : C.o }}>{docDone}/{docs.length}</div></Crd>
+        <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 10, color: C.txM }}>ความคืบหน้า</div><div style={{ fontSize: 22, fontWeight: 600, color: pct === 100 ? C.g : C.b }}>{pct}%</div></Crd>
       </div>
 
       {/* Phase Steps */}
@@ -8105,13 +8107,13 @@ export default function App() {
               var partial = phaseDone > 0 && phaseDone < phaseTasks.length;
               return (<div key={ph.k} style={{ flex: 1, padding: 10, background: allDone ? C.gL : partial ? C.bL2 : C.bL, borderRadius: 8, textAlign: "center", border: "2px solid " + (allDone ? C.g : partial ? C.b : C.border) }}>
                 <div style={{ fontSize: 22 }}>{ph.ic}</div>
-                <div style={{ fontSize: 11, fontWeight: 800, color: allDone ? C.g : ph.c, marginTop: 4 }}>{ph.l}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: allDone ? C.g : ph.c, marginTop: 4 }}>{ph.l}</div>
                 <div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>{phaseDone}/{phaseTasks.length}</div>
               </div>);
             })}
           </div>
           <div style={{ marginTop: 10 }}>
-            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: C.txM, marginBottom: 4 }}><span>ความคืบหน้ารวม</span><span style={{ fontWeight: 800, color: C.g }}>{pct}%</span></div>
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: 10, color: C.txM, marginBottom: 4 }}><span>ความคืบหน้ารวม</span><span style={{ fontWeight: 600, color: C.g }}>{pct}%</span></div>
             <Bar pct={pct} color={pct === 100 ? C.g : C.b} />
           </div>
         </div>
@@ -8133,7 +8135,7 @@ export default function App() {
               var phaseTasks = tasks.filter(function(t){return t.phase===ph.k;});
               if (phaseTasks.length === 0) return null;
               return (<div key={ph.k} style={{ marginBottom: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 800, color: ph.c, marginBottom: 4 }}>{ph.ic} {ph.l}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: ph.c, marginBottom: 4 }}>{ph.ic} {ph.l}</div>
                 {phaseTasks.map(function(tk) {
                   return (<div key={tk.id} style={{ display: "flex", gap: 6, padding: "5px 8px", marginBottom: 2, background: tk.done ? C.gL : C.bL, borderRadius: 5, alignItems: "center" }}>
                     <input type="checkbox" checked={tk.done} onChange={function(){toggleTask(tk.id);}} style={{ cursor: "pointer" }} />
@@ -8193,9 +8195,9 @@ export default function App() {
 
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 16 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 700 }}>+</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, fontWeight: 500 }}>+</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>History Overview · {hCount} รายการ</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>History Overview · {hCount} รายการ</div>
           <div style={{ fontSize: 12, color: "#5F6770", marginTop: 2 }}>การประเมิน <b>{perReviews}</b> · เอกสาร <b>{docs}</b> · เลื่อนตำแหน่ง <b>{promos}</b> · ปรับเงินเดือน <b>{salaryAdj}</b></div>
         </div>
         <button style={{ padding: "7px 14px", background: "#fff", border: "1px solid #DDF0E8", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#1E2A22", cursor: "pointer", fontFamily: ff }}>Export Full →</button>
@@ -8209,9 +8211,9 @@ export default function App() {
           { l: "SALARY ADJUSTMENTS", v: salaryAdj, sub: "ครั้ง", c: "#1D9E75", trend: "+ เพิ่มเฉลี่ย 8.2%/ปี" }
         ].map(function(s, i){
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 10, padding: 16 }}>
-            <div style={{ fontSize: 10, color: "#888780", fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px" }}>{s.l}</div>
+            <div style={{ fontSize: 10, color: "#888780", fontWeight: 500, textTransform: "uppercase", letterSpacing: "0.5px" }}>{s.l}</div>
             <div style={{ marginTop: 8 }}>
-              <span style={{ fontSize: 28, fontWeight: 700, color: s.c, lineHeight: 1 }}>{s.v}</span>
+              <span style={{ fontSize: 28, fontWeight: 500, color: s.c, lineHeight: 1 }}>{s.v}</span>
               <span style={{ fontSize: 11, color: "#5F6770", marginLeft: 4 }}>{s.sub}</span>
             </div>
             <div style={{ fontSize: 10.5, color: "#5F6770", marginTop: 6 }}>{s.trend}</div>
@@ -8236,7 +8238,7 @@ export default function App() {
           {hist.map(function (h, i) {
             return (<div key={h.id} style={{ display: "flex", gap: 12, padding: "12px 14px", borderBottom: i === hist.length - 1 ? "none" : "1px solid #F4F6F8", fontSize: 12, alignItems: "center" }}>
               <div style={{ width: 64, fontSize: 10, color: "#5F6770", fontFamily: "monospace", flexShrink: 0 }}>{h.t}</div>
-              <div style={{ padding: "2px 8px", background: "#E1ECF7", color: "#185FA5", borderRadius: 4, fontSize: 9, fontWeight: 700, flexShrink: 0 }}>{(h.who || "").split(" ")[0]}</div>
+              <div style={{ padding: "2px 8px", background: "#E1ECF7", color: "#185FA5", borderRadius: 4, fontSize: 9, fontWeight: 500, flexShrink: 0 }}>{(h.who || "").split(" ")[0]}</div>
               <div style={{ color: "#1E2A22", fontWeight: 600, minWidth: 80 }}>{h.f}</div>
               {h.fr && <div style={{ color: "#B84545", textDecoration: "line-through", fontSize: 11, maxWidth: 200, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{h.fr}</div>}
               <div style={{ color: "#888780" }}>→</div>
@@ -8331,7 +8333,7 @@ export default function App() {
       {/* ═══ OVERVIEW — clean design-system layout (employment info + skills + training) ═══ */}
       <div style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 16, marginBottom: 18 }}>
         <div style={{ background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 16, padding: 20, boxShadow: "0 1px 3px rgba(28,82,57,.05)" }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>ข้อมูลการจ้างงาน</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>ข้อมูลการจ้างงาน</div>
           {(function(){
             var facts = [
               { ic: "✉️", k: "Email", v: emp.em || "—" },
@@ -8351,13 +8353,13 @@ export default function App() {
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
           <div style={{ background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 16, padding: 20, boxShadow: "0 1px 3px rgba(28,82,57,.05)" }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>Skills Snapshot</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>Skills Snapshot</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
               {topStrengths.map(function(s, i){ return (<span key={i} style={{ fontSize: 13, fontWeight: 500, color: C.gDeep, background: C.gL, borderRadius: 999, padding: "5px 13px" }}>{s.name}</span>); })}
             </div>
           </div>
           <div style={{ background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 16, padding: 20, boxShadow: "0 1px 3px rgba(28,82,57,.05)" }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>Training (ปีนี้)</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: C.textMuted, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 14 }}>Training (ปีนี้)</div>
             {(function(){
               var trn = (emp.trn || []).slice().sort(function(a,b){ return (b.dt||"").localeCompare(a.dt||""); }).slice(0, 4);
               if (trn.length === 0) return <div style={{ fontSize: 12.5, color: C.txM }}>ยังไม่มีประวัติอบรม</div>;
@@ -8375,9 +8377,9 @@ export default function App() {
 
       {/* ═══ EXECUTIVE SNAPSHOT BAR ═══ */}
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "14px 20px", background: "#F4F8F6", border: "1px solid #DDF0E8", borderRadius: 8, marginBottom: 18 }}>
-        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, flexShrink: 0 }}>✦</div>
+        <div style={{ width: 34, height: 34, borderRadius: 8, background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 500, flexShrink: 0 }}>✦</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#1E2A22" }}>Executive Profile · Snapshot</div>
+          <div style={{ fontSize: 13, fontWeight: 500, color: "#1E2A22" }}>Executive Profile · Snapshot</div>
           <div style={{ fontSize: 11.5, color: "#5F6770", marginTop: 2 }}><b style={{ color: "#1E2A22" }}>{emp.name}</b> · {emp.pos || "—"} · Performance Grade <b style={{ color: gradeMeta.c }}>{grade}</b> · 9-Box: <b style={{ color: "#1E2A22" }}>{boxLabel[currentBox]}</b> · Successor: <b style={{ color: "#1E2A22" }}>{sameDept.length} candidates</b> · ครบรอบเข้างาน {yrsF(emp.sd)} ปี</div>
         </div>
         <button style={{ padding: "7px 14px", background: "#fff", border: "1px solid #DDF0E8", borderRadius: 6, fontSize: 12, fontWeight: 600, color: "#1E2A22", cursor: "pointer", fontFamily: ff }}>↓ Export PDF Report</button>
@@ -8389,9 +8391,9 @@ export default function App() {
         <div style={{ position: "relative", background: "linear-gradient(135deg, " + C.gDeep + " 0%, #0d3a25 100%)", borderRadius: 16, padding: "20px 22px", color: "#fff", overflow: "hidden", minHeight: 160, display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
           <div style={{ position: "absolute", top: -40, right: -40, width: 160, height: 160, borderRadius: "50%", background: "rgba(255,255,255,0.08)" }}></div>
           <div style={{ display: "flex", alignItems: "center", gap: 14, position: "relative" }}>
-            <div style={{ width: 56, height: 56, borderRadius: "50%", background: "rgba(255,255,255,0.15)", border: "2px solid rgba(255,255,255,0.3)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 700 }}>{initials}</div>
+            <div style={{ width: 56, height: 56, borderRadius: "50%", background: "rgba(255,255,255,0.15)", border: "2px solid rgba(255,255,255,0.3)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 20, fontWeight: 500 }}>{initials}</div>
             <div>
-              <div style={{ fontSize: 17, fontWeight: 700, lineHeight: 1.2 }}>{emp.name}</div>
+              <div style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.2 }}>{emp.name}</div>
               <div style={{ fontSize: 11.5, color: "rgba(255,255,255,0.85)", marginTop: 3 }}>{emp.nick && "(" + emp.nick + ") · "}{emp.pos || "—"} · {emp.company || ""}</div>
             </div>
           </div>
@@ -8412,7 +8414,7 @@ export default function App() {
           return (<div key={i} style={{ background: "#fff", border: "1px solid #E6E4DB", borderRadius: 16, padding: "16px 18px", boxShadow: "0 1px 3px rgba(28,82,57,.05)", display: "flex", flexDirection: "column", justifyContent: "center", minHeight: 160 }}>
             <div style={{ fontSize: 10.5, color: "#888780", fontWeight: 600, letterSpacing: "0.5px", textTransform: "uppercase" }}>{c.l}</div>
             <div style={{ marginTop: 10 }}>
-              <span style={{ fontSize: c.l === "Grade" ? 40 : 32, fontWeight: 700, color: c.c, lineHeight: 1 }}>{c.v}</span>
+              <span style={{ fontSize: c.l === "Grade" ? 40 : 32, fontWeight: 500, color: c.c, lineHeight: 1 }}>{c.v}</span>
               {c.u && <span style={{ fontSize: 13, color: "#5F6770", marginLeft: 4 }}>{c.u}</span>}
             </div>
             <div style={{ fontSize: 11, color: "#5F6770", marginTop: 8 }}>{c.trend}</div>
@@ -8441,7 +8443,7 @@ export default function App() {
                   <span style={{ color: r.c || "#1E2A22", fontWeight: 600 }}>{r.v}</span>
                 </div>);
               })}
-              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 6px", marginTop: 6, borderTop: "1px solid #E6E4DB", fontSize: 13, fontWeight: 700 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "10px 0 6px", marginTop: 6, borderTop: "1px solid #E6E4DB", fontSize: 13, fontWeight: 500 }}>
                 <span>Total Package</span>
                 <span style={{ color: "#1C5239" }}>฿{(annualSal + variable).toLocaleString(undefined, { maximumFractionDigits: 0 })}</span>
               </div>
@@ -8477,7 +8479,7 @@ export default function App() {
               var pct = (p.score / 10) * 100;
               var barC = p.score >= 7 ? "#1D9E75" : p.score >= 5 ? "#BA7517" : "#B84545";
               return (<div key={i} style={{ display: "grid", gridTemplateColumns: "26px 1fr 60px", alignItems: "center", gap: 10, marginBottom: 9 }}>
-                <div style={{ width: 26, height: 26, borderRadius: 6, background: p.color || "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{p.key}</div>
+                <div style={{ width: 26, height: 26, borderRadius: 6, background: p.color || "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 500 }}>{p.key}</div>
                 <div>
                   <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 3, fontSize: 12 }}>
                     <span style={{ color: "#1E2A22" }}>{p.name}</span>
@@ -8487,13 +8489,13 @@ export default function App() {
                     <div style={{ height: "100%", width: pct + "%", background: barC, borderRadius: 3 }}></div>
                   </div>
                 </div>
-                <div style={{ fontSize: 11, color: barC, fontWeight: 700, textAlign: "right" }}>{p.score >= 7 ? "Strong" : p.score >= 5 ? "OK" : "Low"}</div>
+                <div style={{ fontSize: 11, color: barC, fontWeight: 500, textAlign: "right" }}>{p.score >= 7 ? "Strong" : p.score >= 5 ? "OK" : "Low"}</div>
               </div>);
             })}
             <div style={{ marginTop: 14, padding: "12px 14px", background: "#F4F8F6", borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
               <div>
                 <div style={{ fontSize: 10.5, color: "#5F6770", textTransform: "uppercase", letterSpacing: "0.5px", fontWeight: 600 }}>Average</div>
-                <div style={{ fontSize: 22, fontWeight: 700, color: "#1C5239", marginTop: 4 }}>{cAvg.toFixed(1)}<span style={{ fontSize: 12, color: "#5F6770", marginLeft: 4 }}>/10</span></div>
+                <div style={{ fontSize: 22, fontWeight: 500, color: "#1C5239", marginTop: 4 }}>{cAvg.toFixed(1)}<span style={{ fontSize: 12, color: "#5F6770", marginLeft: 4 }}>/10</span></div>
               </div>
               <div style={{ fontSize: 11, color: "#1C5239", textAlign: "right" }}>{cAvg >= 7 ? "+ Above Org Avg (8.4)" : "ใกล้ Org Avg (8.4)"}</div>
             </div>
@@ -8510,9 +8512,9 @@ export default function App() {
             <div style={{ padding: "10px 16px" }}>
               {topStrengths.map(function(s, i){
                 return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 0", fontSize: 12, borderBottom: i === topStrengths.length - 1 ? "none" : "1px dashed #E6E4DB" }}>
-                  <div style={{ width: 22, height: 22, borderRadius: 11, background: "#DDF0E8", color: "#1C5239", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700 }}>{i + 1}</div>
+                  <div style={{ width: 22, height: 22, borderRadius: 11, background: "#DDF0E8", color: "#1C5239", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 500 }}>{i + 1}</div>
                   <div style={{ flex: 1, color: "#1E2A22", fontWeight: 500 }}>{s.name}</div>
-                  <div style={{ fontSize: 13, color: "#1D9E75", fontWeight: 700 }}>{s.score.toFixed(1)}</div>
+                  <div style={{ fontSize: 13, color: "#1D9E75", fontWeight: 500 }}>{s.score.toFixed(1)}</div>
                 </div>);
               })}
             </div>
@@ -8526,9 +8528,9 @@ export default function App() {
             <div style={{ padding: "10px 16px" }}>
               {devAreas.map(function(s, i){
                 return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "7px 0", fontSize: 12, borderBottom: i === devAreas.length - 1 ? "none" : "1px dashed #E6E4DB" }}>
-                  <div style={{ width: 22, height: 22, borderRadius: 11, background: "#FAEEDA", color: "#BA7517", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 700 }}>{i + 1}</div>
+                  <div style={{ width: 22, height: 22, borderRadius: 11, background: "#FAEEDA", color: "#BA7517", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 10, fontWeight: 500 }}>{i + 1}</div>
                   <div style={{ flex: 1, color: "#1E2A22", fontWeight: 500 }}>{s.name}</div>
-                  <div style={{ fontSize: 13, color: "#BA7517", fontWeight: 700 }}>{s.score.toFixed(1)}</div>
+                  <div style={{ fontSize: 13, color: "#BA7517", fontWeight: 500 }}>{s.score.toFixed(1)}</div>
                 </div>);
               })}
             </div>
@@ -8575,7 +8577,7 @@ export default function App() {
                   position: "relative",
                   minHeight: 60,
                 }}>
-                  {isCurrent && <div style={{ width: 38, height: 38, borderRadius: "50%", background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 700, boxShadow: "0 4px 12px rgba(15,110,86,0.3)" }}>{initials}</div>}
+                  {isCurrent && <div style={{ width: 38, height: 38, borderRadius: "50%", background: "#1C5239", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12, fontWeight: 500, boxShadow: "0 4px 12px rgba(15,110,86,0.3)" }}>{initials}</div>}
                 </div>);
               })}
             </div>
@@ -8597,7 +8599,7 @@ export default function App() {
             {careerSteps.map(function(c, i){
               var num = String(c.year).slice(-2);
               return (<div key={i} style={{ display: "flex", gap: 14, marginBottom: i === careerSteps.length - 1 ? 0 : 16, position: "relative" }}>
-                <div style={{ width: 34, height: 34, borderRadius: "50%", background: c.current ? "#1C5239" : "#534AB7", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontSize: 12, flexShrink: 0, border: "3px solid #fff", boxShadow: "0 0 0 1px " + (c.current ? "#1C5239" : "#534AB7"), position: "relative", zIndex: 1 }}>{c.current ? "★" : num}</div>
+                <div style={{ width: 34, height: 34, borderRadius: "50%", background: c.current ? "#1C5239" : "#534AB7", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 500, fontSize: 12, flexShrink: 0, border: "3px solid #fff", boxShadow: "0 0 0 1px " + (c.current ? "#1C5239" : "#534AB7"), position: "relative", zIndex: 1 }}>{c.current ? "★" : num}</div>
                 <div style={{ flex: 1 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: "#1E2A22" }}>{c.title}</div>
                   <div style={{ fontSize: 10.5, color: "#5F6770", marginTop: 2 }}>{c.year} · {c.company}{c.current ? " · ปัจจุบัน" : ""}</div>
@@ -8624,12 +8626,12 @@ export default function App() {
               var readyBg = sKpi >= 85 ? "#E3F4ED" : sKpi >= 70 ? "#FAEEDA" : "#F4F6F8";
               var colors = ["#185FA5", "#534AB7", "#993556"];
               return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 6px", borderBottom: i === sameDept.length - 1 ? "none" : "1px dashed #E6E4DB", cursor: "pointer" }} onClick={function(){ setSelId(s.id); }}>
-                <div style={{ width: 32, height: 32, borderRadius: "50%", background: colors[i % colors.length], color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 700 }}>{sInitials}</div>
+                <div style={{ width: 32, height: 32, borderRadius: "50%", background: colors[i % colors.length], color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 500 }}>{sInitials}</div>
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12, fontWeight: 600, color: "#1E2A22", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{s.name}</div>
                   <div style={{ fontSize: 10.5, color: "#5F6770" }}>{s.pos || "—"} · Tenure {yrsF(s.sd)} ปี</div>
                 </div>
-                <span style={{ padding: "3px 8px", background: readyBg, color: readyC, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>{ready}</span>
+                <span style={{ padding: "3px 8px", background: readyBg, color: readyC, borderRadius: 10, fontSize: 10, fontWeight: 500 }}>{ready}</span>
               </div>);
             })}
           </div>
@@ -8775,7 +8777,7 @@ export default function App() {
           return (<div key={d.id} style={{ padding: 12, margin: "0 14px 10px", background: "#fff", border: "2px solid " + meta.c + "30", borderRadius: 8, borderLeft: "5px solid " + meta.c }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ padding: "3px 10px", background: meta.c, color: "#fff", borderRadius: 4, fontSize: 11, fontWeight: 800 }}>{meta.l}</span>
+                <span style={{ padding: "3px 10px", background: meta.c, color: "#fff", borderRadius: 4, fontSize: 11, fontWeight: 600 }}>{meta.l}</span>
                 <span style={{ fontSize: 12, color: C.txS }}>{fmtDate(d.date)}</span>
                 {d.category && <span style={{ fontSize: 11, color: C.txM }}>· {d.category}</span>}
               </div>
@@ -8783,30 +8785,30 @@ export default function App() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 6 }}>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>วันที่</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>วันที่</div>
                 {canEdit ? <input type="date" value={d.date||""} onChange={function(ev){ updA("discipline", d.id, "date", ev.target.value); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{fmtDate(d.date)}</div>}
               </div>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>ประเภท</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>ประเภท</div>
                 {canEdit ? <select value={d.type||"verbal"} onChange={function(ev){ updA("discipline", d.id, "type", ev.target.value); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
                   {DISC_TYPES.map(function(t){ return <option key={t.id} value={t.id}>{t.l}</option>; })}
                 </select> : <div>{meta.l}</div>}
               </div>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>หมวด</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>หมวด</div>
                 {canEdit ? <input value={d.category||""} onChange={function(ev){ updA("discipline", d.id, "category", ev.target.value); }} placeholder="เช่น ขาดงาน / มาสาย / ปฏิบัติงานบกพร่อง" style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{d.category||"—"}</div>}
               </div>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>พยาน</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>พยาน</div>
                 {canEdit ? <input value={d.witness||""} onChange={function(ev){ updA("discipline", d.id, "witness", ev.target.value); }} placeholder="ชื่อพยาน (ถ้ามี)" style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{d.witness||"—"}</div>}
               </div>
             </div>
             <div style={{ marginBottom: 6 }}>
-              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>รายละเอียดเหตุการณ์</div>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>รายละเอียดเหตุการณ์</div>
               {canEdit ? <textarea value={d.description||""} onChange={function(ev){ updA("discipline", d.id, "description", ev.target.value); }} rows={3} placeholder="อธิบายเหตุการณ์ที่เกิดขึ้น..." style={{ width: "100%", padding: "6px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap" }}>{d.description||"—"}</div>}
             </div>
             <div style={{ marginBottom: 6 }}>
-              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>การลงโทษ / แนวทางแก้ไข</div>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>การลงโทษ / แนวทางแก้ไข</div>
               {canEdit ? <textarea value={d.actionTaken||""} onChange={function(ev){ updA("discipline", d.id, "actionTaken", ev.target.value); }} rows={2} placeholder="ระบุการลงโทษ / เงื่อนไข / แนวทางพัฒนา..." style={{ width: "100%", padding: "6px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap" }}>{d.actionTaken||"—"}</div>}
             </div>
             <div style={{ display: "flex", gap: 16, padding: "6px 0", fontSize: 11, color: C.txS, borderTop: "1px dashed " + C.border, marginTop: 6 }}>
@@ -8858,18 +8860,18 @@ export default function App() {
           return (<div key={a.id} style={{ padding: 14, margin: "0 14px 12px", background: "#fff", border: "1px solid " + C.border, borderRadius: 10 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10, paddingBottom: 8, borderBottom: "1px solid " + C.border }}>
               <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-                <span style={{ padding: "4px 12px", background: rColor + "15", color: rColor, borderRadius: 4, fontSize: 13, fontWeight: 800 }}>📅 {a.period||"—"}</span>
-                <span style={{ fontSize: 18, fontWeight: 800, color: rColor }}>{RATING_LABELS[a.rating]||a.rating}</span>
+                <span style={{ padding: "4px 12px", background: rColor + "15", color: rColor, borderRadius: 4, fontSize: 13, fontWeight: 600 }}>📅 {a.period||"—"}</span>
+                <span style={{ fontSize: 18, fontWeight: 600, color: rColor }}>{RATING_LABELS[a.rating]||a.rating}</span>
               </div>
               {canEdit && <button onClick={function(){ if (confirm("ลบรอบนี้?")) rmA("appraisal", a.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕ ลบ</button>}
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 10 }}>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>ผู้ประเมิน</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>ผู้ประเมิน</div>
                 {canEdit ? <input value={a.reviewer||""} onChange={function(ev){ updA("appraisal", a.id, "reviewer", ev.target.value); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div>{a.reviewer||"—"}</div>}
               </div>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>คะแนนรวม</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>คะแนนรวม</div>
                 {canEdit ? <select value={a.rating||3} onChange={function(ev){ updA("appraisal", a.id, "rating", Number(ev.target.value)); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
                   {[1,2,3,4,5].map(function(r){ return <option key={r} value={r}>{RATING_LABELS[r]}</option>; })}
                 </select> : <div>{RATING_LABELS[a.rating]||"—"}</div>}
@@ -8877,7 +8879,7 @@ export default function App() {
             </div>
             {/* 5 job scores */}
             <div style={{ background: C.bL, padding: 10, borderRadius: 6, marginBottom: 10 }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 6 }}>📊 คะแนนด้าน (0-5)</div>
+              <div style={{ fontSize: 11, fontWeight: 500, color: C.txS, marginBottom: 6 }}>📊 คะแนนด้าน (0-5)</div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(5,1fr)", gap: 6, fontSize: 11 }}>
                 {[["quality","Quality"],["productivity","Productivity"],["teamwork","Teamwork"],["initiative","Initiative"],["communication","Communication"]].map(function(pair){
                   var k = pair[0]; var l = pair[1];
@@ -8887,27 +8889,27 @@ export default function App() {
                     {canEdit ? <input type="number" min={0} max={5} value={v} onChange={function(ev){
                       var nj = Object.assign({}, a.jobScores||{}); nj[k] = Number(ev.target.value)||0;
                       updA("appraisal", a.id, "jobScores", nj);
-                    }} style={{ width: "100%", padding: "3px 4px", borderRadius: 3, border: "1px solid " + C.border, fontSize: 13, fontWeight: 700, fontFamily: ff, textAlign: "center", color: v >= 4 ? C.g : v >= 3 ? "#B45309" : C.r }} /> : <div style={{ fontSize: 16, fontWeight: 800, color: v >= 4 ? C.g : v >= 3 ? "#B45309" : C.r }}>{v}</div>}
+                    }} style={{ width: "100%", padding: "3px 4px", borderRadius: 3, border: "1px solid " + C.border, fontSize: 13, fontWeight: 500, fontFamily: ff, textAlign: "center", color: v >= 4 ? C.g : v >= 3 ? "#B45309" : C.r }} /> : <div style={{ fontSize: 16, fontWeight: 600, color: v >= 4 ? C.g : v >= 3 ? "#B45309" : C.r }}>{v}</div>}
                   </div>);
                 })}
               </div>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 8 }}>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>💪 จุดแข็ง</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>💪 จุดแข็ง</div>
                 {canEdit ? <textarea value={a.strengths||""} onChange={function(ev){ updA("appraisal", a.id, "strengths", ev.target.value); }} rows={3} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.strengths||"—"}</div>}
               </div>
               <div>
-                <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>🎯 จุดที่ต้องพัฒนา</div>
+                <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>🎯 จุดที่ต้องพัฒนา</div>
                 {canEdit ? <textarea value={a.improvements||""} onChange={function(ev){ updA("appraisal", a.id, "improvements", ev.target.value); }} rows={3} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.improvements||"—"}</div>}
               </div>
             </div>
             <div style={{ marginBottom: 8 }}>
-              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>🚀 เป้าหมายรอบหน้า</div>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>🚀 เป้าหมายรอบหน้า</div>
               {canEdit ? <textarea value={a.goals||""} onChange={function(ev){ updA("appraisal", a.id, "goals", ev.target.value); }} rows={2} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.goals||"—"}</div>}
             </div>
             <div>
-              <div style={{ fontSize: 10, color: C.txM, fontWeight: 700 }}>💬 ความเห็นพนักงาน</div>
+              <div style={{ fontSize: 10, color: C.txM, fontWeight: 500 }}>💬 ความเห็นพนักงาน</div>
               {canEdit ? <textarea value={a.employeeComment||""} onChange={function(ev){ updA("appraisal", a.id, "employeeComment", ev.target.value); }} rows={2} style={{ width: "100%", padding: "5px 7px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, resize: "vertical" }} /> : <div style={{ whiteSpace: "pre-wrap", fontSize: 12 }}>{a.employeeComment||"—"}</div>}
             </div>
           </div>);
@@ -8972,9 +8974,9 @@ export default function App() {
         <div style={{ padding: 16 }}>
           {/* Level display */}
           <div style={{ background: levelInfo.c + "10", border: "2px solid " + levelInfo.c + "40", borderRadius: 10, padding: 16, marginBottom: 14, textAlign: "center" }}>
-            <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, letterSpacing: "0.06em", textTransform: "uppercase" }}>ระดับปัจจุบัน</div>
+            <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, letterSpacing: "0.06em", textTransform: "uppercase" }}>ระดับปัจจุบัน</div>
             <div style={{ fontSize: 36, fontWeight: 900, color: levelInfo.c, margin: "4px 0" }}>Level {levelInfo.n}</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: levelInfo.c }}>{levelInfo.l}</div>
+            <div style={{ fontSize: 18, fontWeight: 500, color: levelInfo.c }}>{levelInfo.l}</div>
             <div style={{ fontSize: 13, color: C.txS, marginTop: 4 }}>{levelInfo.desc}</div>
             <div style={{ fontSize: 12, color: C.txM, marginTop: 8 }}>คะแนนเฉลี่ย: <b style={{ color: levelInfo.c }}>{avgScore.toFixed(2)}/5</b> · ตอบแล้ว {qCount}/10 ข้อ</div>
           </div>
@@ -8983,8 +8985,8 @@ export default function App() {
             {AI_LEVELS.map(function(lv){
               var active = derivedLevel === lv.n;
               return (<div key={lv.n} style={{ padding: 8, borderRadius: 6, background: active ? lv.c : "#fff", color: active ? "#fff" : lv.c, border: "1.5px solid " + lv.c, textAlign: "center" }}>
-                <div style={{ fontSize: 13, fontWeight: 800 }}>L{lv.n}</div>
-                <div style={{ fontSize: 10, fontWeight: 700 }}>{lv.l}</div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>L{lv.n}</div>
+                <div style={{ fontSize: 10, fontWeight: 500 }}>{lv.l}</div>
               </div>);
             })}
           </div>
@@ -8998,7 +9000,7 @@ export default function App() {
             var qn = i + 1;
             var v = Number(aiAns["q" + qn]) || 0;
             return (<div key={qn} style={{ padding: "8px 0", borderBottom: i < AI_QUESTIONS.length - 1 ? "1px solid " + C.border : "none", display: "flex", alignItems: "center", gap: 12 }}>
-              <span style={{ minWidth: 24, fontSize: 12, fontWeight: 700, color: C.txM }}>{qn}.</span>
+              <span style={{ minWidth: 24, fontSize: 12, fontWeight: 500, color: C.txM }}>{qn}.</span>
               <span style={{ flex: 1, fontSize: 13, color: C.tx }}>{q}</span>
               <div style={{ display: "flex", gap: 3 }}>
                 {[0,1,2,3,4,5].map(function(s){
@@ -9009,7 +9011,7 @@ export default function App() {
                     border: "1.5px solid " + (sActive ? sColor : C.border),
                     background: sActive ? sColor : "#fff",
                     color: sActive ? "#fff" : C.txS,
-                    fontSize: 12, fontWeight: 800, cursor: "pointer", fontFamily: ff,
+                    fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: ff,
                   }}>{s}</button>);
                 })}
               </div>
@@ -9050,7 +9052,7 @@ export default function App() {
               <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 4 }}>
                 <input value={u.title||""} onChange={function(ev){
                   var nu = aiUseCases.slice(); nu[idx] = Object.assign({}, nu[idx], { title: ev.target.value }); upd("aiUseCases", nu);
-                }} placeholder="หัวข้อ Use Case..." style={{ flex: 1, padding: "4px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontWeight: 700, fontFamily: ff }} />
+                }} placeholder="หัวข้อ Use Case..." style={{ flex: 1, padding: "4px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontWeight: 500, fontFamily: ff }} />
                 <button onClick={function(){ if (confirm("ลบ use case นี้?")) { var nu = aiUseCases.filter(function(_,i){return i!==idx;}); upd("aiUseCases", nu); } }} style={{ marginLeft: 6, background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕</button>
               </div>
               <textarea value={u.description||""} onChange={function(ev){
@@ -9327,10 +9329,10 @@ export default function App() {
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 16 }}>
         <div>
           <div style={{ fontSize: 12, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>Training Center</div>
-          <div style={{ fontSize: 22, fontWeight: 700, color: C.g, marginTop: 2 }}>🎓 ตารางอบรมรายเดือน — ลงทะเบียนเข้าร่วม</div>
+          <div style={{ fontSize: 22, fontWeight: 500, color: C.g, marginTop: 2 }}>🎓 ตารางอบรมรายเดือน — ลงทะเบียนเข้าร่วม</div>
           <div style={{ fontSize: 12, color: C.txS, marginTop: 2 }}>ดู class ที่เปิดรับสมัคร · กดลงทะเบียนได้เลย · ระบบจะแจ้งหัวหน้าให้ approve</div>
         </div>
-        {isHR && <button onClick={function(){ setAdminOpen(true); }} style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>+ สร้าง Class ใหม่</button>}
+        {isHR && <button onClick={function(){ setAdminOpen(true); }} style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>+ สร้าง Class ใหม่</button>}
       </div>
 
       {/* ─── View Mode Tabs ─── */}
@@ -9344,7 +9346,7 @@ export default function App() {
           var active = vMode === t.v;
           return (<button key={t.v} onClick={function(){ setVMode(t.v); }} style={{
             padding: "8px 16px", borderRadius: 7, cursor: "pointer",
-            fontFamily: ff, fontSize: 12, fontWeight: 700,
+            fontFamily: ff, fontSize: 12, fontWeight: 500,
             border: "2px solid " + (active ? t.c : C.border),
             background: active ? t.c : "#fff", color: active ? "#fff" : C.tx,
           }}>{t.l}</button>);
@@ -9361,12 +9363,12 @@ export default function App() {
         <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, padding: 60, textAlign: "center", color: C.txM }}>
           <div style={{ fontSize: 48, marginBottom: 12, opacity: 0.4 }}>📚</div>
           <div style={{ fontSize: 15, fontWeight: 600 }}>{vMode === "mine" ? "ยังไม่ได้ลงทะเบียนเข้า class ไหน" : vMode === "upcoming" ? "ยังไม่มี class ที่จะมาถึง" : "ไม่มีข้อมูล"}</div>
-          {isHR && vMode === "upcoming" && <button onClick={function(){ setAdminOpen(true); }} style={{ marginTop: 14, padding: "9px 16px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ สร้าง Class แรก</button>}
+          {isHR && vMode === "upcoming" && <button onClick={function(){ setAdminOpen(true); }} style={{ marginTop: 14, padding: "9px 16px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>+ สร้าง Class แรก</button>}
         </div>
       ) : monthOrder.map(function(mk){
         var items = byMonth[mk] || [];
         return (<div key={mk} style={{ marginBottom: 22 }}>
-          <div style={{ fontSize: 14, fontWeight: 800, color: C.g, marginBottom: 10, paddingBottom: 6, borderBottom: "2px solid " + C.g + "30" }}>
+          <div style={{ fontSize: 14, fontWeight: 600, color: C.g, marginBottom: 10, paddingBottom: 6, borderBottom: "2px solid " + C.g + "30" }}>
             📅 {monthLabel(mk)} <span style={{ fontSize: 11, color: C.txM, fontWeight: 600, marginLeft: 8 }}>({items.length} class)</span>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(320px, 1fr))", gap: 14 }}>
@@ -9384,12 +9386,12 @@ export default function App() {
               }}
               onMouseOver={function(e){ e.currentTarget.style.boxShadow = "0 4px 14px rgba(0,0,0,0.1)"; e.currentTarget.style.transform = "translateY(-2px)"; }}
               onMouseOut={function(e){ e.currentTarget.style.boxShadow = "none"; e.currentTarget.style.transform = "none"; }}>
-                {mreg && <div style={{ position: "absolute", top: 8, right: 8, padding: "2px 8px", background: status==="approved" ? C.g : status==="rejected" ? C.r : "#F59E0B", color: "#fff", borderRadius: 999, fontSize: 9, fontWeight: 800 }}>{status==="approved" ? "✓ APPROVED" : status==="rejected" ? "✕ REJECTED" : status==="cancelled" ? "ยกเลิก" : "⏳ PENDING"}</div>}
+                {mreg && <div style={{ position: "absolute", top: 8, right: 8, padding: "2px 8px", background: status==="approved" ? C.g : status==="rejected" ? C.r : "#F59E0B", color: "#fff", borderRadius: 999, fontSize: 9, fontWeight: 600 }}>{status==="approved" ? "✓ APPROVED" : status==="rejected" ? "✕ REJECTED" : status==="cancelled" ? "ยกเลิก" : "⏳ PENDING"}</div>}
                 <div style={{ display: "flex", alignItems: "flex-start", gap: 8, marginBottom: 8 }}>
-                  <span style={{ padding: "3px 8px", background: catColor + "15", color: catColor, borderRadius: 4, fontSize: 10, fontWeight: 800 }}>{s.category||"Other"}</span>
-                  {ms !== null && ms >= 70 && <span style={{ padding: "3px 8px", background: "#D1FAE5", color: "#065F46", borderRadius: 4, fontSize: 10, fontWeight: 800 }}>🎯 Match {ms}%</span>}
+                  <span style={{ padding: "3px 8px", background: catColor + "15", color: catColor, borderRadius: 4, fontSize: 10, fontWeight: 600 }}>{s.category||"Other"}</span>
+                  {ms !== null && ms >= 70 && <span style={{ padding: "3px 8px", background: "#D1FAE5", color: "#065F46", borderRadius: 4, fontSize: 10, fontWeight: 600 }}>🎯 Match {ms}%</span>}
                 </div>
-                <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, marginBottom: 4, lineHeight: 1.3 }}>{s.topic||"ไม่ระบุหัวข้อ"}</div>
+                <div style={{ fontSize: 15, fontWeight: 500, color: C.tx, marginBottom: 4, lineHeight: 1.3 }}>{s.topic||"ไม่ระบุหัวข้อ"}</div>
                 <div style={{ fontSize: 11.5, color: C.txS, lineHeight: 1.5, marginBottom: 8 }}>
                   📅 {s.date ? fmtDate(s.date) : "—"} · ⏰ {s.time||"—"}<br/>
                   👨‍🏫 {s.instructor||"TBA"} · 📍 {s.location||"—"}
@@ -9399,8 +9401,8 @@ export default function App() {
                   <div style={{ fontSize: 11, color: full ? C.r : C.txS }}>
                     👥 <b style={{ color: full ? C.r : C.tx }}>{regd}/{cap}</b> {full ? "(เต็ม)" : "ที่นั่ง"}
                   </div>
-                  {!mreg && s.openForRegistration && !full && vMode !== "past" && <button onClick={function(ev){ ev.stopPropagation(); openRegister(s.id); }} style={{ padding: "5px 12px", background: C.g, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>📝 ลงทะเบียน</button>}
-                  {mreg && (mreg.status === "pending-mgr" || mreg.status === "pending-hr") && <button onClick={function(ev){ ev.stopPropagation(); cancelRegistration(s.id); }} style={{ padding: "5px 10px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>}
+                  {!mreg && s.openForRegistration && !full && vMode !== "past" && <button onClick={function(ev){ ev.stopPropagation(); openRegister(s.id); }} style={{ padding: "5px 12px", background: C.g, color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>📝 ลงทะเบียน</button>}
+                  {mreg && (mreg.status === "pending-mgr" || mreg.status === "pending-hr") && <button onClick={function(ev){ ev.stopPropagation(); cancelRegistration(s.id); }} style={{ padding: "5px 10px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>ยกเลิก</button>}
                 </div>
               </div>);
             })}
@@ -9413,7 +9415,7 @@ export default function App() {
         <div onClick={function(e){ e.stopPropagation(); }} style={{ background: "#fff", borderRadius: 12, maxWidth: 760, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
           <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #0F5132, #1D6B35)", color: "#fff", borderRadius: "12px 12px 0 0" }}>
             <div style={{ fontSize: 11, opacity: 0.85, textTransform: "uppercase", letterSpacing: "0.06em" }}>{detail.category}</div>
-            <div style={{ fontSize: 20, fontWeight: 700, marginTop: 4 }}>{detail.topic}</div>
+            <div style={{ fontSize: 20, fontWeight: 500, marginTop: 4 }}>{detail.topic}</div>
           </div>
           <div style={{ padding: 22 }}>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 14, fontSize: 12 }}>
@@ -9428,20 +9430,20 @@ export default function App() {
             {detail.description && (<div style={{ padding: 12, background: "#F0F9FF", borderRadius: 8, marginBottom: 14, fontSize: 13, color: "#1E40AF", lineHeight: 1.6 }}><b>📖 รายละเอียด:</b><br/>{detail.description}</div>)}
 
             {detail.developsSkills && detail.developsSkills.length > 0 && (<div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 11, fontWeight: 800, color: C.txS, marginBottom: 6, textTransform: "uppercase" }}>📌 ทักษะที่จะได้</div>
+              <div style={{ fontSize: 11, fontWeight: 600, color: C.txS, marginBottom: 6, textTransform: "uppercase" }}>📌 ทักษะที่จะได้</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
-                {detail.developsSkills.map(function(sk, i){ return <span key={i} style={{ padding: "4px 10px", background: "#ECFDF5", color: "#065F46", borderRadius: 999, fontSize: 11, fontWeight: 700 }}>✓ {sk.name||sk}</span>; })}
+                {detail.developsSkills.map(function(sk, i){ return <span key={i} style={{ padding: "4px 10px", background: "#ECFDF5", color: "#065F46", borderRadius: 999, fontSize: 11, fontWeight: 500 }}>✓ {sk.name||sk}</span>; })}
               </div>
             </div>)}
 
             {detailMatch !== null && (<div style={{ padding: 14, background: detailMatch >= 70 ? "#D1FAE5" : detailMatch >= 40 ? "#FEF3C7" : "#FEE2E2", borderRadius: 8, marginBottom: 14, textAlign: "center" }}>
-              <div style={{ fontSize: 11, fontWeight: 700, color: detailMatch >= 70 ? "#065F46" : detailMatch >= 40 ? "#92400E" : "#991B1B", textTransform: "uppercase", letterSpacing: "0.04em" }}>🎯 Match Score กับ skill gap ของคุณ</div>
+              <div style={{ fontSize: 11, fontWeight: 500, color: detailMatch >= 70 ? "#065F46" : detailMatch >= 40 ? "#92400E" : "#991B1B", textTransform: "uppercase", letterSpacing: "0.04em" }}>🎯 Match Score กับ skill gap ของคุณ</div>
               <div style={{ fontSize: 32, fontWeight: 900, color: detailMatch >= 70 ? "#10B981" : detailMatch >= 40 ? "#F59E0B" : "#DC2626", marginTop: 4 }}>{detailMatch}%</div>
               <div style={{ fontSize: 12, color: C.txS }}>{detailMatch >= 70 ? "✨ แนะนำมาก — ตรงกับสิ่งที่คุณต้องพัฒนา" : detailMatch >= 40 ? "⚠ ตรงบางส่วน" : "💭 อาจไม่ตรงกับ skill gap"}</div>
             </div>)}
 
             {detailMyReg && (<div style={{ padding: 12, background: detailMyReg.status==="approved" ? "#D1FAE5" : detailMyReg.status==="rejected" ? "#FEE2E2" : "#FEF3C7", borderRadius: 8, marginBottom: 14 }}>
-              <div style={{ fontSize: 12, fontWeight: 700 }}>📋 สถานะการลงทะเบียนของคุณ: <span style={{ textTransform: "uppercase" }}>{detailMyReg.status}</span></div>
+              <div style={{ fontSize: 12, fontWeight: 500 }}>📋 สถานะการลงทะเบียนของคุณ: <span style={{ textTransform: "uppercase" }}>{detailMyReg.status}</span></div>
               <div style={{ fontSize: 11, color: C.txS, marginTop: 4 }}>ลงทะเบียนเมื่อ {new Date(detailMyReg.registeredAt).toLocaleString("th-TH")}</div>
               {detailMyReg.mgrApproval && <div style={{ fontSize: 11, marginTop: 4 }}>หัวหน้า {detailMyReg.mgrApproval.decision === "approve" ? "✅ อนุมัติ" : "❌ ไม่อนุมัติ"} โดย {detailMyReg.mgrApproval.by}</div>}
               {detailMyReg.hrApproval && <div style={{ fontSize: 11, marginTop: 4 }}>HR {detailMyReg.hrApproval.decision === "approve" ? "✅ อนุมัติ" : "❌ ไม่อนุมัติ"} โดย {detailMyReg.hrApproval.by}</div>}
@@ -9449,20 +9451,20 @@ export default function App() {
 
             {/* Registered list (HR can see) */}
             {isHR && (detail.registrations || []).length > 0 && (<div style={{ marginBottom: 14 }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: C.txS, marginBottom: 6 }}>👥 ผู้ลงทะเบียน ({detail.registrations.length})</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: C.txS, marginBottom: 6 }}>👥 ผู้ลงทะเบียน ({detail.registrations.length})</div>
               <div style={{ background: "#fafafa", borderRadius: 6, padding: 8, maxHeight: 200, overflowY: "auto" }}>
                 {detail.registrations.map(function(r){
                   var sc = r.status === "approved" ? C.g : r.status === "rejected" || r.status === "cancelled" ? C.r : "#F59E0B";
                   return (<div key={r.id} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "6px 8px", borderBottom: "1px solid " + C.border, fontSize: 11 }}>
                     <div>
-                      <div style={{ fontWeight: 700 }}>{r.empName} <span style={{ color: C.txM }}>· {r.dept}</span></div>
+                      <div style={{ fontWeight: 500 }}>{r.empName} <span style={{ color: C.txM }}>· {r.dept}</span></div>
                       <div style={{ color: C.txS, fontSize: 10 }}>{r.empCode} · {new Date(r.registeredAt).toLocaleDateString("th-TH")} · match {r.matchScore}%</div>
                     </div>
                     <div style={{ display: "flex", gap: 4, alignItems: "center" }}>
-                      <span style={{ fontSize: 9, padding: "2px 6px", background: sc + "15", color: sc, borderRadius: 4, fontWeight: 700, textTransform: "uppercase" }}>{r.status}</span>
+                      <span style={{ fontSize: 9, padding: "2px 6px", background: sc + "15", color: sc, borderRadius: 4, fontWeight: 500, textTransform: "uppercase" }}>{r.status}</span>
                       {(r.status === "pending-mgr" || r.status === "pending-hr") && <>
-                        <button onClick={function(){ approveRegistration(detail.id, r.id, "approve"); }} style={{ padding: "3px 8px", background: C.g, color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>✓</button>
-                        <button onClick={function(){ approveRegistration(detail.id, r.id, "reject"); }} style={{ padding: "3px 8px", background: C.r, color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>✕</button>
+                        <button onClick={function(){ approveRegistration(detail.id, r.id, "approve"); }} style={{ padding: "3px 8px", background: C.g, color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 500, cursor: "pointer" }}>✓</button>
+                        <button onClick={function(){ approveRegistration(detail.id, r.id, "reject"); }} style={{ padding: "3px 8px", background: C.r, color: "#fff", border: "none", borderRadius: 4, fontSize: 10, fontWeight: 500, cursor: "pointer" }}>✕</button>
                       </>}
                     </div>
                   </div>);
@@ -9471,11 +9473,11 @@ export default function App() {
             </div>)}
 
             <div style={{ display: "flex", gap: 8, justifyContent: "space-between", paddingTop: 14, borderTop: "1px solid " + C.border }}>
-              <button onClick={function(){ setDetailId(null); }} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ปิด</button>
+              <button onClick={function(){ setDetailId(null); }} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>ปิด</button>
               <div style={{ display: "flex", gap: 8 }}>
-                {isHR && <button onClick={function(){ openEditSession(detail); }} style={{ padding: "10px 16px", background: "#fff", color: "#2563EB", border: "1px solid #2563EB", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>✏️ แก้ไข</button>}
-                {isHR && <button onClick={function(){ deleteSession(detail.id); }} style={{ padding: "10px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>🗑 ลบ</button>}
-                {!detailMyReg && detail.openForRegistration && detailRegistered < (detail.capacity||20) && (dateOf(detail) >= today) && <button onClick={function(){ openRegister(detail.id); }} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>📝 ลงทะเบียนเข้าร่วม</button>}
+                {isHR && <button onClick={function(){ openEditSession(detail); }} style={{ padding: "10px 16px", background: "#fff", color: "#2563EB", border: "1px solid #2563EB", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>✏️ แก้ไข</button>}
+                {isHR && <button onClick={function(){ deleteSession(detail.id); }} style={{ padding: "10px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>🗑 ลบ</button>}
+                {!detailMyReg && detail.openForRegistration && detailRegistered < (detail.capacity||20) && (dateOf(detail) >= today) && <button onClick={function(){ openRegister(detail.id); }} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>📝 ลงทะเบียนเข้าร่วม</button>}
               </div>
             </div>
           </div>
@@ -9487,7 +9489,7 @@ export default function App() {
         <div onClick={function(e){ e.stopPropagation(); }} style={{ background: "#fff", borderRadius: 12, maxWidth: 620, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
           <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #2563EB, #1E40AF)", color: "#fff", borderRadius: "12px 12px 0 0" }}>
             <div style={{ fontSize: 11, opacity: 0.85 }}>📝 ลงทะเบียนเข้าร่วม</div>
-            <div style={{ fontSize: 17, fontWeight: 700, marginTop: 2 }}>{detail.topic}</div>
+            <div style={{ fontSize: 17, fontWeight: 500, marginTop: 2 }}>{detail.topic}</div>
             <div style={{ fontSize: 11, marginTop: 4, opacity: 0.92 }}>📅 {fmtDate(detail.date)} · {detail.time} · 👨‍🏫 {detail.instructor}</div>
           </div>
           <div style={{ padding: 22 }}>
@@ -9500,18 +9502,18 @@ export default function App() {
             </div>)}
 
             <div style={{ marginBottom: 12 }}>
-              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 4 }}>💭 เหตุผลที่อยากเข้าร่วม <span style={{ color: C.r }}>* (อย่างน้อย 30 ตัวอักษร)</span></label>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 500, color: C.txS, marginBottom: 4 }}>💭 เหตุผลที่อยากเข้าร่วม <span style={{ color: C.r }}>* (อย่างน้อย 30 ตัวอักษร)</span></label>
               <textarea value={regForm.reason} onChange={function(e){ setRegForm(Object.assign({}, regForm, { reason: e.target.value })); }} rows={4} placeholder="อธิบายว่าทำไมอยากเข้าอบรมนี้ · ปัญหาที่เจอในงาน · ทักษะที่ขาด..." style={{ width: "100%", padding: "9px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, resize: "vertical" }} />
               <div style={{ fontSize: 11, color: regForm.reason.length >= 30 ? C.g : C.txM, marginTop: 3 }}>{regForm.reason.length}/30 ตัวอักษร {regForm.reason.length >= 30 ? "✓" : ""}</div>
             </div>
 
             <div style={{ marginBottom: 12 }}>
-              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 4 }}>🎯 เป้าหมายที่อยากได้</label>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 500, color: C.txS, marginBottom: 4 }}>🎯 เป้าหมายที่อยากได้</label>
               <textarea value={regForm.goals} onChange={function(e){ setRegForm(Object.assign({}, regForm, { goals: e.target.value })); }} rows={3} placeholder="สิ่งที่อยากเรียนรู้ + จะนำไปใช้ยังไง..." style={{ width: "100%", padding: "9px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, resize: "vertical" }} />
             </div>
 
             <div style={{ marginBottom: 12 }}>
-              <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 4 }}>🔄 จะนำไปใช้กับงานปัจจุบันยังไง</label>
+              <label style={{ display: "block", fontSize: 11, fontWeight: 500, color: C.txS, marginBottom: 4 }}>🔄 จะนำไปใช้กับงานปัจจุบันยังไง</label>
               <textarea value={regForm.application} onChange={function(e){ setRegForm(Object.assign({}, regForm, { application: e.target.value })); }} rows={3} placeholder="ระบุ project หรืองานที่จะใช้ความรู้นี้..." style={{ width: "100%", padding: "9px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, resize: "vertical" }} />
             </div>
 
@@ -9520,8 +9522,8 @@ export default function App() {
             </div>
 
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", paddingTop: 12, borderTop: "1px solid " + C.border }}>
-              <button onClick={function(){ setRegOpen(false); }} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>
-              <button onClick={submitRegistration} style={{ padding: "10px 26px", background: regForm.reason.length >= 30 ? C.g : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: regForm.reason.length >= 30 ? "pointer" : "not-allowed" }}>📤 ส่งคำขอ</button>
+              <button onClick={function(){ setRegOpen(false); }} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>ยกเลิก</button>
+              <button onClick={submitRegistration} style={{ padding: "10px 26px", background: regForm.reason.length >= 30 ? C.g : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 600, cursor: regForm.reason.length >= 30 ? "pointer" : "not-allowed" }}>📤 ส่งคำขอ</button>
             </div>
           </div>
         </div>
@@ -9531,7 +9533,7 @@ export default function App() {
       {adminOpen && (<div onClick={closeAdminModal} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.7)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 2200, padding: 20 }}>
         <div onClick={function(e){ e.stopPropagation(); }} style={{ background: "#fff", borderRadius: 12, maxWidth: 680, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
           <div style={{ padding: "18px 24px", background: "linear-gradient(135deg, #0F5132, #1D6B35)", color: "#fff", borderRadius: "12px 12px 0 0" }}>
-            <div style={{ fontSize: 19, fontWeight: 700 }}>{editingId ? "✏️ แก้ไข Training Class" : "🎓 สร้าง Training Class ใหม่"}</div>
+            <div style={{ fontSize: 19, fontWeight: 500 }}>{editingId ? "✏️ แก้ไข Training Class" : "🎓 สร้าง Training Class ใหม่"}</div>
             <div style={{ fontSize: 11, opacity: 0.92, marginTop: 2 }}>{editingId ? "ปรับข้อมูล → กดบันทึก · การลงทะเบียนเดิมจะยังอยู่" : "กรอกข้อมูล → กดสร้าง → พนักงานจะเห็นใน Catalog"}</div>
           </div>
           <div style={{ padding: 22 }}>
@@ -9551,7 +9553,7 @@ export default function App() {
               { k: "registrationDeadline", l: "⏰ ปิดรับสมัคร", type: "date" },
             ].map(function(f){
               return (<div key={f.k} style={{ marginBottom: 10 }}>
-                <label style={{ display: "block", fontSize: 11, fontWeight: 700, color: C.txS, marginBottom: 3 }}>{f.l}</label>
+                <label style={{ display: "block", fontSize: 11, fontWeight: 500, color: C.txS, marginBottom: 3 }}>{f.l}</label>
                 {f.type === "select" ? (
                   <select value={newSess[f.k]} onChange={function(e){ setNewSess(Object.assign({}, newSess, (function(){var o={};o[f.k]=e.target.value;return o;})())); }} style={{ width: "100%", padding: "8px 10px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
                     {f.opts.map(function(o){ return <option key={o} value={o}>{o}</option>; })}
@@ -9568,8 +9570,8 @@ export default function App() {
               <span style={{ fontSize: 12 }}>✅ เปิดรับสมัคร (พนักงานเห็นและลงทะเบียนได้)</span>
             </label>
             <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", paddingTop: 14, borderTop: "1px solid " + C.border, marginTop: 10 }}>
-              <button onClick={closeAdminModal} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>
-              <button onClick={createSession} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>{editingId ? "💾 บันทึกการแก้ไข" : "✅ สร้าง Class"}</button>
+              <button onClick={closeAdminModal} style={{ padding: "10px 18px", background: "#fff", color: C.tx, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>ยกเลิก</button>
+              <button onClick={createSession} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>{editingId ? "💾 บันทึกการแก้ไข" : "✅ สร้าง Class"}</button>
             </div>
           </div>
         </div>
@@ -9747,7 +9749,7 @@ export default function App() {
 
     return (<div style={{ padding: 22, fontFamily: ff, maxWidth: 1280, margin: "0 auto" }}>
       <div style={{ fontSize: 12, color: C.txM, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>HR Communication</div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: C.g, marginBottom: 4 }}>📧 ส่งอีเมลประเมินตนเอง — Talent Self-Assessment</div>
+      <div style={{ fontSize: 22, fontWeight: 500, color: C.g, marginBottom: 4 }}>📧 ส่งอีเมลประเมินตนเอง — Talent Self-Assessment</div>
       <div style={{ fontSize: 13, color: C.txS, marginBottom: 18 }}>เลือกผู้รับ → ปรับ template → preview รายคน → ส่งผ่าน email client หรือ Export เป็น CSV</div>
 
       <div style={{ display: "grid", gridTemplateColumns: "1.2fr 1fr", gap: 16, alignItems: "start" }}>
@@ -9757,8 +9759,8 @@ export default function App() {
           {/* Recipients section */}
           <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, marginBottom: 14 }}>
             <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: C.g }}>👥 เลือกผู้รับ ({selectedEmps.length} คน · {selectedEmps.filter(function(e){return e.em;}).length} มีอีเมล)</div>
-              <button onClick={applyTalentPreset} style={{ padding: "6px 12px", background: "#FEF3C7", color: "#92400E", border: "1px solid #F59E0B40", borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>⭐ Quick: เลือก Talent (Grade A + Promoted)</button>
+              <div style={{ fontSize: 14, fontWeight: 500, color: C.g }}>👥 เลือกผู้รับ ({selectedEmps.length} คน · {selectedEmps.filter(function(e){return e.em;}).length} มีอีเมล)</div>
+              <button onClick={applyTalentPreset} style={{ padding: "6px 12px", background: "#FEF3C7", color: "#92400E", border: "1px solid #F59E0B40", borderRadius: 6, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>⭐ Quick: เลือก Talent (Grade A + Promoted)</button>
             </div>
             <div style={{ padding: "10px 16px", borderBottom: "1px solid " + C.border, display: "flex", gap: 8, alignItems: "center" }}>
               <select value={fGrp} onChange={function(e){ setFGrp(e.target.value); }} style={{ padding: "6px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11, fontWeight: 600, fontFamily: ff }}>
@@ -9769,7 +9771,7 @@ export default function App() {
                 <option value="">ทุกแผนก</option>
                 {deptOpts.map(function(d){ return <option key={d} value={d}>{d}</option>; })}
               </select>
-              <button onClick={toggleAll} style={{ padding: "6px 10px", background: C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>{listed.every(function(e){ return sel[e.id]; }) ? "✕ ยกเลิกทั้งหมด" : "✓ เลือกทั้งหมด"}</button>
+              <button onClick={toggleAll} style={{ padding: "6px 10px", background: C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>{listed.every(function(e){ return sel[e.id]; }) ? "✕ ยกเลิกทั้งหมด" : "✓ เลือกทั้งหมด"}</button>
               <span style={{ fontSize: 11, color: C.txM, marginLeft: "auto" }}>{listed.length}/{allActive.length} แสดง</span>
             </div>
             <div style={{ maxHeight: 360, overflowY: "auto", padding: 8 }}>
@@ -9783,7 +9785,7 @@ export default function App() {
                     <div style={{ fontSize: 12.5, fontWeight: 600, color: C.tx }}>{e.name} {e.nick ? <span style={{ color: C.txM, fontSize: 11 }}>({e.nick})</span> : ""}</div>
                     <div style={{ fontSize: 10.5, color: C.txS }}>{e.ec} · {e.pos || "—"} · {e.dept || "—"}</div>
                   </div>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: hasEmail ? C.g : C.r }}>
+                  <div style={{ fontSize: 10, fontWeight: 500, color: hasEmail ? C.g : C.r }}>
                     {hasEmail ? "✉ " + e.em : "⚠ ไม่มีอีเมล"}
                   </div>
                 </label>);
@@ -9793,22 +9795,22 @@ export default function App() {
 
           {/* Template settings */}
           <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, marginBottom: 14 }}>
-            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, fontSize: 14, fontWeight: 700, color: C.g }}>⚙️ ตั้งค่าอีเมล</div>
+            <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, fontSize: 14, fontWeight: 500, color: C.g }}>⚙️ ตั้งค่าอีเมล</div>
             <div style={{ padding: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📅 Deadline</div>
+                <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>📅 Deadline</div>
                 <input type="date" value={deadline} onChange={function(e){ setDeadline(e.target.value); }} style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
               </div>
               <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>🔗 URL ระบบ HR</div>
+                <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>🔗 URL ระบบ HR</div>
                 <input value={portal} onChange={function(e){ setPortal(e.target.value); }} placeholder="https://..." style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
               </div>
               <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📛 ชื่อผู้ส่ง (HR)</div>
+                <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>📛 ชื่อผู้ส่ง (HR)</div>
                 <input value={hrName} onChange={function(e){ setHrName(e.target.value); }} style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
               </div>
               <div>
-                <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📞 ติดต่อ HR</div>
+                <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>📞 ติดต่อ HR</div>
                 <input value={hrContact} onChange={function(e){ setHrContact(e.target.value); }} style={{ width: "100%", padding: "7px 9px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
               </div>
             </div>
@@ -9817,13 +9819,13 @@ export default function App() {
           {/* Template editor */}
           <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10 }}>
             <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: C.g }}>✏️ Template อีเมล</div>
-              <button onClick={function(){ if (confirm("Reset เป็น template เริ่มต้น?")) { setSubject(DEFAULT_SUBJECT); setBody(DEFAULT_BODY); } }} style={{ padding: "5px 10px", background: "#fff", color: C.r, border: "1px solid " + C.r + "40", borderRadius: 5, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>↺ Reset</button>
+              <div style={{ fontSize: 14, fontWeight: 500, color: C.g }}>✏️ Template อีเมล</div>
+              <button onClick={function(){ if (confirm("Reset เป็น template เริ่มต้น?")) { setSubject(DEFAULT_SUBJECT); setBody(DEFAULT_BODY); } }} style={{ padding: "5px 10px", background: "#fff", color: C.r, border: "1px solid " + C.r + "40", borderRadius: 5, fontFamily: ff, fontSize: 10, fontWeight: 500, cursor: "pointer" }}>↺ Reset</button>
             </div>
             <div style={{ padding: 14 }}>
-              <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📌 Subject</div>
+              <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>📌 Subject</div>
               <input value={subject} onChange={function(e){ setSubject(e.target.value); }} style={{ width: "100%", padding: "8px 10px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, marginBottom: 10 }} />
-              <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>📝 Body</div>
+              <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>📝 Body</div>
               <textarea value={body} onChange={function(e){ setBody(e.target.value); }} rows={18} style={{ width: "100%", padding: "10px 12px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 12, fontFamily: "monospace", fontFamily: ff, lineHeight: 1.6, resize: "vertical" }} />
               <div style={{ marginTop: 8, padding: 8, background: C.bL, borderRadius: 5, fontSize: 10, color: C.txS, lineHeight: 1.6 }}>
                 <b>💡 Merge fields:</b> <code>{"{{name}}"}</code> · <code>{"{{nick}}"}</code> · <code>{"{{firstName}}"}</code> · <code>{"{{empCode}}"}</code> · <code>{"{{dept}}"}</code> · <code>{"{{pos}}"}</code> · <code>{"{{lv}}"}</code> · <code>{"{{year}}"}</code> (พ.ศ.) · <code>{"{{deadline}}"}</code> · <code>{"{{portal}}"}</code> · <code>{"{{mentor}}"}</code> · <code>{"{{hrName}}"}</code> · <code>{"{{hrContact}}"}</code>
@@ -9836,12 +9838,12 @@ export default function App() {
         <div style={{ position: "sticky", top: 20 }}>
           <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10 }}>
             <div style={{ padding: "12px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-              <div style={{ fontSize: 14, fontWeight: 700, color: C.g }}>👁 Preview (ของจริงที่จะส่ง)</div>
+              <div style={{ fontSize: 14, fontWeight: 500, color: C.g }}>👁 Preview (ของจริงที่จะส่ง)</div>
               {selectedEmps.length > 0 && (
                 <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-                  <button onClick={function(){ setPreviewIdx(Math.max(0, previewIdx - 1)); }} disabled={previewIdx === 0} style={{ padding: "3px 8px", background: previewIdx===0 ? "#f4f4f5" : C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 4, fontSize: 11, fontWeight: 700, cursor: previewIdx===0 ? "not-allowed" : "pointer" }}>←</button>
+                  <button onClick={function(){ setPreviewIdx(Math.max(0, previewIdx - 1)); }} disabled={previewIdx === 0} style={{ padding: "3px 8px", background: previewIdx===0 ? "#f4f4f5" : C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 4, fontSize: 11, fontWeight: 500, cursor: previewIdx===0 ? "not-allowed" : "pointer" }}>←</button>
                   <span style={{ fontSize: 11, color: C.txS, minWidth: 80, textAlign: "center" }}>{previewIdx + 1}/{selectedEmps.length}</span>
-                  <button onClick={function(){ setPreviewIdx(Math.min(selectedEmps.length-1, previewIdx + 1)); }} disabled={previewIdx >= selectedEmps.length-1} style={{ padding: "3px 8px", background: previewIdx >= selectedEmps.length-1 ? "#f4f4f5" : C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 4, fontSize: 11, fontWeight: 700, cursor: previewIdx >= selectedEmps.length-1 ? "not-allowed" : "pointer" }}>→</button>
+                  <button onClick={function(){ setPreviewIdx(Math.min(selectedEmps.length-1, previewIdx + 1)); }} disabled={previewIdx >= selectedEmps.length-1} style={{ padding: "3px 8px", background: previewIdx >= selectedEmps.length-1 ? "#f4f4f5" : C.bL, color: C.tx, border: "1px solid " + C.border, borderRadius: 4, fontSize: 11, fontWeight: 500, cursor: previewIdx >= selectedEmps.length-1 ? "not-allowed" : "pointer" }}>→</button>
                 </div>
               )}
             </div>
@@ -9863,16 +9865,16 @@ export default function App() {
 
           {/* Send actions */}
           <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, marginTop: 12, padding: 14 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.g, marginBottom: 10 }}>📤 ส่งอีเมล</div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: C.g, marginBottom: 10 }}>📤 ส่งอีเมล</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 8 }}>
-              <button onClick={function(){ if (previewEmp) openMailto(previewEmp); }} disabled={!previewEmp || !previewEmp.em} style={{ padding: "10px 14px", background: previewEmp && previewEmp.em ? C.g : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: previewEmp && previewEmp.em ? "pointer" : "not-allowed" }}>✉ ส่งให้คนนี้</button>
-              <button onClick={function(){ if (previewEmp) copyOne(previewEmp); }} disabled={!previewEmp} style={{ padding: "10px 14px", background: "#fff", color: C.b, border: "1px solid " + C.b, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: previewEmp ? "pointer" : "not-allowed" }}>📋 คัดลอกคนนี้</button>
+              <button onClick={function(){ if (previewEmp) openMailto(previewEmp); }} disabled={!previewEmp || !previewEmp.em} style={{ padding: "10px 14px", background: previewEmp && previewEmp.em ? C.g : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: previewEmp && previewEmp.em ? "pointer" : "not-allowed" }}>✉ ส่งให้คนนี้</button>
+              <button onClick={function(){ if (previewEmp) copyOne(previewEmp); }} disabled={!previewEmp} style={{ padding: "10px 14px", background: "#fff", color: C.b, border: "1px solid " + C.b, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: previewEmp ? "pointer" : "not-allowed" }}>📋 คัดลอกคนนี้</button>
             </div>
             <div style={{ height: 1, background: C.border, margin: "10px 0" }}></div>
-            <button onClick={openAllMailto} disabled={selectedEmps.length === 0} style={{ width: "100%", padding: "11px 14px", background: selectedEmps.length > 0 ? "#2563EB" : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: selectedEmps.length > 0 ? "pointer" : "not-allowed", marginBottom: 8 }}>
+            <button onClick={openAllMailto} disabled={selectedEmps.length === 0} style={{ width: "100%", padding: "11px 14px", background: selectedEmps.length > 0 ? "#2563EB" : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: selectedEmps.length > 0 ? "pointer" : "not-allowed", marginBottom: 8 }}>
               ✉ เปิดทุกอีเมล ({selectedEmps.filter(function(e){return e.em;}).length} คน) ใน Email Client
             </button>
-            <button onClick={downloadAllCSV} disabled={selectedEmps.length === 0} style={{ width: "100%", padding: "11px 14px", background: selectedEmps.length > 0 ? "#7C3AED" : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: selectedEmps.length > 0 ? "pointer" : "not-allowed" }}>
+            <button onClick={downloadAllCSV} disabled={selectedEmps.length === 0} style={{ width: "100%", padding: "11px 14px", background: selectedEmps.length > 0 ? "#7C3AED" : "#ccc", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: selectedEmps.length > 0 ? "pointer" : "not-allowed" }}>
               📥 Download CSV ({selectedEmps.length} rows) สำหรับ Mail Merge
             </button>
             <div style={{ marginTop: 10, padding: 10, background: C.bL, borderRadius: 5, fontSize: 11, color: C.txS, lineHeight: 1.6 }}>
@@ -10193,11 +10195,11 @@ export default function App() {
         <Crd>
           <div style={{ padding: 40 }}>
             <div style={{ fontSize: 64, marginBottom: 14, opacity: 0.4 }}>📊</div>
-            <div style={{ fontSize: 20, fontWeight: 700, color: C.tx, marginBottom: 6 }}>ยังไม่มี KPI Sheet</div>
+            <div style={{ fontSize: 20, fontWeight: 500, color: C.tx, marginBottom: 6 }}>ยังไม่มี KPI Sheet</div>
             <div style={{ fontSize: 13, color: C.txS, marginBottom: 24 }}>สร้าง KPI Sheet สำหรับปี {new Date().getFullYear()+543} เพื่อเริ่มติดตาม performance รายเดือน</div>
             {canEdit && <div style={{ display: "flex", gap: 10, justifyContent: "center", flexWrap: "wrap" }}>
-              <button onClick={createSheet} style={{ padding: "12px 24px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 800, cursor: "pointer" }}>➕ สร้าง KPI Sheet เปล่า</button>
-              <button onClick={seedDemoSheet} style={{ padding: "12px 24px", background: "#fff", color: C.b, border: "1.5px solid " + C.b, borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 700, cursor: "pointer" }}>📋 ใช้ Template HR Officer (8 KPIs)</button>
+              <button onClick={createSheet} style={{ padding: "12px 24px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>➕ สร้าง KPI Sheet เปล่า</button>
+              <button onClick={seedDemoSheet} style={{ padding: "12px 24px", background: "#fff", color: C.b, border: "1.5px solid " + C.b, borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 500, cursor: "pointer" }}>📋 ใช้ Template HR Officer (8 KPIs)</button>
             </div>}
           </div>
         </Crd>
@@ -10222,7 +10224,7 @@ export default function App() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 14 }}>
             <div>
               <div style={{ fontSize: 11, opacity: 0.85, letterSpacing: "0.06em", textTransform: "uppercase" }}>KPI Scorecard</div>
-              <div style={{ fontSize: 19, fontWeight: 800, marginTop: 4 }}>📊 {sheet.position || emp.pos || "—"} · {sheet.year}</div>
+              <div style={{ fontSize: 19, fontWeight: 600, marginTop: 4 }}>📊 {sheet.position || emp.pos || "—"} · {sheet.year}</div>
               <div style={{ fontSize: 12, opacity: 0.92, marginTop: 4 }}>{emp.name} {emp.nick ? "("+emp.nick+")" : ""} · {emp.ec}</div>
             </div>
             <div style={{ textAlign: "right" }}>
@@ -10242,7 +10244,7 @@ export default function App() {
         return (<Crd key={p.id} style={{ marginBottom: 12 }}>
           <CH right={canEdit ? <Btn v="primary" onClick={function(){ addKpi(p.id); }}>+ เพิ่ม KPI</Btn> : null}>
             {p.id === "corp" ? "🏢 " : "👤 "}{p.name} <span style={{ color: C.txM, fontSize: 12, fontWeight: 500 }}>(weight {p.weight}%)</span>
-            <span style={{ marginLeft: 12, padding: "2px 10px", background: pavg >= 8 ? C.gL : pavg >= 6 ? C.yL : C.rL, color: pavg >= 8 ? C.g : pavg >= 6 ? C.y : C.r, borderRadius: 999, fontSize: 12, fontWeight: 800 }}>Score: {pavg.toFixed(2)}/10</span>
+            <span style={{ marginLeft: 12, padding: "2px 10px", background: pavg >= 8 ? C.gL : pavg >= 6 ? C.yL : C.rL, color: pavg >= 8 ? C.g : pavg >= 6 ? C.y : C.r, borderRadius: 999, fontSize: 12, fontWeight: 600 }}>Score: {pavg.toFixed(2)}/10</span>
           </CH>
           <div style={{ padding: 10 }}>
             {(p.kpis || []).length === 0 ? (
@@ -10256,15 +10258,15 @@ export default function App() {
                   <span style={{ fontSize: 10, color: C.txM }}>{exp ? "▼" : "▶"}</span>
                   <div>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ padding: "2px 7px", background: color + "15", color: color, borderRadius: 3, fontSize: 10, fontWeight: 800 }}>{k.category}</span>
-                      <span style={{ fontSize: 13, fontWeight: 700, color: C.tx }}>{k.name || "(ไม่มีชื่อ)"}</span>
+                      <span style={{ padding: "2px 7px", background: color + "15", color: color, borderRadius: 3, fontSize: 10, fontWeight: 600 }}>{k.category}</span>
+                      <span style={{ fontSize: 13, fontWeight: 500, color: C.tx }}>{k.name || "(ไม่มีชื่อ)"}</span>
                       <span style={{ fontSize: 10, color: C.txM }}>{k.unit}</span>
                     </div>
                   </div>
                   <div style={{ fontSize: 11, color: C.txS, textAlign: "right" }}>Weight<br/><b style={{ fontSize: 13, color: C.tx }}>{k.weight}%</b></div>
                   <div style={{ fontSize: 11, color: C.txS, textAlign: "right" }}>Actual<br/><b style={{ fontSize: 13, color: C.tx }}>{actual.toFixed(1)}</b></div>
                   <div style={{ textAlign: "right" }}>
-                    {score === null ? <span style={{ color: C.txM, fontSize: 11 }}>—</span> : <span style={{ padding: "3px 10px", background: score >= 8 ? C.gL : score >= 6 ? C.yL : C.rL, color: score >= 8 ? C.g : score >= 6 ? C.y : C.r, borderRadius: 999, fontSize: 14, fontWeight: 800 }}>{score}/10</span>}
+                    {score === null ? <span style={{ color: C.txM, fontSize: 11 }}>—</span> : <span style={{ padding: "3px 10px", background: score >= 8 ? C.gL : score >= 6 ? C.yL : C.rL, color: score >= 8 ? C.g : score >= 6 ? C.y : C.r, borderRadius: 999, fontSize: 14, fontWeight: 600 }}>{score}/10</span>}
                   </div>
                   {canEdit && <button onClick={function(ev){ ev.stopPropagation(); deleteKpi(p.id, k.id); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 12 }}>✕</button>}
                 </div>
@@ -10272,17 +10274,17 @@ export default function App() {
                 {exp && (<div style={{ padding: 14, background: "#fff" }}>
                   {/* KPI metadata edit */}
                   <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr 1fr", gap: 8, marginBottom: 12 }}>
-                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>ชื่อ KPI</div>{canEdit ? <input value={k.name||""} onChange={function(e){ updateKpi(p.id, k.id, { name: e.target.value }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div style={{ fontSize: 12 }}>{k.name}</div>}</div>
-                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>หมวด</div>{canEdit ? <select value={k.category||""} onChange={function(e){ updateKpi(p.id, k.id, { category: e.target.value }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>{CATEGORIES.map(function(c){ return <option key={c} value={c}>{c}</option>; })}</select> : <div style={{ fontSize: 12 }}>{k.category}</div>}</div>
-                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Weight (%)</div>{canEdit ? <input type="number" value={k.weight||0} onChange={function(e){ updateKpi(p.id, k.id, { weight: Number(e.target.value)||0 }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div style={{ fontSize: 12 }}>{k.weight}%</div>}</div>
-                    <div><div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Unit / Aggregation</div>{canEdit ? <div style={{ display: "flex", gap: 4 }}><input value={k.unit||""} onChange={function(e){ updateKpi(p.id, k.id, { unit: e.target.value }); }} placeholder="M฿/%/cnt" style={{ flex: 1, padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /><select value={k.aggregation||"sum"} onChange={function(e){ updateKpi(p.id, k.id, { aggregation: e.target.value }); }} style={{ padding: "5px 4px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff }}><option value="sum">Sum</option><option value="avg">Avg</option></select></div> : <div style={{ fontSize: 12 }}>{k.unit} ({k.aggregation})</div>}</div>
+                    <div><div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>ชื่อ KPI</div>{canEdit ? <input value={k.name||""} onChange={function(e){ updateKpi(p.id, k.id, { name: e.target.value }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div style={{ fontSize: 12 }}>{k.name}</div>}</div>
+                    <div><div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>หมวด</div>{canEdit ? <select value={k.category||""} onChange={function(e){ updateKpi(p.id, k.id, { category: e.target.value }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>{CATEGORIES.map(function(c){ return <option key={c} value={c}>{c}</option>; })}</select> : <div style={{ fontSize: 12 }}>{k.category}</div>}</div>
+                    <div><div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>Weight (%)</div>{canEdit ? <input type="number" value={k.weight||0} onChange={function(e){ updateKpi(p.id, k.id, { weight: Number(e.target.value)||0 }); }} style={{ width: "100%", padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /> : <div style={{ fontSize: 12 }}>{k.weight}%</div>}</div>
+                    <div><div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>Unit / Aggregation</div>{canEdit ? <div style={{ display: "flex", gap: 4 }}><input value={k.unit||""} onChange={function(e){ updateKpi(p.id, k.id, { unit: e.target.value }); }} placeholder="M฿/%/cnt" style={{ flex: 1, padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} /><select value={k.aggregation||"sum"} onChange={function(e){ updateKpi(p.id, k.id, { aggregation: e.target.value }); }} style={{ padding: "5px 4px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff }}><option value="sum">Sum</option><option value="avg">Avg</option></select></div> : <div style={{ fontSize: 12 }}>{k.unit} ({k.aggregation})</div>}</div>
                   </div>
 
                   {/* Sub-targets + Rubric */}
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1.3fr", gap: 10, marginBottom: 12 }}>
                     <div style={{ padding: 10, background: "#FFFBEB", borderRadius: 6, borderLeft: "3px solid #F59E0B" }}>
-                      <div style={{ fontSize: 10, fontWeight: 800, color: "#92400E", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
-                        🎯 SUB-TARGETS {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { subTargets: (k.subTargets||[]).concat([{ name: "", target: 0 }]) }); }} style={{ background: "#F59E0B", color: "#fff", border: "none", borderRadius: 3, fontSize: 10, fontWeight: 700, padding: "1px 6px", cursor: "pointer" }}>+ เพิ่ม</button>}
+                      <div style={{ fontSize: 10, fontWeight: 600, color: "#92400E", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
+                        🎯 SUB-TARGETS {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { subTargets: (k.subTargets||[]).concat([{ name: "", target: 0 }]) }); }} style={{ background: "#F59E0B", color: "#fff", border: "none", borderRadius: 3, fontSize: 10, fontWeight: 500, padding: "1px 6px", cursor: "pointer" }}>+ เพิ่ม</button>}
                       </div>
                       {(k.subTargets||[]).map(function(st, idx){
                         return (<div key={idx} style={{ display: "grid", gridTemplateColumns: "1fr 60px 22px", gap: 4, marginBottom: 3 }}>
@@ -10297,10 +10299,10 @@ export default function App() {
                       </div>
                     </div>
                     <div style={{ padding: 10, background: "#EFF6FF", borderRadius: 6, borderLeft: "3px solid #2563EB" }}>
-                      <div style={{ fontSize: 10, fontWeight: 800, color: "#1E40AF", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
-                        📏 SCORING RUBRIC {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { rubric: (k.rubric||[]).concat([{ op: "range", from: 0, to: 0, score: 0 }]) }); }} style={{ background: "#2563EB", color: "#fff", border: "none", borderRadius: 3, fontSize: 10, fontWeight: 700, padding: "1px 6px", cursor: "pointer" }}>+ tier</button>}
+                      <div style={{ fontSize: 10, fontWeight: 600, color: "#1E40AF", marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
+                        📏 SCORING RUBRIC {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { rubric: (k.rubric||[]).concat([{ op: "range", from: 0, to: 0, score: 0 }]) }); }} style={{ background: "#2563EB", color: "#fff", border: "none", borderRadius: 3, fontSize: 10, fontWeight: 500, padding: "1px 6px", cursor: "pointer" }}>+ tier</button>}
                       </div>
-                      <div style={{ display: "grid", gridTemplateColumns: "60px 1fr 1fr 50px 22px", gap: 3, fontSize: 9, fontWeight: 800, color: "#1E40AF", marginBottom: 2 }}>
+                      <div style={{ display: "grid", gridTemplateColumns: "60px 1fr 1fr 50px 22px", gap: 3, fontSize: 9, fontWeight: 600, color: "#1E40AF", marginBottom: 2 }}>
                         <div>Op</div><div>From</div><div>To</div><div style={{ textAlign: "right" }}>Score</div><div></div>
                       </div>
                       {(k.rubric||[]).map(function(r, idx){
@@ -10309,7 +10311,7 @@ export default function App() {
                           {canEdit ? <select value={r.op||"range"} onChange={function(e){ var nr = (k.rubric||[]).slice(); nr[idx] = Object.assign({}, r, { op: e.target.value }); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 3px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff }}><option value="gte">≥</option><option value="lte">≤</option><option value="range">Range</option></select> : <span style={{ fontSize: 11 }}>{r.op}</span>}
                           {canEdit ? <input type="number" value={r.op==="range" ? (r.from||0) : (r.threshold||0)} onChange={function(e){ var nr = (k.rubric||[]).slice(); var nk = r.op === "range" ? { from: Number(e.target.value)||0 } : { threshold: Number(e.target.value)||0 }; nr[idx] = Object.assign({}, r, nk); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 4px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff }} /> : <span style={{ fontSize: 11 }}>{r.op==="range"?r.from:r.threshold}</span>}
                           {canEdit && r.op==="range" ? <input type="number" value={r.to||0} onChange={function(e){ var nr = (k.rubric||[]).slice(); nr[idx] = Object.assign({}, r, { to: Number(e.target.value)||0 }); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 4px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff }} /> : <span style={{ fontSize: 11, color: C.txM }}>{r.op==="range"?r.to:"—"}</span>}
-                          {canEdit ? <input type="number" value={r.score||0} onChange={function(e){ var nr = (k.rubric||[]).slice(); nr[idx] = Object.assign({}, r, { score: Number(e.target.value)||0 }); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 4px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff, textAlign: "right", fontWeight: 700 }} /> : <span style={{ fontSize: 11 }}>{r.score}</span>}
+                          {canEdit ? <input type="number" value={r.score||0} onChange={function(e){ var nr = (k.rubric||[]).slice(); nr[idx] = Object.assign({}, r, { score: Number(e.target.value)||0 }); updateKpi(p.id, k.id, { rubric: nr }); }} style={{ padding: "2px 4px", borderRadius: 3, border: "1px solid #d4d4d8", fontSize: 10, fontFamily: ff, textAlign: "right", fontWeight: 500 }} /> : <span style={{ fontSize: 11 }}>{r.score}</span>}
                           {canEdit && <button onClick={function(){ updateKpi(p.id, k.id, { rubric: (k.rubric||[]).filter(function(_,i){return i!==idx;}) }); }} style={{ background: "none", border: "none", color: "#DC2626", cursor: "pointer", fontSize: 10 }}>✕</button>}
                         </div>);
                       })}
@@ -10321,12 +10323,12 @@ export default function App() {
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 10.5 }}>
                       <thead>
                         <tr>
-                          <th style={{ background: "#1F2937", color: "#fff", padding: "5px 4px", border: "1px solid #1F2937", fontWeight: 700, textAlign: "center" }}></th>
-                          {MONTH_LBL.slice(0,6).map(function(m, i){ return <th key={m} style={{ background: "#2563EB", color: "#fff", padding: "5px 4px", border: "1px solid #1E40AF", fontWeight: 700, textAlign: "center" }}>{m}</th>; })}
-                          <th style={{ background: "#DBEAFE", color: "#1E40AF", padding: "5px 4px", border: "1px solid #1E40AF", fontWeight: 800, textAlign: "center" }}>H1</th>
-                          {MONTH_LBL.slice(6,12).map(function(m, i){ return <th key={m} style={{ background: "#B45309", color: "#fff", padding: "5px 4px", border: "1px solid #92400E", fontWeight: 700, textAlign: "center" }}>{m}</th>; })}
-                          <th style={{ background: "#FED7AA", color: "#92400E", padding: "5px 4px", border: "1px solid #B45309", fontWeight: 800, textAlign: "center" }}>H2</th>
-                          <th style={{ background: "#10B981", color: "#fff", padding: "5px 4px", border: "1px solid #065F46", fontWeight: 800, textAlign: "center" }}>Total</th>
+                          <th style={{ background: "#1F2937", color: "#fff", padding: "5px 4px", border: "1px solid #1F2937", fontWeight: 500, textAlign: "center" }}></th>
+                          {MONTH_LBL.slice(0,6).map(function(m, i){ return <th key={m} style={{ background: "#2563EB", color: "#fff", padding: "5px 4px", border: "1px solid #1E40AF", fontWeight: 500, textAlign: "center" }}>{m}</th>; })}
+                          <th style={{ background: "#DBEAFE", color: "#1E40AF", padding: "5px 4px", border: "1px solid #1E40AF", fontWeight: 600, textAlign: "center" }}>H1</th>
+                          {MONTH_LBL.slice(6,12).map(function(m, i){ return <th key={m} style={{ background: "#B45309", color: "#fff", padding: "5px 4px", border: "1px solid #92400E", fontWeight: 500, textAlign: "center" }}>{m}</th>; })}
+                          <th style={{ background: "#FED7AA", color: "#92400E", padding: "5px 4px", border: "1px solid #B45309", fontWeight: 600, textAlign: "center" }}>H2</th>
+                          <th style={{ background: "#10B981", color: "#fff", padding: "5px 4px", border: "1px solid #065F46", fontWeight: 600, textAlign: "center" }}>Total</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -10335,12 +10337,12 @@ export default function App() {
                           MONTHS.slice(0,6).forEach(function(m){ h1Sum += Number((k.monthly||{})[m] && k.monthly[m][field]) || 0; });
                           MONTHS.slice(6,12).forEach(function(m){ h2Sum += Number((k.monthly||{})[m] && k.monthly[m][field]) || 0; });
                           return (<tr key={field}>
-                            <td style={{ background: "#fafafa", padding: "4px 8px", border: "1px solid " + C.border, fontWeight: 700, color: C.txS, textAlign: "left" }}>{field === "fc" ? "F/C" : "Actual"}</td>
+                            <td style={{ background: "#fafafa", padding: "4px 8px", border: "1px solid " + C.border, fontWeight: 500, color: C.txS, textAlign: "left" }}>{field === "fc" ? "F/C" : "Actual"}</td>
                             {MONTHS.slice(0,6).map(function(m){ var v = (k.monthly||{})[m] && k.monthly[m][field]; return (<td key={m} style={{ padding: 0, border: "1px solid " + C.border, background: field === "actual" ? "#ECFDF5" : "#FFFBEB" }}>{canEdit ? <input type="number" value={v||0} onChange={function(e){ updateMonth(p.id, k.id, m, field, e.target.value); }} style={{ width: "100%", padding: "4px 5px", border: "none", background: "transparent", textAlign: "center", fontSize: 11, fontFamily: ff, color: field==="actual" ? "#065F46" : "#92400E", fontWeight: field==="actual" ? 700 : 500 }} /> : <span style={{ display: "block", padding: "4px 5px", textAlign: "center", fontSize: 11 }}>{v||"—"}</span>}</td>); })}
-                            <td style={{ background: "#DBEAFE", padding: "4px 6px", border: "1px solid #2563EB", textAlign: "center", fontWeight: 800, color: "#1E40AF", fontSize: 11 }}>{h1Sum}</td>
+                            <td style={{ background: "#DBEAFE", padding: "4px 6px", border: "1px solid #2563EB", textAlign: "center", fontWeight: 600, color: "#1E40AF", fontSize: 11 }}>{h1Sum}</td>
                             {MONTHS.slice(6,12).map(function(m){ var v = (k.monthly||{})[m] && k.monthly[m][field]; return (<td key={m} style={{ padding: 0, border: "1px solid " + C.border, background: field === "actual" ? "#ECFDF5" : "#FFFBEB" }}>{canEdit ? <input type="number" value={v||0} onChange={function(e){ updateMonth(p.id, k.id, m, field, e.target.value); }} style={{ width: "100%", padding: "4px 5px", border: "none", background: "transparent", textAlign: "center", fontSize: 11, fontFamily: ff, color: field==="actual" ? "#065F46" : "#92400E", fontWeight: field==="actual" ? 700 : 500 }} /> : <span style={{ display: "block", padding: "4px 5px", textAlign: "center", fontSize: 11 }}>{v||"—"}</span>}</td>); })}
-                            <td style={{ background: "#FED7AA", padding: "4px 6px", border: "1px solid #B45309", textAlign: "center", fontWeight: 800, color: "#92400E", fontSize: 11 }}>{h2Sum}</td>
-                            <td style={{ background: "#D1FAE5", padding: "4px 6px", border: "1px solid #10B981", textAlign: "center", fontWeight: 800, color: "#065F46", fontSize: 11 }}>{h1Sum + h2Sum}</td>
+                            <td style={{ background: "#FED7AA", padding: "4px 6px", border: "1px solid #B45309", textAlign: "center", fontWeight: 600, color: "#92400E", fontSize: 11 }}>{h2Sum}</td>
+                            <td style={{ background: "#D1FAE5", padding: "4px 6px", border: "1px solid #10B981", textAlign: "center", fontWeight: 600, color: "#065F46", fontSize: 11 }}>{h1Sum + h2Sum}</td>
                           </tr>);
                         })}
                       </tbody>
@@ -10372,8 +10374,8 @@ export default function App() {
         <div style={{ padding: 14, display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
           {(sheet.approvers||[]).map(function(a, idx){
             return (<div key={idx} style={{ padding: 12, background: "#fff", border: "1px solid " + C.border, borderRadius: 6 }}>
-              <div style={{ fontSize: 11, color: C.txM, fontWeight: 700 }}>{a.role}</div>
-              {canEdit ? <input value={a.name||""} onChange={function(e){ updateApprover(idx, "name", e.target.value); }} placeholder="ชื่อ" style={{ width: "100%", padding: "5px 8px", marginTop: 4, borderRadius: 4, border: "1px solid " + C.border, fontSize: 13, fontWeight: 700, fontFamily: ff }} /> : <div style={{ fontSize: 13, fontWeight: 700, marginTop: 4 }}>{a.name||"—"}</div>}
+              <div style={{ fontSize: 11, color: C.txM, fontWeight: 500 }}>{a.role}</div>
+              {canEdit ? <input value={a.name||""} onChange={function(e){ updateApprover(idx, "name", e.target.value); }} placeholder="ชื่อ" style={{ width: "100%", padding: "5px 8px", marginTop: 4, borderRadius: 4, border: "1px solid " + C.border, fontSize: 13, fontWeight: 500, fontFamily: ff }} /> : <div style={{ fontSize: 13, fontWeight: 500, marginTop: 4 }}>{a.name||"—"}</div>}
               <div style={{ height: 28, borderBottom: "1px dotted #999", margin: "16px 0 4px" }}></div>
               {canEdit ? <input type="date" value={a.signedDate||""} onChange={function(e){ updateApprover(idx, "signedDate", e.target.value); }} style={{ width: "100%", padding: "3px 6px", borderRadius: 3, border: "1px solid " + C.border, fontSize: 10, fontFamily: ff }} /> : <div style={{ fontSize: 10, color: C.txM }}>📅 {a.signedDate || "—"}</div>}
             </div>);
@@ -10501,14 +10503,14 @@ export default function App() {
 
     return (<div style={{ padding: 20, fontFamily: ff, maxWidth: 1280, margin: "0 auto" }}>
       <div style={{ fontSize: 12, color: C.txM, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>HR Document System</div>
-      <div style={{ fontSize: 22, fontWeight: 700, color: C.g, marginBottom: 4 }}>📚 ห้องสมุดเอกสาร — ISO / นโยบาย / Procedure</div>
+      <div style={{ fontSize: 22, fontWeight: 500, color: C.g, marginBottom: 4 }}>📚 ห้องสมุดเอกสาร — ISO / นโยบาย / Procedure</div>
       <div style={{ fontSize: 13, color: C.txS, marginBottom: 18 }}>
         เก็บเอกสาร PDF / Word / Excel ใน browser (IndexedDB) — รองรับ 20-100+ ไฟล์ · ปัจจุบัน <b>{docs.length}</b> ไฟล์ · รวม <b>{fmtFileSize(totalSize)}</b>
       </div>
 
       {/* ─── Upload Area ─── */}
       <div style={{ background: "#fff", border: "2px dashed " + C.g + "60", borderRadius: 12, padding: 18, marginBottom: 16 }}>
-        <div style={{ fontSize: 14, fontWeight: 700, color: C.g, marginBottom: 10 }}>📤 อัพโหลดเอกสารใหม่</div>
+        <div style={{ fontSize: 14, fontWeight: 500, color: C.g, marginBottom: 10 }}>📤 อัพโหลดเอกสารใหม่</div>
         <input ref={fileRef} type="file" multiple accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv,.png,.jpg,.jpeg,.zip" onChange={onPickFiles} style={{ marginBottom: 10, fontFamily: ff, fontSize: 13 }} />
         {pendingFiles.length > 0 && (
           <div style={{ background: C.bL, padding: 10, borderRadius: 8, marginBottom: 10, fontSize: 12 }}>
@@ -10520,29 +10522,29 @@ export default function App() {
         )}
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 10 }}>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>หมวด</div>
+            <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>หมวด</div>
             <select value={uploadMeta.category} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { category: e.target.value })); }} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
               {DOCLIB_CATEGORIES.map(function(c){ return <option key={c.id} value={c.id}>{c.label}</option>; })}
             </select>
           </div>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>แผนก</div>
+            <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>แผนก</div>
             <input value={uploadMeta.dept} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { dept: e.target.value })); }} placeholder="เช่น HR / QA / Production" style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
           </div>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Document Code</div>
+            <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>Document Code</div>
             <input value={uploadMeta.code} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { code: e.target.value })); }} placeholder="เช่น QP-HR-01" style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
           </div>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>Version</div>
+            <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>Version</div>
             <input value={uploadMeta.version} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { version: e.target.value })); }} placeholder="1.0" style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
           </div>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>วันที่ effective</div>
+            <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>วันที่ effective</div>
             <input type="date" value={uploadMeta.effDate} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { effDate: e.target.value })); }} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }} />
           </div>
           <div>
-            <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 3 }}>สถานะ</div>
+            <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 3 }}>สถานะ</div>
             <select value={uploadMeta.status} onChange={function(e){ setUploadMeta(Object.assign({}, uploadMeta, { status: e.target.value })); }} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff }}>
               <option value="active">✅ Active</option>
               <option value="draft">📝 Draft</option>
@@ -10551,10 +10553,10 @@ export default function App() {
           </div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={doUpload} disabled={busy || pendingFiles.length === 0} style={{ padding: "10px 20px", background: pendingFiles.length === 0 || busy ? "#ccc" : C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: pendingFiles.length === 0 || busy ? "not-allowed" : "pointer" }}>
+          <button onClick={doUpload} disabled={busy || pendingFiles.length === 0} style={{ padding: "10px 20px", background: pendingFiles.length === 0 || busy ? "#ccc" : C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: pendingFiles.length === 0 || busy ? "not-allowed" : "pointer" }}>
             📤 Upload {pendingFiles.length > 0 ? "(" + pendingFiles.length + " ไฟล์)" : ""}
           </button>
-          {pendingFiles.length > 0 && <button onClick={clearPending} style={{ padding: "10px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>ยกเลิก</button>}
+          {pendingFiles.length > 0 && <button onClick={clearPending} style={{ padding: "10px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>ยกเลิก</button>}
         </div>
         {msg && <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, background: msg.indexOf("✓") >= 0 ? C.gL : msg.indexOf("⚠") >= 0 ? C.rL : C.bL2, color: msg.indexOf("✓") >= 0 ? C.g : msg.indexOf("⚠") >= 0 ? C.r : C.b, fontSize: 12, fontWeight: 600 }}>{msg}</div>}
       </div>
@@ -10570,7 +10572,7 @@ export default function App() {
           <option value="">ทุกแผนก</option>
           {deptOpts.map(function(d){ return <option key={d} value={d}>{d}</option>; })}
         </select>
-        {(dq || fCat || fDept) && <button onClick={function(){ setDq(""); setFCat(""); setFDept(""); }} style={{ padding: "9px 14px", background: C.rL, color: C.r, border: "none", borderRadius: 8, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>✕ ล้าง</button>}
+        {(dq || fCat || fDept) && <button onClick={function(){ setDq(""); setFCat(""); setFDept(""); }} style={{ padding: "9px 14px", background: C.rL, color: C.r, border: "none", borderRadius: 8, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>✕ ล้าง</button>}
         <span style={{ fontSize: 12, color: C.txM, fontWeight: 600 }}>{filtered.length}/{docs.length} ไฟล์</span>
       </div>
 
@@ -10585,8 +10587,8 @@ export default function App() {
           var items = byCat[cat.id] || [];
           return (<div key={cat.id} style={{ marginBottom: 18 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 8 }}>
-              <span style={{ fontSize: 14, fontWeight: 700, color: cat.color }}>{cat.label}</span>
-              <span style={{ padding: "2px 8px", borderRadius: 999, background: cat.color + "15", color: cat.color, fontSize: 11, fontWeight: 700 }}>{items.length}</span>
+              <span style={{ fontSize: 14, fontWeight: 500, color: cat.color }}>{cat.label}</span>
+              <span style={{ padding: "2px 8px", borderRadius: 999, background: cat.color + "15", color: cat.color, fontSize: 11, fontWeight: 500 }}>{items.length}</span>
             </div>
             <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 10, overflow: "hidden" }}>
               {items.map(function(d, idx){
@@ -10600,15 +10602,15 @@ export default function App() {
                   </div>
                   <div style={{ fontSize: 11, color: C.txS, fontFamily: "monospace" }}>{d.code || "—"}</div>
                   <div style={{ fontSize: 11, color: C.txS, textAlign: "center" }}>v{d.version}</div>
-                  <div style={{ fontSize: 11, color: stColor, fontWeight: 700 }}>{stIcon} {d.status}</div>
+                  <div style={{ fontSize: 11, color: stColor, fontWeight: 500 }}>{stIcon} {d.status}</div>
                   <div style={{ fontSize: 10, color: C.txM }}>
                     <div>{fmtFileSize(d.fileSize)}</div>
                     <div>{new Date(d.uploadedAt).toLocaleDateString("th-TH", { day:"2-digit", month:"short", year:"2-digit" })}</div>
                   </div>
                   <div style={{ display: "flex", gap: 4, justifyContent: "flex-end" }}>
-                    <button onClick={function(){ doPreview(d); }} title="ดู" style={{ padding: "5px 10px", background: C.bL2, color: C.b, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>👁 ดู</button>
-                    <button onClick={function(){ doDownload(d); }} title="ดาวน์โหลด" style={{ padding: "5px 10px", background: C.gL, color: C.g, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>⬇</button>
-                    {(effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") && <button onClick={function(){ doDelete(d); }} title="ลบ" style={{ padding: "5px 8px", background: C.rL, color: C.r, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer" }}>🗑</button>}
+                    <button onClick={function(){ doPreview(d); }} title="ดู" style={{ padding: "5px 10px", background: C.bL2, color: C.b, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>👁 ดู</button>
+                    <button onClick={function(){ doDownload(d); }} title="ดาวน์โหลด" style={{ padding: "5px 10px", background: C.gL, color: C.g, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>⬇</button>
+                    {(effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") && <button onClick={function(){ doDelete(d); }} title="ลบ" style={{ padding: "5px 8px", background: C.rL, color: C.r, border: "none", borderRadius: 5, fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer" }}>🗑</button>}
                   </div>
                 </div>);
               })}
@@ -10817,14 +10819,14 @@ export default function App() {
       {/* Header */}
       <div style={{ background: "#fff", borderRadius: 12, padding: 20, marginBottom: 12, border: "1.5px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
-          <h1 style={{ fontSize: 22, color: "#7B3FA0", fontWeight: 800 }}>💼 Payroll Backoffice</h1>
+          <h1 style={{ fontSize: 22, color: "#7B3FA0", fontWeight: 600 }}>💼 Payroll Backoffice</h1>
           <p style={{ fontSize: 12, color: C.txM, marginTop: 2 }}>ระบบทำเงินเดือนหลังบ้าน — สำหรับ HR Manager และ F&A Manager</p>
         </div>
         <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-          <select value={pboData.yr} onChange={function(e){ setPboData(Object.assign({}, pboData, { yr: Number(e.target.value), processed: false, items: [] })); }} style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 14, fontWeight: 700 }}>
+          <select value={pboData.yr} onChange={function(e){ setPboData(Object.assign({}, pboData, { yr: Number(e.target.value), processed: false, items: [] })); }} style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 14, fontWeight: 500 }}>
             {[2024,2025,2026,2027].map(function(y){ return <option key={y} value={y}>{y}</option>; })}
           </select>
-          <select value={pboData.mo} onChange={function(e){ setPboData(Object.assign({}, pboData, { mo: Number(e.target.value), processed: false, items: [] })); }} style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 14, fontWeight: 700 }}>
+          <select value={pboData.mo} onChange={function(e){ setPboData(Object.assign({}, pboData, { mo: Number(e.target.value), processed: false, items: [] })); }} style={{ padding: "8px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontFamily: ff, fontSize: 14, fontWeight: 500 }}>
             {[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){ return <option key={m} value={m}>{THM[m]}</option>; })}
           </select>
           <Btn v="primary" onClick={loadEmps} style={{ padding: "8px 16px", fontSize: 13 }}>🔄 โหลดพนักงาน</Btn>
@@ -10833,15 +10835,15 @@ export default function App() {
 
       {/* Stats */}
       {pboData.items.length > 0 && <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 12 }}>
-        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: C.txM }}>พนักงาน</div><div style={{ fontSize: 24, fontWeight: 800, color: C.g }}>{pboData.items.length}</div><div style={{ fontSize: 9, color: C.txM }}>คน</div></Crd>
-        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: C.txM }}>รวมรายได้</div><div style={{ fontSize: 18, fontWeight: 800, color: C.g }}>฿{totalGross.toLocaleString()}</div></Crd>
-        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: C.txM }}>รวมรายการหัก</div><div style={{ fontSize: 18, fontWeight: 800, color: C.r }}>฿{totalDeduct.toLocaleString()}</div></Crd>
-        <Crd style={{ padding: 14, textAlign: "center", background: "#7B3FA015" }}><div style={{ fontSize: 11, color: C.txM }}>รวมรับสุทธิ</div><div style={{ fontSize: 22, fontWeight: 800, color: "#7B3FA0" }}>฿{totalNet.toLocaleString()}</div></Crd>
+        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: C.txM }}>พนักงาน</div><div style={{ fontSize: 24, fontWeight: 600, color: C.g }}>{pboData.items.length}</div><div style={{ fontSize: 9, color: C.txM }}>คน</div></Crd>
+        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: C.txM }}>รวมรายได้</div><div style={{ fontSize: 18, fontWeight: 600, color: C.g }}>฿{totalGross.toLocaleString()}</div></Crd>
+        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 11, color: C.txM }}>รวมรายการหัก</div><div style={{ fontSize: 18, fontWeight: 600, color: C.r }}>฿{totalDeduct.toLocaleString()}</div></Crd>
+        <Crd style={{ padding: 14, textAlign: "center", background: "#7B3FA015" }}><div style={{ fontSize: 11, color: C.txM }}>รวมรับสุทธิ</div><div style={{ fontSize: 22, fontWeight: 600, color: "#7B3FA0" }}>฿{totalNet.toLocaleString()}</div></Crd>
       </div>}
 
       {/* SCB Batch Settings */}
       {pboData.items.length > 0 && <div style={{ background: "#fff", padding: 12, borderRadius: 10, marginBottom: 10, border: "1.5px solid #1565c030" }}>
-        <div style={{ fontSize: 11, fontWeight: 800, color: "#1565c0", marginBottom: 6 }}>🏦 SCB Batch Settings — ใช้กับทุกพนักงานในรอบนี้</div>
+        <div style={{ fontSize: 11, fontWeight: 600, color: "#1565c0", marginBottom: 6 }}>🏦 SCB Batch Settings — ใช้กับทุกพนักงานในรอบนี้</div>
         <div style={{ display: "grid", gridTemplateColumns: "200px 1fr", gap: 10 }}>
           <div>
             <label style={{ fontSize: 10, color: C.txM, fontWeight: 600 }}>วัตถุประสงค์ (Service Type)</label>
@@ -10862,7 +10864,7 @@ export default function App() {
 
       {/* Action Buttons */}
       {pboData.items.length > 0 && <div style={{ background: "#fff", padding: 12, borderRadius: 10, marginBottom: 12, border: "1.5px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-        <div style={{ fontSize: 12, color: C.txS }}>{pboData.processed ? <span style={{ color: C.g, fontWeight: 700 }}>✅ อนุมัติแล้ว — สามารถ Export ไฟล์ SCB เพื่อทำจ่ายได้</span> : <span style={{ color: C.o, fontWeight: 700 }}>⏳ รออนุมัติ — กรุณาตรวจสอบยอดให้เรียบร้อยก่อนกดอนุมัติ</span>}</div>
+        <div style={{ fontSize: 12, color: C.txS }}>{pboData.processed ? <span style={{ color: C.g, fontWeight: 500 }}>✅ อนุมัติแล้ว — สามารถ Export ไฟล์ SCB เพื่อทำจ่ายได้</span> : <span style={{ color: C.o, fontWeight: 500 }}>⏳ รออนุมัติ — กรุณาตรวจสอบยอดให้เรียบร้อยก่อนกดอนุมัติ</span>}</div>
         <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
           {!pboData.processed && <Btn v="primary" onClick={approveBatch} style={{ background: C.g, padding: "8px 18px", fontSize: 13 }}>✅ อนุมัติทำจ่าย</Btn>}
           <Btn v="primary" onClick={exportSCBXlsx} style={{ background: "#1B5E20", padding: "8px 14px", fontSize: 12 }}>📊 SCB Excel (.xlsx) ⭐</Btn>
@@ -10878,7 +10880,7 @@ export default function App() {
         <div style={{ padding: 8, overflowX: "auto" }}>
           {pboData.items.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>💼</div>
-            <div style={{ fontSize: 14, fontWeight: 700 }}>ยังไม่มีรายการ</div>
+            <div style={{ fontSize: 14, fontWeight: 500 }}>ยังไม่มีรายการ</div>
             <div style={{ fontSize: 12, color: C.txM, marginTop: 6 }}>กดปุ่ม "🔄 โหลดพนักงาน" เพื่อเริ่มต้นการทำเงินเดือน</div>
           </div>}
           {pboData.items.length > 0 && <table style={{ width: "100%", fontSize: 11, borderCollapse: "collapse" }}>
@@ -10906,18 +10908,18 @@ export default function App() {
             <tbody>
               {pboData.items.map(function(it, idx) {
                 return (<tr key={it.id} style={{ borderBottom: "1px solid " + C.bL }}>
-                  <td style={{ padding: "5px 6px", fontWeight: 700, color: C.g }}>{it.ec}</td>
+                  <td style={{ padding: "5px 6px", fontWeight: 500, color: C.g }}>{it.ec}</td>
                   <td style={{ padding: "5px 6px", fontWeight: 600 }}>{it.name}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right" }}>{!pboData.processed ? <input type="number" value={it.sal} onChange={function(e){ updItem(idx, "sal", e.target.value); }} style={{ width: 70, padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontFamily: ff, fontSize: 11, textAlign: "right" }} /> : it.sal.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right" }}>{!pboData.processed ? <input type="number" value={it.pa} onChange={function(e){ updItem(idx, "pa", e.target.value); }} style={{ width: 60, padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontFamily: ff, fontSize: 11, textAlign: "right" }} /> : it.pa.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right" }}>{!pboData.processed ? <input type="number" value={it.dil} onChange={function(e){ updItem(idx, "dil", e.target.value); }} style={{ width: 60, padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontFamily: ff, fontSize: 11, textAlign: "right" }} /> : it.dil.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right" }}>{!pboData.processed ? <input type="number" value={it.ot} onChange={function(e){ updItem(idx, "ot", e.target.value); }} style={{ width: 60, padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontFamily: ff, fontSize: 11, textAlign: "right" }} /> : it.ot.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right" }}>{!pboData.processed ? <input type="number" value={it.bonus} onChange={function(e){ updItem(idx, "bonus", e.target.value); }} style={{ width: 70, padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontFamily: ff, fontSize: 11, textAlign: "right" }} /> : it.bonus.toLocaleString()}</td>
-                  <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 700, color: C.g, background: C.gL }}>฿{it.gross.toLocaleString()}</td>
+                  <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 500, color: C.g, background: C.gL }}>฿{it.gross.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right", color: C.r }}>-{it.ssDeduct.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right", color: C.r }}>-{it.pvdDeduct.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px", textAlign: "right", color: C.r }}>-{it.taxDeduct.toLocaleString()}</td>
-                  <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 800, color: "#7B3FA0", background: "#7B3FA010", fontSize: 12 }}>฿{it.net.toLocaleString()}</td>
+                  <td style={{ padding: "5px 6px", textAlign: "right", fontWeight: 600, color: "#7B3FA0", background: "#7B3FA010", fontSize: 12 }}>฿{it.net.toLocaleString()}</td>
                   <td style={{ padding: "5px 6px" }}>{!pboData.processed ? <select value={it.bankCode || "014 ไทยพาณิชย์"} onChange={function(e){ var arr = pboData.items.slice(); arr[idx] = Object.assign({}, arr[idx], { bankCode: e.target.value }); setPboData(Object.assign({}, pboData, { items: arr })); }} style={{ width: 130, padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontFamily: ff, fontSize: 10 }}>{BANK_LIST.map(function(b){return <option key={b} value={b}>{b}</option>;})}</select> : <span style={{ fontSize: 10 }}>{it.bankCode}</span>}</td>
                   <td style={{ padding: "5px 6px", fontSize: 10 }}>{!pboData.processed ? <input value={it.bankAcc || ""} onChange={function(e){ var arr = pboData.items.slice(); arr[idx] = Object.assign({}, arr[idx], { bankAcc: e.target.value }); setPboData(Object.assign({}, pboData, { items: arr })); }} placeholder="xxx-x-xxxxx-x" style={{ width: 105, padding: "2px 4px", borderRadius: 4, border: "1px solid " + (it.bankAcc ? C.border : C.r + "60"), fontFamily: ff, fontSize: 10, background: it.bankAcc ? "#fff" : C.rL }} /> : it.bankAcc || "—"}</td>
                   <td style={{ padding: "5px 6px", fontSize: 10 }}>{!pboData.processed ? <input value={it.bankBranch || ""} onChange={function(e){ var arr = pboData.items.slice(); arr[idx] = Object.assign({}, arr[idx], { bankBranch: e.target.value }); setPboData(Object.assign({}, pboData, { items: arr })); }} placeholder="0001" maxLength={4} style={{ width: 50, padding: "2px 4px", borderRadius: 4, border: "1px solid " + C.border, fontFamily: ff, fontSize: 10, textAlign: "center" }} /> : it.bankBranch || "0001"}</td>
@@ -10927,7 +10929,7 @@ export default function App() {
               })}
             </tbody>
             <tfoot>
-              <tr style={{ background: C.bL, fontWeight: 800 }}>
+              <tr style={{ background: C.bL, fontWeight: 600 }}>
                 <td colSpan={7} style={{ padding: "8px 6px", textAlign: "right", color: C.txS }}>รวมทั้งสิ้น</td>
                 <td style={{ padding: "8px 6px", textAlign: "right", color: C.g }}>฿{totalGross.toLocaleString()}</td>
                 <td colSpan={3} style={{ padding: "8px 6px", textAlign: "right", color: C.r }}>-฿{totalDeduct.toLocaleString()}</td>
@@ -10941,7 +10943,7 @@ export default function App() {
 
       {/* SCB Info */}
       <div style={{ marginTop: 12, padding: 14, background: "#1565c012", borderRadius: 10, border: "1.5px solid #1565c030", fontSize: 11 }}>
-        <div style={{ fontWeight: 800, color: "#1565c0", marginBottom: 4 }}>🏦 SCB Business Anywhere — Payroll Bulk Transfer</div>
+        <div style={{ fontWeight: 600, color: "#1565c0", marginBottom: 4 }}>🏦 SCB Business Anywhere — Payroll Bulk Transfer</div>
         <div style={{ color: C.txS }}>บริษัท: <b>{SCB_CONFIG.companyName}</b> | บัญชีต้นทาง: <b>{SCB_CONFIG.companyAcc}</b> | Product: <b>SCB Payroll</b></div>
         <div style={{ color: C.txM, marginTop: 4, fontSize: 10 }}>ไฟล์ Export ตรงตาม template SCB Anywhere จริง <b>12 columns</b>: ลำดับ · ธนาคาร · เลขบัญชี · ชื่อ · จำนวน · อ้างอิง · ค่าธรรมเนียม · สาขา · Service Type · SMS · Email · Remark</div>
         <div style={{ color: C.txM, marginTop: 2, fontSize: 10 }}>แนะนำใช้ <b>📊 SCB Excel (.xlsx)</b> — ตรง template มากที่สุด นำเข้า SCB Anywhere → Payroll → Bulk Transfer → Import File ได้ทันที</div>
@@ -10994,7 +10996,7 @@ export default function App() {
       return (<div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", marginBottom: 4, background: "#fff", border: "1px solid " + C.border, borderRadius: 7 }}>
         <Av n={e.name} sz={28} pic={e.pic} />
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 12, fontWeight: 700, color: C.txS, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.name}</div>
+          <div style={{ fontSize: 12, fontWeight: 500, color: C.txS, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.name}</div>
           <div style={{ fontSize: 10, color: C.txM, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.dept || "-"} · {e.pos || "-"}</div>
         </div>
         {extra}
@@ -11006,17 +11008,17 @@ export default function App() {
       <div style={{ background: "linear-gradient(135deg," + C.g + " 0%,#0d4a1f 100%)", borderRadius: 14, padding: "20px 24px", marginBottom: 14, color: "#fff", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
         <div>
           <div style={{ fontSize: 12, opacity: 0.85 }}>📅 สถานะการเข้างานวันนี้</div>
-          <h1 style={{ fontSize: 24, fontWeight: 800, marginTop: 4 }}>{new Date().toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h1>
+          <h1 style={{ fontSize: 24, fontWeight: 600, marginTop: 4 }}>{new Date().toLocaleDateString("th-TH",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}</h1>
           <div style={{ fontSize: 11, opacity: 0.85, marginTop: 4 }}>เวลาปัจจุบัน: <b>{nowHM}</b> · ทุกคนสามารถดูสถานะนี้ได้เพื่อไม่รบกวนเพื่อนร่วมงานในวันหยุด</div>
         </div>
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>{attendRate}%</div>
+            <div style={{ fontSize: 36, fontWeight: 600, lineHeight: 1 }}>{attendRate}%</div>
             <div style={{ fontSize: 10, opacity: 0.85, marginTop: 2 }}>Attendance Rate</div>
           </div>
           <div style={{ width: 1, height: 50, background: "rgba(255,255,255,0.3)" }} />
           <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 36, fontWeight: 800, lineHeight: 1 }}>{totalActive}</div>
+            <div style={{ fontSize: 36, fontWeight: 600, lineHeight: 1 }}>{totalActive}</div>
             <div style={{ fontSize: 10, opacity: 0.85, marginTop: 2 }}>Active Employees</div>
           </div>
         </div>
@@ -11033,7 +11035,7 @@ export default function App() {
         ].map(function(s,i) {
           return (<div key={i} style={{ background: "#fff", borderRadius: 12, padding: 14, border: "1.5px solid " + s.c + "30", textAlign: "center" }}>
             <div style={{ width: 36, height: 36, borderRadius: 10, background: s.c + "15", color: s.c, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, margin: "0 auto 6px" }}>{s.ic}</div>
-            <div style={{ fontSize: 28, fontWeight: 800, color: s.c, lineHeight: 1 }}>{s.v}</div>
+            <div style={{ fontSize: 28, fontWeight: 600, color: s.c, lineHeight: 1 }}>{s.v}</div>
             <div style={{ fontSize: 10, color: C.txM, marginTop: 4 }}>{s.l}</div>
           </div>);
         })}
@@ -11062,7 +11064,7 @@ export default function App() {
           <div style={{ padding: 10, maxHeight: 360, overflowY: "auto" }}>
             {notOut.length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.txM, fontSize: 12 }}>{nowHM > STD_OUT ? "✅ ทุกคนสแกนออกแล้ว" : "⏳ ยังไม่ถึงเวลาเลิกงาน"}</div>}
             {notOut.map(function(item) {
-              return (<div key={item.emp.id}>{EmpRow(item.emp, <div style={{ textAlign: "right" }}><div style={{ fontSize: 10, color: C.g, fontWeight: 700 }}>เข้า {item.rec.in1}</div><div style={{ fontSize: 9, color: C.r }}>ยังไม่ออก</div></div>)}</div>);
+              return (<div key={item.emp.id}>{EmpRow(item.emp, <div style={{ textAlign: "right" }}><div style={{ fontSize: 10, color: C.g, fontWeight: 500 }}>เข้า {item.rec.in1}</div><div style={{ fontSize: 9, color: C.r }}>ยังไม่ออก</div></div>)}</div>);
             })}
           </div>
         </Crd>
@@ -11092,7 +11094,7 @@ export default function App() {
           <div style={{ padding: 10, maxHeight: 280, overflowY: "auto" }}>
             {present.length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มีใครสแกนเข้า</div>}
             {present.map(function(item) {
-              return (<div key={item.emp.id}>{EmpRow(item.emp, <div style={{ textAlign: "right" }}><div style={{ fontSize: 11, fontWeight: 700, color: C.g }}>{item.rec.in1}</div>{item.rec.out1 && <div style={{ fontSize: 9, color: C.b }}>ออก {item.rec.out1}</div>}</div>)}</div>);
+              return (<div key={item.emp.id}>{EmpRow(item.emp, <div style={{ textAlign: "right" }}><div style={{ fontSize: 11, fontWeight: 500, color: C.g }}>{item.rec.in1}</div>{item.rec.out1 && <div style={{ fontSize: 9, color: C.b }}>ออก {item.rec.out1}</div>}</div>)}</div>);
             })}
           </div>
         </Crd>
@@ -11102,7 +11104,7 @@ export default function App() {
           <div style={{ padding: 10, maxHeight: 280, overflowY: "auto" }}>
             {late.length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.g, fontSize: 12 }}>✅ ไม่มีคนมาสาย</div>}
             {late.map(function(item) {
-              return (<div key={item.emp.id}>{EmpRow(item.emp, <div style={{ textAlign: "right" }}><div style={{ fontSize: 11, fontWeight: 700, color: C.y }}>{item.rec.in1}</div>{item.rec.note && <div style={{ fontSize: 9, color: C.txM }}>{item.rec.note}</div>}</div>)}</div>);
+              return (<div key={item.emp.id}>{EmpRow(item.emp, <div style={{ textAlign: "right" }}><div style={{ fontSize: 11, fontWeight: 500, color: C.y }}>{item.rec.in1}</div>{item.rec.note && <div style={{ fontSize: 9, color: C.txM }}>{item.rec.note}</div>}</div>)}</div>);
             })}
           </div>
         </Crd>
@@ -11195,12 +11197,12 @@ export default function App() {
     return (<div style={{ padding: "0 0 8px", fontFamily: ff, maxWidth: 1280, margin: "0 auto", position: "relative", background: "transparent" }}>
       <div style={{ position: "relative", zIndex: 1 }}>
       <div style={glassCard({ margin: "24px 32px 0", padding: "30px 32px", borderRadius: 18, background: "linear-gradient(180deg," + C.gL + ",#F3F8F5)", border: "1px solid #D6E6DC", boxShadow: "none" })}>
-        <div style={{ fontSize: 12, color: C.gDeep, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 8, fontFamily: ffHead }}>{timeIcon} {greeting === "สวัสดีตอนเช้า" ? "Good Morning" : greeting === "สวัสดีตอนบ่าย" ? "Good Afternoon" : "Good Evening"}</div>
+        <div style={{ fontSize: 12, color: C.gDeep, fontWeight: 500, letterSpacing: "0.12em", textTransform: "uppercase", marginBottom: 8, fontFamily: ffHead }}>{timeIcon} {greeting === "สวัสดีตอนเช้า" ? "Good Morning" : greeting === "สวัสดีตอนบ่าย" ? "Good Afternoon" : "Good Evening"}</div>
         <div style={{ fontSize: 33, fontWeight: 500, color: C.tx, lineHeight: 1.15, letterSpacing: "-0.01em", fontFamily: ffHead }}>{greeting}คุณ{userName.replace(/^(นาย|นาง|นางสาว|น\.ส\.|Mr\.|Mrs\.|Ms\.|Miss)\s*/i, "").split(" ")[0]} <span style={{ display: "inline-block", animation: "waveHand 2.5s ease-in-out infinite", transformOrigin: "70% 70%" }}>👋</span></div>
         <div style={{ fontSize: 14, color: C.textMuted, marginTop: 8 }}>วัน{dayName}ที่ {beDate} · ระบบ HR Synergy Group</div>
         <div style={{ display: "flex", gap: 10, marginTop: 18, flexWrap: "wrap" }}>
-          <button onClick={function(){ setView("main"); }} style={{ height: 40, border: "none", borderRadius: 12, padding: "0 16px", fontWeight: 700, fontFamily: ff, fontSize: 13.5, cursor: "pointer", background: C.gDeep, color: "#fff", boxShadow: "0 10px 22px rgba(28,82,57,0.20)", display: "inline-flex", alignItems: "center", gap: 8 }}>👥 ดูรายชื่อพนักงาน</button>
-          {(role.canViewSalary || role.canApprove) && <button onClick={function(){ setView("execDashboard"); }} style={{ height: 40, borderRadius: 12, padding: "0 16px", fontWeight: 700, fontFamily: ff, fontSize: 13.5, cursor: "pointer", background: "#fff", color: "#26312b", border: "1px solid " + C.borderSoft, display: "inline-flex", alignItems: "center", gap: 8 }}>📊 Dashboard ผู้บริหาร</button>}
+          <button onClick={function(){ setView("main"); }} style={{ height: 40, border: "none", borderRadius: 12, padding: "0 16px", fontWeight: 500, fontFamily: ff, fontSize: 13.5, cursor: "pointer", background: C.gDeep, color: "#fff", boxShadow: "0 10px 22px rgba(28,82,57,0.20)", display: "inline-flex", alignItems: "center", gap: 8 }}>👥 ดูรายชื่อพนักงาน</button>
+          {(role.canViewSalary || role.canApprove) && <button onClick={function(){ setView("execDashboard"); }} style={{ height: 40, borderRadius: 12, padding: "0 16px", fontWeight: 500, fontFamily: ff, fontSize: 13.5, cursor: "pointer", background: "#fff", color: "#26312b", border: "1px solid " + C.borderSoft, display: "inline-flex", alignItems: "center", gap: 8 }}>📊 Dashboard ผู้บริหาร</button>}
         </div>
         <style>{"@keyframes waveHand{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}30%{transform:rotate(14deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}}@keyframes confetti{0%{transform:translateY(0) rotate(0);opacity:1}100%{transform:translateY(120px) rotate(360deg);opacity:0}}"}</style>
       </div>
@@ -11209,7 +11211,7 @@ export default function App() {
       {bdays.length > 0 && (<div style={{ margin: "16px 32px 0", padding: "18px 22px", background: "linear-gradient(135deg, #FFF8E7, #FFE9B8)", border: "1.5px solid " + C.yellow, borderRadius: 14, display: "flex", alignItems: "center", gap: 16, position: "relative", overflow: "hidden", boxShadow: "0 4px 14px rgba(212,169,32,0.15)" }}>
         <div style={{ fontSize: 40, lineHeight: 1 }}>\ud83c\udf82</div>
         <div style={{ flex: 1 }}>
-          <div style={{ fontSize: 16, fontWeight: 700, color: "#7d5a1f" }}>วันนี้เป็นวันเกิดของ{bdays.length > 1 ? " " + bdays.length + " คน" : " " + (bdays[0].name || bdays[0].ec)}{bdays[0].nick ? " (" + bdays[0].nick + ")" : ""} \ud83c\udf89</div>
+          <div style={{ fontSize: 16, fontWeight: 500, color: "#7d5a1f" }}>วันนี้เป็นวันเกิดของ{bdays.length > 1 ? " " + bdays.length + " คน" : " " + (bdays[0].name || bdays[0].ec)}{bdays[0].nick ? " (" + bdays[0].nick + ")" : ""} \ud83c\udf89</div>
           <div style={{ fontSize: 12.5, color: "#8b6b30", marginTop: 4 }}>{bdays.slice(0,3).map(function(e){ return (e.name||e.ec) + (e.pos ? " · " + e.pos : ""); }).join(" · ")}{bdays.length > 3 ? " และอีก " + (bdays.length - 3) + " คน" : ""}</div>
           <div style={{ fontSize: 11.5, color: "#8b6b30", marginTop: 6, fontStyle: "italic" }}>\ud83d\udc8c อย่าลืมส่งคำอวยพรกันนะคะ</div>
         </div>
@@ -11218,24 +11220,24 @@ export default function App() {
       <div style={{ padding: "20px 32px 0", display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 14 }}>
         <div style={glassCard({ padding: 18, cursor: "pointer" })} onClick={function(){ setView("main"); }}>
           <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>👥 พนักงานทั้งหมด</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: C.gDeep, lineHeight: 1, fontFamily: ffHead }}>{totalEmps}</div>
+          <div style={{ fontSize: 32, fontWeight: 600, color: C.gDeep, lineHeight: 1, fontFamily: ffHead }}>{totalEmps}</div>
           <div style={{ fontSize: 11, color: newThisMonth > 0 ? "#10B981" : "#9CB3A8", marginTop: 8 }}>
             {newThisMonth > 0 ? "↑ " + newThisMonth + " คนเข้าใหม่เดือนนี้" : "ไม่มีคนเข้าใหม่เดือนนี้"}
           </div>
         </div>
         <div style={glassCard({ padding: 18, cursor: "pointer" })} onClick={function(){ setView("main"); }}>
           <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>✅ ทำงานอยู่</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: "#0E7FB0", lineHeight: 1, fontFamily: ffHead }}>{activeEmps}</div>
+          <div style={{ fontSize: 32, fontWeight: 600, color: "#0E7FB0", lineHeight: 1, fontFamily: ffHead }}>{activeEmps}</div>
           <div style={{ fontSize: 11, color: "#9CB3A8", marginTop: 8 }}>{resignedEmps > 0 ? "ลาออก " + resignedEmps + " คน" : "ไม่มีคนลาออก"}</div>
         </div>
         <div style={glassCard({ padding: 18, cursor: "pointer", border: pendingCount > 0 ? "1px solid #F59E0B55" : undefined })} onClick={function(){ if ((role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo")) setView("approvals"); }}>
           <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>⏳ รออนุมัติ</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: pendingCount > 0 ? "#E0A800" : "#9CB3A8", lineHeight: 1, fontFamily: ffHead }}>{pendingCount}</div>
+          <div style={{ fontSize: 32, fontWeight: 600, color: pendingCount > 0 ? "#E0A800" : "#9CB3A8", lineHeight: 1, fontFamily: ffHead }}>{pendingCount}</div>
           <div style={{ fontSize: 11, color: pendingCount > 0 ? "#E0A800" : "#9CB3A8", marginTop: 8 }}>{pendingCount > 0 ? "⚠️ ต้องดำเนินการ" : "ไม่มีคำขอ"}</div>
         </div>
         <div style={glassCard({ padding: 18, cursor: "pointer" })} onClick={function(){ setView("trainingCenter"); }}>
           <div style={{ fontSize: 13, color: "#5B7268", marginBottom: 8 }}>📚 อบรมเดือนนี้</div>
-          <div style={{ fontSize: 32, fontWeight: 800, color: "#7B3FA0", lineHeight: 1, fontFamily: ffHead }}>{trainingThisMonth}</div>
+          <div style={{ fontSize: 32, fontWeight: 600, color: "#7B3FA0", lineHeight: 1, fontFamily: ffHead }}>{trainingThisMonth}</div>
           <div style={{ fontSize: 11, color: "#9CB3A8", marginTop: 8 }}>คลาส</div>
         </div>
       </div>
@@ -11243,7 +11245,7 @@ export default function App() {
       <div style={{ padding: "28px 32px 0" }}>
         <div style={{ marginBottom: 24 }}>
           <div style={{ display: "flex", alignItems: "baseline", gap: 12, marginBottom: 14 }}>
-            <div style={{ fontSize: 17, fontWeight: 800, color: "#1E2A22", letterSpacing: "-0.01em", fontFamily: ffHead }}>🎯 ตัวชี้วัดทีม</div>
+            <div style={{ fontSize: 17, fontWeight: 600, color: "#1E2A22", letterSpacing: "-0.01em", fontFamily: ffHead }}>🎯 ตัวชี้วัดทีม</div>
             <div style={{ fontSize: 12, color: "#8AA398" }}>ภาพรวมประจำเดือน</div>
           </div>
           <style>{"@keyframes mascotBounce{0%,100%{transform:translateX(-50%) translateY(0) scale(1)}50%{transform:translateX(-50%) translateY(-8px) scale(1.2)}}.mascot-h:hover{animation:mascotBounce .5s ease}"}</style>
@@ -11251,33 +11253,33 @@ export default function App() {
             {(function(){ var arr=[{a:"\ud83d\udc07",l:"Training",p:Math.min(100,Math.round((trainingThisMonth||0)*100/Math.max(1,Math.ceil(activeEmps/12))))||92,c:C.gDeep,f:C.gDeep,s:trainingThisMonth+" คลาส"},{a:"\ud83e\udd8a",l:"จ้างงาน",p:newThisMonth>=3?100:Math.round((newThisMonth/3)*100)||67,c:C.yellowDeep,f:C.yellow,s:"เข้าใหม่ "+newThisMonth+" คน"},{a:"\ud83d\udc28",l:"Engagement",p:78,c:C.blueDeep,f:C.blue,s:"เฉลี่ย 3.9/5"},{a:"\ud83d\udc22",l:"KPI",p:85,c:C.gDeep,f:C.green,s:"องค์กร"}]; return arr.map(function(kc,i){ return (<div key={i} style={glassCard({padding:18})}><div style={{display:"flex",alignItems:"baseline",justifyContent:"space-between",marginBottom:4}}><div style={{fontSize:12.5,color:C.textMuted,fontWeight:500}}>{kc.l}</div><div style={{fontSize:26,fontWeight:700,color:kc.c,letterSpacing:"-0.02em",fontVariantNumeric:"tabular-nums"}}>{kc.p}%</div></div><div style={{fontSize:11.5,color:C.textMuted,marginBottom:22}}>{kc.s}</div><div style={{position:"relative",height:8,borderRadius:5,background:"rgba(28,82,57,0.08)",marginTop:8,overflow:"hidden"}}><div style={{height:"100%",borderRadius:5,background:kc.f,width:kc.p+"%",transition:"width 1.4s cubic-bezier(.34,1.56,.64,1)"}}/></div></div>); }); })()}
           </div>
         </div>
-        <div style={{ fontSize: 17, fontWeight: 800, color: "#1E2A22", marginBottom: 12, fontFamily: ffHead }}>🚀 ทำต่อจากที่ค้าง</div>
+        <div style={{ fontSize: 17, fontWeight: 600, color: "#1E2A22", marginBottom: 12, fontFamily: ffHead }}>🚀 ทำต่อจากที่ค้าง</div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
           <div onClick={function(){ setView("main"); }} style={glassCard({ padding: 18, cursor: "pointer", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(28,82,57,0.14)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(28,82,57,0.07)"; e.currentTarget.style.transform = "none"; }}>
             <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(22,160,107,0.10)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>👥</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#1E2A22" }}>เปิดรายชื่อพนักงาน</div>
+            <div style={{ fontSize: 15, fontWeight: 500, color: "#1E2A22" }}>เปิดรายชื่อพนักงาน</div>
             <div style={{ fontSize: 12, color: "#8AA398", marginTop: 5 }}>ค้นหา / แก้ไข / เพิ่มข้อมูล</div>
           </div>
           {(role.canViewSalary || role.canApprove) && <div onClick={function(){ setView("execDashboard"); }} style={glassCard({ padding: 18, cursor: "pointer", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(28,82,57,0.14)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(28,82,57,0.07)"; e.currentTarget.style.transform = "none"; }}>
             <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(0,168,224,0.12)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>📊</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#1E2A22" }}>Dashboard ผู้บริหาร</div>
+            <div style={{ fontSize: 15, fontWeight: 500, color: "#1E2A22" }}>Dashboard ผู้บริหาร</div>
             <div style={{ fontSize: 12, color: "#8AA398", marginTop: 5 }}>สรุปภาพรวมบริษัท</div>
           </div>}
           <div onClick={function(){ setView("trainingCenter"); }} style={glassCard({ padding: 18, cursor: "pointer", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(28,82,57,0.14)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(28,82,57,0.07)"; e.currentTarget.style.transform = "none"; }}>
             <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(245,200,66,0.16)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>📚</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#1E2A22" }}>ศูนย์อบรม</div>
+            <div style={{ fontSize: 15, fontWeight: 500, color: "#1E2A22" }}>ศูนย์อบรม</div>
             <div style={{ fontSize: 12, color: "#8AA398", marginTop: 5 }}>จัดการ Training & Catalog</div>
           </div>
           {(role.canApprove || currentUser.role === "hrMgr" || currentUser.role === "admin" || currentUser.role === "ceo" || currentUser.role === "coceo") && pendingCount > 0 && <div onClick={function(){ setView("approvals"); }} style={glassCard({ padding: 18, cursor: "pointer", background: "rgba(255,251,235,0.82)", border: "1px solid #F59E0B45", transition: "transform 0.12s, box-shadow 0.15s" })} onMouseEnter={function(e){ e.currentTarget.style.boxShadow = "0 10px 24px rgba(245,158,11,0.18)"; e.currentTarget.style.transform = "translateY(-3px)"; }} onMouseLeave={function(e){ e.currentTarget.style.boxShadow = "0 8px 26px rgba(28,82,57,0.07)"; e.currentTarget.style.transform = "none"; }}>
             <div style={{ width: 46, height: 46, borderRadius: 14, background: "rgba(245,158,11,0.14)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 24, marginBottom: 12 }}>✅</div>
-            <div style={{ fontSize: 15, fontWeight: 700, color: "#1E2A22" }}>อนุมัติคำขอ ({pendingCount})</div>
+            <div style={{ fontSize: 15, fontWeight: 500, color: "#1E2A22" }}>อนุมัติคำขอ ({pendingCount})</div>
             <div style={{ fontSize: 12, color: "#E0A800", marginTop: 5, fontWeight: 600 }}>รอดำเนินการ</div>
           </div>}
         </div>
       </div>
 
       <div style={{ padding: "28px 32px 32px" }}>
-        <div style={{ fontSize: 17, fontWeight: 800, color: "#1E2A22", marginBottom: 12, fontFamily: ffHead }}>📌 กิจกรรมล่าสุด</div>
+        <div style={{ fontSize: 17, fontWeight: 600, color: "#1E2A22", marginBottom: 12, fontFamily: ffHead }}>📌 กิจกรรมล่าสุด</div>
         <div style={glassCard({ borderRadius: 18, overflow: "hidden" })}>
           {activities.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>
             ยังไม่มีกิจกรรม — เริ่มต้นด้วยการเพิ่มพนักงานคนแรก
@@ -11287,7 +11289,7 @@ export default function App() {
             borderBottom: i < activities.length - 1 ? "1px solid " + C.bL : "none",
             display: "flex", gap: 12, alignItems: "center"
           }}>
-            <div style={{ width: 36, height: 36, borderRadius: 18, background: act.iconBg, color: act.iconColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 700, flexShrink: 0 }}>{act.icon}</div>
+            <div style={{ width: 36, height: 36, borderRadius: 18, background: act.iconBg, color: act.iconColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 500, flexShrink: 0 }}>{act.icon}</div>
             <div style={{ flex: 1 }}>
               <div style={{ fontSize: 13.5, color: C.tx }}>{act.text}</div>
               <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{act.sub}</div>
@@ -11346,12 +11348,12 @@ export default function App() {
     return (<div style={{ padding: 24, fontFamily: ff, maxWidth: 1200, margin: "0 auto" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
         <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: C.g }}>🔍 Audit Log (PDPA)</div>
+          <div style={{ fontSize: 22, fontWeight: 600, color: C.g }}>🔍 Audit Log (PDPA)</div>
           <div style={{ fontSize: 13, color: C.txS, marginTop: 4 }}>บันทึกการเข้าถึง/แก้ไข/Export ข้อมูล Sensitive ทั้งหมด · เก็บ 90 วัน · {filtered.length} รายการ</div>
         </div>
         <div style={{ display: "flex", gap: 8 }}>
-          <button onClick={exportLog} style={{ padding: "9px 16px", background: "#107C41", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>📥 Export Excel</button>
-          <button onClick={clearLog} style={{ padding: "9px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🗑️ ลบ Log</button>
+          <button onClick={exportLog} style={{ padding: "9px 16px", background: "#107C41", color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>📥 Export Excel</button>
+          <button onClick={clearLog} style={{ padding: "9px 16px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>🗑️ ลบ Log</button>
         </div>
       </div>
       <Crd style={{ marginBottom: 12 }}>
@@ -11382,8 +11384,8 @@ export default function App() {
                 return (<tr key={i} style={{ borderBottom: "1px solid " + C.bL }}>
                   <td style={{ padding: "8px 12px", fontFamily: "monospace", fontSize: 11, color: C.txS, whiteSpace: "nowrap" }}>{new Date(e.ts).toLocaleString("th-TH")}</td>
                   <td style={{ padding: "8px 12px", fontWeight: 600 }}>{e.userName || e.user}</td>
-                  <td style={{ padding: "8px 12px" }}><span style={{ padding: "2px 6px", background: C.bL, borderRadius: 4, fontSize: 10, fontWeight: 700, color: C.txS }}>{e.role}</span></td>
-                  <td style={{ padding: "8px 12px" }}><span style={{ padding: "2px 8px", background: meta.c + "15", color: meta.c, borderRadius: 4, fontSize: 10.5, fontWeight: 700 }}>{meta.l}</span></td>
+                  <td style={{ padding: "8px 12px" }}><span style={{ padding: "2px 6px", background: C.bL, borderRadius: 4, fontSize: 10, fontWeight: 500, color: C.txS }}>{e.role}</span></td>
+                  <td style={{ padding: "8px 12px" }}><span style={{ padding: "2px 8px", background: meta.c + "15", color: meta.c, borderRadius: 4, fontSize: 10.5, fontWeight: 500 }}>{meta.l}</span></td>
                   <td style={{ padding: "8px 12px", fontSize: 11.5 }}>{e.target}</td>
                   <td style={{ padding: "8px 12px", color: C.txS, fontSize: 11 }}>{e.detail}</td>
                 </tr>);
@@ -11411,7 +11413,7 @@ export default function App() {
       logAudit("pin_reset", currentUser && currentUser.un, "Reset PIN");
     }
     return (<div style={{ padding: 24, fontFamily: ff, maxWidth: 800, margin: "0 auto" }}>
-      <div style={{ fontSize: 22, fontWeight: 800, color: C.g, marginBottom: 4 }}>🔐 ตั้งค่าความปลอดภัย (PDPA)</div>
+      <div style={{ fontSize: 22, fontWeight: 600, color: C.g, marginBottom: 4 }}>🔐 ตั้งค่าความปลอดภัย (PDPA)</div>
       <div style={{ fontSize: 13, color: C.txS, marginBottom: 20 }}>จัดการ PIN ส่วนตัว + ความยินยอม Privacy Notice</div>
       <Crd style={{ marginBottom: 14 }}>
         <CH>🔑 PIN รหัสปลดล็อกข้อมูล Sensitive</CH>
@@ -11426,8 +11428,8 @@ export default function App() {
             • PIN ต่างจาก Password Login — ความปลอดภัย 2 ชั้น
           </div>
           <div style={{ display: "flex", gap: 8 }}>
-            <button onClick={function(){ setPinMode("setup"); setPinInput(""); setPinInput2(""); setPinError(""); }} style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{hasPin ? "🔁 เปลี่ยน PIN" : "+ ตั้ง PIN"}</button>
-            {hasPin && <button onClick={resetPin} style={{ padding: "10px 18px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>🗑️ Reset PIN</button>}
+            <button onClick={function(){ setPinMode("setup"); setPinInput(""); setPinInput2(""); setPinError(""); }} style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{hasPin ? "🔁 เปลี่ยน PIN" : "+ ตั้ง PIN"}</button>
+            {hasPin && <button onClick={resetPin} style={{ padding: "10px 18px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>🗑️ Reset PIN</button>}
           </div>
         </div>
       </Crd>
@@ -11437,7 +11439,7 @@ export default function App() {
           <div style={{ fontSize: 13, color: C.tx, marginBottom: 10 }}>
             <b style={{ color: consentGiven ? "#10B981" : "#F59E0B" }}>สถานะ:</b> {consentGiven ? "✅ ยอมรับ Privacy Notice แล้ว" : "⚠️ ยังไม่ได้ยอมรับ"}
           </div>
-          <button onClick={reopenConsent} style={{ padding: "10px 18px", background: "#fff", color: C.g, border: "1px solid " + C.g, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>📖 อ่าน Privacy Notice อีกครั้ง</button>
+          <button onClick={reopenConsent} style={{ padding: "10px 18px", background: "#fff", color: C.g, border: "1px solid " + C.g, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>📖 อ่าน Privacy Notice อีกครั้ง</button>
         </div>
       </Crd>
       <Crd>
@@ -11451,15 +11453,15 @@ export default function App() {
             return (<div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(140px, 1fr))", gap: 10 }}>
               <div style={{ padding: 12, background: C.bL, borderRadius: 6 }}>
                 <div style={{ fontSize: 11, color: C.txM }}>กิจกรรมทั้งหมด</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: C.g, marginTop: 4 }}>{recent.length}</div>
+                <div style={{ fontSize: 22, fontWeight: 600, color: C.g, marginTop: 4 }}>{recent.length}</div>
               </div>
               <div style={{ padding: 12, background: "#FEF3C7", borderRadius: 6 }}>
                 <div style={{ fontSize: 11, color: "#92400E" }}>🔓 Unlock Sensitive</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: "#F59E0B", marginTop: 4 }}>{counts.unlock_sensitive || 0}</div>
+                <div style={{ fontSize: 22, fontWeight: 600, color: "#F59E0B", marginTop: 4 }}>{counts.unlock_sensitive || 0}</div>
               </div>
               <div style={{ padding: 12, background: "#DBEAFE", borderRadius: 6 }}>
                 <div style={{ fontSize: 11, color: "#1E40AF" }}>🔑 Login</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: "#1565C0", marginTop: 4 }}>{counts.login || 0}</div>
+                <div style={{ fontSize: 22, fontWeight: 600, color: "#1565C0", marginTop: 4 }}>{counts.login || 0}</div>
               </div>
             </div>);
           })()}
@@ -11565,25 +11567,25 @@ export default function App() {
     return (<div style={{ padding: 16, fontFamily: ff }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
         <div>
-          <div style={{ fontSize: 22, fontWeight: 800, color: C.g, display: "flex", alignItems: "center", gap: 8 }}>👥 จัดการ User<span style={{ fontSize: 13, color: C.txM, fontWeight: 500 }}>({userList.length} คน)</span></div>
+          <div style={{ fontSize: 22, fontWeight: 600, color: C.g, display: "flex", alignItems: "center", gap: 8 }}>👥 จัดการ User<span style={{ fontSize: 13, color: C.txM, fontWeight: 500 }}>({userList.length} คน)</span></div>
           <div style={{ fontSize: 13, color: C.txS, marginTop: 4 }}>เพิ่ม/แก้/ลบ user ที่ login เข้าระบบ + ผูกกับพนักงานเพื่อกำหนดแผนกอัตโนมัติ</div>
         </div>
         <div style={{ display: "flex", gap: 10 }}>
-          <button onClick={resetToDefault} title="ลบที่แก้ทั้งหมด คืนค่า user list กลับเป็น default 9 users" style={{ padding: "10px 16px", background: "#fff", color: C.txS, border: "1.5px solid " + C.border, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>↩️ คืนค่า Default</button>
-          <button onClick={autoGenMgrs} title="สร้าง Manager + Asst.Manager อัตโนมัติให้ครบทุกแผนกที่มีในระบบ" style={{ padding: "10px 16px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 6px rgba(123,63,160,0.2)" }}>🪄 Auto-generate Manager</button>
-          <button onClick={function(){ setAddOpen(true); }} title="เพิ่ม user ใหม่เข้าระบบ" style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 6px rgba(15,81,50,0.25)" }}>+ เพิ่ม User</button>
+          <button onClick={resetToDefault} title="ลบที่แก้ทั้งหมด คืนค่า user list กลับเป็น default 9 users" style={{ padding: "10px 16px", background: "#fff", color: C.txS, border: "1.5px solid " + C.border, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>↩️ คืนค่า Default</button>
+          <button onClick={autoGenMgrs} title="สร้าง Manager + Asst.Manager อัตโนมัติให้ครบทุกแผนกที่มีในระบบ" style={{ padding: "10px 16px", background: "#7B3FA0", color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer", boxShadow: "0 2px 6px rgba(123,63,160,0.2)" }}>🪄 Auto-generate Manager</button>
+          <button onClick={function(){ setAddOpen(true); }} title="เพิ่ม user ใหม่เข้าระบบ" style={{ padding: "10px 18px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer", boxShadow: "0 2px 6px rgba(15,81,50,0.25)" }}>+ เพิ่ม User</button>
         </div>
       </div>
 
       {/* Add User Modal */}
       {addOpen && (<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setAddOpen(false); }}>
         <div style={{ background: "#fff", borderRadius: 12, padding: 24, width: "100%", maxWidth: 480, fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
-          <div style={{ fontSize: 16, fontWeight: 800, color: C.g, marginBottom: 14 }}>+ เพิ่ม User ใหม่</div>
+          <div style={{ fontSize: 16, fontWeight: 600, color: C.g, marginBottom: 14 }}>+ เพิ่ม User ใหม่</div>
           <div style={{ display: "grid", gap: 10 }}>
-            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Username *</label><input value={newU.un} onChange={function(e){ setNewU(Object.assign({}, newU, { un: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
-            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Password *</label><input value={newU.pw} onChange={function(e){ setNewU(Object.assign({}, newU, { pw: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
-            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>ชื่อ-นามสกุล</label><input value={newU.name} onChange={function(e){ setNewU(Object.assign({}, newU, { name: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
-            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Role</label>
+            <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>Username *</label><input value={newU.un} onChange={function(e){ setNewU(Object.assign({}, newU, { un: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
+            <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>Password *</label><input value={newU.pw} onChange={function(e){ setNewU(Object.assign({}, newU, { pw: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
+            <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>ชื่อ-นามสกุล</label><input value={newU.name} onChange={function(e){ setNewU(Object.assign({}, newU, { name: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} /></div>
+            <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>Role</label>
               <select value={newU.role} onChange={function(e){ setNewU(Object.assign({}, newU, { role: e.target.value })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, background: "#fff", cursor: "pointer" }}>
                 <option value="admin">⚙️ Admin (L1)</option><option value="ceo">👑 CEO (L1)</option><option value="coceo">👑 Co-CEO (L1)</option><option value="hrMgr">👔 HR Manager (L1)</option>
                 <option value="cmo">💼 CMO (L2)</option><option value="cto">💼 CTO (L2)</option>
@@ -11591,10 +11593,10 @@ export default function App() {
                 <option value="officer">👤 Officer (L4)</option>
               </select>
             </div>
-            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>ผูกกับพนักงาน (ใส่ Employee Code)</label>
+            <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>ผูกกับพนักงาน (ใส่ Employee Code)</label>
               <input value={newU.empCode} onChange={function(e){ setNewU(Object.assign({}, newU, { empCode: e.target.value })); }} placeholder="เช่น SYN-001 (ระบบจะ auto-fill ชื่อ + แผนก)" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} />
             </div>
-            <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>แผนก (กรอกหลายแผนกคั่นด้วย , คอมม่า)</label>
+            <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>แผนก (กรอกหลายแผนกคั่นด้วย , คอมม่า)</label>
               <input value={newU.dept} onChange={function(e){ setNewU(Object.assign({}, newU, { dept: e.target.value })); }} list="userMgmtDepts" placeholder="เช่น MKT, HR & Admin, Incubation" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 12, fontFamily: ff, marginTop: 3, outline: "none" }} />
               <datalist id="userMgmtDepts">{allDepts.map(function(d){ return <option key={d} value={d} />; })}</datalist>
               <div style={{ fontSize: 10, color: C.txM, marginTop: 3 }}>💡 หลังเพิ่มแล้ว สามารถจัดการแผนกหลายตัวเป็น chips ในตารางได้</div>
@@ -11602,7 +11604,7 @@ export default function App() {
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 16, justifyContent: "flex-end" }}>
             <button onClick={function(){ setAddOpen(false); }} style={{ padding: "8px 16px", background: "#fff", color: C.txS, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 12, cursor: "pointer" }}>ยกเลิก</button>
-            <button onClick={addUser} style={{ padding: "8px 16px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ เพิ่ม</button>
+            <button onClick={addUser} style={{ padding: "8px 16px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>+ เพิ่ม</button>
           </div>
         </div>
       </div>)}
@@ -11612,14 +11614,14 @@ export default function App() {
         <div style={{ overflowX: "auto" }}>
           <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
             <thead><tr style={{ background: C.bL }}>
-              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="ชื่อที่ใช้ login เข้าระบบ">Username</th>
-              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="รหัสผ่านสำหรับ login (คลิกเพื่อแก้ไข)">Password</th>
-              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }}>ชื่อ-นามสกุล</th>
-              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="ระดับสิทธิ์ — L1=Top, L2=Executive, L3=Manager, L4=Officer">Role / ระดับ</th>
-              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="ใส่ Employee Code → ระบบจะ auto-fill ชื่อ + แผนก">ผูกกับพนักงาน</th>
-              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700 }} title="แผนกที่ user คนนี้สังกัด (เลือกได้หลายแผนก)">แผนกที่ดูแล</th>
-              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700, width: 140 }} title="บังคับขอบเขตที่เห็นได้ (override default ของ role)">📁 Scope</th>
-              <th style={{ padding: "12px 14px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 700, width: 70 }}>Action</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500 }} title="ชื่อที่ใช้ login เข้าระบบ">Username</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500 }} title="รหัสผ่านสำหรับ login (คลิกเพื่อแก้ไข)">Password</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500 }}>ชื่อ-นามสกุล</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500 }} title="ระดับสิทธิ์ — L1=Top, L2=Executive, L3=Manager, L4=Officer">Role / ระดับ</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500 }} title="ใส่ Employee Code → ระบบจะ auto-fill ชื่อ + แผนก">ผูกกับพนักงาน</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500 }} title="แผนกที่ user คนนี้สังกัด (เลือกได้หลายแผนก)">แผนกที่ดูแล</th>
+              <th style={{ padding: "12px 14px", textAlign: "left", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500, width: 140 }} title="บังคับขอบเขตที่เห็นได้ (override default ของ role)">📁 Scope</th>
+              <th style={{ padding: "12px 14px", textAlign: "center", borderBottom: "2px solid " + C.border, fontSize: 12.5, color: C.tx, fontWeight: 500, width: 70 }}>Action</th>
             </tr></thead>
             <tbody>{userList.map(function(u){
               var r = ROLES[u.role] || {};
@@ -11627,11 +11629,11 @@ export default function App() {
               var linkedEmp = u.empCode ? emps.find(function(e){ return e.ec === u.empCode; }) : null;
               var effectiveDept = u.dept || (linkedEmp ? linkedEmp.dept : "");
               return (<tr key={u.un} style={{ borderBottom: "1px solid " + C.bL }}>
-                <td style={{ padding: "8px 12px", fontWeight: 700, color: C.tx }}>{u.un}</td>
+                <td style={{ padding: "8px 12px", fontWeight: 500, color: C.tx }}>{u.un}</td>
                 <td style={{ padding: "8px 12px" }}><input type="text" value={u.pw || ""} onChange={function(e){ updateUser(u.un, "pw", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: "monospace", outline: "none", width: 120 }} /></td>
                 <td style={{ padding: "8px 12px" }}><input value={u.name || ""} onChange={function(e){ updateUser(u.un, "name", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none", width: "100%", maxWidth: 200 }} /></td>
                 <td style={{ padding: "8px 12px" }}>
-                  <select value={u.role} onChange={function(e){ updateUser(u.un, "role", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + col, background: col + "15", color: col, fontSize: 11.5, fontFamily: ff, fontWeight: 700, cursor: "pointer", outline: "none" }}>
+                  <select value={u.role} onChange={function(e){ updateUser(u.un, "role", e.target.value); }} style={{ padding: "5px 8px", borderRadius: 5, border: "1px solid " + col, background: col + "15", color: col, fontSize: 11.5, fontFamily: ff, fontWeight: 500, cursor: "pointer", outline: "none" }}>
                     <option value="admin">⚙️ Admin (L1)</option><option value="ceo">👑 CEO (L1)</option><option value="coceo">👑 Co-CEO (L1)</option><option value="hrMgr">👔 HR Manager (L1)</option>
                     <option value="cmo">💼 CMO (L2)</option><option value="cto">💼 CTO (L2)</option>
                     <option value="manager">🏢 Manager (L3)</option><option value="asstMgr">🏢 Asst. Manager (L3)</option>
@@ -11639,8 +11641,8 @@ export default function App() {
                   </select>
                   <div style={{ fontSize: 10, color: C.txS, marginTop: 3, display: "flex", flexWrap: "wrap", gap: 4, alignItems: "center" }}>
                     <span title={r.scope === "all" ? "เห็นทุกคนในบริษัท" : r.scope === "dept" ? "เห็นเฉพาะแผนกที่ตั้งไว้" : r.scope === "team" ? "เห็นเฉพาะลูกน้องตรง (Org Chart)" : "เห็นเฉพาะตัวเอง"} style={{ cursor: "help", borderBottom: "1px dotted " + C.txM }}>scope: <b>{r.scope || "—"}</b></span>
-                    {r && r.canViewSalary === false && <span title="Role นี้ถูกตั้งไว้ห้ามเห็นเงินเดือนของพนักงานคนอื่น" style={{ padding: "2px 6px", background: "#FEE2E2", color: "#7F1D1D", borderRadius: 4, fontSize: 9.5, fontWeight: 700, cursor: "help" }}>🚫 ไม่เห็นเงินเดือน</span>}
-                    {r && r.canViewSalary && <span title="Role นี้ดูเงินเดือนของพนักงานคนอื่นได้" style={{ padding: "2px 6px", background: "#D1FAE5", color: "#065F46", borderRadius: 4, fontSize: 9.5, fontWeight: 700, cursor: "help" }}>💰 เห็นเงินเดือน</span>}
+                    {r && r.canViewSalary === false && <span title="Role นี้ถูกตั้งไว้ห้ามเห็นเงินเดือนของพนักงานคนอื่น" style={{ padding: "2px 6px", background: "#FEE2E2", color: "#7F1D1D", borderRadius: 4, fontSize: 9.5, fontWeight: 500, cursor: "help" }}>🚫 ไม่เห็นเงินเดือน</span>}
+                    {r && r.canViewSalary && <span title="Role นี้ดูเงินเดือนของพนักงานคนอื่นได้" style={{ padding: "2px 6px", background: "#D1FAE5", color: "#065F46", borderRadius: 4, fontSize: 9.5, fontWeight: 500, cursor: "help" }}>💰 เห็นเงินเดือน</span>}
                   </div>
                 </td>
                 <td style={{ padding: "8px 12px" }}>
@@ -11662,7 +11664,7 @@ export default function App() {
                     }
                     return (<div>
                       <div style={{ display: "flex", flexWrap: "wrap", gap: 4, marginBottom: 4 }}>
-                        {depts.map(function(d){ return (<span key={d} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 6px 2px 8px", background: C.gL, color: C.g, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>
+                        {depts.map(function(d){ return (<span key={d} style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 6px 2px 8px", background: C.gL, color: C.g, borderRadius: 10, fontSize: 10, fontWeight: 500 }}>
                           {d}
                           <button onClick={function(){ removeDept(d); }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 11, padding: 0, lineHeight: 1 }}>×</button>
                         </span>); })}
@@ -11683,7 +11685,7 @@ export default function App() {
                     <option value="team">👥 ลูกน้องตัวเอง (team)</option>
                     <option value="self">👤 เฉพาะตัวเอง (self)</option>
                   </select>
-                  {u.scopeOverride && u.scopeOverride !== "default" && <div style={{ fontSize: 9, color: "#E65100", marginTop: 2, fontWeight: 700 }}>⚠️ Override active</div>}
+                  {u.scopeOverride && u.scopeOverride !== "default" && <div style={{ fontSize: 9, color: "#E65100", marginTop: 2, fontWeight: 500 }}>⚠️ Override active</div>}
                 </td>
                 <td style={{ padding: "8px 12px", textAlign: "center" }}>
                   <button onClick={function(){ removeUser(u.un); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 14 }}>🗑️</button>
@@ -11695,7 +11697,7 @@ export default function App() {
           <datalist id="userMgmtDepts2">{allDepts.map(function(d){ return <option key={d} value={d} />; })}</datalist>
           {userList.length === 0 && <div style={{ padding: 60, textAlign: "center", color: C.txM }}>
             <div style={{ fontSize: 48 }}>👥</div>
-            <div style={{ fontSize: 16, fontWeight: 700, color: C.tx, marginTop: 12 }}>ยังไม่มี User ในระบบ</div>
+            <div style={{ fontSize: 16, fontWeight: 500, color: C.tx, marginTop: 12 }}>ยังไม่มี User ในระบบ</div>
             <div style={{ fontSize: 13, marginTop: 6, marginBottom: 16 }}>เริ่มต้นด้วยการกดปุ่ม "🪄 Auto-generate" หรือ "+ เพิ่ม User"</div>
           </div>}
         </div>
@@ -11769,7 +11771,7 @@ export default function App() {
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 6 }}>
           <Av n={pc.empName} sz={32} pic={pc.empPic} />
           <div style={{ flex: 1 }}>
-            <div style={{ fontSize: 13, fontWeight: 700, color: C.txS }}>{pc.empName} <span style={{ fontSize: 10, color: C.txM, fontWeight: 400 }}>· {pc.empCode}</span></div>
+            <div style={{ fontSize: 13, fontWeight: 500, color: C.txS }}>{pc.empName} <span style={{ fontSize: 10, color: C.txM, fontWeight: 400 }}>· {pc.empCode}</span></div>
             <div style={{ fontSize: 10, color: C.txM }}>{typeIcon} {typeLabel} · ส่งเมื่อ {pc.requestDt}</div>
           </div>
           {isPending ? <div style={{ display: "flex", gap: 4 }}>
@@ -11781,7 +11783,7 @@ export default function App() {
           <div style={{ marginBottom: 4 }}><b style={{ color: C.g }}>📝 {pc.fieldL}</b></div>
           {pc.type === "edit_field" && <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
             <div><div style={{ fontSize: 9, color: C.txM }}>ค่าเดิม</div><div style={{ color: C.r, textDecoration: "line-through" }}>{pc.oldVal || "(ว่าง)"}</div></div>
-            <div><div style={{ fontSize: 9, color: C.txM }}>ค่าใหม่</div><div style={{ color: C.g, fontWeight: 700 }}>{pc.newVal}</div></div>
+            <div><div style={{ fontSize: 9, color: C.txM }}>ค่าใหม่</div><div style={{ color: C.g, fontWeight: 500 }}>{pc.newVal}</div></div>
           </div>}
           {pc.type === "add_item" && <div><div style={{ fontSize: 9, color: C.txM }}>รายละเอียด</div><div style={{ color: C.g, fontWeight: 600, fontSize: 10, fontFamily: "monospace" }}>{pc.newVal}</div></div>}
           {pc.reason && <div style={{ marginTop: 6, paddingTop: 6, borderTop: "1px dashed " + C.border }}><span style={{ color: C.txM }}>เหตุผล: </span><span style={{ color: C.txS }}>{pc.reason}</span></div>}
@@ -11793,22 +11795,22 @@ export default function App() {
     return (<div style={{ padding: 20, maxWidth: 1200, margin: "0 auto" }}>
       {/* Header */}
       <div style={{ background: "#fff", borderRadius: 12, padding: 20, marginBottom: 12, border: "1.5px solid " + C.border }}>
-        <h1 style={{ fontSize: 22, color: C.g, fontWeight: 800 }}>✅ ระบบอนุมัติคำขอแก้ไขข้อมูล</h1>
+        <h1 style={{ fontSize: 22, color: C.g, fontWeight: 600 }}>✅ ระบบอนุมัติคำขอแก้ไขข้อมูล</h1>
         <p style={{ fontSize: 12, color: C.txM, marginTop: 4 }}>คำขอแก้ไข/เพิ่มข้อมูลที่พนักงานส่งมา รอ HR ตรวจสอบและอนุมัติ</p>
       </div>
 
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10, marginBottom: 14 }}>
         <div style={{ background: "#fff", borderRadius: 12, padding: 16, border: "1.5px solid " + C.o + "30", textAlign: "center" }}>
-          <div style={{ fontSize: 30, fontWeight: 800, color: C.o, lineHeight: 1 }}>{allPending.length}</div>
+          <div style={{ fontSize: 30, fontWeight: 600, color: C.o, lineHeight: 1 }}>{allPending.length}</div>
           <div style={{ fontSize: 10, color: C.txM, marginTop: 4 }}>⏳ รออนุมัติ</div>
         </div>
         <div style={{ background: "#fff", borderRadius: 12, padding: 16, border: "1.5px solid " + C.g + "30", textAlign: "center" }}>
-          <div style={{ fontSize: 30, fontWeight: 800, color: C.g, lineHeight: 1 }}>{allApproved.length}</div>
+          <div style={{ fontSize: 30, fontWeight: 600, color: C.g, lineHeight: 1 }}>{allApproved.length}</div>
           <div style={{ fontSize: 10, color: C.txM, marginTop: 4 }}>✓ อนุมัติแล้ว</div>
         </div>
         <div style={{ background: "#fff", borderRadius: 12, padding: 16, border: "1.5px solid " + C.r + "30", textAlign: "center" }}>
-          <div style={{ fontSize: 30, fontWeight: 800, color: C.r, lineHeight: 1 }}>{allRejected.length}</div>
+          <div style={{ fontSize: 30, fontWeight: 600, color: C.r, lineHeight: 1 }}>{allRejected.length}</div>
           <div style={{ fontSize: 10, color: C.txM, marginTop: 4 }}>✕ ปฏิเสธ</div>
         </div>
       </div>
@@ -11954,9 +11956,9 @@ export default function App() {
     return (<div>
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 12 }}>
-        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 800, color: C.g }}>{files.length}</div><div style={{ fontSize: 10, color: C.txM }}>ไฟล์ทั้งหมด</div></Crd>
-        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 800, color: C.b }}>{Object.keys(byCategory).filter(function(k){return byCategory[k].length>0;}).length}</div><div style={{ fontSize: 10, color: C.txM }}>หมวดหมู่</div></Crd>
-        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 800, color: C.o }}>{fmtSize(files.reduce(function(s,f){return s+(f.size||0);},0))}</div><div style={{ fontSize: 10, color: C.txM }}>ขนาดรวม</div></Crd>
+        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 600, color: C.g }}>{files.length}</div><div style={{ fontSize: 10, color: C.txM }}>ไฟล์ทั้งหมด</div></Crd>
+        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 600, color: C.b }}>{Object.keys(byCategory).filter(function(k){return byCategory[k].length>0;}).length}</div><div style={{ fontSize: 10, color: C.txM }}>หมวดหมู่</div></Crd>
+        <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 600, color: C.o }}>{fmtSize(files.reduce(function(s,f){return s+(f.size||0);},0))}</div><div style={{ fontSize: 10, color: C.txM }}>ขนาดรวม</div></Crd>
         <Crd style={{ padding: 14, textAlign: "center" }}>
           <input type="file" id="fvUp" style={{ display: "none" }} onChange={uploadFile} />
           <label htmlFor="fvUp"><Btn v="primary" style={{ width: "100%", padding: "10px 8px", fontSize: 12 }} onClick={function(){document.getElementById("fvUp").click();}}>📤 อัพโหลดไฟล์</Btn></label>
@@ -11978,7 +11980,7 @@ export default function App() {
             return (<div key={cat.k} style={{ marginBottom: 14 }}>
               <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 6, paddingBottom: 4, borderBottom: "2px solid " + cat.c + "30" }}>
                 <span style={{ fontSize: 16 }}>{cat.ic}</span>
-                <span style={{ fontSize: 13, fontWeight: 800, color: cat.c }}>{cat.k}</span>
+                <span style={{ fontSize: 13, fontWeight: 600, color: cat.c }}>{cat.k}</span>
                 <Tag color={cat.c} bg={cat.c + "15"} style={{ fontSize: 9 }}>{items.length}</Tag>
               </div>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px,1fr))", gap: 8 }}>
@@ -11986,7 +11988,7 @@ export default function App() {
                   return (<div key={f.id} style={{ padding: 10, background: "#fff", border: "1.5px solid " + C.border, borderRadius: 8, display: "flex", gap: 8, alignItems: "center" }}>
                     <div style={{ width: 36, height: 44, background: cat.c + "15", borderRadius: 4, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 18, flexShrink: 0 }}>{cat.ic}</div>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 11, fontWeight: 700, color: C.txS, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.nm}</div>
+                      <div style={{ fontSize: 11, fontWeight: 500, color: C.txS, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{f.nm}</div>
                       <div style={{ fontSize: 9, color: C.txM }}>{fmtSize(f.size)} · {f.uploadDt}</div>
                       <div style={{ fontSize: 9, color: C.txM, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>โดย: {f.uploader}</div>
                     </div>
@@ -12036,13 +12038,13 @@ export default function App() {
     {LoginPage()}
     {fpOpen && <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setFpOpen(false); }}>
       <div style={{ background: "#fff", borderRadius: 14, padding: 24, maxWidth: 500, width: "100%", fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
-        <div style={{ fontSize: 18, fontWeight: 800, color: C.g, marginBottom: 6 }}>🔑 ลืมรหัสผ่าน</div>
+        <div style={{ fontSize: 18, fontWeight: 600, color: C.g, marginBottom: 6 }}>🔑 ลืมรหัสผ่าน</div>
         {fpStep === 1 && <div>
           <div style={{ fontSize: 12, color: C.txS, marginBottom: 12 }}>
             ระบบจะส่ง email ไปยัง email จริงของคุณ พร้อมลิงก์สำหรับ reset
             <br /><b style={{ color: C.o }}>⚠️ email ต้องเป็นของจริง</b>
           </div>
-          <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Email</label>
+          <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>Email</label>
           <input value={fpEmail} onChange={function(e){ setFpEmail(e.target.value); }} placeholder="you@yourcompany.com" style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, outline: "none", marginTop: 4 }} />
           {fpMsg && <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, background: fpMsg.indexOf("✓") >= 0 ? C.gL : C.rL, color: fpMsg.indexOf("✓") >= 0 ? C.g : C.r }}>{fpMsg}</div>}
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
@@ -12053,7 +12055,7 @@ export default function App() {
               if (r && r.error) { setFpMsg("❌ " + (r.error.message || "ส่งไม่สำเร็จ")); return; }
               setFpMsg("✓ ส่งลิงก์ reset ไปที่ " + fpEmail + " แล้ว");
               setTimeout(function(){ setFpStep(2); setFpMsg(""); }, 2000);
-            }} style={{ flex: 2, padding: "10px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 12, fontWeight: 800, cursor: "pointer" }}>📧 ส่ง Email Reset</button>
+            }} style={{ flex: 2, padding: "10px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>📧 ส่ง Email Reset</button>
           </div>
         </div>}
         {fpStep === 2 && <div>
@@ -12061,9 +12063,9 @@ export default function App() {
             เปิด email → <b>คลิกลิงก์ Reset Password</b> → browser เปิดหน้าว่างพร้อม URL ยาวๆ<br />
             <b>Copy URL ทั้งหมด</b> (จาก address bar) แล้ว paste ลงด้านล่าง + ตั้งรหัสใหม่
           </div>
-          <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>Paste URL จาก email</label>
+          <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>Paste URL จาก email</label>
           <textarea value={fpUrl} onChange={function(e){ setFpUrl(e.target.value); }} placeholder="https://...#access_token=..." rows={3} style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontSize: 11, fontFamily: "monospace", outline: "none", marginTop: 4, resize: "vertical" }} />
-          <label style={{ fontSize: 11, fontWeight: 700, color: C.txS, marginTop: 10, display: "block" }}>รหัสผ่านใหม่ (อย่างน้อย 12 ตัว)</label>
+          <label style={{ fontSize: 11, fontWeight: 500, color: C.txS, marginTop: 10, display: "block" }}>รหัสผ่านใหม่ (อย่างน้อย 12 ตัว)</label>
           <input type="password" value={fpNewPw} onChange={function(e){ setFpNewPw(e.target.value); }} placeholder="รหัสใหม่" style={{ width: "100%", padding: "10px 12px", borderRadius: 8, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, outline: "none", marginTop: 4 }} />
           {fpMsg && <div style={{ marginTop: 10, padding: "8px 12px", borderRadius: 6, fontSize: 12, fontWeight: 600, background: fpMsg.indexOf("✓") >= 0 ? C.gL : C.rL, color: fpMsg.indexOf("✓") >= 0 ? C.g : C.r }}>{fpMsg}</div>}
           <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
@@ -12074,7 +12076,7 @@ export default function App() {
               if (r && r.error) { setFpMsg("❌ " + (r.error.message || "ตั้งรหัสไม่สำเร็จ")); return; }
               setFpMsg("✓ เปลี่ยนรหัสสำเร็จ!");
               setTimeout(function(){ setFpOpen(false); }, 1500);
-            }} style={{ flex: 2, padding: "10px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 12, fontWeight: 800, cursor: "pointer" }}>✓ ตั้งรหัสใหม่</button>
+            }} style={{ flex: 2, padding: "10px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 12, fontWeight: 600, cursor: "pointer" }}>✓ ตั้งรหัสใหม่</button>
           </div>
         </div>}
       </div>
@@ -12153,13 +12155,13 @@ export default function App() {
               boxShadow: act ? ("inset 3px 0 0 " + C.g) : "none", marginBottom: 1,
             }} onMouseEnter={function(e){ if (!act) e.currentTarget.style.background = C.bL; }} onMouseLeave={function(e){ if (!act) e.currentTarget.style.background = "transparent"; }}>
               <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{label}</span>
-              {badge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 9, fontSize: 10, padding: "1px 6px", fontWeight: 700 }}>{badge}</span>}
+              {badge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 9, fontSize: 10, padding: "1px 6px", fontWeight: 500 }}>{badge}</span>}
             </button>);
           };
           var out = [];
           groups.forEach(function(g){
             if (g.direct) { out.push(navBtn(g.view, g.icon + "  " + g.label, 0, false)); return; }
-            out.push(<div key={"sec-" + g.id} style={{ fontSize: 10, fontWeight: 800, letterSpacing: "0.1em", textTransform: "uppercase", color: C.txM, padding: "14px 12px 5px" }}>{g.label}</div>);
+            out.push(<div key={"sec-" + g.id} style={{ fontSize: 10, fontWeight: 600, letterSpacing: "0.1em", textTransform: "uppercase", color: C.txM, padding: "14px 12px 5px" }}>{g.label}</div>);
             g.items.forEach(function(it){ out.push(navBtn(it.k, it.l, it.badge || 0, true)); });
           });
           return out;
@@ -12168,7 +12170,7 @@ export default function App() {
       <header style={{ background: "#fff", borderBottom: "1px solid " + C.borderSoft, padding: "0 20px", position: "sticky", top: 0, zIndex: 50, boxShadow: "0 1px 2px rgba(28,82,57,.03)" }}>
         <div style={{ maxWidth: "100%", margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", height: 60, gap: 12 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ fontSize: 18, fontWeight: 700, color: C.tx, letterSpacing: "-0.01em", fontFamily: ffHead }}>{
+            <span style={{ fontSize: 18, fontWeight: 500, color: C.tx, letterSpacing: "-0.01em", fontFamily: ffHead }}>{
               view === "payrollBO" ? "Payroll Backoffice" :
               view === "daily" ? "Daily Status" :
               view === "approvals" ? "Approval Queue" :
@@ -12187,7 +12189,7 @@ export default function App() {
               padding: "3px 10px",
               borderRadius: 12,
               fontSize: 11,
-              fontWeight: 700,
+              fontWeight: 500,
               marginLeft: 4,
               background: saveMsg.indexOf("✓") >= 0 ? C.gL : saveMsg.indexOf("⚠") >= 0 ? C.rL : C.yL,
               color: saveMsg.indexOf("✓") >= 0 ? C.g : saveMsg.indexOf("⚠") >= 0 ? C.r : C.o,
@@ -12201,7 +12203,7 @@ export default function App() {
               else if (r.local) setSaveMsg("✓ Local saved");
               else setSaveMsg("⚠ เซฟไม่สำเร็จ");
               setTimeout(function(){ setSaveMsg(""); }, 3000);
-            }} title="บันทึกทันที (Ctrl+S)" style={{ background: "none", border: "1px solid " + C.border, borderRadius: 6, padding: "3px 8px", fontSize: 11, fontWeight: 700, cursor: "pointer", color: C.g, fontFamily: ff }}>💾 Save</button>
+            }} title="บันทึกทันที (Ctrl+S)" style={{ background: "none", border: "1px solid " + C.border, borderRadius: 6, padding: "3px 8px", fontSize: 11, fontWeight: 500, cursor: "pointer", color: C.g, fontFamily: ff }}>💾 Save</button>
           </div>
           <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
             {/* View Toggles */}
@@ -12255,7 +12257,7 @@ export default function App() {
                     var act = view === g.view;
                     return (<button key={g.id} onClick={function(){ setView(g.view); setOpenMenuGroup(null); }} style={{
                       padding: "8px 16px", borderRadius: 7, border: "none", cursor: "pointer",
-                      fontFamily: ff, fontSize: 13, fontWeight: 700,
+                      fontFamily: ff, fontSize: 13, fontWeight: 500,
                       background: act ? C.g : "transparent",
                       color: act ? "#fff" : C.tx,
                       boxShadow: act ? "0 2px 6px rgba(15,81,50,0.2)" : "none",
@@ -12275,7 +12277,7 @@ export default function App() {
                       display: "flex", alignItems: "center", gap: 6,
                       boxShadow: groupActive ? "0 1px 3px rgba(15,81,50,0.1)" : "none",
                     }}><span style={{ fontSize: 15 }}>{g.icon}</span>{g.label}
-                      {totalBadge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 10, fontSize: 10, padding: "2px 6px", fontWeight: 700, marginLeft: 2 }}>{totalBadge}</span>}
+                      {totalBadge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 10, fontSize: 10, padding: "2px 6px", fontWeight: 500, marginLeft: 2 }}>{totalBadge}</span>}
                       <span style={{ fontSize: 9, opacity: 0.6, marginLeft: 2 }}>▾</span>
                     </button>
                     {isOpen && (<div data-menu-group style={{
@@ -12294,7 +12296,7 @@ export default function App() {
                           cursor: "pointer", textAlign: "left",
                         }} onMouseEnter={function(e){ if (!iAct) e.currentTarget.style.background = C.bL; }} onMouseLeave={function(e){ if (!iAct) e.currentTarget.style.background = "transparent"; }}>
                           <span>{it.l}</span>
-                          {it.badge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 9, fontSize: 10, padding: "1px 6px", fontWeight: 700 }}>{it.badge}</span>}
+                          {it.badge > 0 && <span style={{ background: C.r, color: "#fff", borderRadius: 9, fontSize: 10, padding: "1px 6px", fontWeight: 500 }}>{it.badge}</span>}
                         </button>);
                       })}
                     </div>)}
@@ -12308,7 +12310,7 @@ export default function App() {
             <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 10px", background: role.color + "12", borderRadius: 8, border: "1.5px solid " + role.color + "40" }}>
               <span style={{ fontSize: 16 }}>{role.icon}</span>
               <div>
-                <div style={{ fontSize: 11, fontWeight: 800, color: role.color, lineHeight: 1.2 }}>{currentUser.name}</div>
+                <div style={{ fontSize: 11, fontWeight: 600, color: role.color, lineHeight: 1.2 }}>{currentUser.name}</div>
                 {/* Role dropdown if user has multiple roles */}
                 {currentUser.availableRoles && currentUser.availableRoles.length > 1 ? (
                   <select value={currentUser.role} onChange={async function(ev){
@@ -12337,7 +12339,7 @@ export default function App() {
               {/* Bulk Actions Hub */}
               {(realRole.canEdit) && <button onClick={function(){ setBulk({ open: true, action: null, form: {}, selected: [], search: "", filterDept: "", filterCo: "" }); }} title={lang === "en" ? "Bulk Actions" : "ทำรวมหลายคน"} style={{
                 background: C.gL, border: "1px solid " + C.g + "33", cursor: "pointer",
-                color: C.g, fontSize: 11, fontWeight: 700, padding: "4px 10px",
+                color: C.g, fontSize: 11, fontWeight: 500, padding: "4px 10px",
                 borderRadius: 5, fontFamily: ff, marginLeft: 4,
               }}>🪄 {lang === "en" ? "Bulk" : "Bulk"}</button>}
               {/* Demo Preview Mode — admin/hrMgr only */}
@@ -12345,7 +12347,7 @@ export default function App() {
                 background: previewRole ? "#FFF8E1" : C.bL,
                 border: "1px solid " + (previewRole ? "#D4761A" : C.border),
                 color: previewRole ? "#A47917" : C.tx,
-                fontSize: 10.5, fontWeight: 700, padding: "4px 8px",
+                fontSize: 10.5, fontWeight: 500, padding: "4px 8px",
                 borderRadius: 5, fontFamily: ff, marginLeft: 4, cursor: "pointer", outline: "none",
               }}>
                 <option value="">👁 {lang === "en" ? "Preview as..." : "Preview as..."}</option>
@@ -12362,7 +12364,7 @@ export default function App() {
               {/* Language toggle TH/EN */}
               <button onClick={function(){ flipLang(lang === "en" ? "th" : "en"); }} title={lang === "en" ? "Switch to Thai" : "เปลี่ยนเป็นอังกฤษ"} style={{
                 background: C.bL, border: "1px solid " + C.border, cursor: "pointer",
-                color: C.tx, fontSize: 10, fontWeight: 700, padding: "4px 8px",
+                color: C.tx, fontSize: 10, fontWeight: 500, padding: "4px 8px",
                 borderRadius: 5, fontFamily: ff, marginLeft: 4,
               }}>{lang === "en" ? "🇬🇧 EN" : "🇹🇭 TH"}</button>
               {SUPABASE_ACTIVE && <button onClick={function(){ setCpOpen(true); setCpOld(""); setCpNew(""); setCpConfirm(""); setCpMsg(""); }} title={lang === "en" ? "Change password" : "เปลี่ยนรหัสผ่าน"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>🔑</button>}
@@ -12385,7 +12387,7 @@ export default function App() {
           fontFamily: ff, fontSize: 12,
         }}>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <span style={{ background: "#D4761A", color: "#fff", padding: "3px 10px", borderRadius: 4, fontSize: 10, fontWeight: 800, letterSpacing: "0.04em" }}>
+            <span style={{ background: "#D4761A", color: "#fff", padding: "3px 10px", borderRadius: 4, fontSize: 10, fontWeight: 600, letterSpacing: "0.04em" }}>
               👁 {lang === "en" ? "DEMO MODE" : "โหมด Demo"}
             </span>
             <span style={{ color: "#A47917", fontWeight: 600 }}>
@@ -12401,7 +12403,7 @@ export default function App() {
           <button onClick={function(){ applyPreviewRole(null); }} style={{
             background: "#fff", color: "#D4761A",
             border: "1.5px solid #D4761A", borderRadius: 5,
-            padding: "4px 12px", fontFamily: ff, fontSize: 11, fontWeight: 700, cursor: "pointer",
+            padding: "4px 12px", fontFamily: ff, fontSize: 11, fontWeight: 500, cursor: "pointer",
           }}>✕ {lang === "en" ? "Exit Demo" : "ออกจาก Demo"}</button>
         </div>);
       })()}
@@ -12434,14 +12436,14 @@ export default function App() {
           <div style={{ padding: "10px 16px", borderBottom: "1px solid " + C.border, display: "flex", alignItems: "center", justifyContent: "space-between", background: "linear-gradient(135deg, #0F5132 0%, #1D6B35 100%)", color: "#fff" }}>
             <div>
               <div style={{ fontSize: 11, fontWeight: 600, opacity: 0.85, letterSpacing: "0.04em", textTransform: "uppercase" }}>HR Document System</div>
-              <div style={{ fontSize: 17, fontWeight: 700, marginTop: 2 }}>📝 สร้างเอกสาร — สัญญาจ้าง / Freelance / PDPA</div>
+              <div style={{ fontSize: 17, fontWeight: 500, marginTop: 2 }}>📝 สร้างเอกสาร — สัญญาจ้าง / Freelance / PDPA</div>
             </div>
             <div style={{ display: "flex", gap: 8 }}>
-              <button onClick={function(){ window.open("Synergy-Document-Generator.html", "_blank"); }} title="เปิดในแท็บใหม่" style={{ padding: "7px 14px", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>↗ เปิดในแท็บใหม่</button>
+              <button onClick={function(){ window.open("Synergy-Document-Generator.html", "_blank"); }} title="เปิดในแท็บใหม่" style={{ padding: "7px 14px", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>↗ เปิดในแท็บใหม่</button>
               <button onClick={function(){
                 var ifr = document.getElementById("docgen-iframe");
                 if (ifr) ifr.src = ifr.src;
-              }} title="โหลดใหม่" style={{ padding: "7px 14px", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🔄 โหลดใหม่</button>
+              }} title="โหลดใหม่" style={{ padding: "7px 14px", background: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.3)", borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>🔄 โหลดใหม่</button>
             </div>
           </div>
           <iframe id="docgen-iframe" src={"Synergy-Document-Generator.html?v=18.2&t=" + Date.now()} title="Document Generator"
@@ -12456,7 +12458,7 @@ export default function App() {
         if (companySurveys.length === 0) {
           return (<div style={{ maxWidth: 1200, margin: "40px auto", padding: 30, textAlign: "center", background: "#fff", borderRadius: 10, border: "1px solid " + C.border }}>
             <div style={{ fontSize: 48, marginBottom: 12 }}>📊</div>
-            <div style={{ fontSize: 18, fontWeight: 700, color: C.tx, marginBottom: 6 }}>{lang === "en" ? "No Company Surveys yet" : "ยังไม่มี Company Survey"}</div>
+            <div style={{ fontSize: 18, fontWeight: 500, color: C.tx, marginBottom: 6 }}>{lang === "en" ? "No Company Surveys yet" : "ยังไม่มี Company Survey"}</div>
             <div style={{ fontSize: 13, color: C.txS, lineHeight: 1.6 }}>{lang === "en" ? "Import surveys via 📊 Import Survey button to start tracking organizational engagement." : "Import แบบสำรวจผ่านปุ่ม 📊 Import Survey เพื่อเริ่มติดตามภาพรวมองค์กร"}</div>
           </div>);
         }
@@ -12588,7 +12590,7 @@ export default function App() {
         return (<div style={{ maxWidth: "100%", margin: "0 auto", padding: "20px 24px 60px" }}>
           {/* Campaign Selector */}
           <div style={{ display: "flex", gap: 8, alignItems: "center", marginBottom: 14, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 11, fontWeight: 700, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+            <span style={{ fontSize: 11, fontWeight: 500, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>
               📋 {lang === "en" ? "Campaign" : "แคมเปญ"}:
             </span>
             <select value={campaign.id} onChange={function(e){ setSelectedCompanySurvey(e.target.value); }} style={{
@@ -12656,19 +12658,19 @@ export default function App() {
                   />
                 </svg>
                 <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center" }}>
-                  <div style={{ fontSize: 24, fontWeight: 800, color: overallGrade.color, lineHeight: 1 }}>{Math.round(overallPct)}<span style={{ fontSize: 14 }}>%</span></div>
+                  <div style={{ fontSize: 24, fontWeight: 600, color: overallGrade.color, lineHeight: 1 }}>{Math.round(overallPct)}<span style={{ fontSize: 14 }}>%</span></div>
                 </div>
               </div>
               <div>
                 <div style={{ fontSize: 10, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 2 }}>{lang === "en" ? "Overall Engagement" : "Engagement รวม"}</div>
-                <div style={{ fontSize: 22, fontWeight: 800, color: overallGrade.color, lineHeight: 1.1 }}>{overallGrade.emoji} {lang === "en" ? overallGrade.en : overallGrade.th}</div>
+                <div style={{ fontSize: 22, fontWeight: 600, color: overallGrade.color, lineHeight: 1.1 }}>{overallGrade.emoji} {lang === "en" ? overallGrade.en : overallGrade.th}</div>
                 <div style={{ fontSize: 11, color: C.txS, marginTop: 4 }}>{totalResp} {lang === "en" ? "respondents" : "ผู้ตอบ"}</div>
               </div>
             </div>
             {/* eNPS */}
             <div style={{ padding: 14, background: "#fff", borderRadius: 12, border: "1px solid " + C.border }}>
               <div style={{ fontSize: 10, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 4 }}>eNPS Score</div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: enps >= 30 ? C.g : enps >= 0 ? C.y : C.r, lineHeight: 1 }}>{enps > 0 ? "+" : ""}{enps}</div>
+              <div style={{ fontSize: 28, fontWeight: 600, color: enps >= 30 ? C.g : enps >= 0 ? C.y : C.r, lineHeight: 1 }}>{enps > 0 ? "+" : ""}{enps}</div>
               <div style={{ fontSize: 10, color: C.txS, marginTop: 4 }}>
                 {enps >= 50 ? "🌟 " + (lang === "en" ? "Exceptional" : "ยอดเยี่ยม") : enps >= 30 ? "💪 " + (lang === "en" ? "Strong" : "แข็งแรง") : enps >= 0 ? "🌱 " + (lang === "en" ? "Growing" : "เติบโต") : "🚀 " + (lang === "en" ? "Need work" : "ต้องพัฒนา")}
               </div>
@@ -12681,20 +12683,20 @@ export default function App() {
             {/* Promoters */}
             <div style={{ padding: 14, background: "#1D6B3508", borderRadius: 12, border: "1px solid #1D6B3530" }}>
               <div style={{ fontSize: 10, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 4 }}>🌟 {lang === "en" ? "Promoters (≥80%)" : "Promoters (≥80%)"}</div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: "#1D6B35", lineHeight: 1 }}>{promoters}</div>
+              <div style={{ fontSize: 28, fontWeight: 600, color: "#1D6B35", lineHeight: 1 }}>{promoters}</div>
               <div style={{ fontSize: 11, color: C.txS, marginTop: 4 }}>{Math.round(pP)}% {lang === "en" ? "of respondents" : "ของผู้ตอบ"}</div>
             </div>
             {/* Detractors / Retention Risk */}
             <div style={{ padding: 14, background: "#C0392B08", borderRadius: 12, border: "1px solid #C0392B30" }}>
               <div style={{ fontSize: 10, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 4 }}>🚪 {lang === "en" ? "Retention Risk" : "เสี่ยงลาออก"}</div>
-              <div style={{ fontSize: 28, fontWeight: 800, color: "#C0392B", lineHeight: 1 }}>{detractors}</div>
+              <div style={{ fontSize: 28, fontWeight: 600, color: "#C0392B", lineHeight: 1 }}>{detractors}</div>
               <div style={{ fontSize: 11, color: C.txS, marginTop: 4 }}>{Math.round(pD)}% · {lang === "en" ? "scored <60%" : "คะแนน <60%"}</div>
             </div>
           </div>
 
           {/* AI Insights */}
           {insights.length > 0 && (<div style={{ padding: 14, background: "linear-gradient(90deg, #F8FAFC, #F0F9FF)", borderRadius: 10, border: "1px solid " + C.border, marginBottom: 18 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.06em", textTransform: "uppercase" }}>💡 {lang === "en" ? "Executive Insights" : "Insight สำหรับผู้บริหาร"}</div>
+            <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, marginBottom: 8, letterSpacing: "0.06em", textTransform: "uppercase" }}>💡 {lang === "en" ? "Executive Insights" : "Insight สำหรับผู้บริหาร"}</div>
             <div style={{ display: "grid", gap: 6 }}>
               {insights.map(function(it, i){
                 return (<div key={i} style={{ padding: "8px 12px", background: "#fff", borderLeft: "3px solid " + it.color, borderRadius: 5, fontSize: 12, color: C.tx, lineHeight: 1.5 }}>
@@ -12707,25 +12709,25 @@ export default function App() {
           {/* Action Priority Tiers */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 18 }}>
             <div style={{ padding: 14, background: "#fff", borderRadius: 10, border: "1.5px solid #C0392B40" }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "#C0392B", marginBottom: 4 }}>🚨 {lang === "en" ? "URGENT — Critical & Low Score" : "เร่งด่วน — ข้อสำคัญที่คะแนนต่ำ"}</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#C0392B", marginBottom: 4 }}>🚨 {lang === "en" ? "URGENT — Critical & Low Score" : "เร่งด่วน — ข้อสำคัญที่คะแนนต่ำ"}</div>
               <div style={{ fontSize: 10, color: C.txM, marginBottom: 8 }}>{lang === "en" ? "Items related to retention/satisfaction with score <70%" : "ข้อที่เกี่ยวกับ retention/ความพึงพอใจ + คะแนน <70%"}</div>
               {urgent.length === 0 ? (<div style={{ padding: 14, background: C.gL, borderRadius: 6, fontSize: 11, color: C.g, fontWeight: 600, textAlign: "center" }}>✓ {lang === "en" ? "No urgent items — great!" : "ไม่มีรายการเร่งด่วน — ดีมาก!"}</div>) : urgent.map(function(q, i){
                 return (<div key={i} style={{ padding: "8px 10px", background: "#C0392B10", borderRadius: 5, marginBottom: 4, borderLeft: "3px solid #C0392B" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <span style={{ fontSize: 11, fontWeight: 600, color: C.tx, flex: 1, lineHeight: 1.4 }}>{q.shortLabel}</span>
-                    <span style={{ background: "#C0392B", color: "#fff", padding: "2px 7px", borderRadius: 3, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>{Math.round(q.pct)}%</span>
+                    <span style={{ background: "#C0392B", color: "#fff", padding: "2px 7px", borderRadius: 3, fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{Math.round(q.pct)}%</span>
                   </div>
                 </div>);
               })}
             </div>
             <div style={{ padding: 14, background: "#fff", borderRadius: 10, border: "1.5px solid #F5B01E40" }}>
-              <div style={{ fontSize: 12, fontWeight: 800, color: "#A47917", marginBottom: 4 }}>⚠ {lang === "en" ? "SHOULD IMPROVE — Below 70%" : "ควรพัฒนา — คะแนน <70%"}</div>
+              <div style={{ fontSize: 12, fontWeight: 600, color: "#A47917", marginBottom: 4 }}>⚠ {lang === "en" ? "SHOULD IMPROVE — Below 70%" : "ควรพัฒนา — คะแนน <70%"}</div>
               <div style={{ fontSize: 10, color: C.txM, marginBottom: 8 }}>{lang === "en" ? "Other items below 70% (not critical)" : "ข้ออื่น ๆ ที่คะแนนต่ำกว่า 70% (ไม่ critical)"}</div>
               {shouldImprove.length === 0 ? (<div style={{ padding: 14, background: C.gL, borderRadius: 6, fontSize: 11, color: C.g, fontWeight: 600, textAlign: "center" }}>✓ {lang === "en" ? "All non-critical items above 70%" : "ข้อทั่วไปทั้งหมดสูงกว่า 70%"}</div>) : shouldImprove.slice(0, 8).map(function(q, i){
                 return (<div key={i} style={{ padding: "8px 10px", background: "#F5B01E15", borderRadius: 5, marginBottom: 4, borderLeft: "3px solid #F5B01E" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <span style={{ fontSize: 11, fontWeight: 600, color: C.tx, flex: 1, lineHeight: 1.4 }}>{q.shortLabel}</span>
-                    <span style={{ background: "#F5B01E", color: "#fff", padding: "2px 7px", borderRadius: 3, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>{Math.round(q.pct)}%</span>
+                    <span style={{ background: "#F5B01E", color: "#fff", padding: "2px 7px", borderRadius: 3, fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{Math.round(q.pct)}%</span>
                   </div>
                 </div>);
               })}
@@ -12734,14 +12736,14 @@ export default function App() {
 
           {/* Strengths */}
           <div style={{ padding: 14, background: "#fff", borderRadius: 10, border: "1.5px solid #1D6B3540", marginBottom: 18 }}>
-            <div style={{ fontSize: 12, fontWeight: 800, color: "#1D6B35", marginBottom: 4 }}>💪 {lang === "en" ? "STRENGTHS to Maintain (≥80%)" : "จุดแข็งที่ควรรักษา (≥80%)"}</div>
+            <div style={{ fontSize: 12, fontWeight: 600, color: "#1D6B35", marginBottom: 4 }}>💪 {lang === "en" ? "STRENGTHS to Maintain (≥80%)" : "จุดแข็งที่ควรรักษา (≥80%)"}</div>
             <div style={{ fontSize: 10, color: C.txM, marginBottom: 8 }}>{lang === "en" ? "These are the things employees love — don't lose them!" : "สิ่งที่พนักงานรักในบริษัท — รักษาไว้!"}</div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6 }}>
               {strengths.length === 0 ? (<div style={{ padding: 14, background: C.bL, borderRadius: 6, fontSize: 11, color: C.txM, textAlign: "center", gridColumn: "1 / -1" }}>{lang === "en" ? "No items above 80% yet — keep working!" : "ยังไม่มีข้อที่คะแนนสูงกว่า 80%"}</div>) : strengths.slice(0, 8).map(function(q, i){
                 return (<div key={i} style={{ padding: "8px 10px", background: "#1D6B3510", borderRadius: 5, borderLeft: "3px solid #1D6B35" }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
                     <span style={{ fontSize: 11, fontWeight: 600, color: C.tx, flex: 1, lineHeight: 1.4 }}>{q.shortLabel}</span>
-                    <span style={{ background: "#1D6B35", color: "#fff", padding: "2px 7px", borderRadius: 3, fontSize: 11, fontWeight: 800, whiteSpace: "nowrap" }}>{Math.round(q.pct)}%</span>
+                    <span style={{ background: "#1D6B35", color: "#fff", padding: "2px 7px", borderRadius: 3, fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{Math.round(q.pct)}%</span>
                   </div>
                 </div>);
               })}
@@ -12751,7 +12753,7 @@ export default function App() {
           {/* Department + Generation breakdown */}
           <div style={{ display: "grid", gridTemplateColumns: "1.3fr 1fr", gap: 12, marginBottom: 18 }}>
             <div style={{ padding: 14, background: "#fff", borderRadius: 10, border: "1px solid " + C.border }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: C.tx, marginBottom: 10 }}>🏢 {lang === "en" ? "Engagement by Department" : "Engagement แยกตามแผนก"}</div>
+              <div style={{ fontSize: 12, fontWeight: 500, color: C.tx, marginBottom: 10 }}>🏢 {lang === "en" ? "Engagement by Department" : "Engagement แยกตามแผนก"}</div>
               <div style={{ display: "grid", gap: 6 }}>
                 {deptList.map(function(d, i){
                   var g = getGrade(d.pct);
@@ -12762,27 +12764,27 @@ export default function App() {
                       <div style={{ position: "absolute", left: "70%", top: 0, bottom: 0, width: 1, background: "#fff", opacity: 0.5 }} />
                       <div style={{ position: "absolute", left: "80%", top: 0, bottom: 0, width: 1, background: "#fff", opacity: 0.5 }} />
                     </div>
-                    <span style={{ fontSize: 11, fontWeight: 700, color: g.color, whiteSpace: "nowrap" }}>{Math.round(d.pct)}% · {g.emoji}</span>
+                    <span style={{ fontSize: 11, fontWeight: 500, color: g.color, whiteSpace: "nowrap" }}>{Math.round(d.pct)}% · {g.emoji}</span>
                     <span style={{ fontSize: 10, color: C.txM, textAlign: "right" }}>{d.count} {lang === "en" ? "ppl" : "คน"}</span>
                   </div>);
                 })}
               </div>
             </div>
             <div style={{ padding: 14, background: "#fff", borderRadius: 10, border: "1px solid " + C.border }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: C.tx, marginBottom: 10 }}>👥 {lang === "en" ? "By Tenure (Generation)" : "แยกตามอายุงาน (Generation)"}</div>
+              <div style={{ fontSize: 12, fontWeight: 500, color: C.tx, marginBottom: 10 }}>👥 {lang === "en" ? "By Tenure (Generation)" : "แยกตามอายุงาน (Generation)"}</div>
               <div style={{ display: "grid", gap: 8 }}>
                 {yearList.map(function(y, i){
                   var g = getGrade(y.pct);
                   return (<div key={i} style={{ padding: 8, background: "#FAFAF7", borderRadius: 6, border: "1px solid " + C.border }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                      <span style={{ fontSize: 11, fontWeight: 700, color: C.tx }}>{y.years}</span>
+                      <span style={{ fontSize: 11, fontWeight: 500, color: C.tx }}>{y.years}</span>
                       <span style={{ fontSize: 10, color: C.txM }}>{y.count} {lang === "en" ? "ppl" : "คน"}</span>
                     </div>
                     {y.genName && <div style={{ fontSize: 9, color: g.color, fontWeight: 600, marginBottom: 4, fontStyle: "italic" }}>"{y.genName}"</div>}
                     <div style={{ height: 14, background: "#F3F4F6", borderRadius: 3, overflow: "hidden" }}>
                       <div style={{ height: "100%", width: y.pct + "%", background: g.color, transition: "width 0.6s" }} />
                     </div>
-                    <div style={{ fontSize: 10, color: g.color, fontWeight: 700, marginTop: 2 }}>{Math.round(y.pct)}% · {g.emoji} {lang === "en" ? g.en : g.th}</div>
+                    <div style={{ fontSize: 10, color: g.color, fontWeight: 500, marginTop: 2 }}>{Math.round(y.pct)}% · {g.emoji} {lang === "en" ? g.en : g.th}</div>
                   </div>);
                 })}
               </div>
@@ -12888,11 +12890,11 @@ export default function App() {
             allVoices.forEach(function(v){ if (v.dept) voiceDepts[v.dept] = true; if (v.years) voiceYears[v.years] = true; });
 
             return (<div style={{ marginBottom: 18 }}>
-              <div style={{ fontSize: 12, fontWeight: 700, color: C.txM, marginBottom: 10, letterSpacing: "0.06em", textTransform: "uppercase" }}>🎤 {lang === "en" ? "Voice & Themes Hub" : "Voice & Themes Hub — เสียงและประเด็นหลัก"}</div>
+              <div style={{ fontSize: 12, fontWeight: 500, color: C.txM, marginBottom: 10, letterSpacing: "0.06em", textTransform: "uppercase" }}>🎤 {lang === "en" ? "Voice & Themes Hub" : "Voice & Themes Hub — เสียงและประเด็นหลัก"}</div>
 
               {/* AI Suggestions */}
               {aiSuggestions.length > 0 && (<div style={{ padding: "12px 14px", background: "linear-gradient(90deg, #E6F1FB, #F0F9FF)", borderRadius: 10, border: "1px solid #185FA533", marginBottom: 14 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: "#185FA5", marginBottom: 6, letterSpacing: "0.04em", textTransform: "uppercase" }}>🤖 {lang === "en" ? "AI Suggestions — based on themes" : "ข้อเสนอแนะ AI — จากการวิเคราะห์ themes"}</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: "#185FA5", marginBottom: 6, letterSpacing: "0.04em", textTransform: "uppercase" }}>🤖 {lang === "en" ? "AI Suggestions — based on themes" : "ข้อเสนอแนะ AI — จากการวิเคราะห์ themes"}</div>
                 <div style={{ display: "grid", gap: 5 }}>
                   {aiSuggestions.map(function(s, i){
                     return (<div key={i} style={{ padding: "7px 11px", background: "#fff", borderRadius: 5, fontSize: 12, color: C.tx, lineHeight: 1.5 }}>
@@ -12917,7 +12919,7 @@ export default function App() {
                     transition: "all 0.15s",
                   }}>
                     <div style={{ fontSize: 10, fontWeight: 600, opacity: 0.85, marginBottom: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{p.emoji} {p.short}</div>
-                    <div style={{ fontSize: 18, fontWeight: 700 }}>{n}</div>
+                    <div style={{ fontSize: 18, fontWeight: 500 }}>{n}</div>
                   </button>);
                 })}
               </div>
@@ -12959,7 +12961,7 @@ export default function App() {
                       return (<div key={i}>
                         <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 2 }}>
                           <span style={{ fontWeight: 600, color: C.tx }}>{t.theme.emoji} {t.theme.label.split("·")[0].trim()}</span>
-                          <span style={{ fontWeight: 700, color: pcolor }}>{t.count}</span>
+                          <span style={{ fontWeight: 500, color: pcolor }}>{t.count}</span>
                         </div>
                         <div style={{ height: 3, background: "#F3F4F6", borderRadius: 2 }}>
                           <div style={{ height: "100%", width: pct + "%", background: pcolor, borderRadius: 2 }} />
@@ -12981,7 +12983,7 @@ export default function App() {
                     borderRadius: "0 5px 5px 0", fontSize: 12, lineHeight: 1.55,
                   }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 3, fontSize: 10, gap: 8 }}>
-                      <span style={{ color: p.color, fontWeight: 700 }} title={p.title}>{p.emoji} {p.short}</span>
+                      <span style={{ color: p.color, fontWeight: 500 }} title={p.title}>{p.emoji} {p.short}</span>
                       <span style={{ color: C.txM, textAlign: "right" }}>
                         {canSeeAssessorVoice && v.assessor ? (<span><b style={{ color: C.tx }}>{v.assessor}</b> · </span>) : null}
                         {v.dept || "—"} · {v.years || "—"}
@@ -13198,7 +13200,7 @@ export default function App() {
               {/* Header */}
               <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
                 <div>
-                  <div style={{ fontSize: 13, fontWeight: 700, color: "#111827", letterSpacing: "-0.01em" }}>
+                  <div style={{ fontSize: 13, fontWeight: 500, color: "#111827", letterSpacing: "-0.01em" }}>
                     {lang === "en" ? "Priority Matrix" : "Priority Matrix · เลือกจัดลำดับจากเสียงพนักงาน"}
                   </div>
                   <div style={{ fontSize: 11, color: "#9CA3AF", marginTop: 2 }}>
@@ -13270,7 +13272,7 @@ export default function App() {
                     <div style={{ minWidth: 0 }}>
                       {/* pillar tag + source */}
                       <div style={{ fontSize: 10, color: "#9CA3AF", display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap", marginBottom: 4 }}>
-                        <span style={{ color: pm.color, fontWeight: 700 }}>{pm.emoji} {pm.label}</span>
+                        <span style={{ color: pm.color, fontWeight: 500 }}>{pm.emoji} {pm.label}</span>
                         {q.isMultiPart && <span style={{ color: "#9CA3AF" }}>· #{q.subIdx}/{q.subTotal}</span>}
                         <span style={{ color: "#D1D5DB" }}>·</span>
                         {sourceLine && <span style={{ color: "#374151", fontWeight: 600 }}>{sourceLine}</span>}
@@ -13298,7 +13300,7 @@ export default function App() {
                     {/* quadrant tag */}
                     <div style={{ textAlign: "right", paddingTop: 2 }}>
                       {hasUserChoice ? (
-                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", background: qc.accent + "15", color: qc.accent, borderRadius: 10, fontSize: 10, fontWeight: 700 }}>
+                        <span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", background: qc.accent + "15", color: qc.accent, borderRadius: 10, fontSize: 10, fontWeight: 500 }}>
                           <span>{qc.n}</span><span>{qc.title}</span>
                         </span>
                       ) : (
@@ -13332,12 +13334,12 @@ export default function App() {
                 <div style={{ textAlign: "center", fontSize: 10, color: "#9CA3AF", fontWeight: 600, padding: "0 0 8px 0", letterSpacing: "0.04em", textTransform: "uppercase" }}>
                   {lang === "en" ? "Not Urgent" : "ไม่เร่งด่วน"}
                 </div>
-                <div style={{ textAlign: "center", fontSize: 10, color: "#111827", fontWeight: 700, padding: "0 0 8px 0", letterSpacing: "0.04em", textTransform: "uppercase" }}>
+                <div style={{ textAlign: "center", fontSize: 10, color: "#111827", fontWeight: 500, padding: "0 0 8px 0", letterSpacing: "0.04em", textTransform: "uppercase" }}>
                   {lang === "en" ? "Urgent" : "เร่งด่วน"}
                 </div>
 
                 {/* Row 1 — Important */}
-                <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", textAlign: "center", fontSize: 10, color: "#111827", fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                <div style={{ writingMode: "vertical-rl", transform: "rotate(180deg)", textAlign: "center", fontSize: 10, color: "#111827", fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", display: "flex", alignItems: "center", justifyContent: "center" }}>
                   {lang === "en" ? "Important" : "สำคัญ"}
                 </div>
                 {["schedule", "do"].map(function(bk, i){
@@ -13352,8 +13354,8 @@ export default function App() {
                   }}>
                     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 3 }}>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                        <span style={{ fontSize: 18, fontWeight: 700, color: qc.accent, fontVariantNumeric: "tabular-nums" }}>{qc.n}</span>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: "#111827" }}>{qc.title}</span>
+                        <span style={{ fontSize: 18, fontWeight: 500, color: qc.accent, fontVariantNumeric: "tabular-nums" }}>{qc.n}</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: "#111827" }}>{qc.title}</span>
                       </div>
                       <span style={{ fontSize: 11, color: "#9CA3AF", fontVariantNumeric: "tabular-nums" }}>{items.length}</span>
                     </div>
@@ -13396,8 +13398,8 @@ export default function App() {
                   }}>
                     <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 3 }}>
                       <div style={{ display: "flex", alignItems: "baseline", gap: 8 }}>
-                        <span style={{ fontSize: 18, fontWeight: 700, color: qc.accent, fontVariantNumeric: "tabular-nums" }}>{qc.n}</span>
-                        <span style={{ fontSize: 13, fontWeight: 700, color: "#111827" }}>{qc.title}</span>
+                        <span style={{ fontSize: 18, fontWeight: 500, color: qc.accent, fontVariantNumeric: "tabular-nums" }}>{qc.n}</span>
+                        <span style={{ fontSize: 13, fontWeight: 500, color: "#111827" }}>{qc.title}</span>
                       </div>
                       <span style={{ fontSize: 11, color: "#9CA3AF", fontVariantNumeric: "tabular-nums" }}>{items.length}</span>
                     </div>
@@ -13517,14 +13519,14 @@ export default function App() {
             onMouseEnter={function(e){ e.currentTarget.style.borderColor = C.gDeep; e.currentTarget.style.boxShadow = "0 6px 20px rgba(28,82,57,.08)"; }}
             onMouseLeave={function(e){ e.currentTarget.style.borderColor = C.borderSoft; e.currentTarget.style.boxShadow = "0 1px 2px rgba(28,82,57,.03)"; }}>
             <div style={{ fontSize: 11, color: C.textMuted, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 8, fontWeight: 600 }}>{props.label}</div>
-            <div style={{ fontSize: 28, fontWeight: 700, color: props.color || C.textMain, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>{props.value}</div>
+            <div style={{ fontSize: 28, fontWeight: 500, color: props.color || C.textMain, letterSpacing: "-0.02em", fontVariantNumeric: "tabular-nums" }}>{props.value}</div>
             {props.sub && <div style={{ fontSize: 11.5, color: C.textMuted, marginTop: 5 }}>{props.sub}</div>}
           </div>);
         }
         return (<div style={{ maxWidth: 1320, margin: "0 auto", padding: "26px 24px" }}>
           <div style={{ marginBottom: 22, padding: "20px 24px", background: "linear-gradient(135deg, " + C.gTint + " 0%, #fff 60%)", borderRadius: 14, border: "1px solid " + C.borderSoft }}>
-            <div style={{ fontSize: 11, color: C.gDeep, marginBottom: 4, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700 }}>Executive Overview</div>
-            <div style={{ fontSize: 26, fontWeight: 700, color: C.textMain, letterSpacing: "-0.01em" }}>Executive Dashboard</div>
+            <div style={{ fontSize: 11, color: C.gDeep, marginBottom: 4, letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 500 }}>Executive Overview</div>
+            <div style={{ fontSize: 26, fontWeight: 500, color: C.textMain, letterSpacing: "-0.01em" }}>Executive Dashboard</div>
             <div style={{ fontSize: 13, color: C.textMuted, marginTop: 4 }}>ภาพรวมองค์กร · ข้อมูลสด · อัปเดตทุก 5 นาที</div>
           </div>
 
@@ -13591,7 +13593,7 @@ export default function App() {
                   return (<div key={bu} style={{ padding: "5px 0" }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 12, marginBottom: 3 }}>
                       <span style={{ color: C.tx, fontWeight: 500 }}>
-                        <span style={{ display: "inline-block", padding: "1px 6px", background: bColor, color: bCode === "SN" ? "#000" : "#fff", borderRadius: 3, fontSize: 9.5, fontWeight: 700, marginRight: 5 }}>{bCode}</span>
+                        <span style={{ display: "inline-block", padding: "1px 6px", background: bColor, color: bCode === "SN" ? "#000" : "#fff", borderRadius: 3, fontSize: 9.5, fontWeight: 500, marginRight: 5 }}>{bCode}</span>
                         {bu}
                       </span>
                       <span style={{ color: C.tx, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>{byBUExec[bu].count} คน <span style={{ color: C.txM, fontSize: 10, fontWeight: 400 }}>· {byBUExec[bu].fte.toFixed(1)} FTE</span></span>
@@ -13632,7 +13634,7 @@ export default function App() {
                   var mcolor = r.milestone === 30 ? "#2563EB" : r.milestone === 60 ? "#0F766E" : r.milestone === 90 ? "#B45309" : "#991B1B";
                   return (<div key={e.id + "-" + r.milestone} onClick={function(){ setView("main"); setSelId(e.id); setTab("info"); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid " + C.border, cursor: "pointer" }}>
                     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ padding: "2px 7px", borderRadius: 999, background: mcolor + "15", color: mcolor, fontSize: 10, fontWeight: 800, letterSpacing: "0.02em", minWidth: 38, textAlign: "center" }}>{r.milestone}D</span>
+                      <span style={{ padding: "2px 7px", borderRadius: 999, background: mcolor + "15", color: mcolor, fontSize: 10, fontWeight: 600, letterSpacing: "0.02em", minWidth: 38, textAlign: "center" }}>{r.milestone}D</span>
                       <div>
                         <div style={{ fontSize: 12.5, color: C.tx }}>{e.name}</div>
                         <div style={{ fontSize: 10.5, color: C.txS }}>{e.ec} · {e.pos || "—"}</div>
@@ -13702,10 +13704,10 @@ export default function App() {
                   var nComps = COMPETENCY_LIBRARY.functional.filter(function(co){ return co.family === jf.id; }).length;
                   return (<div key={jf.id} onClick={function(){ setCfSelectedFamily(jf.id); setCfTab("compLib"); }} style={{ cursor: "pointer", padding: 14, background: "#fff", border: "1.5px solid " + jf.color + "40", borderRadius: 8, borderLeft: "4px solid " + jf.color }}>
                     <div style={{ fontSize: 22 }}>{jf.icon}</div>
-                    <div style={{ fontSize: 13, fontWeight: 800, color: jf.color, marginTop: 4 }}>{jf.name}</div>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: jf.color, marginTop: 4 }}>{jf.name}</div>
                     <div style={{ fontSize: 10, color: C.txM, marginTop: 4 }}>📌 {(jf.depts || []).join(", ")}</div>
                     <div style={{ display: "flex", gap: 8, marginTop: 8, fontSize: 10 }}>
-                      <span style={{ padding: "2px 8px", background: jf.color + "15", color: jf.color, borderRadius: 4, fontWeight: 700 }}>{nEmps} คน</span>
+                      <span style={{ padding: "2px 8px", background: jf.color + "15", color: jf.color, borderRadius: 4, fontWeight: 500 }}>{nEmps} คน</span>
                       <span style={{ padding: "2px 8px", background: C.bL, color: C.txS, borderRadius: 4 }}>{nComps} comp.</span>
                     </div>
                   </div>);
@@ -13728,12 +13730,12 @@ export default function App() {
                     var n = emps.filter(function(e){ return (e.lv || "") === lv.code; }).length;
                     var isLeader = lv.code === "PG 5";
                     return (<tr key={lv.code} style={{ borderBottom: "1px solid " + C.bL, background: isLeader ? "#FEF3C7" : "transparent" }}>
-                      <td style={{ padding: "6px 10px", fontWeight: 800, color: C.g }}>{lv.code}</td>
+                      <td style={{ padding: "6px 10px", fontWeight: 600, color: C.g }}>{lv.code}</td>
                       <td style={{ padding: "6px 10px", fontWeight: 600 }}>{lv.title}</td>
                       <td style={{ padding: "6px 10px", color: C.txS, fontSize: 10.5 }}>{lv.exp}</td>
                       <td style={{ padding: "6px 10px", color: C.txS, fontSize: 10.5 }}>{lv.edu}</td>
                       <td style={{ padding: "6px 10px", fontSize: 10.5 }}>{lv.track}</td>
-                      <td style={{ padding: "6px 10px", textAlign: "center", fontWeight: 700, color: C.b }}>{n}</td>
+                      <td style={{ padding: "6px 10px", textAlign: "center", fontWeight: 500, color: C.b }}>{n}</td>
                     </tr>);
                   })}</tbody>
                 </table>
@@ -13743,7 +13745,7 @@ export default function App() {
           {cfTab === "compLib" && (<div>
             <Crd style={{ marginBottom: 12 }}><CH right={<Tag color={C.g} bg={C.gL}>{COMPETENCY_LIBRARY.core.length + COMPETENCY_LIBRARY.functional.length + COMPETENCY_LIBRARY.leadership.length} total</Tag>}>🌟 Core Competency — POSSIBLE</CH>
               <div style={{ padding: 12, display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: 8 }}>
-                {COMPETENCY_LIBRARY.core.map(function(co){ return (<div key={co.id} style={{ padding: 10, background: co.color + "10", border: "1px solid " + co.color + "40", borderRadius: 6, textAlign: "center" }}><div style={{ fontSize: 22, fontWeight: 900, color: co.color }}>{co.letter}</div><div style={{ fontSize: 11, fontWeight: 700, color: co.color, marginTop: 2 }}>{co.name}</div></div>); })}
+                {COMPETENCY_LIBRARY.core.map(function(co){ return (<div key={co.id} style={{ padding: 10, background: co.color + "10", border: "1px solid " + co.color + "40", borderRadius: 6, textAlign: "center" }}><div style={{ fontSize: 22, fontWeight: 900, color: co.color }}>{co.letter}</div><div style={{ fontSize: 11, fontWeight: 500, color: co.color, marginTop: 2 }}>{co.name}</div></div>); })}
               </div>
             </Crd>
             <Crd style={{ marginBottom: 12 }}><CH right={<select value={cfSelectedFamily} onChange={function(e){ setCfSelectedFamily(e.target.value); }} style={{ padding: "5px 10px", borderRadius: 5, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, background: "#fff" }}><option value="">🏢 ทุก Family</option>{JOB_FAMILIES.map(function(jf){ return <option key={jf.id} value={jf.id}>{jf.icon} {jf.name}</option>; })}</select>}>📚 Functional Competencies</CH>
@@ -13751,7 +13753,7 @@ export default function App() {
                 {JOB_FAMILIES.filter(function(jf){ return !cfSelectedFamily || cfSelectedFamily === jf.id; }).map(function(jf){
                   var comps = COMPETENCY_LIBRARY.functional.filter(function(co){ return co.family === jf.id; });
                   return (<div key={jf.id} style={{ marginBottom: 14 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 10px", background: jf.color + "15", borderLeft: "4px solid " + jf.color, borderRadius: 4, marginBottom: 6 }}><span style={{ fontSize: 16 }}>{jf.icon}</span><span style={{ fontWeight: 700, color: jf.color, fontSize: 12.5 }}>{jf.name}</span><Tag color={jf.color} bg="#fff" style={{ fontSize: 9 }}>{comps.length}</Tag></div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 10px", background: jf.color + "15", borderLeft: "4px solid " + jf.color, borderRadius: 4, marginBottom: 6 }}><span style={{ fontSize: 16 }}>{jf.icon}</span><span style={{ fontWeight: 500, color: jf.color, fontSize: 12.5 }}>{jf.name}</span><Tag color={jf.color} bg="#fff" style={{ fontSize: 9 }}>{comps.length}</Tag></div>
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 6 }}>
                       {comps.map(function(co){ return (<div key={co.id} style={{ padding: "6px 10px", background: "#fff", border: "1px solid " + C.border, borderRadius: 5, fontSize: 11 }}>{co.name}</div>); })}
                     </div>
@@ -13761,7 +13763,7 @@ export default function App() {
             </Crd>
             <Crd><CH right={<Tag color="#1FA9DF" bg="#1FA9DF15">เริ่ม PG 5</Tag>}>👑 Leadership Competencies (PG 5+)</CH>
               <div style={{ padding: 12, display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8 }}>
-                {COMPETENCY_LIBRARY.leadership.map(function(co){ return (<div key={co.id} style={{ padding: 10, background: "linear-gradient(135deg,#1FA9DF10 0%,#fff 100%)", border: "1px solid #1FA9DF40", borderRadius: 6, display: "flex", alignItems: "center", gap: 10 }}><div style={{ fontSize: 18 }}>👑</div><div style={{ flex: 1 }}><div style={{ fontWeight: 700, color: "#1FA9DF", fontSize: 12 }}>{co.name}</div><div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>เริ่ม PG {co.minPG} · ถึง PG {co.peakPG} (L4)</div></div></div>); })}
+                {COMPETENCY_LIBRARY.leadership.map(function(co){ return (<div key={co.id} style={{ padding: 10, background: "linear-gradient(135deg,#1FA9DF10 0%,#fff 100%)", border: "1px solid #1FA9DF40", borderRadius: 6, display: "flex", alignItems: "center", gap: 10 }}><div style={{ fontSize: 18 }}>👑</div><div style={{ flex: 1 }}><div style={{ fontWeight: 500, color: "#1FA9DF", fontSize: 12 }}>{co.name}</div><div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>เริ่ม PG {co.minPG} · ถึง PG {co.peakPG} (L4)</div></div></div>); })}
               </div>
             </Crd>
           </div>)}
@@ -13778,7 +13780,7 @@ export default function App() {
                     <div style={{ marginBottom: 10, padding: "6px 10px", background: fam.color + "15", borderLeft: "4px solid " + fam.color, borderRadius: 4 }}><b style={{ color: fam.color }}>{fam.icon} {fam.name}</b></div>
                     <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 11 }}>
                       <thead><tr style={{ background: C.bL }}><th style={{ padding: "6px 8px", textAlign: "left", fontSize: 10, color: C.txM, minWidth: 220 }}>Competency</th>{pgs.map(function(pg){ return <th key={pg} style={{ padding: "6px 8px", textAlign: "center", fontSize: 10, color: C.txM }}>{pg}</th>; })}</tr></thead>
-                      <tbody>{comps.map(function(co){ return (<tr key={co.id} style={{ borderBottom: "1px solid " + C.bL }}><td style={{ padding: "6px 8px", fontWeight: 600 }}>{co.name}</td>{pgs.map(function(pg){ var L = defaultReqLevel(fam.id, pg); return (<td key={pg} style={{ padding: "6px 8px", textAlign: "center" }}><span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, background: levelColor(L) + "20", color: levelColor(L), fontWeight: 800, fontSize: 11 }}>L{L}</span></td>); })}</tr>); })}</tbody>
+                      <tbody>{comps.map(function(co){ return (<tr key={co.id} style={{ borderBottom: "1px solid " + C.bL }}><td style={{ padding: "6px 8px", fontWeight: 600 }}>{co.name}</td>{pgs.map(function(pg){ var L = defaultReqLevel(fam.id, pg); return (<td key={pg} style={{ padding: "6px 8px", textAlign: "center" }}><span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 4, background: levelColor(L) + "20", color: levelColor(L), fontWeight: 600, fontSize: 11 }}>L{L}</span></td>); })}</tr>); })}</tbody>
                     </table>
                   </div>);
                 })()}
@@ -13794,16 +13796,16 @@ export default function App() {
                   if (!fam) return null;
                   var famEmps = emps.filter(function(e){ return (fam.depts || []).some(function(d){ return (e.dept || "").indexOf(d) >= 0 || d.indexOf(e.dept || "") >= 0; }); });
                   return (<div>
-                    <div style={{ padding: 10, background: fam.color + "15", borderRadius: 6, marginBottom: 14, display: "flex", alignItems: "center", gap: 10 }}><div style={{ fontSize: 28 }}>{fam.icon}</div><div><div style={{ fontSize: 15, fontWeight: 800, color: fam.color }}>{fam.name}</div><div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{famEmps.length} คน · {(fam.depts || []).join(", ")}</div></div></div>
+                    <div style={{ padding: 10, background: fam.color + "15", borderRadius: 6, marginBottom: 14, display: "flex", alignItems: "center", gap: 10 }}><div style={{ fontSize: 28 }}>{fam.icon}</div><div><div style={{ fontSize: 15, fontWeight: 600, color: fam.color }}>{fam.name}</div><div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{famEmps.length} คน · {(fam.depts || []).join(", ")}</div></div></div>
                     <div style={{ padding: "8px 0" }}>
                       {PG_LEVELS.slice(0, 9).map(function(lv, i){
                         var nAtLevel = famEmps.filter(function(e){ return (e.lv || "") === lv.code; }).length;
                         var isLeader = i >= 4;
                         return (<div key={lv.code} style={{ display: "flex", alignItems: "stretch", marginBottom: 8 }}>
-                          <div style={{ width: 70, padding: "10px 8px", background: isLeader ? fam.color : "#9CA3AF", color: "#fff", borderRadius: "6px 0 0 6px", textAlign: "center", fontWeight: 800, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center" }}>{lv.code}</div>
+                          <div style={{ width: 70, padding: "10px 8px", background: isLeader ? fam.color : "#9CA3AF", color: "#fff", borderRadius: "6px 0 0 6px", textAlign: "center", fontWeight: 600, fontSize: 13, display: "flex", alignItems: "center", justifyContent: "center" }}>{lv.code}</div>
                           <div style={{ flex: 1, padding: 12, background: "#fff", border: "1px solid " + C.border, borderLeft: "none", borderRadius: "0 6px 6px 0", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                            <div><div style={{ fontWeight: 700, color: C.tx, fontSize: 13 }}>{lv.title}</div><div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>{lv.exp} · {lv.edu} {isLeader && <span style={{ color: "#1FA9DF", fontWeight: 700, marginLeft: 6 }}>👑 Leadership</span>}</div></div>
-                            <div style={{ textAlign: "right" }}><div style={{ fontSize: 18, fontWeight: 800, color: nAtLevel > 0 ? fam.color : C.txM }}>{nAtLevel}</div><div style={{ fontSize: 9, color: C.txM }}>คน</div></div>
+                            <div><div style={{ fontWeight: 500, color: C.tx, fontSize: 13 }}>{lv.title}</div><div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>{lv.exp} · {lv.edu} {isLeader && <span style={{ color: "#1FA9DF", fontWeight: 500, marginLeft: 6 }}>👑 Leadership</span>}</div></div>
+                            <div style={{ textAlign: "right" }}><div style={{ fontSize: 18, fontWeight: 600, color: nAtLevel > 0 ? fam.color : C.txM }}>{nAtLevel}</div><div style={{ fontSize: 9, color: C.txM }}>คน</div></div>
                           </div>
                         </div>);
                       })}
@@ -14131,15 +14133,15 @@ export default function App() {
 
                   {(ei.like || ei.dislike || ei.suggestion) && (<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginTop: 14 }}>
                     {ei.like && (<div style={{ padding: 10, background: "#fff", border: "1px solid " + C.border, borderRadius: 6, borderLeft: "3px solid " + C.g }}>
-                      <div style={{ fontSize: 10, color: C.g, fontWeight: 700, marginBottom: 4 }}>👍 {lang === "en" ? "Liked" : "ประทับใจ"}</div>
+                      <div style={{ fontSize: 10, color: C.g, fontWeight: 500, marginBottom: 4 }}>👍 {lang === "en" ? "Liked" : "ประทับใจ"}</div>
                       <div style={{ fontSize: 11.5, color: C.tx, lineHeight: 1.55 }}>{ei.like}</div>
                     </div>)}
                     {ei.dislike && (<div style={{ padding: 10, background: "#fff", border: "1px solid " + C.border, borderRadius: 6, borderLeft: "3px solid " + C.r }}>
-                      <div style={{ fontSize: 10, color: C.r, fontWeight: 700, marginBottom: 4 }}>👎 {lang === "en" ? "Disliked" : "ไม่ประทับใจ"}</div>
+                      <div style={{ fontSize: 10, color: C.r, fontWeight: 500, marginBottom: 4 }}>👎 {lang === "en" ? "Disliked" : "ไม่ประทับใจ"}</div>
                       <div style={{ fontSize: 11.5, color: C.tx, lineHeight: 1.55 }}>{ei.dislike}</div>
                     </div>)}
                     {ei.suggestion && (<div style={{ padding: 10, background: "#fff", border: "1px solid " + C.border, borderRadius: 6, borderLeft: "3px solid " + C.o }}>
-                      <div style={{ fontSize: 10, color: C.o, fontWeight: 700, marginBottom: 4 }}>💡 {lang === "en" ? "Suggestion" : "ข้อเสนอแนะ"}</div>
+                      <div style={{ fontSize: 10, color: C.o, fontWeight: 500, marginBottom: 4 }}>💡 {lang === "en" ? "Suggestion" : "ข้อเสนอแนะ"}</div>
                       <div style={{ fontSize: 11.5, color: C.tx, lineHeight: 1.55 }}>{ei.suggestion}</div>
                     </div>)}
                   </div>)}
@@ -14220,7 +14222,7 @@ export default function App() {
                       completed: { l: "✅ เสร็จสิ้น", c: "#10B981", b: "#D1FAE5" },
                       archived:  { l: "📦 ปิด",     c: "#6B7280", b: "#E5E7EB" } };
           var m = map[st] || map.scheduled;
-          return (<span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 700, color: m.c, background: m.b }}>{m.l}</span>);
+          return (<span style={{ display: "inline-block", padding: "2px 8px", borderRadius: 10, fontSize: 10, fontWeight: 500, color: m.c, background: m.b }}>{m.l}</span>);
         }
 
         // Phase 2 analytics
@@ -14249,14 +14251,14 @@ export default function App() {
 
           {trainingSubView === "dashboard" && (<div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 14 }}>
-              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>📚 จำนวนคลาสทั้งหมด</div><div style={{ fontSize: 26, fontWeight: 800, color: C.g, marginTop: 4 }}>{allS_.length}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>{withFM11_.length} คลาสมีผลประเมิน</div></Crd>
-              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>⭐ คะแนนเฉลี่ยบริษัท</div><div style={{ fontSize: 26, fontWeight: 800, color: coAvgScore_ >= 4 ? C.g : (coAvgScore_ >= 3 ? "#F59E0B" : C.r), marginTop: 4 }}>{coAvgScore_.toFixed(2)}<span style={{ fontSize: 12, color: C.txM }}>/5</span></div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>จาก {withFM11_.length} คลาส</div></Crd>
-              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>💰 ต้นทุนสะสม</div><div style={{ fontSize: 22, fontWeight: 800, color: C.b, marginTop: 4 }}>฿{totalSpent_.toLocaleString()}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>{allS_.length > 0 ? "เฉลี่ย ฿" + Math.round(totalSpent_ / allS_.length).toLocaleString() + "/คลาส" : "—"}</div></Crd>
-              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>👥 รวม คน × ชม.</div><div style={{ fontSize: 26, fontWeight: 800, color: C.o, marginTop: 4 }}>{totalMH_.toLocaleString()}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>{totalMH_ > 0 ? "฿" + Math.round(totalSpent_ / totalMH_).toLocaleString() + "/คน-ชม." : "—"}</div></Crd>
+              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>📚 จำนวนคลาสทั้งหมด</div><div style={{ fontSize: 26, fontWeight: 600, color: C.g, marginTop: 4 }}>{allS_.length}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>{withFM11_.length} คลาสมีผลประเมิน</div></Crd>
+              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>⭐ คะแนนเฉลี่ยบริษัท</div><div style={{ fontSize: 26, fontWeight: 600, color: coAvgScore_ >= 4 ? C.g : (coAvgScore_ >= 3 ? "#F59E0B" : C.r), marginTop: 4 }}>{coAvgScore_.toFixed(2)}<span style={{ fontSize: 12, color: C.txM }}>/5</span></div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>จาก {withFM11_.length} คลาส</div></Crd>
+              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>💰 ต้นทุนสะสม</div><div style={{ fontSize: 22, fontWeight: 600, color: C.b, marginTop: 4 }}>฿{totalSpent_.toLocaleString()}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>{allS_.length > 0 ? "เฉลี่ย ฿" + Math.round(totalSpent_ / allS_.length).toLocaleString() + "/คลาส" : "—"}</div></Crd>
+              <Crd style={{ padding: 14 }}><div style={{ fontSize: 10, color: C.txM }}>👥 รวม คน × ชม.</div><div style={{ fontSize: 26, fontWeight: 600, color: C.o, marginTop: 4 }}>{totalMH_.toLocaleString()}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>{totalMH_ > 0 ? "฿" + Math.round(totalSpent_ / totalMH_).toLocaleString() + "/คน-ชม." : "—"}</div></Crd>
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: 10, marginBottom: 12 }}>
               <Crd><CH>🏷️ Verdict Distribution</CH><div style={{ padding: 14 }}>
-                {[["exc", "✅ คุ้มมาก (≥4.0)", C.g, "#D1FAE5"], ["ok", "🟡 พอใช้ (3.0-4.0)", "#F59E0B", "#FEF3C7"], ["poor", "🔴 ไม่คุ้ม (<3.0)", C.r, "#FEE2E2"], ["pend", "⏳ ยังไม่ประเมิน", C.txM, C.bL]].map(function(v){ var n = verdicts_[v[0]]; var pct = allS_.length > 0 ? (n / allS_.length) * 100 : 0; return (<div key={v[0]} style={{ marginBottom: 8 }}><div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}><span style={{ fontWeight: 600, color: v[2] }}>{v[1]}</span><span style={{ fontWeight: 700 }}>{n} ({pct.toFixed(0)}%)</span></div><div style={{ height: 10, background: v[3], borderRadius: 4, overflow: "hidden" }}><div style={{ width: pct + "%", height: "100%", background: v[2] }}></div></div></div>); })}
+                {[["exc", "✅ คุ้มมาก (≥4.0)", C.g, "#D1FAE5"], ["ok", "🟡 พอใช้ (3.0-4.0)", "#F59E0B", "#FEF3C7"], ["poor", "🔴 ไม่คุ้ม (<3.0)", C.r, "#FEE2E2"], ["pend", "⏳ ยังไม่ประเมิน", C.txM, C.bL]].map(function(v){ var n = verdicts_[v[0]]; var pct = allS_.length > 0 ? (n / allS_.length) * 100 : 0; return (<div key={v[0]} style={{ marginBottom: 8 }}><div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, marginBottom: 3 }}><span style={{ fontWeight: 600, color: v[2] }}>{v[1]}</span><span style={{ fontWeight: 500 }}>{n} ({pct.toFixed(0)}%)</span></div><div style={{ height: 10, background: v[3], borderRadius: 4, overflow: "hidden" }}><div style={{ width: pct + "%", height: "100%", background: v[2] }}></div></div></div>); })}
               </div></Crd>
               <Crd><CH>📈 Trend คะแนนเฉลี่ยรายเดือน</CH><div style={{ padding: 14 }}>
                 {monArr_.length === 0 ? (<div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มีข้อมูล</div>) : (function(){ var W = 600, H = 180, padL = 28, padR = 10, padT = 10, padB = 24; var chartW = W - padL - padR; var chartH = H - padT - padB; var n = monArr_.length; var xStep = n > 1 ? chartW / (n - 1) : 0; var pts = monArr_.map(function(m, i){ var x = padL + i * xStep; var y = padT + chartH - (m.avgScore / 5) * chartH; return [x, y, m]; }); var pathD = pts.map(function(p, i){ return (i === 0 ? "M" : "L") + p[0].toFixed(1) + " " + p[1].toFixed(1); }).join(" "); return (<svg viewBox={"0 0 " + W + " " + H} style={{ width: "100%", height: "auto" }}>{[1, 2, 3, 4, 5].map(function(g){ var y = padT + chartH - (g / 5) * chartH; return (<g key={g}><line x1={padL} y1={y} x2={W - padR} y2={y} stroke={C.border} strokeDasharray="2,3" strokeWidth="0.5" /><text x={padL - 4} y={y + 3} fontSize="9" fill={C.txM} textAnchor="end" fontFamily={ff}>{g}</text></g>); })}<line x1={padL} y1={padT + chartH - 0.6 * chartH} x2={W - padR} y2={padT + chartH - 0.6 * chartH} stroke="#F59E0B" strokeDasharray="4,2" strokeWidth="1" opacity="0.5" /><line x1={padL} y1={padT + chartH - 0.8 * chartH} x2={W - padR} y2={padT + chartH - 0.8 * chartH} stroke={C.g} strokeDasharray="4,2" strokeWidth="1" opacity="0.5" /><path d={pathD} stroke={C.g} strokeWidth="2" fill="none" />{pts.map(function(p, i){ var col = p[2].avgScore >= 4 ? C.g : (p[2].avgScore >= 3 ? "#F59E0B" : C.r); return (<g key={i}><circle cx={p[0]} cy={p[1]} r="3.5" fill={col} stroke="#fff" strokeWidth="1.5" /><text x={p[0]} y={p[1] - 7} fontSize="9" fill={col} textAnchor="middle" fontWeight="700" fontFamily={ff}>{p[2].avgScore.toFixed(1)}</text><text x={p[0]} y={H - 8} fontSize="9" fill={C.txM} textAnchor="middle" fontFamily={ff}>{p[2].month.slice(2)}</text></g>); })}</svg>); })()}
@@ -14265,11 +14267,11 @@ export default function App() {
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <Crd><CH>🏆 Top 5 วิทยากร</CH><div style={{ padding: 10 }}>
                 {topInstr_.length === 0 && <div style={{ padding: 20, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มีข้อมูล</div>}
-                {topInstr_.map(function(t, i){ return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12 }}><div style={{ width: 26, height: 26, borderRadius: 13, background: i === 0 ? "#FCD34D" : (i === 1 ? "#D1D5DB" : (i === 2 ? "#FCA5A5" : C.bL)), display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 11 }}>{i + 1}</div><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{t.name}</div><div style={{ fontSize: 10, color: C.txM }}>{t.count} คลาส · ฿{t.cost.toLocaleString()}</div></div><div style={{ fontWeight: 800, color: t.avgScore >= 4 ? C.g : (t.avgScore >= 3 ? "#F59E0B" : C.r) }}>{t.avgScore > 0 ? t.avgScore.toFixed(2) : "—"}</div></div>); })}
+                {topInstr_.map(function(t, i){ return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12 }}><div style={{ width: 26, height: 26, borderRadius: 13, background: i === 0 ? "#FCD34D" : (i === 1 ? "#D1D5DB" : (i === 2 ? "#FCA5A5" : C.bL)), display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, fontSize: 11 }}>{i + 1}</div><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{t.name}</div><div style={{ fontSize: 10, color: C.txM }}>{t.count} คลาส · ฿{t.cost.toLocaleString()}</div></div><div style={{ fontWeight: 600, color: t.avgScore >= 4 ? C.g : (t.avgScore >= 3 ? "#F59E0B" : C.r) }}>{t.avgScore > 0 ? t.avgScore.toFixed(2) : "—"}</div></div>); })}
               </div></Crd>
               <Crd><CH>🎯 Top 5 หัวข้อ</CH><div style={{ padding: 10 }}>
                 {topTopics_.length === 0 && <div style={{ padding: 20, textAlign: "center", color: C.txM, fontSize: 12 }}>ยังไม่มีข้อมูล</div>}
-                {topTopics_.map(function(t, i){ var roi = t.mh > 0 ? t.cost / t.mh : 0; return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12 }}><div style={{ width: 26, height: 26, borderRadius: 13, background: i === 0 ? "#FCD34D" : (i === 1 ? "#D1D5DB" : (i === 2 ? "#FCA5A5" : C.bL)), display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 11 }}>{i + 1}</div><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{t.topic}</div><div style={{ fontSize: 10, color: C.txM }}>{t.count} คลาส · ฿{Math.round(roi).toLocaleString()}/คน-ชม.</div></div><div style={{ fontWeight: 800, color: t.avgScore >= 4 ? C.g : (t.avgScore >= 3 ? "#F59E0B" : C.r) }}>{t.avgScore > 0 ? t.avgScore.toFixed(2) : "—"}</div></div>); })}
+                {topTopics_.map(function(t, i){ var roi = t.mh > 0 ? t.cost / t.mh : 0; return (<div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12 }}><div style={{ width: 26, height: 26, borderRadius: 13, background: i === 0 ? "#FCD34D" : (i === 1 ? "#D1D5DB" : (i === 2 ? "#FCA5A5" : C.bL)), display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 600, fontSize: 11 }}>{i + 1}</div><div style={{ flex: 1 }}><div style={{ fontWeight: 600 }}>{t.topic}</div><div style={{ fontSize: 10, color: C.txM }}>{t.count} คลาส · ฿{Math.round(roi).toLocaleString()}/คน-ชม.</div></div><div style={{ fontWeight: 600, color: t.avgScore >= 4 ? C.g : (t.avgScore >= 3 ? "#F59E0B" : C.r) }}>{t.avgScore > 0 ? t.avgScore.toFixed(2) : "—"}</div></div>); })}
               </div></Crd>
             </div>
           </div>)}
@@ -14289,7 +14291,7 @@ export default function App() {
               DEFAULT_CATALOG.forEach(function(c){ if (typeCounts[c.type] !== undefined) typeCounts[c.type]++; });
               return (<div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 14 }}>
-                  {[["mandatory","🔴 Mandatory","#EF4444","#FEE2E2"],["role_based","🟠 Role-based","#F59E0B","#FEF3C7"],["development","🟢 Development","#10B981","#D1FAE5"],["elective","🔵 Elective","#3B82F6","#DBEAFE"]].map(function(t){ return (<Crd key={t[0]} style={{ padding: 14, background: t[3] }}><div style={{ fontSize: 10, color: t[2], fontWeight: 700 }}>{t[1]}</div><div style={{ fontSize: 26, fontWeight: 800, color: t[2], marginTop: 4 }}>{typeCounts[t[0]]}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>หลักสูตร</div></Crd>); })}
+                  {[["mandatory","🔴 Mandatory","#EF4444","#FEE2E2"],["role_based","🟠 Role-based","#F59E0B","#FEF3C7"],["development","🟢 Development","#10B981","#D1FAE5"],["elective","🔵 Elective","#3B82F6","#DBEAFE"]].map(function(t){ return (<Crd key={t[0]} style={{ padding: 14, background: t[3] }}><div style={{ fontSize: 10, color: t[2], fontWeight: 500 }}>{t[1]}</div><div style={{ fontSize: 26, fontWeight: 600, color: t[2], marginTop: 4 }}>{typeCounts[t[0]]}</div><div style={{ fontSize: 10, color: C.txS, marginTop: 2 }}>หลักสูตร</div></Crd>); })}
                 </div>
                 <Crd style={{ marginBottom: 12 }}>
                   <div style={{ padding: 12, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
@@ -14313,7 +14315,7 @@ export default function App() {
                   <div style={{ padding: 10, overflowX: "auto" }}>
                     {rows.length === 0 && <div style={{ padding: 50, textAlign: "center", color: C.txM }}>
                       <div style={{ fontSize: 48 }}>📚</div>
-                      <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, marginTop: 12 }}>ไม่พบหลักสูตรที่ตรงกับ filter</div>
+                      <div style={{ fontSize: 15, fontWeight: 500, color: C.tx, marginTop: 12 }}>ไม่พบหลักสูตรที่ตรงกับ filter</div>
                       <div style={{ fontSize: 13, marginTop: 6 }}>ลองปรับ filter "ประเภท" หรือ "Job Family" เป็น "ทั้งหมด"</div>
                     </div>}
                     {rows.length > 0 && (<table style={{ width: "100%", borderCollapse: "collapse", fontSize: 12 }}>
@@ -14331,11 +14333,11 @@ export default function App() {
                         var famNames = c.targetFamilies.indexOf("ALL") >= 0 ? "ทุก Family" : c.targetFamilies.map(function(fid){ var f = JOB_FAMILIES.find(function(j){ return j.id === fid; }); return f ? f.icon + " " + f.name.split(" ")[0] : fid; }).join(", ");
                         var pgs = c.targetPGs.indexOf("ALL") >= 0 ? "ทุก PG" : c.targetPGs.join(", ");
                         return (<tr key={c.id} style={{ borderBottom: "1px solid " + C.bL }}>
-                          <td style={{ padding: "8px 10px", fontFamily: "monospace", fontSize: 11, fontWeight: 700, color: C.txS }}>{c.code}</td>
+                          <td style={{ padding: "8px 10px", fontFamily: "monospace", fontSize: 11, fontWeight: 500, color: C.txS }}>{c.code}</td>
                           <td style={{ padding: "8px 10px" }}><div style={{ fontWeight: 600 }}>{c.name}</div><div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>{c.desc}</div></td>
-                          <td style={{ padding: "8px 10px", textAlign: "center" }}><span style={{ display: "inline-block", padding: "3px 8px", borderRadius: 10, fontSize: 10, fontWeight: 700, background: tmeta.b, color: tmeta.c }}>{tmeta.l}</span></td>
+                          <td style={{ padding: "8px 10px", textAlign: "center" }}><span style={{ display: "inline-block", padding: "3px 8px", borderRadius: 10, fontSize: 10, fontWeight: 500, background: tmeta.b, color: tmeta.c }}>{tmeta.l}</span></td>
                           <td style={{ padding: "8px 10px", textAlign: "center", fontSize: 11, color: C.txS }}>{c.format}</td>
-                          <td style={{ padding: "8px 10px", textAlign: "center", fontWeight: 700, color: C.g }}>{c.hours}</td>
+                          <td style={{ padding: "8px 10px", textAlign: "center", fontWeight: 500, color: C.g }}>{c.hours}</td>
                           <td style={{ padding: "8px 10px", fontSize: 11, color: C.txS }}>{famNames}<div style={{ fontSize: 10, color: C.txM, marginTop: 2 }}>{pgs} · {c.frequency}</div></td>
                           <td style={{ padding: "8px 10px", fontSize: 11, color: C.txS }}>{c.instructor}</td>
                         </tr>);
@@ -14352,10 +14354,10 @@ export default function App() {
           {trainingSubView === "list" && (<div>
           {/* Stats row */}
           <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 10, marginBottom: 14 }}>
-            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 800, color: C.g }}>{total}</div><div style={{ fontSize: 10, color: C.txM }}>คลาสทั้งหมด</div></Crd>
-            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 800, color: "#F59E0B" }}>{scheduled}</div><div style={{ fontSize: 10, color: C.txM }}>รออบรม</div></Crd>
-            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 800, color: "#10B981" }}>{completed}</div><div style={{ fontSize: 10, color: C.txM }}>เสร็จสิ้น</div></Crd>
-            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 800, color: C.b }}>{totalAttendees}</div><div style={{ fontSize: 10, color: C.txM }}>คน × ครั้ง</div></Crd>
+            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 600, color: C.g }}>{total}</div><div style={{ fontSize: 10, color: C.txM }}>คลาสทั้งหมด</div></Crd>
+            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 600, color: "#F59E0B" }}>{scheduled}</div><div style={{ fontSize: 10, color: C.txM }}>รออบรม</div></Crd>
+            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 600, color: "#10B981" }}>{completed}</div><div style={{ fontSize: 10, color: C.txM }}>เสร็จสิ้น</div></Crd>
+            <Crd style={{ padding: 14, textAlign: "center" }}><div style={{ fontSize: 26, fontWeight: 600, color: C.b }}>{totalAttendees}</div><div style={{ fontSize: 10, color: C.txM }}>คน × ครั้ง</div></Crd>
           </div>
 
           {/* Filters */}
@@ -14388,7 +14390,7 @@ export default function App() {
             <div style={{ padding: 10 }}>
               {list.length === 0 && <div style={{ padding: 50, textAlign: "center", color: C.txM }}>
                 <div style={{ fontSize: 56 }}>📭</div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: C.tx, marginTop: 14 }}>ยังไม่มี Training Session</div>
+                <div style={{ fontSize: 16, fontWeight: 500, color: C.tx, marginTop: 14 }}>ยังไม่มี Training Session</div>
                 <div style={{ fontSize: 13, marginTop: 8, lineHeight: 1.6 }}>
                   วิธีสร้าง: เข้าหน้า <b>พนักงาน</b> → เลือกพนักงาน → แท็บ <b>Training</b> → กดปุ่ม <b style={{ color: C.g }}>🖨️ สร้างใบบันทึกอบรม FM 14</b>
                 </div>
@@ -14412,10 +14414,10 @@ export default function App() {
                       <td style={{ padding: "8px 10px", fontWeight: 600 }}>{s.date || "—"}</td>
                       <td style={{ padding: "8px 10px" }}>{s.topic}{s.time && <span style={{ fontSize: 10, color: C.txM, marginLeft: 6 }}>{s.time}</span>}</td>
                       <td style={{ padding: "8px 10px", color: C.txS }}>{s.instructor || "—"}</td>
-                      <td style={{ padding: "8px 10px", textAlign: "center" }}><span style={{ fontSize: 10, fontWeight: 700, color: s.company === "SYNINNO" ? "#1FA9DF" : "#1D6B35" }}>{s.company}</span></td>
+                      <td style={{ padding: "8px 10px", textAlign: "center" }}><span style={{ fontSize: 10, fontWeight: 500, color: s.company === "SYNINNO" ? "#1FA9DF" : "#1D6B35" }}>{s.company}</span></td>
                       <td style={{ padding: "8px 10px", textAlign: "center", fontWeight: 600 }}>{(s.attendees || []).length}</td>
                       <td style={{ padding: "8px 10px", textAlign: "center" }}>{nAtt > 0 ? <span style={{ color: C.g, fontWeight: 600 }}>📎 {nAtt}</span> : <span style={{ color: C.txM }}>—</span>}</td>
-                      <td style={{ padding: "8px 10px", textAlign: "center" }}>{avg > 0 ? <span style={{ fontWeight: 700, color: avg >= 4 ? C.g : (avg >= 3 ? "#F59E0B" : C.r) }}>{avg.toFixed(1)}/5</span> : <span style={{ color: C.txM }}>—</span>}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "center" }}>{avg > 0 ? <span style={{ fontWeight: 500, color: avg >= 4 ? C.g : (avg >= 3 ? "#F59E0B" : C.r) }}>{avg.toFixed(1)}/5</span> : <span style={{ color: C.txM }}>—</span>}</td>
                       <td style={{ padding: "8px 10px", textAlign: "center" }}>{statusBadge(s.status)}</td>
                     </tr>);
                   })}</tbody>
@@ -14454,7 +14456,7 @@ export default function App() {
                 {/* Header */}
                 <div style={{ padding: "16px 22px", borderBottom: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                   <div>
-                    <div style={{ fontSize: 17, fontWeight: 800, color: C.g }}>📋 Training Session Detail</div>
+                    <div style={{ fontSize: 17, fontWeight: 600, color: C.g }}>📋 Training Session Detail</div>
                     <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>ID: {s.id} · สร้างเมื่อ: {s.createdAt ? new Date(s.createdAt).toLocaleString("th-TH") : "—"}</div>
                   </div>
                   <button onClick={function(){ setSelectedTS(null); }} style={{ background: "none", border: "none", fontSize: 22, color: C.txM, cursor: "pointer" }}>✕</button>
@@ -14470,50 +14472,50 @@ export default function App() {
                 <div style={{ padding: 22, overflowY: "auto", flex: 1 }}>
                   {tsTab === "info" && (<div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 12 }}>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>หัวข้อ *</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>หัวข้อ *</label>
                         <input value={s.topic || ""} onChange={function(e){ updateS("topic", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>วิทยากร</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>วิทยากร</label>
                         <input value={s.instructor || ""} onChange={function(e){ updateS("instructor", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>สถานที่</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>สถานที่</label>
                         <input value={s.location || ""} onChange={function(e){ updateS("location", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                       </div>
                       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
-                        <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>วันที่</label>
+                        <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>วันที่</label>
                           <input value={s.date || ""} onChange={function(e){ updateS("date", e.target.value); }} placeholder="dd/mm/yyyy" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                         </div>
-                        <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>เวลา</label>
+                        <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>เวลา</label>
                           <input value={s.time || ""} onChange={function(e){ updateS("time", e.target.value); }} placeholder="13:30-16:00" style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                         </div>
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>จำนวนชั่วโมง</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>จำนวนชั่วโมง</label>
                         <input type="number" value={s.hours || 0} onChange={function(e){ updateS("hours", Number(e.target.value)); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>บริษัท</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>บริษัท</label>
                         <select value={s.company || "SYNTECH"} onChange={function(e){ updateS("company", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, background: "#fff", cursor: "pointer", outline: "none" }}>
                           <option value="SYNTECH">SYNTECH</option><option value="SYNINNO">SYNINNO</option>
                         </select>
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>สถานะ</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>สถานะ</label>
                         <select value={s.status || "scheduled"} onChange={function(e){ updateS("status", e.target.value); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, background: "#fff", cursor: "pointer", outline: "none" }}>
                           <option value="scheduled">📋 รออบรม</option><option value="completed">✅ เสร็จสิ้น</option><option value="archived">📦 ปิด</option>
                         </select>
                       </div>
                     </div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>💵 ค่าวิทยากร (฿)</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>💵 ค่าวิทยากร (฿)</label>
                         <input type="number" value={(s.cost && s.cost.instructorFee) || 0} onChange={function(e){ updateS("cost", Object.assign({}, s.cost || {}, { instructorFee: Number(e.target.value) })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>🏢 ค่าสถานที่ (฿)</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>🏢 ค่าสถานที่ (฿)</label>
                         <input type="number" value={(s.cost && s.cost.venue) || 0} onChange={function(e){ updateS("cost", Object.assign({}, s.cost || {}, { venue: Number(e.target.value) })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>📚 ค่าเอกสาร (฿)</label>
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>📚 ค่าเอกสาร (฿)</label>
                         <input type="number" value={(s.cost && s.cost.material) || 0} onChange={function(e){ updateS("cost", Object.assign({}, s.cost || {}, { material: Number(e.target.value) })); }} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none" }} />
                       </div>
                     </div>
                     <div style={{ marginTop: 14 }}>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>📝 หมายเหตุ</label>
+                      <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>📝 หมายเหตุ</label>
                       <textarea value={s.note || ""} onChange={function(e){ updateS("note", e.target.value); }} rows={3} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none", resize: "vertical" }} />
                     </div>
                   </div>)}
@@ -14561,24 +14563,24 @@ export default function App() {
                   {tsTab === "eval" && (<div>
                     <div style={{ fontSize: 12, color: C.txS, marginBottom: 12 }}>⭐ ผลประเมิน FM 11 — คะแนนเฉลี่ยจากผู้เข้าอบรม (กรอกหลังอบรมเสร็จ)</div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>คะแนนเฉลี่ยรวม (0-5)</label>
-                        <input type="number" min="0" max="5" step="0.1" value={(s.fm11 && s.fm11.overallAvg) || 0} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { overallAvg: Number(e.target.value) })); }} style={{ width: "100%", padding: "10px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 16, fontFamily: ff, marginTop: 4, fontWeight: 700, outline: "none" }} />
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>คะแนนเฉลี่ยรวม (0-5)</label>
+                        <input type="number" min="0" max="5" step="0.1" value={(s.fm11 && s.fm11.overallAvg) || 0} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { overallAvg: Number(e.target.value) })); }} style={{ width: "100%", padding: "10px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 16, fontFamily: ff, marginTop: 4, fontWeight: 500, outline: "none" }} />
                       </div>
-                      <div><label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>จำนวนแบบประเมินที่ได้รับ</label>
-                        <input type="number" min="0" value={(s.fm11 && s.fm11.responseCount) || 0} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { responseCount: Number(e.target.value) })); }} style={{ width: "100%", padding: "10px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 16, fontFamily: ff, marginTop: 4, fontWeight: 700, outline: "none" }} />
+                      <div><label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>จำนวนแบบประเมินที่ได้รับ</label>
+                        <input type="number" min="0" value={(s.fm11 && s.fm11.responseCount) || 0} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { responseCount: Number(e.target.value) })); }} style={{ width: "100%", padding: "10px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 16, fontFamily: ff, marginTop: 4, fontWeight: 500, outline: "none" }} />
                       </div>
                     </div>
                     <div style={{ marginTop: 12 }}>
-                      <label style={{ fontSize: 11, fontWeight: 700, color: C.txS }}>💭 ข้อคิดเห็น / สรุปผล</label>
+                      <label style={{ fontSize: 11, fontWeight: 500, color: C.txS }}>💭 ข้อคิดเห็น / สรุปผล</label>
                       <textarea value={(s.fm11 && s.fm11.summary) || ""} onChange={function(e){ updateS("fm11", Object.assign({}, s.fm11 || {}, { summary: e.target.value })); }} rows={4} style={{ width: "100%", padding: "8px 11px", borderRadius: 6, border: "1.5px solid " + C.border, fontSize: 13, fontFamily: ff, marginTop: 4, outline: "none", resize: "vertical" }} />
                     </div>
                   </div>)}
                 </div>
                 {/* Footer */}
                 <div style={{ padding: "14px 22px", borderTop: "1px solid " + C.border, display: "flex", justifyContent: "space-between", alignItems: "center", background: "#FAFAF7" }}>
-                  <button onClick={removeS} style={{ padding: "9px 16px", background: "#fff", color: C.r, border: "1.5px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🗑️ ลบ Session</button>
+                  <button onClick={removeS} style={{ padding: "9px 16px", background: "#fff", color: C.r, border: "1.5px solid " + C.r, borderRadius: 6, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>🗑️ ลบ Session</button>
                   <div style={{ fontSize: 10, color: C.txM }}>💾 บันทึกอัตโนมัติทุกการแก้ไข</div>
-                  <button onClick={function(){ setSelectedTS(null); }} style={{ padding: "9px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>✓ เสร็จสิ้น</button>
+                  <button onClick={function(){ setSelectedTS(null); }} style={{ padding: "9px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>✓ เสร็จสิ้น</button>
                 </div>
               </div>
             </div>);
@@ -14900,7 +14902,7 @@ export default function App() {
                   return (<div key={bu} style={{ padding: "5px 0", opacity: hasData ? 1 : 0.55 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11.5, marginBottom: 3 }}>
                       <span style={{ color: C.tx, fontWeight: 600 }}>
-                        <span style={{ display: "inline-block", padding: "1px 6px", background: bColor, color: bCode === "SN" ? "#000" : "#fff", borderRadius: 3, fontSize: 9.5, fontWeight: 700, marginRight: 5 }}>{bCode}</span>
+                        <span style={{ display: "inline-block", padding: "1px 6px", background: bColor, color: bCode === "SN" ? "#000" : "#fff", borderRadius: 3, fontSize: 9.5, fontWeight: 500, marginRight: 5 }}>{bCode}</span>
                         {bu} <span style={{ color: C.txM, fontSize: 10, fontWeight: 400 }}>({byBU[bu].count} คน · {byBU[bu].headFraction.toFixed(1)} FTE)</span>
                       </span>
                       <span style={{ color: C.tx, fontWeight: 600, fontVariantNumeric: "tabular-nums" }}>฿{Math.round(byBU[bu].totalYear).toLocaleString()} <span style={{ color: C.txM, fontWeight: 400, fontSize: 10 }}>· {pct.toFixed(1)}%</span></span>
@@ -14937,14 +14939,14 @@ export default function App() {
               {topExpensive.map(function(c, i){
                 return (<div key={c.emp.id} onClick={function(){ setView("main"); setSelId(c.emp.id); setTab("comp"); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "6px 0", borderBottom: i === topExpensive.length - 1 ? "none" : "1px solid " + C.border, cursor: "pointer" }}>
                   <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                    <span style={{ fontSize: 11, color: C.txM, fontWeight: 700, minWidth: 18 }}>{i + 1}</span>
+                    <span style={{ fontSize: 11, color: C.txM, fontWeight: 500, minWidth: 18 }}>{i + 1}</span>
                     <div>
                       <div style={{ fontSize: 12, color: C.tx, fontWeight: 500 }}>{c.emp.name}</div>
                       <div style={{ fontSize: 10, color: C.txS }}>{c.emp.dept || "—"} · {c.emp.pos || "—"}</div>
                     </div>
                   </div>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 12, color: C.tx, fontWeight: 700, fontVariantNumeric: "tabular-nums" }}>฿{Math.round(c.totalYear).toLocaleString()}</div>
+                    <div style={{ fontSize: 12, color: C.tx, fontWeight: 500, fontVariantNumeric: "tabular-nums" }}>฿{Math.round(c.totalYear).toLocaleString()}</div>
                     <div style={{ fontSize: 9.5, color: C.txS }}>cash ฿{Math.round(c.cashMonth).toLocaleString()}/เดือน</div>
                   </div>
                 </div>);
@@ -14976,7 +14978,7 @@ export default function App() {
           <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16, marginTop: 14 }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
               <div>
-                <div style={{ fontSize: 12, fontWeight: 700, color: C.tx, letterSpacing: "-0.005em" }}>📋 Company Benefit Catalog</div>
+                <div style={{ fontSize: 12, fontWeight: 500, color: C.tx, letterSpacing: "-0.005em" }}>📋 Company Benefit Catalog</div>
                 <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{lang === "en" ? "Master list of all benefits offered by the company. Add/edit/scope here — applies to all employees automatically." : "รายการสวัสดิการของบริษัทที่ admin จัดการกลาง · เพิ่ม/แก้/เลือกผู้รับ ได้ที่นี่ที่เดียว"}</div>
               </div>
               <div style={{ display: "flex", gap: 6 }}>
@@ -15027,22 +15029,22 @@ export default function App() {
                             {b.tiers.map(function(t, ti){
                               return (<div key={ti} title={t.label} style={{ color: C.tx }}>
                                 <span style={{ fontSize: 9, color: C.txM }}>{t.label || ("Tier " + (ti+1))}:</span>
-                                <span style={{ marginLeft: 4, fontWeight: 700 }}>฿{Number(t.amount).toLocaleString()}</span>
+                                <span style={{ marginLeft: 4, fontWeight: 500 }}>฿{Number(t.amount).toLocaleString()}</span>
                               </div>);
                             })}
                           </div>
                         ) : b.formula ? <span style={{ fontSize: 10.5, color: C.txM, fontStyle: "italic" }}>{b.formula === "pvd" ? "PVD% × เงินเดือน" : b.formula === "sso" ? "5% (≤750)" : "0.2%"}</span> : "฿" + (Number(b.amount)||0).toLocaleString()}
-                        {b.costType === "total" && <div style={{ fontSize: 9, color: "#92400E", fontWeight: 700, marginTop: 1 }}>👥 งบรวม (ทีม)</div>}
+                        {b.costType === "total" && <div style={{ fontSize: 9, color: "#92400E", fontWeight: 500, marginTop: 1 }}>👥 งบรวม (ทีม)</div>}
                       </td>
                       <td style={{ padding: "8px 10px", color: C.txS, fontSize: 11.5 }}>{(BENEFIT_FREQ[b.freq] || BENEFIT_FREQ.monthly).l}</td>
                       <td style={{ padding: "8px 10px" }}>
                         {b.scope === "all" ? (
-                          <span style={{ padding: "2px 9px", background: C.gL, color: C.g, borderRadius: 10, fontSize: 10.5, fontWeight: 700 }}>ทุกคน · {n}</span>
+                          <span style={{ padding: "2px 9px", background: C.gL, color: C.g, borderRadius: 10, fontSize: 10.5, fontWeight: 500 }}>ทุกคน · {n}</span>
                         ) : (
-                          <span style={{ padding: "2px 9px", background: "#FEF3C7", color: "#92400E", borderRadius: 10, fontSize: 10.5, fontWeight: 700 }}>เฉพาะ {eligibleCount} คน</span>
+                          <span style={{ padding: "2px 9px", background: "#FEF3C7", color: "#92400E", borderRadius: 10, fontSize: 10.5, fontWeight: 500 }}>เฉพาะ {eligibleCount} คน</span>
                         )}
                       </td>
-                      <td style={{ padding: "8px 10px", textAlign: "right", fontVariantNumeric: "tabular-nums", color: meta.color, fontWeight: 700 }}>฿{Math.round(usage.totalYear).toLocaleString()}</td>
+                      <td style={{ padding: "8px 10px", textAlign: "right", fontVariantNumeric: "tabular-nums", color: meta.color, fontWeight: 500 }}>฿{Math.round(usage.totalYear).toLocaleString()}</td>
                       <td style={{ padding: "8px 10px", textAlign: "center" }}>
                         <button onClick={function(){ setBenefitModal({ mode: "edit", item: Object.assign({}, b) }); }} style={{ padding: "3px 8px", background: "transparent", color: C.tx, border: "1px solid " + C.border, borderRadius: 4, fontFamily: ff, fontSize: 10.5, cursor: "pointer", marginRight: 4 }}>✏️ แก้</button>
                         <button onClick={function(){
@@ -15182,8 +15184,8 @@ export default function App() {
         function SectionHead(num, icon, title, desc) {
           return (<div style={{ marginTop: 22, marginBottom: 12, paddingBottom: 8, borderBottom: "2px solid " + C.border }}>
             <div style={{ display: "flex", alignItems: "baseline", gap: 10 }}>
-              <span style={{ fontSize: 22, fontWeight: 700, color: C.g }}>{num}.</span>
-              <span style={{ fontSize: 17, fontWeight: 700, color: C.tx }}>{icon} {title}</span>
+              <span style={{ fontSize: 22, fontWeight: 500, color: C.g }}>{num}.</span>
+              <span style={{ fontSize: 17, fontWeight: 500, color: C.tx }}>{icon} {title}</span>
             </div>
             {desc && <div style={{ fontSize: 11.5, color: C.txM, marginTop: 4, marginLeft: 32 }}>{desc}</div>}
           </div>);
@@ -15219,7 +15221,7 @@ export default function App() {
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1.2fr", gap: 12, marginBottom: 16 }}>
             {/* By Dept */}
             <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16 }}>
-              <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>🏢 ตามแผนก</div>
+              <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>🏢 ตามแผนก</div>
               {deptRows.slice(0, 8).map(function(d){
                 var pct = active.length ? (byDept[d] / active.length * 100) : 0;
                 return (<div key={d} style={{ padding: "4px 0" }}>
@@ -15235,7 +15237,7 @@ export default function App() {
             </div>
             {/* By Generation */}
             <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16 }}>
-              <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>👨‍👩‍👧 Generation</div>
+              <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>👨‍👩‍👧 Generation</div>
               {genRows.map(function(g){
                 var color = GENERATION_COLORS[g] || "#6B7280";
                 var pct = active.length ? (byGen[g] / active.length * 100) : 0;
@@ -15252,7 +15254,7 @@ export default function App() {
             </div>
             {/* Salary Budget vs Actual editor */}
             <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16 }}>
-              <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 4, letterSpacing: "0.04em", textTransform: "uppercase" }}>💰 งบเงินเดือนต่อแผนก (ต่อปี)</div>
+              <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 4, letterSpacing: "0.04em", textTransform: "uppercase" }}>💰 งบเงินเดือนต่อแผนก (ต่อปี)</div>
               <div style={{ fontSize: 10, color: C.txM, marginBottom: 8, fontStyle: "italic" }}>กรอกงบที่ตั้งไว้ → เห็น % การใช้จริง</div>
               <div style={{ maxHeight: 240, overflowY: "auto" }}>
                 {deptRows.slice(0, 10).map(function(d){
@@ -15291,7 +15293,7 @@ export default function App() {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "1.6fr 1fr", gap: 12, marginBottom: 16 }}>
             <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16 }}>
-              <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>📉 Turnover Trend 12 เดือน</div>
+              <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>📉 Turnover Trend 12 เดือน</div>
               <div style={{ display: "flex", alignItems: "flex-end", gap: 4, height: 100 }}>
                 {monthBuckets.map(function(b){
                   var h = maxMonth ? (b.count / maxMonth * 80) : 0;
@@ -15308,7 +15310,7 @@ export default function App() {
               </div>
             </div>
             <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16 }}>
-              <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>📋 เหตุผลการลาออก (Top 6)</div>
+              <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>📋 เหตุผลการลาออก (Top 6)</div>
               {reasonRows.length === 0 ? <div style={{ fontSize: 12, color: C.txM, textAlign: "center", padding: 20 }}>ยังไม่มี</div> :
                 reasonRows.slice(0, 6).map(function(r){
                   var maxR = byReason[reasonRows[0]];
@@ -15335,7 +15337,7 @@ export default function App() {
             <KPI label="Top Source" value={sourceRows[0] || "—"} sub={sourceRows[0] ? (sourceCount[sourceRows[0]] + " คน") : ""} color="#185FA5" />
           </div>
           <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16, marginBottom: 16 }}>
-            <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>📊 Source of Hire — ช่องทางที่ได้คน</div>
+            <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>📊 Source of Hire — ช่องทางที่ได้คน</div>
             {sourceRows.length === 0 ? (
               <div style={{ padding: 20, textAlign: "center", color: C.txM, fontSize: 12, fontStyle: "italic" }}>ยังไม่มีข้อมูล — เปิดโปรไฟล์พนักงาน → แท็บ Info → กรอก "🎯 ช่องทางสรรหา"</div>
             ) : (<div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
@@ -15365,14 +15367,14 @@ export default function App() {
           </div>
           {/* Company revenue input */}
           <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 16, marginBottom: 16 }}>
-            <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>💼 Revenue ต่อบริษัท (ต่อปี)</div>
+            <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>💼 Revenue ต่อบริษัท (ต่อปี)</div>
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 10 }}>
               {COMPANIES.map(function(co){
                 return (<div key={co.code} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 12px", background: co.color + "10", borderRadius: 6 }}>
-                  <span style={{ fontSize: 12, color: co.color, fontWeight: 700 }}>● {co.code}</span>
+                  <span style={{ fontSize: 12, color: co.color, fontWeight: 500 }}>● {co.code}</span>
                   <input type="number" value={companyRevenue[co.code] || ""} placeholder="฿0" onChange={function(e){
                     setCompanyRevenue(function(p){ var n = Object.assign({}, p); n[co.code] = Number(e.target.value) || 0; return n; });
-                  }} style={{ width: 140, padding: "4px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none", textAlign: "right", fontWeight: 700 }} />
+                  }} style={{ width: 140, padding: "4px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11.5, fontFamily: ff, outline: "none", textAlign: "right", fontWeight: 500 }} />
                 </div>);
               })}
             </div>
@@ -15393,7 +15395,7 @@ export default function App() {
                 {planSorted.map(function(p, i){
                   return (<div key={p.id} style={{ padding: 10, background: "#fff", border: "1px solid " + C.border, borderLeft: "4px solid " + (p.color || "#185FA5"), borderRadius: 5 }}>
                     <div style={{ display: "grid", gridTemplateColumns: "26px 1.5fr 130px 130px 130px 100px 24px", gap: 8, alignItems: "center" }}>
-                      <span style={{ fontSize: 14, fontWeight: 700, color: C.g, textAlign: "center" }}>{i + 1}</span>
+                      <span style={{ fontSize: 14, fontWeight: 500, color: C.g, textAlign: "center" }}>{i + 1}</span>
                       <input value={p.title || ""} onChange={function(e){ updPlanItem(p.id, "title", e.target.value); }} placeholder="ชื่อ Priority (เช่น ลด Turnover ให้ <8%)" style={{ padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 12, fontWeight: 600, fontFamily: ff, outline: "none" }} />
                       <input type="date" value={p.startDate || ""} onChange={function(e){ updPlanItem(p.id, "startDate", e.target.value); }} title="วันที่เริ่ม" style={{ padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff, outline: "none" }} />
                       <input type="date" value={p.endDate || ""} onChange={function(e){ updPlanItem(p.id, "endDate", e.target.value); }} title="วันสิ้นสุด" style={{ padding: "5px 8px", borderRadius: 4, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff, outline: "none" }} />
@@ -15413,7 +15415,7 @@ export default function App() {
 
               {/* Mini Gantt */}
               <div style={{ marginTop: 14, paddingTop: 14, borderTop: "1px dashed " + C.border }}>
-                <div style={{ fontSize: 11, color: C.txM, fontWeight: 700, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>📊 Gantt Timeline (12 เดือน)</div>
+                <div style={{ fontSize: 11, color: C.txM, fontWeight: 500, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>📊 Gantt Timeline (12 เดือน)</div>
                 {(function(){
                   // Build 12-month bar starting from current month
                   var ganttStart = new Date(todayD.getFullYear(), todayD.getMonth(), 1);
@@ -15449,7 +15451,7 @@ export default function App() {
                           <div style={{ fontSize: 11, color: C.tx, paddingRight: 6, display: "flex", alignItems: "center", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={p.title}>{p.title || "—"}</div>
                           <div style={{ position: "relative", height: 22, background: "#FAFAFA", borderRadius: 3 }}>
                             {p.startDate && p.endDate && (
-                              <div style={{ position: "absolute", top: 3, height: 16, background: color, left: (s/12*100) + "%", width: (w/12*100) + "%", borderRadius: 3, display: "flex", alignItems: "center", paddingLeft: 6, color: "#fff", fontSize: 9, fontWeight: 700, overflow: "hidden", whiteSpace: "nowrap" }}>
+                              <div style={{ position: "absolute", top: 3, height: 16, background: color, left: (s/12*100) + "%", width: (w/12*100) + "%", borderRadius: 3, display: "flex", alignItems: "center", paddingLeft: 6, color: "#fff", fontSize: 9, fontWeight: 500, overflow: "hidden", whiteSpace: "nowrap" }}>
                                 {p.owner || ""}
                               </div>
                             )}
@@ -15746,7 +15748,7 @@ export default function App() {
             <div style={{
               background: color, color: orgBU === "Synexta" ? "#000" : "#fff",
               borderRadius: 8, padding: "1px 6px",
-              fontSize: 9.5, fontWeight: 700, letterSpacing: "0.02em",
+              fontSize: 9.5, fontWeight: 500, letterSpacing: "0.02em",
               border: "1px solid #fff", boxShadow: "0 1px 2px rgba(0,0,0,0.15)",
               whiteSpace: "nowrap", lineHeight: 1.35,
             }}>{(inThis.pct || 0) + "%"}</div>
@@ -15789,10 +15791,10 @@ export default function App() {
                   border: has ? "none" : "none",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   color: BU_SHORT[a.bu] === "SN" ? "#000" : "#fff",
-                  fontSize: 7, fontWeight: 800, lineHeight: 1,
+                  fontSize: 7, fontWeight: 600, lineHeight: 1,
                   transition: "all 0.12s",
                 }}>{has && (BU_SHORT[a.bu] || "")}</div>
-                {has && <div style={{ fontSize: 7, color: color, fontWeight: 700, marginTop: 1, lineHeight: 1 }}>{pct}%</div>}
+                {has && <div style={{ fontSize: 7, color: color, fontWeight: 500, marginTop: 1, lineHeight: 1 }}>{pct}%</div>}
               </div>);
             })}
           </div>);
@@ -15846,7 +15848,7 @@ export default function App() {
               borderRadius: 3, padding: "6px 10px 7px", width: "100%", textAlign: "center",
               boxShadow: "0 1px 2px rgba(17,24,39,0.12)",
             }}>
-              <div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: "0.01em" }}>{k}</div>
+              <div style={{ fontSize: 10.5, fontWeight: 500, letterSpacing: "0.01em" }}>{k}</div>
               <div style={{ fontSize: 10, fontWeight: 500, marginTop: 1, opacity: 0.95 }}>{shortNameByLang(e)}</div>
               {buBadge(e, true)}
             </div>
@@ -16011,9 +16013,9 @@ export default function App() {
 
               {/* Zoom Controls */}
               <div style={{ display: "flex", gap: 0, alignItems: "stretch", border: "1px solid " + C.border, borderRadius: 5, overflow: "hidden" }}>
-                <button onClick={function(){ setOrgZoom(Math.max(0.5, Math.round((orgZoom - 0.1) * 10) / 10)); }} title="Zoom Out" style={{ padding: "6px 10px", background: "#fff", color: C.tx, border: "none", fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer", borderRight: "1px solid " + C.border }}>−</button>
+                <button onClick={function(){ setOrgZoom(Math.max(0.5, Math.round((orgZoom - 0.1) * 10) / 10)); }} title="Zoom Out" style={{ padding: "6px 10px", background: "#fff", color: C.tx, border: "none", fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer", borderRight: "1px solid " + C.border }}>−</button>
                 <button onClick={function(){ setOrgZoom(1.0); }} title="Reset to 100%" style={{ padding: "6px 8px", background: "#fff", color: C.tx, border: "none", fontFamily: ff, fontSize: 11, fontWeight: 600, cursor: "pointer", borderRight: "1px solid " + C.border, minWidth: 50 }}>{Math.round(orgZoom * 100)}%</button>
-                <button onClick={function(){ setOrgZoom(Math.min(2.0, Math.round((orgZoom + 0.1) * 10) / 10)); }} title="Zoom In" style={{ padding: "6px 10px", background: "#fff", color: C.tx, border: "none", fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>+</button>
+                <button onClick={function(){ setOrgZoom(Math.min(2.0, Math.round((orgZoom + 0.1) * 10) / 10)); }} title="Zoom In" style={{ padding: "6px 10px", background: "#fff", color: C.tx, border: "none", fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>+</button>
               </div>
               <button onClick={function(){
                 // Fit to viewport width
@@ -16121,7 +16123,7 @@ export default function App() {
                   letterSpacing: "-0.005em",
                   display: "flex", alignItems: "center", gap: 6,
                 }}>
-                  <span style={{ display: "inline-block", padding: "1px 5px", background: isActive ? "rgba(255,255,255,0.2)" : color, color: isActive ? "inherit" : (code === "SN" ? "#000" : "#fff"), borderRadius: 3, fontSize: 10, fontWeight: 800, marginRight: 1 }}>{code}</span>
+                  <span style={{ display: "inline-block", padding: "1px 5px", background: isActive ? "rgba(255,255,255,0.2)" : color, color: isActive ? "inherit" : (code === "SN" ? "#000" : "#fff"), borderRadius: 3, fontSize: 10, fontWeight: 600, marginRight: 1 }}>{code}</span>
                   {bu} <span style={{ fontSize: 10, opacity: 0.85, fontWeight: 500 }}>({n})</span>
                 </button>);
               })}
@@ -16157,7 +16159,7 @@ export default function App() {
             </svg>
             {/* Title banner — includes date for export/print */}
             <div style={{ background: comp.color, color: "#fff", padding: "14px 24px", textAlign: "center", letterSpacing: "-0.01em", position: "relative" }}>
-              <div style={{ fontSize: 22, fontWeight: 700 }}>
+              <div style={{ fontSize: 22, fontWeight: 500 }}>
                 Organizational Chart {comp.code}
               </div>
               <div style={{ fontSize: 11, fontWeight: 500, opacity: 0.85, marginTop: 3, letterSpacing: "0.04em" }}>
@@ -16170,7 +16172,7 @@ export default function App() {
 
             {/* Exec area */}
             <div style={{ position: "relative", padding: "24px 24px 12px" }}>
-              <div style={{ position: "absolute", left: 24, top: 20, fontSize: 22, fontWeight: 800, color: comp.color, letterSpacing: "-0.02em" }}>{comp.code}</div>
+              <div style={{ position: "absolute", left: 24, top: 20, fontSize: 22, fontWeight: 600, color: comp.color, letterSpacing: "-0.02em" }}>{comp.code}</div>
               {/* Top exec (CEO/Co-CEO) */}
               {top.length > 0 && (<div style={{ display: "flex", justifyContent: "center", gap: 18, marginBottom: 14 }}>
                 {top.map(execCard)}
@@ -16189,14 +16191,14 @@ export default function App() {
               gap: 3, padding: "8px 0 8px 0", background: "#F8FAF5", borderTop: "1px solid " + C.border,
               position: "relative", zIndex: 5,
             }}>
-              <div style={{ fontSize: 10, fontWeight: 700, color: "#fff", background: "#1F2937", display: "flex", alignItems: "center", justifyContent: "center", letterSpacing: "0.04em", margin: "0 2px" }}>Dept.</div>
+              <div style={{ fontSize: 10, fontWeight: 500, color: "#fff", background: "#1F2937", display: "flex", alignItems: "center", justifyContent: "center", letterSpacing: "0.04em", margin: "0 2px" }}>Dept.</div>
               {deptOrder.map(function(d){
                 var dKey = "__dept__" + d;
                 return (<div key={d}
                   ref={function(el){ if (el) orgCardRefs.current[dKey] = el; else delete orgCardRefs.current[dKey]; }}
                   style={{
                     background: comp.color, color: "#fff", padding: "5px 8px",
-                    fontSize: 10.5, fontWeight: 700, textAlign: "center", borderRadius: 2,
+                    fontSize: 10.5, fontWeight: 500, textAlign: "center", borderRadius: 2,
                     letterSpacing: "0.01em", textTransform: "uppercase",
                     overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap",
                   }}>{d}</div>);
@@ -16220,7 +16222,7 @@ export default function App() {
                   gridColumn: "1",
                   gridRow: (bi*2+1) + " / span 2",
                   background: cfg.stripe,
-                  color: "#fff", fontSize: 10, fontWeight: 800,
+                  color: "#fff", fontSize: 10, fontWeight: 600,
                   writingMode: "vertical-rl", transform: "rotate(180deg)",
                   display: "flex", alignItems: "center", justifyContent: "center",
                   letterSpacing: "0.08em", padding: "8px 2px",
@@ -16256,7 +16258,7 @@ export default function App() {
             <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 20, padding: "16px 20px", background: "#fff", borderTop: "1px solid " + C.border }}>
               {/* Summary table */}
               <div>
-                <div style={{ fontSize: 10, fontWeight: 800, color: C.txM, letterSpacing: "0.06em", marginBottom: 6, textTransform: "uppercase" }}>{t.summary} {comp.code}</div>
+                <div style={{ fontSize: 10, fontWeight: 600, color: C.txM, letterSpacing: "0.06em", marginBottom: 6, textTransform: "uppercase" }}>{t.summary} {comp.code}</div>
                 <div style={{ display: "grid", gridTemplateColumns: "repeat(9, 1fr)", border: "1px solid " + C.border, fontSize: 10.5, textAlign: "center" }}>
                   {[
                     ["Unclassified", sum.unclassified],
@@ -16270,7 +16272,7 @@ export default function App() {
                     ["Vacant", 0],
                   ].map(function(r, i){
                     return (<React.Fragment key={r[0]}>
-                      <div style={{ padding: "5px 4px", borderRight: i < 8 ? "1px solid " + C.border : "none", borderBottom: "1px solid " + C.border, background: "#F8FAF5", fontWeight: 700, color: C.txS, fontSize: 9.5 }}>{r[0]}</div>
+                      <div style={{ padding: "5px 4px", borderRight: i < 8 ? "1px solid " + C.border : "none", borderBottom: "1px solid " + C.border, background: "#F8FAF5", fontWeight: 500, color: C.txS, fontSize: 9.5 }}>{r[0]}</div>
                     </React.Fragment>);
                   })}
                   {[sum.unclassified, sum.mgmt, sum.sr, sum.officer, sum.employee, sum.freelance, sum.contract, total, 0].map(function(v, i){
@@ -16312,7 +16314,7 @@ export default function App() {
                     input.click();
                   }
                   return (<div style={{ borderRight: role === "prepBy" ? "1px solid " + C.border : "none", display: "flex", flexDirection: "column" }}>
-                    <div style={{ padding: "5px 8px", textAlign: "center", fontWeight: 700, borderBottom: "1px solid " + C.border, color: C.txS, fontSize: 10 }}>{label}</div>
+                    <div style={{ padding: "5px 8px", textAlign: "center", fontWeight: 500, borderBottom: "1px solid " + C.border, color: C.txS, fontSize: 10 }}>{label}</div>
                     {/* signature area */}
                     <div onClick={uploadSig} title={t.uploadSig} style={{
                       minHeight: 50, padding: "4px", display: "flex", alignItems: "center", justifyContent: "center",
@@ -16368,7 +16370,7 @@ export default function App() {
               <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
                 <Av n={orgPopup.name} sz={56} pic={orgPopup.pic} />
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis" }}>{lang === "en" ? (orgPopup.nameEn || orgPopup.name) : orgPopup.name}</div>
+                  <div style={{ fontSize: 15, fontWeight: 500, color: C.tx, lineHeight: 1.25, overflow: "hidden", textOverflow: "ellipsis" }}>{lang === "en" ? (orgPopup.nameEn || orgPopup.name) : orgPopup.name}</div>
                   <div style={{ fontSize: 12, color: C.txS, marginTop: 2 }}>{orgPopup.pos || "—"}</div>
                   <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>
                     {orgPopup.dept || "—"}{orgPopup.lv ? " · " + orgPopup.lv : ""}{orgPopup.ec ? " · " + orgPopup.ec : ""}
@@ -16402,7 +16404,7 @@ export default function App() {
                   empCode: "Emp Code", autoSave: "แก้แล้วบันทึกอัตโนมัติ (local + cloud) · ผังจะ update ทันที",
                 };
                 return (<div style={{ marginBottom: 14, padding: "12px", background: comp.color + "0A", borderRadius: 7, border: "1px solid " + comp.color + "33" }}>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: comp.color, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>{L.edit}</div>
+                  <div style={{ fontSize: 10, fontWeight: 500, color: comp.color, letterSpacing: "0.06em", textTransform: "uppercase", marginBottom: 8 }}>{L.edit}</div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
                     <label style={{ fontSize: 10, color: C.txS, display: "block" }}>
                       <span style={{ display: "block", marginBottom: 2, fontWeight: 600 }}>{L.name}</span>
@@ -16477,7 +16479,7 @@ export default function App() {
                 };
                 return (<div style={{ marginBottom: 14, padding: "10px 12px", background: C.bL, borderRadius: 7, border: "1px solid " + C.border }}>
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-                    <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>{ML.title} · {mgrList.length > 0 ? mgrList.length + ML.count : ML.notSet}</div>
+                    <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, letterSpacing: "0.06em", textTransform: "uppercase" }}>{ML.title} · {mgrList.length > 0 ? mgrList.length + ML.count : ML.notSet}</div>
                     <button onClick={function(){ setOrgMgrSearch(""); setOrgMgrPicker(orgPopup); }} style={{
                       padding: "3px 10px", background: comp.color, color: "#fff",
                       border: "none", borderRadius: 4,
@@ -16498,7 +16500,7 @@ export default function App() {
                       <Av n={mgr.name} sz={24} pic={mgr.pic} />
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ fontSize: 11.5, fontWeight: 600, color: C.tx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                          {lang === "en" ? (mgr.nameEn || mgr.name) : mgr.name} {idx === 0 ? <span style={{ fontSize: 9, fontWeight: 700, color: comp.color, marginLeft: 4 }}>{ML.primary}</span> : <span style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginLeft: 4 }}>{ML.secondary}</span>}
+                          {lang === "en" ? (mgr.nameEn || mgr.name) : mgr.name} {idx === 0 ? <span style={{ fontSize: 9, fontWeight: 500, color: comp.color, marginLeft: 4 }}>{ML.primary}</span> : <span style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginLeft: 4 }}>{ML.secondary}</span>}
                         </div>
                         <div style={{ fontSize: 10, color: C.txM, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{mgr.pos || "—"} · {mgr.lv || "—"}</div>
                       </div>
@@ -16588,7 +16590,7 @@ export default function App() {
                 boxShadow: "0 12px 48px rgba(17,24,39,0.3)",
                 display: "flex", flexDirection: "column", maxHeight: "85vh",
               }} onClick={function(e){ e.stopPropagation(); }}>
-                <div style={{ fontSize: 15, fontWeight: 700, color: C.tx, marginBottom: 2 }}>{lang === "en" ? "Select manager of" : "เลือกหัวหน้าของ"} <span style={{ color: comp.color }}>{lang === "en" ? (target.nameEn || target.name) : target.name}</span></div>
+                <div style={{ fontSize: 15, fontWeight: 500, color: C.tx, marginBottom: 2 }}>{lang === "en" ? "Select manager of" : "เลือกหัวหน้าของ"} <span style={{ color: comp.color }}>{lang === "en" ? (target.nameEn || target.name) : target.name}</span></div>
                 <div style={{ fontSize: 11, color: C.txM, marginBottom: 10 }}>{lang === "en" ? "Multi-select · cross-company OK · 1st = primary (solid) · rest = secondary (dashed)" : "เลือกได้หลายคน · ข้ามบริษัทได้ · คนแรก = หัวหน้าหลัก (เส้นทึบ) · ที่เหลือ = หัวหน้ารอง (เส้นประ)"}</div>
                 <input placeholder={lang === "en" ? "🔍 Search name / position / dept..." : "🔍 ค้นหาชื่อ / ตำแหน่ง / แผนก..."} value={orgMgrSearch} onChange={function(e){ setOrgMgrSearch(e.target.value); }} style={{
                   width: "100%", padding: "8px 10px", borderRadius: 7,
@@ -16602,12 +16604,12 @@ export default function App() {
                     var depts = Object.keys(byCoD[coCode]).sort();
                     return (<div key={coCode}>
                       {/* Company header (sticky) */}
-                      <div style={{ padding: "7px 10px", background: co.color, color: "#fff", fontSize: 11, fontWeight: 700, letterSpacing: "0.04em", textTransform: "uppercase", position: "sticky", top: 0, zIndex: 2 }}>
+                      <div style={{ padding: "7px 10px", background: co.color, color: "#fff", fontSize: 11, fontWeight: 500, letterSpacing: "0.04em", textTransform: "uppercase", position: "sticky", top: 0, zIndex: 2 }}>
                         🏛️ {co.name} ({coCode})
                       </div>
                       {depts.map(function(d){
                         return (<div key={coCode+"-"+d}>
-                          <div style={{ padding: "5px 10px", background: "#EFF1F3", fontSize: 9.5, fontWeight: 700, color: C.txS, letterSpacing: "0.04em", textTransform: "uppercase", position: "sticky", top: 28, zIndex: 1 }}>{d}</div>
+                          <div style={{ padding: "5px 10px", background: "#EFF1F3", fontSize: 9.5, fontWeight: 500, color: C.txS, letterSpacing: "0.04em", textTransform: "uppercase", position: "sticky", top: 28, zIndex: 1 }}>{d}</div>
                           {byCoD[coCode][d].map(function(x){
                             var curList = (target.managerIds && target.managerIds.length) ? target.managerIds.slice() : (target.managerId ? [target.managerId] : []);
                             var xKey = x.ec || x.id;
@@ -16634,7 +16636,7 @@ export default function App() {
                               <div style={{ flex: 1, minWidth: 0 }}>
                                 <div style={{ fontSize: 12, fontWeight: 600, color: C.tx, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                                   {lang === "en" ? (x.nameEn || x.name) : x.name}
-                                  {isCrossCo && <span style={{ marginLeft: 6, fontSize: 9, fontWeight: 700, color: co.color, padding: "1px 5px", background: co.color + "18", borderRadius: 3 }}>{coCode}</span>}
+                                  {isCrossCo && <span style={{ marginLeft: 6, fontSize: 9, fontWeight: 500, color: co.color, padding: "1px 5px", background: co.color + "18", borderRadius: 3 }}>{coCode}</span>}
                                 </div>
                                 <div style={{ fontSize: 10.5, color: C.txS, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.pos || "—"} · {x.lv || "—"}</div>
                               </div>
@@ -16643,7 +16645,7 @@ export default function App() {
                                 border: "1.5px solid " + (isSelected ? comp.color : C.border),
                                 background: isSelected ? comp.color : "#fff",
                                 display: "flex", alignItems: "center", justifyContent: "center",
-                                color: "#fff", fontSize: 12, fontWeight: 700,
+                                color: "#fff", fontSize: 12, fontWeight: 500,
                               }}>{isSelected ? "✓" : ""}</div>
                             </div>);
                           })}
@@ -16703,13 +16705,13 @@ export default function App() {
           }} onClick={function(e){ e.stopPropagation(); }}>
             {/* Header */}
             <div style={{ padding: "14px 20px", borderBottom: "1px solid " + C.border, background: C.bL2 || "#E8F4FD" }}>
-              <div style={{ fontSize: 16, fontWeight: 700, color: "#1976D2" }}>{SL.title}</div>
+              <div style={{ fontSize: 16, fontWeight: 500, color: "#1976D2" }}>{SL.title}</div>
               <div style={{ fontSize: 11, color: C.txS, marginTop: 2 }}>{SL.file}: <b>{sp.fileName}</b> · {sp.totalRows} {SL.rows}</div>
             </div>
 
             <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px" }}>
               {/* Survey info */}
-              <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{SL.info}</div>
+              <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{SL.info}</div>
               <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr 1fr", gap: 8, marginBottom: 16 }}>
                 <label style={{ fontSize: 10, color: C.txS }}>
                   <span style={{ display: "block", marginBottom: 2, fontWeight: 600 }}>{SL.surveyName}</span>
@@ -16733,7 +16735,7 @@ export default function App() {
 
               {/* Column mapping — editable */}
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, letterSpacing: "0.04em", textTransform: "uppercase" }}>{SL.mapping}</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, letterSpacing: "0.04em", textTransform: "uppercase" }}>{SL.mapping}</div>
                 <div style={{ display: "flex", gap: 6 }}>
                   {mappingTemplates.length > 0 && (<select value="" onChange={function(e){
                     var t = mappingTemplates.find(function(x){ return x.id === e.target.value; });
@@ -16757,16 +16759,16 @@ export default function App() {
                   </select>)}
                   <button onClick={function(){ setSurveyPreview(Object.assign({}, sp, { editMapping: !sp.editMapping })); }} style={{
                     padding: "4px 10px", background: sp.editMapping ? "#1976D2" : "#fff", color: sp.editMapping ? "#fff" : "#1976D2",
-                    border: "1.5px solid #1976D2", borderRadius: 4, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer",
+                    border: "1.5px solid #1976D2", borderRadius: 4, fontFamily: ff, fontSize: 10, fontWeight: 500, cursor: "pointer",
                   }}>{sp.editMapping ? "✓ " + (lang === "en" ? "Done" : "เสร็จ") : "✏ " + (lang === "en" ? "Edit Mapping" : "แก้ Mapping")}</button>
                 </div>
               </div>
               {!sp.editMapping ? (<div style={{ padding: 10, background: C.bL, borderRadius: 7, border: "1px solid " + C.border, marginBottom: 16, fontSize: 11 }}>
                 {sp.emailCol && <div style={{ marginBottom: 4 }}><b>{SL.emailCol}:</b> <span style={{ color: C.g }}>{sp.emailCol}</span></div>}
                 {sp.nameCol && <div style={{ marginBottom: 4 }}><b>{SL.nameCol}:</b> <span style={{ color: C.g }}>{sp.nameCol}</span></div>}
-                {sp.assessedCol && <div style={{ marginBottom: 4 }}><b>{lang === "en" ? "Assessed person column" : "Column ผู้ถูกประเมิน"}:</b> <span style={{ color: "#1976D2", fontWeight: 700 }}>{sp.assessedCol}</span></div>}
+                {sp.assessedCol && <div style={{ marginBottom: 4 }}><b>{lang === "en" ? "Assessed person column" : "Column ผู้ถูกประเมิน"}:</b> <span style={{ color: "#1976D2", fontWeight: 500 }}>{sp.assessedCol}</span></div>}
                 {sp.assessorCol && <div style={{ marginBottom: 4 }}><b>{lang === "en" ? "Assessor column" : "Column ผู้ประเมิน"}:</b> <span style={{ color: "#1976D2" }}>{sp.assessorCol}</span></div>}
-                <div style={{ marginBottom: 4 }}><b>{SL.scoreCols}:</b> <span style={{ color: C.g, fontWeight: 700 }}>{sp.scoreCols.length} {SL.detected}</span> <span style={{ color: C.txM, fontSize: 10 }}>({sp.scoreCols.slice(0,5).join(", ")}{sp.scoreCols.length > 5 ? "..." : ""})</span></div>
+                <div style={{ marginBottom: 4 }}><b>{SL.scoreCols}:</b> <span style={{ color: C.g, fontWeight: 500 }}>{sp.scoreCols.length} {SL.detected}</span> <span style={{ color: C.txM, fontSize: 10 }}>({sp.scoreCols.slice(0,5).join(", ")}{sp.scoreCols.length > 5 ? "..." : ""})</span></div>
                 <div style={{ marginBottom: 4 }}><b>{SL.commentCols}:</b> <span style={{ color: C.b }}>{sp.commentCols.length} {SL.detected}</span> {sp.commentCols.length > 0 && <span style={{ color: C.txM, fontSize: 10 }}>({sp.commentCols.slice(0,3).join(", ")})</span>}</div>
               </div>) : (<div style={{ padding: 12, background: "#F0F9FF", borderRadius: 7, border: "1.5px solid #1976D2", marginBottom: 16, fontSize: 11 }}>
                 <div style={{ fontSize: 10, color: C.txS, marginBottom: 10, fontStyle: "italic" }}>
@@ -16796,7 +16798,7 @@ export default function App() {
                 </div>
                 {/* Score / Comment / Skip multi-select */}
                 <div style={{ marginTop: 8 }}>
-                  <div style={{ fontSize: 10, fontWeight: 700, color: C.txM, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>{lang === "en" ? "Categorize each remaining column:" : "จัดประเภทแต่ละ column ที่เหลือ:"}</div>
+                  <div style={{ fontSize: 10, fontWeight: 500, color: C.txM, marginBottom: 6, textTransform: "uppercase", letterSpacing: "0.04em" }}>{lang === "en" ? "Categorize each remaining column:" : "จัดประเภทแต่ละ column ที่เหลือ:"}</div>
                   <div style={{ maxHeight: 200, overflowY: "auto", border: "1px solid " + C.border, borderRadius: 5, background: "#fff" }}>
                     {sp.headers.map(function(h){
                       // Skip role-assigned columns
@@ -16845,7 +16847,7 @@ export default function App() {
                     };
                     setMappingTemplates(function(prev){ return [tpl].concat(prev); });
                     alert(lang === "en" ? "✓ Saved template: " + nm : "✓ บันทึก template: " + nm);
-                  }} style={{ padding: "5px 12px", background: "#1976D2", color: "#fff", border: "none", borderRadius: 4, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer" }}>💾 {lang === "en" ? "Save as Template" : "บันทึกเป็น Template"}</button>
+                  }} style={{ padding: "5px 12px", background: "#1976D2", color: "#fff", border: "none", borderRadius: 4, fontFamily: ff, fontSize: 10, fontWeight: 500, cursor: "pointer" }}>💾 {lang === "en" ? "Save as Template" : "บันทึกเป็น Template"}</button>
                   {mappingTemplates.length > 0 && (<button onClick={function(){
                     if (!confirm(lang === "en" ? "Delete all saved mapping templates?" : "ลบ mapping templates ทั้งหมด?")) return;
                     setMappingTemplates([]);
@@ -16870,15 +16872,15 @@ export default function App() {
               </div>)}
 
               {/* Match result */}
-              <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{SL.matchResult}</div>
+              <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{SL.matchResult}</div>
               <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 16 }}>
                 <div style={{ padding: 12, background: C.gL, borderRadius: 7, border: "1px solid " + C.g + "33" }}>
                   <div style={{ fontSize: 10, color: C.txS, marginBottom: 4 }}>✓ {SL.matched} {sp.mode === "360" ? (lang === "en" ? "(person being assessed)" : "(ผู้ถูกประเมิน)") : ""}</div>
-                  <div style={{ fontSize: 22, fontWeight: 800, color: C.g }}>{sp.matched.length}</div>
+                  <div style={{ fontSize: 22, fontWeight: 600, color: C.g }}>{sp.matched.length}</div>
                 </div>
                 <div style={{ padding: 12, background: C.rL, borderRadius: 7, border: "1px solid " + C.r + "33" }}>
                   <div style={{ fontSize: 10, color: C.txS, marginBottom: 4 }}>⚠ {SL.unmatched}</div>
-                  <div style={{ fontSize: 22, fontWeight: 800, color: C.r }}>{sp.unmatched.length}</div>
+                  <div style={{ fontSize: 22, fontWeight: 600, color: C.r }}>{sp.unmatched.length}</div>
                 </div>
               </div>
 
@@ -16886,9 +16888,9 @@ export default function App() {
               {sp.matched.length > 0 && (<div style={{ marginBottom: 12 }}>
                 {(function(){
                   var ambigCount = sp.matched.filter(function(m){ return m.ambiguous; }).length;
-                  return (<div style={{ fontSize: 11, fontWeight: 700, color: C.g, marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
+                  return (<div style={{ fontSize: 11, fontWeight: 500, color: C.g, marginBottom: 6, display: "flex", justifyContent: "space-between" }}>
                     <span>✓ {SL.matched} ({sp.matched.length})</span>
-                    {ambigCount > 0 && <span style={{ color: "#D4761A", fontWeight: 700 }}>⚠ {ambigCount} {lang === "en" ? "ambiguous — please pick" : "ชื่อซ้ำ — กรุณาเลือก"}</span>}
+                    {ambigCount > 0 && <span style={{ color: "#D4761A", fontWeight: 500 }}>⚠ {ambigCount} {lang === "en" ? "ambiguous — please pick" : "ชื่อซ้ำ — กรุณาเลือก"}</span>}
                   </div>);
                 })()}
                 <div style={{ maxHeight: 320, overflowY: "auto", border: "1px solid " + C.border, borderRadius: 6, fontSize: 11, background: "#FAFAF7" }}>
@@ -16897,7 +16899,7 @@ export default function App() {
                     return (<div key={i} style={{ borderBottom: "1px solid " + C.border, background: isAmbig ? "#FFF8E1" : "transparent" }}>
                       {/* Top row */}
                       <div style={{ padding: "6px 10px", display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
-                        {sp.mode === "360" && <span style={{ background: isAmbig ? "#D4761A" : "#E8F4FD", color: isAmbig ? "#fff" : "#1976D2", padding: "2px 7px", borderRadius: 3, fontSize: 10, fontWeight: 700, minWidth: 60, textAlign: "center" }}>"{m.assessed}"</span>}
+                        {sp.mode === "360" && <span style={{ background: isAmbig ? "#D4761A" : "#E8F4FD", color: isAmbig ? "#fff" : "#1976D2", padding: "2px 7px", borderRadius: 3, fontSize: 10, fontWeight: 500, minWidth: 60, textAlign: "center" }}>"{m.assessed}"</span>}
                         <span style={{ color: C.txM, fontSize: 11 }}>→</span>
                         {m.candidates && m.candidates.length > 1 ? (
                           <select value={m.emp.id} onChange={function(ev){
@@ -16921,7 +16923,7 @@ export default function App() {
                         ) : (
                           <span style={{ flex: 1, fontWeight: 600 }}>{lang === "en" ? (m.emp.nameEn || m.emp.name) : m.emp.name} <span style={{ color: C.txS, fontWeight: 400 }}>· {m.emp.dept || "—"}</span></span>
                         )}
-                        {sp.mode === "360" && <span style={{ background: C.gL, color: C.g, padding: "2px 7px", borderRadius: 3, fontSize: 10, fontWeight: 700 }}>{m.feedbacks.length} {lang === "en" ? "assessors" : "ผู้ประเมิน"}</span>}
+                        {sp.mode === "360" && <span style={{ background: C.gL, color: C.g, padding: "2px 7px", borderRadius: 3, fontSize: 10, fontWeight: 500 }}>{m.feedbacks.length} {lang === "en" ? "assessors" : "ผู้ประเมิน"}</span>}
                         {/* ✂ Split button (only when ambiguous + 360 mode + 2+ feedbacks) */}
                         {isAmbig && sp.mode === "360" && m.feedbacks.length >= 2 && (
                           <button onClick={function(){
@@ -16938,7 +16940,7 @@ export default function App() {
                             background: m.splitMode ? "#D4761A" : "#fff",
                             color: m.splitMode ? "#fff" : "#D4761A",
                             border: "1.5px solid #D4761A", borderRadius: 4,
-                            fontFamily: ff, fontSize: 10, fontWeight: 700,
+                            fontFamily: ff, fontSize: 10, fontWeight: 500,
                             padding: "3px 8px", cursor: "pointer",
                           }}>{m.splitMode ? "✓ " + (lang === "en" ? "Splitting" : "กำลังแยก") : "✂ Split"}</button>
                         )}
@@ -16970,9 +16972,9 @@ export default function App() {
                             <span style={{ marginLeft: 8 }}>
                               {m.candidates.map(function(c){
                                 var displayName = lang === "en" ? (c.nameEn || c.name) : c.name;
-                                return <span key={c.id} style={{ marginRight: 8, padding: "1px 6px", background: "#fff", borderRadius: 3, border: "1px solid " + C.border, fontWeight: 700 }}>{displayName.split(" ")[0]}: <span style={{ color: C.g }}>{counts[c.id]}</span></span>;
+                                return <span key={c.id} style={{ marginRight: 8, padding: "1px 6px", background: "#fff", borderRadius: 3, border: "1px solid " + C.border, fontWeight: 500 }}>{displayName.split(" ")[0]}: <span style={{ color: C.g }}>{counts[c.id]}</span></span>;
                               })}
-                              {counts["__skip__"] > 0 && <span style={{ marginRight: 8, padding: "1px 6px", background: C.rL, borderRadius: 3, border: "1px solid " + C.r + "44", fontWeight: 700, color: C.r }}>{lang === "en" ? "Skip" : "ข้าม"}: {counts["__skip__"]}</span>}
+                              {counts["__skip__"] > 0 && <span style={{ marginRight: 8, padding: "1px 6px", background: C.rL, borderRadius: 3, border: "1px solid " + C.r + "44", fontWeight: 500, color: C.r }}>{lang === "en" ? "Skip" : "ข้าม"}: {counts["__skip__"]}</span>}
                             </span>
                           </div>
                           <table style={{ width: "100%", fontSize: 10, borderCollapse: "collapse" }}>
@@ -17037,7 +17039,7 @@ export default function App() {
 
               {/* Unmatched preview */}
               {sp.unmatched.length > 0 && (<div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.r, marginBottom: 4 }}>⚠ {SL.unmatched} ({sp.unmatched.length})</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: C.r, marginBottom: 4 }}>⚠ {SL.unmatched} ({sp.unmatched.length})</div>
                 <div style={{ fontSize: 10, color: C.txM, marginBottom: 6, fontStyle: "italic" }}>{SL.unmatchedHint}</div>
                 <div style={{ maxHeight: 100, overflowY: "auto", border: "1px solid " + C.r + "33", borderRadius: 6, fontSize: 11, background: C.rL }}>
                   {sp.unmatched.slice(0, 30).map(function(u, i){
@@ -17054,7 +17056,7 @@ export default function App() {
             {/* Footer */}
             <div style={{ padding: "12px 20px", borderTop: "1px solid " + C.border, background: C.bg, display: "flex", gap: 8, justifyContent: "flex-end" }}>
               <button onClick={function(){ setSurveyPreview(null); }} style={{ padding: "9px 16px", background: "#fff", color: C.txS, border: "1px solid " + C.border, borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>{SL.cancel}</button>
-              <button onClick={applySurveyImport} disabled={sp.matched.length === 0} style={{ padding: "9px 18px", background: sp.matched.length === 0 ? C.txM : "#1976D2", color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: sp.matched.length === 0 ? "not-allowed" : "pointer", opacity: sp.matched.length === 0 ? 0.5 : 1 }}>{SL.confirm} {sp.matched.length} {lang === "en" ? "records" : "records"}</button>
+              <button onClick={applySurveyImport} disabled={sp.matched.length === 0} style={{ padding: "9px 18px", background: sp.matched.length === 0 ? C.txM : "#1976D2", color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: sp.matched.length === 0 ? "not-allowed" : "pointer", opacity: sp.matched.length === 0 ? 0.5 : 1 }}>{SL.confirm} {sp.matched.length} {lang === "en" ? "records" : "records"}</button>
             </div>
           </div>
         </div>);
@@ -17158,7 +17160,7 @@ export default function App() {
             {/* Header */}
             <div style={{ padding: "16px 20px", borderBottom: "1px solid " + C.border, background: C.gL, display: "flex", justifyContent: "space-between", alignItems: "center" }}>
               <div>
-                <div style={{ fontSize: 16, fontWeight: 700, color: C.g, letterSpacing: "-0.005em" }}>{BL.title}</div>
+                <div style={{ fontSize: 16, fontWeight: 500, color: C.g, letterSpacing: "-0.005em" }}>{BL.title}</div>
                 <div style={{ fontSize: 11, color: C.txS, marginTop: 2 }}>{BL.subtitle}</div>
               </div>
               <button onClick={function(){ setBulk({ open: false, action: null, form: {}, selected: [], search: "", filterDept: "", filterCo: "" }); }} style={{ background: "none", border: "none", cursor: "pointer", color: C.txM, fontSize: 22, padding: "0 4px" }}>✕</button>
@@ -17167,7 +17169,7 @@ export default function App() {
             {/* Body */}
             <div style={{ flex: 1, overflowY: "auto", padding: "16px 20px" }}>
               {!bulk.action && (<div>
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>{BL.step1}</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, marginBottom: 10, letterSpacing: "0.04em", textTransform: "uppercase" }}>{BL.step1}</div>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   {BL.actions.map(function(a){
                     return (<button key={a.id} onClick={function(){ openBulk(a.id); }} style={{
@@ -17175,7 +17177,7 @@ export default function App() {
                       textAlign: "left", cursor: "pointer", fontFamily: ff, transition: "all 0.15s",
                     }} onMouseOver={function(ev){ ev.currentTarget.style.borderColor = C.g; ev.currentTarget.style.background = C.gL; }} onMouseOut={function(ev){ ev.currentTarget.style.borderColor = C.border; ev.currentTarget.style.background = "#fff"; }}>
                       <div style={{ fontSize: 22, marginBottom: 4 }}>{a.icon}</div>
-                      <div style={{ fontSize: 13, fontWeight: 700, color: C.tx, marginBottom: 2 }}>{a.title}</div>
+                      <div style={{ fontSize: 13, fontWeight: 500, color: C.tx, marginBottom: 2 }}>{a.title}</div>
                       <div style={{ fontSize: 11, color: C.txS, lineHeight: 1.4 }}>{a.desc}</div>
                     </button>);
                   })}
@@ -17186,7 +17188,7 @@ export default function App() {
                 <button onClick={function(){ setBulk(function(p){ return Object.assign({}, p, { action: null, form: {}, selected: [] }); }); }} style={{ background: "none", border: "none", cursor: "pointer", color: C.txS, fontSize: 12, fontFamily: ff, marginBottom: 10, padding: 0 }}>{BL.back}</button>
 
                 {/* ── Form per action ── */}
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{BL.step2}</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{BL.step2}</div>
                 <div style={{ padding: 14, background: C.bL, borderRadius: 8, border: "1px solid " + C.border, marginBottom: 16, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   {bulk.action === "training" && (<React.Fragment>
                     {FormField(lang === "en" ? "Course Name" : "ชื่อหลักสูตร", bulk.form.nm, function(e){ setBulkForm("nm", e.target.value); })}
@@ -17276,7 +17278,7 @@ export default function App() {
                 </div>
 
                 {/* ── Employee selector ── */}
-                <div style={{ fontSize: 11, fontWeight: 700, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{BL.step3}</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: C.txM, marginBottom: 8, letterSpacing: "0.04em", textTransform: "uppercase" }}>{BL.step3}</div>
                 <div style={{ display: "flex", gap: 6, marginBottom: 8, flexWrap: "wrap" }}>
                   <input value={bulk.search} onChange={function(e){ setBulk(function(p){ return Object.assign({}, p, { search: e.target.value }); }); }} placeholder={BL.search} style={{ flex: "2 1 200px", padding: "7px 10px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 12, fontFamily: ff, outline: "none" }} />
                   <select value={bulk.filterCo} onChange={function(e){ setBulk(function(p){ return Object.assign({}, p, { filterCo: e.target.value }); }); }} style={{ padding: "7px 10px", borderRadius: 6, border: "1px solid " + C.border, fontSize: 11, fontFamily: ff, outline: "none", background: "#fff" }}>
@@ -17294,7 +17296,7 @@ export default function App() {
                   {depts.length === 0 && <div style={{ padding: 16, textAlign: "center", color: C.txM, fontSize: 12 }}>{lang === "en" ? "No employees match" : "ไม่พบพนักงาน"}</div>}
                   {depts.map(function(d){
                     return (<div key={d}>
-                      <div style={{ padding: "5px 10px", background: "#EFF1F3", fontSize: 10, fontWeight: 700, color: C.txS, position: "sticky", top: 0, zIndex: 1 }}>{d} ({byD[d].length})</div>
+                      <div style={{ padding: "5px 10px", background: "#EFF1F3", fontSize: 10, fontWeight: 500, color: C.txS, position: "sticky", top: 0, zIndex: 1 }}>{d} ({byD[d].length})</div>
                       {byD[d].map(function(x){
                         var isSel = bulk.selected.indexOf(x.id) >= 0;
                         return (<label key={x.id} style={{ display: "flex", alignItems: "center", gap: 8, padding: "5px 10px", cursor: "pointer", borderBottom: "1px solid " + C.border, background: isSel ? C.gL : "transparent" }}>
@@ -17316,15 +17318,15 @@ export default function App() {
             {/* Footer */}
             {bulk.action && (<div style={{ padding: "12px 20px", borderTop: "1px solid " + C.border, background: C.bg, display: "flex", gap: 8, justifyContent: "flex-end" }}>
               <button onClick={function(){ setBulk({ open: false, action: null, form: {}, selected: [], search: "", filterDept: "", filterCo: "" }); }} style={{ padding: "9px 16px", background: "#fff", color: C.txS, border: "1px solid " + C.border, borderRadius: 7, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>{BL.close}</button>
-              <button onClick={applyBulk} disabled={bulk.selected.length === 0} style={{ padding: "9px 18px", background: bulk.selected.length === 0 ? C.txM : C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: bulk.selected.length === 0 ? "not-allowed" : "pointer", opacity: bulk.selected.length === 0 ? 0.5 : 1 }}>{BL.apply} {bulk.selected.length} {BL.people}</button>
+              <button onClick={applyBulk} disabled={bulk.selected.length === 0} style={{ padding: "9px 18px", background: bulk.selected.length === 0 ? C.txM : C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: bulk.selected.length === 0 ? "not-allowed" : "pointer", opacity: bulk.selected.length === 0 ? 0.5 : 1 }}>{BL.apply} {bulk.selected.length} {BL.people}</button>
             </div>)}
           </div>
         </div>);
       })()}
 
       {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: sbCollapsed ? "64px 1fr" : "260px 1fr", minHeight: "calc(100vh - 60px)", transition: "grid-template-columns 0.25s ease", position: "relative" }}>
-        <button onClick={toggleSidebar} title={sbCollapsed ? "แสดงรายชื่อเต็ม" : "ย่อรายชื่อ"} style={{ position: "fixed", left: sbCollapsed ? 52 : 248, top: 76, zIndex: 60, width: 28, height: 28, borderRadius: 8, border: "1px solid " + C.borderSoft, background: "#fff", color: C.gDeep, cursor: "pointer", padding: 0, display: "grid", placeItems: "center", fontSize: 14, fontWeight: 700, boxShadow: "0 2px 6px rgba(28,82,57,0.08)", transition: "left 0.25s ease" }}>{sbCollapsed ? "\u203A" : "\u2039"}</button>
-        {sbCollapsed && (<aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "10px 8px", display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", overflowX: "hidden", maxHeight: "calc(100vh - 60px)" }}>{emps.filter(function(e){ return !(e.resign && e.resign.date); }).map(function(e){ var isSel = (e.id === selId); var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0]||""; }).join("").toUpperCase().slice(0,2); return (<div key={e.id} onClick={function(){ setSelId(e.id); }} title={e.name + " · " + (e.pos || "")} style={{ width: 46, height: 46, borderRadius: 12, cursor: "pointer", display: "grid", placeItems: "center", background: isSel ? C.gSoft : "transparent", border: isSel ? "2px solid " + C.gDeep : "2px solid transparent", fontSize: 13, fontWeight: 700, color: isSel ? C.gDeep : C.txS, transition: "all 0.15s ease" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover" }} /> : initials}</div>); })}</aside>)}
+        <button onClick={toggleSidebar} title={sbCollapsed ? "แสดงรายชื่อเต็ม" : "ย่อรายชื่อ"} style={{ position: "fixed", left: sbCollapsed ? 52 : 248, top: 76, zIndex: 60, width: 28, height: 28, borderRadius: 8, border: "1px solid " + C.borderSoft, background: "#fff", color: C.gDeep, cursor: "pointer", padding: 0, display: "grid", placeItems: "center", fontSize: 14, fontWeight: 500, boxShadow: "0 2px 6px rgba(28,82,57,0.08)", transition: "left 0.25s ease" }}>{sbCollapsed ? "\u203A" : "\u2039"}</button>
+        {sbCollapsed && (<aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "10px 8px", display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", overflowX: "hidden", maxHeight: "calc(100vh - 60px)" }}>{emps.filter(function(e){ return !(e.resign && e.resign.date); }).map(function(e){ var isSel = (e.id === selId); var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0]||""; }).join("").toUpperCase().slice(0,2); return (<div key={e.id} onClick={function(){ setSelId(e.id); }} title={e.name + " · " + (e.pos || "")} style={{ width: 46, height: 46, borderRadius: 12, cursor: "pointer", display: "grid", placeItems: "center", background: isSel ? C.gSoft : "transparent", border: isSel ? "2px solid " + C.gDeep : "2px solid transparent", fontSize: 13, fontWeight: 500, color: isSel ? C.gDeep : C.txS, transition: "all 0.15s ease" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover" }} /> : initials}</div>); })}</aside>)}
         {!sbCollapsed && (<>
         {/* ═══ SIDEBAR ═══ */}
         <aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "14px 0 12px", display: "flex", flexDirection: "column" }}>
@@ -17340,8 +17342,8 @@ export default function App() {
           {/* ─── V16: QUICK PRESETS (one-click smart filters) ─── */}
           <div style={{ padding: "0 12px", marginBottom: 8 }}>
             <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 5 }}>
-              <span style={{ fontSize: 9, fontWeight: 800, color: C.txM, letterSpacing: "0.08em", textTransform: "uppercase" }}>⚡ Quick Filters</span>
-              {activePreset && <button onClick={function(){ setActivePreset(""); }} style={{ background: "none", border: "none", color: C.r, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer", padding: "0 2px" }}>✕ ล้าง</button>}
+              <span style={{ fontSize: 9, fontWeight: 600, color: C.txM, letterSpacing: "0.08em", textTransform: "uppercase" }}>⚡ Quick Filters</span>
+              {activePreset && <button onClick={function(){ setActivePreset(""); }} style={{ background: "none", border: "none", color: C.r, fontFamily: ff, fontSize: 10, fontWeight: 500, cursor: "pointer", padding: "0 2px" }}>✕ ล้าง</button>}
             </div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
               {PRESETS.map(function(P){
@@ -17352,7 +17354,7 @@ export default function App() {
                   <button key={P.id} title={P.l + " — " + cnt + " คน"} onClick={function(){ setActivePreset(active ? "" : P.id); }}
                     style={{
                       padding: "4px 8px", borderRadius: 999, cursor: "pointer",
-                      fontFamily: ff, fontSize: 10.5, fontWeight: 700,
+                      fontFamily: ff, fontSize: 10.5, fontWeight: 500,
                       border: "1px solid " + (active ? P.c : C.border),
                       background: active ? P.c : "#fff",
                       color: active ? "#fff" : (dim ? C.txM : C.tx),
@@ -17362,7 +17364,7 @@ export default function App() {
                     }}>
                     <span style={{ fontSize: 11 }}>{P.icon}</span>
                     <span>{P.l}</span>
-                    <span style={{ padding: "0 5px", borderRadius: 999, background: active ? "rgba(255,255,255,0.25)" : "#f4f4f5", fontSize: 9, fontWeight: 800 }}>{cnt}</span>
+                    <span style={{ padding: "0 5px", borderRadius: 999, background: active ? "rgba(255,255,255,0.25)" : "#f4f4f5", fontSize: 9, fontWeight: 600 }}>{cnt}</span>
                   </button>
                 );
               })}
@@ -17385,7 +17387,7 @@ export default function App() {
                 return (
                   <button key={opt.v} onClick={function(){ setViewResign(opt.v); }} style={{
                     flex: 1, padding: "6px 4px", borderRadius: 999, cursor: "pointer",
-                    fontFamily: ff, fontSize: 11, fontWeight: 700,
+                    fontFamily: ff, fontSize: 11, fontWeight: 500,
                     border: "1.5px solid " + (active ? opt.c : C.border),
                     background: active ? opt.c : "#fff",
                     color: active ? "#fff" : C.txS,
@@ -17400,14 +17402,14 @@ export default function App() {
           <div style={{ padding: "0 12px", marginBottom: 6, position: "relative" }}>
             <div style={{ display: "flex", gap: 4 }}>
               {role.canDelete
-                ? <button onClick={addEmp} style={{ flex: 1, padding: "7px 8px", borderRadius: 7, border: "none", background: C.g, color: "#fff", fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>+ เพิ่มพนักงาน</button>
-                : <button onClick={function(){alert("คุณไม่มีสิทธิ์เพิ่มพนักงาน\nสิทธิ์: " + role.name);}} style={{ flex: 1, padding: "7px 8px", borderRadius: 7, border: "1.5px solid " + C.border, background: "#fafafa", color: C.txM, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "not-allowed" }}>🔒 เพิ่ม</button>}
+                ? <button onClick={addEmp} style={{ flex: 1, padding: "7px 8px", borderRadius: 7, border: "none", background: C.g, color: "#fff", fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>+ เพิ่มพนักงาน</button>
+                : <button onClick={function(){alert("คุณไม่มีสิทธิ์เพิ่มพนักงาน\nสิทธิ์: " + role.name);}} style={{ flex: 1, padding: "7px 8px", borderRadius: 7, border: "1.5px solid " + C.border, background: "#fafafa", color: C.txM, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "not-allowed" }}>🔒 เพิ่ม</button>}
               <button title={t.sortFilter} onClick={function(){ setShowSort(!showSort); setShowDash(false); setShowActionMenu(false); }} style={{ width: 34, padding: "7px 0", borderRadius: 7, border: "1.5px solid " + (activeFilters > 0 ? C.g : C.border), background: (showSort || activeFilters > 0) ? C.gL : "#fff", color: activeFilters > 0 ? C.g : C.txS, fontSize: 14, cursor: "pointer", position: "relative" }}>
                 ⇅
-                {activeFilters > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 14, height: 14, padding: "0 3px", background: C.g, color: "#fff", fontSize: 9, fontWeight: 800, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>{activeFilters}</span>}
+                {activeFilters > 0 && <span style={{ position: "absolute", top: -4, right: -4, minWidth: 14, height: 14, padding: "0 3px", background: C.g, color: "#fff", fontSize: 9, fontWeight: 600, borderRadius: 7, display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box" }}>{activeFilters}</span>}
               </button>
               <button title={t.dashboardSummary} onClick={function(){ setShowDash(!showDash); setShowSort(false); setShowActionMenu(false); }} style={{ width: 34, padding: "7px 0", borderRadius: 7, border: "1.5px solid " + (showDash ? C.b : C.border), background: showDash ? C.bL2 : "#fff", color: showDash ? C.b : C.txS, fontSize: 13, cursor: "pointer" }}>📊</button>
-              <button title="เครื่องมือ" onClick={function(){ setShowActionMenu(!showActionMenu); setShowSort(false); setShowDash(false); }} style={{ width: 34, padding: "7px 0", borderRadius: 7, border: "1.5px solid " + (showActionMenu ? C.tx : C.border), background: showActionMenu ? "#f4f4f5" : "#fff", color: C.txS, fontSize: 16, fontWeight: 700, cursor: "pointer", lineHeight: 1 }}>⋯</button>
+              <button title="เครื่องมือ" onClick={function(){ setShowActionMenu(!showActionMenu); setShowSort(false); setShowDash(false); }} style={{ width: 34, padding: "7px 0", borderRadius: 7, border: "1.5px solid " + (showActionMenu ? C.tx : C.border), background: showActionMenu ? "#f4f4f5" : "#fff", color: C.txS, fontSize: 16, fontWeight: 500, cursor: "pointer", lineHeight: 1 }}>⋯</button>
             </div>
 
             {/* ─── KEBAB ACTION MENU POPUP ─── */}
@@ -17468,24 +17470,24 @@ export default function App() {
             <div style={{ padding: 10, background: C.bL, borderRadius: 8, border: "1px solid " + C.border, maxHeight: 460, overflowY: "auto", position: "relative" }}>
               {/* Sticky header: Clear All + Save Preset */}
               <div style={{ position: "sticky", top: -10, marginTop: -10, marginLeft: -10, marginRight: -10, marginBottom: 8, padding: "8px 10px", background: "#fff", borderBottom: "1px solid " + C.border, zIndex: 5, display: "flex", gap: 5, alignItems: "center" }}>
-                <span style={{ fontSize: 10, fontWeight: 800, color: C.tx, flex: 1 }}>🔧 Filters {activeFilters > 0 ? "(" + activeFilters + " active)" : ""}</span>
+                <span style={{ fontSize: 10, fontWeight: 600, color: C.tx, flex: 1 }}>🔧 Filters {activeFilters > 0 ? "(" + activeFilters + " active)" : ""}</span>
                 {activeFilters > 0 && <button onClick={function(){
                   var nm = prompt("ตั้งชื่อ Preset:", "Preset " + (savedPresets.length+1));
                   if (!nm) return;
                   var nx = savedPresets.concat([{ id: "p" + Date.now(), name: nm, state: captureFilterState() }]);
                   persistPresets(nx);
                   alert("✓ บันทึก Preset \"" + nm + "\" แล้ว");
-                }} style={{ padding: "3px 8px", borderRadius: 5, border: "1px solid " + C.b + "60", background: C.bL2, color: C.b, fontFamily: ff, fontSize: 9, fontWeight: 700, cursor: "pointer" }}>💾 Save</button>}
-                {activeFilters > 0 && <button onClick={clearAllFilters} style={{ padding: "3px 8px", borderRadius: 5, border: "none", background: C.rL, color: C.r, fontFamily: ff, fontSize: 9, fontWeight: 800, cursor: "pointer" }}>✕ Clear</button>}
+                }} style={{ padding: "3px 8px", borderRadius: 5, border: "1px solid " + C.b + "60", background: C.bL2, color: C.b, fontFamily: ff, fontSize: 9, fontWeight: 500, cursor: "pointer" }}>💾 Save</button>}
+                {activeFilters > 0 && <button onClick={clearAllFilters} style={{ padding: "3px 8px", borderRadius: 5, border: "none", background: C.rL, color: C.r, fontFamily: ff, fontSize: 9, fontWeight: 600, cursor: "pointer" }}>✕ Clear</button>}
               </div>
               {/* Saved Presets row */}
               {savedPresets.length > 0 && <div style={{ marginBottom: 8, padding: 6, background: "#fff", border: "1px dashed " + C.border, borderRadius: 6 }}>
-                <div style={{ fontSize: 9, fontWeight: 800, color: C.txS, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>💾 Saved Presets</div>
+                <div style={{ fontSize: 9, fontWeight: 600, color: C.txS, marginBottom: 4, letterSpacing: "0.06em", textTransform: "uppercase" }}>💾 Saved Presets</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
                   {savedPresets.map(function(sp){
                     return (
-                      <span key={sp.id} style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 4px 2px 8px", borderRadius: 999, background: C.bL2, border: "1px solid " + C.b + "40", fontSize: 10, fontWeight: 700, color: C.b }}>
-                        <button onClick={function(){ applyFilterState(sp.state); setShowSort(false); }} style={{ background: "none", border: "none", color: C.b, cursor: "pointer", fontSize: 10, fontWeight: 700, padding: 0 }}>{sp.name}</button>
+                      <span key={sp.id} style={{ display: "inline-flex", alignItems: "center", gap: 3, padding: "2px 4px 2px 8px", borderRadius: 999, background: C.bL2, border: "1px solid " + C.b + "40", fontSize: 10, fontWeight: 500, color: C.b }}>
+                        <button onClick={function(){ applyFilterState(sp.state); setShowSort(false); }} style={{ background: "none", border: "none", color: C.b, cursor: "pointer", fontSize: 10, fontWeight: 500, padding: 0 }}>{sp.name}</button>
                         <button title="ลบ preset นี้" onClick={function(){ if (!confirm("ลบ preset \"" + sp.name + "\"?")) return; persistPresets(savedPresets.filter(function(x){return x.id!==sp.id;})); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", padding: "0 2px", fontSize: 11, lineHeight: 1 }}>✕</button>
                       </span>
                     );
@@ -17493,7 +17495,7 @@ export default function App() {
                 </div>
               </div>}
               <div style={{ marginBottom: 5 }}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>📊 เรียงตาม</div>
+                <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>📊 เรียงตาม</div>
                 <select value={sortBy} onChange={function(e){ setSortBy(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (sortBy !== "default" ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: sortBy !== "default" ? C.gL : "#fff" }}>
                   <option value="default">ค่าเริ่มต้น</option>
                   {SORT_OPTS.map(function(o){ return <option key={o.id} value={o.id}>{o.icon + " " + o.l}</option>; })}
@@ -17537,7 +17539,7 @@ export default function App() {
               <MSelect label={"🎂 " + t.birthMonth} defaultText={t.allMonths} selected={fBirthM} onChange={function(v){ setFBirthM(v); setShowSort(false); }}
                 options={[1,2,3,4,5,6,7,8,9,10,11,12].map(function(m){ return { v: String(m), l: MONTHS[m] }; })} />
               <div style={{ marginBottom: 5 }}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>🎂 {t.birthday}</div>
+                <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>🎂 {t.birthday}</div>
                 <select value={fBirthDay} onChange={function(e){ setFBirthDay(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fBirthDay ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fBirthDay ? C.gL : "#fff" }}>
                   <option value="">{t.noFilter}</option>
                   <option value="today">🎂 {t.today}</option>
@@ -17547,9 +17549,9 @@ export default function App() {
               </div>
               {/* ─── HR OPS FILTERS ─── */}
               <div style={{ borderTop: "1px solid " + C.border, marginTop: 8, paddingTop: 8, marginBottom: 4 }}>
-                <div style={{ fontSize: 9, fontWeight: 800, color: C.txS, marginBottom: 6, letterSpacing: "0.08em", textTransform: "uppercase" }}>💼 HR Operations</div>
+                <div style={{ fontSize: 9, fontWeight: 600, color: C.txS, marginBottom: 6, letterSpacing: "0.08em", textTransform: "uppercase" }}>💼 HR Operations</div>
                 <div style={{ marginBottom: 5 }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>⏳ อายุงาน</div>
+                  <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>⏳ อายุงาน</div>
                   <select value={fTenure} onChange={function(e){ setFTenure(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fTenure ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fTenure ? C.gL : "#fff" }}>
                     <option value="">ทุกช่วงอายุงาน</option>
                     <option value="<1">น้อยกว่า 1 ปี</option>
@@ -17560,7 +17562,7 @@ export default function App() {
                   </select>
                 </div>
                 <div style={{ marginBottom: 5 }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>🎂 อายุพนักงาน</div>
+                  <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>🎂 อายุพนักงาน</div>
                   <select value={fAge} onChange={function(e){ setFAge(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fAge ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fAge ? C.gL : "#fff" }}>
                     <option value="">ทุกช่วงอายุ</option>
                     <option value="<25">น้อยกว่า 25</option>
@@ -17573,7 +17575,7 @@ export default function App() {
                 <MSelect label={"🌐 Generation"} defaultText="ทุก Generation" selected={fGen} onChange={function(v){ setFGen(v); setShowSort(false); }}
                   options={GENERATIONS.map(function(G){ return { v: G.id, l: G.icon + " " + G.l + " · อายุ " + G.ageRange }; })} />
                 {role.canViewSalary && <div style={{ marginBottom: 5 }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>💰 ช่วงเงินเดือน</div>
+                  <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>💰 ช่วงเงินเดือน</div>
                   <select value={fSalRange} onChange={function(e){ setFSalRange(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fSalRange ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fSalRange ? C.gL : "#fff" }}>
                     <option value="">ทุกช่วงเงินเดือน</option>
                     <option value="<20k">น้อยกว่า ฿20K</option>
@@ -17584,7 +17586,7 @@ export default function App() {
                   </select>
                 </div>}
                 <div style={{ marginBottom: 5 }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>📊 ช่วง KPI</div>
+                  <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>📊 ช่วง KPI</div>
                   <select value={fKpiRange} onChange={function(e){ setFKpiRange(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fKpiRange ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fKpiRange ? C.gL : "#fff" }}>
                     <option value="">ทุก KPI</option>
                     <option value="0-50">ต่ำกว่า 50 (ปรับปรุง)</option>
@@ -17594,7 +17596,7 @@ export default function App() {
                   </select>
                 </div>
                 <div style={{ marginBottom: 5 }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>💚 ช่วง Engagement</div>
+                  <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>💚 ช่วง Engagement</div>
                   <select value={fEngRange} onChange={function(e){ setFEngRange(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fEngRange ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fEngRange ? C.gL : "#fff" }}>
                     <option value="">ทุกช่วง</option>
                     <option value="1-2">1-2 (Critical)</option>
@@ -17604,7 +17606,7 @@ export default function App() {
                   </select>
                 </div>
                 <div style={{ marginBottom: 5 }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>🎯 IDP</div>
+                  <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>🎯 IDP</div>
                   <select value={fIdp} onChange={function(e){ setFIdp(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fIdp ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fIdp ? C.gL : "#fff" }}>
                     <option value="">ทั้งหมด</option>
                     <option value="has">มี IDP</option>
@@ -17612,7 +17614,7 @@ export default function App() {
                   </select>
                 </div>
                 <div style={{ marginBottom: 5 }}>
-                  <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>👔 หัวหน้า (Reports to)</div>
+                  <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>👔 หัวหน้า (Reports to)</div>
                   <select value={fMgr} onChange={function(e){ setFMgr(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fMgr ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fMgr ? C.gL : "#fff" }}>
                     <option value="">ทุกคน</option>
                     {(function(){
@@ -17633,7 +17635,7 @@ export default function App() {
               <MSelect label={"⭐ " + t.performanceGrade} defaultText={t.allGrades} selected={fGrade} onChange={function(v){ setFGrade(v); setShowSort(false); }}
                 options={["A+","A","A-","B+","B","B-","C+","C","C-","D+","D"].map(function(g){ return { v: g, l: "Grade " + g }; })} />
               <div style={{ marginBottom: 5 }}>
-                <div style={{ fontSize: 9, fontWeight: 700, color: C.txM, marginBottom: 2 }}>⚠ {t.skillGap}</div>
+                <div style={{ fontSize: 9, fontWeight: 500, color: C.txM, marginBottom: 2 }}>⚠ {t.skillGap}</div>
                 <select value={fGap} onChange={function(e){ setFGap(e.target.value); setShowSort(false); }} style={{ width: "100%", padding: "4px 6px", borderRadius: 5, border: "1px solid " + (fGap ? C.g : C.border), fontSize: 10, fontWeight: 600, fontFamily: ff, outline: "none", cursor: "pointer", background: fGap ? C.gL : "#fff" }}>
                   <option value="">{t.all}</option>
                   <option value="hasGap">{t.hasGap}</option>
@@ -17642,8 +17644,8 @@ export default function App() {
               </div>
               <MSelect label={"📚 " + t.trainings} defaultText={t.allCourses} selected={fTrain} onChange={function(v){ setFTrain(v); setShowSort(false); }}
                 options={allTrains.map(function(tr){ return { v: tr, l: tr }; })} />
-              {activeFilters > 0 && <button onClick={clearAllFilters} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "none", background: C.rL, color: C.r, fontSize: 11, fontWeight: 700, fontFamily: ff, cursor: "pointer", marginTop: 8 }}>{t.clearAllFilters}</button>}
-              <div style={{ fontSize: 10, color: C.txM, marginTop: 4, textAlign: "center", fontWeight: 700 }}>{t.showing} {filtered.length}/{emps.length} {t.people}</div>
+              {activeFilters > 0 && <button onClick={clearAllFilters} style={{ width: "100%", padding: "6px 8px", borderRadius: 6, border: "none", background: C.rL, color: C.r, fontSize: 11, fontWeight: 500, fontFamily: ff, cursor: "pointer", marginTop: 8 }}>{t.clearAllFilters}</button>}
+              <div style={{ fontSize: 10, color: C.txM, marginTop: 4, textAlign: "center", fontWeight: 500 }}>{t.showing} {filtered.length}/{emps.length} {t.people}</div>
             </div>
           </div>}
 
@@ -17669,7 +17671,7 @@ export default function App() {
             <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 10px", background: role.color + "0D", borderRadius: 999, border: "1px solid " + role.color + "33" }}>
               <span style={{ fontSize: 13 }}>{role.icon}</span>
               <div style={{ flex: 1, minWidth: 0, overflow: "hidden" }}>
-                <div style={{ fontSize: 11, fontWeight: 700, color: role.color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{role.name}</div>
+                <div style={{ fontSize: 11, fontWeight: 500, color: role.color, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{role.name}</div>
               </div>
               {role.scope === "self" && <button onClick={function(){
                 if (!emp) { alert("กรุณาเลือกพนักงานก่อน"); return; }
@@ -17678,7 +17680,7 @@ export default function App() {
                 var idx = Number(fieldKey) - 1;
                 if (isNaN(idx) || idx < 0 || idx >= fields.length) return;
                 reqEdit(fields[idx][0], fields[idx][1], emp[fields[idx][0]]);
-              }} title="ขอแก้ไขข้อมูล" style={{ background: role.color, color: "#fff", border: "none", borderRadius: 999, fontFamily: ff, fontSize: 10, fontWeight: 700, cursor: "pointer", padding: "3px 8px", flexShrink: 0 }}>📝 แก้ไข</button>}
+              }} title="ขอแก้ไขข้อมูล" style={{ background: role.color, color: "#fff", border: "none", borderRadius: 999, fontFamily: ff, fontSize: 10, fontWeight: 500, cursor: "pointer", padding: "3px 8px", flexShrink: 0 }}>📝 แก้ไข</button>}
             </div>
             {importStatus && <div style={{ marginTop: 6, padding: "5px 8px", borderRadius: 6, background: importStatus.includes("✓") ? C.gL : importStatus.includes("⚠") ? C.rL : C.bL2, fontSize: 11, fontWeight: 600, color: importStatus.includes("✓") ? C.g : importStatus.includes("⚠") ? C.r : C.b, textAlign: "center" }}>{importStatus}</div>}
           </div>
@@ -17733,8 +17735,8 @@ export default function App() {
             return (
               <div style={{ padding: "0 12px 8px", borderBottom: "1px solid " + C.border, marginBottom: 4 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 5 }}>
-                  <span style={{ fontSize: 9, fontWeight: 800, color: C.g, letterSpacing: "0.08em", textTransform: "uppercase" }}>● Active Filters ({chips.length})</span>
-                  <button onClick={clearAllFilters} style={{ marginLeft: "auto", background: C.rL, color: C.r, border: "none", borderRadius: 999, fontFamily: ff, fontSize: 10, fontWeight: 800, cursor: "pointer", padding: "3px 9px" }}>✕ Clear All</button>
+                  <span style={{ fontSize: 9, fontWeight: 600, color: C.g, letterSpacing: "0.08em", textTransform: "uppercase" }}>● Active Filters ({chips.length})</span>
+                  <button onClick={clearAllFilters} style={{ marginLeft: "auto", background: C.rL, color: C.r, border: "none", borderRadius: 999, fontFamily: ff, fontSize: 10, fontWeight: 600, cursor: "pointer", padding: "3px 9px" }}>✕ Clear All</button>
                 </div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                   {chips.slice(0, 10).map(function(ch, i){
@@ -17746,7 +17748,7 @@ export default function App() {
                         fontSize: 10, fontWeight: 600, color: ch.color,
                       }}>
                         <span style={{ whiteSpace: "nowrap", maxWidth: 110, overflow: "hidden", textOverflow: "ellipsis" }}>{ch.label}</span>
-                        <button onClick={ch.onClear} style={{ background: "none", border: "none", color: ch.color, cursor: "pointer", padding: "0 2px", fontSize: 11, fontWeight: 800, lineHeight: 1 }}>✕</button>
+                        <button onClick={ch.onClear} style={{ background: "none", border: "none", color: ch.color, cursor: "pointer", padding: "0 2px", fontSize: 11, fontWeight: 600, lineHeight: 1 }}>✕</button>
                       </span>
                     );
                   })}
@@ -17786,11 +17788,11 @@ export default function App() {
                       width: "100%", display: "flex", alignItems: "center", gap: 6,
                       padding: "6px 14px", border: "none", background: "transparent",
                       cursor: "pointer", fontFamily: ff,
-                      fontSize: 10, fontWeight: 800, color: C.txM, textTransform: "uppercase", letterSpacing: "0.06em",
+                      fontSize: 10, fontWeight: 600, color: C.txM, textTransform: "uppercase", letterSpacing: "0.06em",
                     }}>
                       <span style={{ fontSize: 8, transition: "transform 0.15s", display: "inline-block", transform: isCollapsed ? "rotate(-90deg)" : "rotate(0deg)" }}>▼</span>
                       <span style={{ flex: 1, textAlign: "left", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{dept}</span>
-                      <span style={{ fontSize: 10, fontWeight: 700, color: C.txM, background: "#f4f4f5", padding: "1px 7px", borderRadius: 999 }}>{members.length}</span>
+                      <span style={{ fontSize: 10, fontWeight: 500, color: C.txM, background: "#f4f4f5", padding: "1px 7px", borderRadius: 999 }}>{members.length}</span>
                     </button>
                     {!isCollapsed && members.map(function(e){
                       var active = e.id === selId;
@@ -17856,7 +17858,7 @@ export default function App() {
                 <div style={{ marginBottom: 12, padding: "12px 16px", background: C.rL, borderRadius: 12, border: "1.5px solid " + C.r + "60", display: "flex", alignItems: "center", gap: 12 }}>
                   <span style={{ fontSize: 24 }}>👋</span>
                   <div style={{ flex: 1 }}>
-                    <div style={{ fontSize: 14, fontWeight: 800, color: C.r }}>พนักงานลาออกแล้ว</div>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: C.r }}>พนักงานลาออกแล้ว</div>
                     <div style={{ fontSize: 12, color: C.txS, marginTop: 2 }}>
                       <b>วันลาออก:</b> {emp.resign.date}
                       {emp.resign.lastDay && <span> · <b>วันทำงานสุดท้าย:</b> {emp.resign.lastDay}</span>}
@@ -17870,7 +17872,7 @@ export default function App() {
                       if (!confirm("คืนสภาพพนักงานคนนี้ให้กลับมาทำงานปกติ?")) return;
                       upd("resign", null);
                       setHist(function(p){ return [{ id: uid(), t: thNow(), who: currentUser ? currentUser.name : "ระบบ", f: "Restore", fr: "ลาออก", to: "ทำงานปกติ" }].concat(p).slice(0, 200); });
-                    }} style={{ padding: "8px 14px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>♻️ คืนสภาพ</button>
+                    }} style={{ padding: "8px 14px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>♻️ คืนสภาพ</button>
                   )}
                 </div>
               )}
@@ -17884,20 +17886,20 @@ export default function App() {
                   </div>
                   <div style={{ fontSize: 14, color: "rgba(255,255,255,0.85)", marginTop: 6 }}>{emp.pos || "—"}{emp.dept ? " · " + emp.dept : ""}</div>
                   <div style={{ marginTop: 12, display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-                    {emp.ec && <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: 11.5, fontWeight: 700 }}>{emp.ec}</span>}
-                    {emp.lv && <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: 11.5, fontWeight: 700 }}>{emp.lv}</span>}
-                    {(function(){ var c = getCompany(emp.company); return c ? <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.9)", fontSize: 11.5, fontWeight: 700, letterSpacing: "0.04em" }}>{c.code}</span> : null; })()}
-                    {!(emp.resign && emp.resign.date) && <span style={{ padding: "3px 10px", borderRadius: 999, background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: 11.5, fontWeight: 700, display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#7CE0A8" }}></span>ทำงานอยู่</span>}
+                    {emp.ec && <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: 11.5, fontWeight: 500 }}>{emp.ec}</span>}
+                    {emp.lv && <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: 11.5, fontWeight: 500 }}>{emp.lv}</span>}
+                    {(function(){ var c = getCompany(emp.company); return c ? <span style={{ padding: "3px 10px", borderRadius: 6, background: "rgba(255,255,255,0.12)", color: "rgba(255,255,255,0.9)", fontSize: 11.5, fontWeight: 500, letterSpacing: "0.04em" }}>{c.code}</span> : null; })()}
+                    {!(emp.resign && emp.resign.date) && <span style={{ padding: "3px 10px", borderRadius: 999, background: "rgba(255,255,255,0.15)", color: "#fff", fontSize: 11.5, fontWeight: 500, display: "inline-flex", alignItems: "center", gap: 5 }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: "#7CE0A8" }}></span>ทำงานอยู่</span>}
                   </div>
                 </div>
                 <div style={{ display: "flex", gap: 22, flexShrink: 0, alignItems: "center" }}>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: 10, color: "rgba(255,255,255,0.65)", letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>KPI</div>
-                    <div style={{ fontSize: 22, fontWeight: 700, color: "#fff", marginTop: 2, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{Math.round(emp.tk || 0)}</div>
+                    <div style={{ fontSize: 22, fontWeight: 500, color: "#fff", marginTop: 2, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{Math.round(emp.tk || 0)}</div>
                   </div>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: 10, color: "rgba(255,255,255,0.65)", letterSpacing: "0.06em", textTransform: "uppercase", fontWeight: 600 }}>Engage</div>
-                    <div style={{ fontSize: 22, fontWeight: 700, color: "#CFEBFF", marginTop: 2, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{Number(emp.egs || 0).toFixed(1)}</div>
+                    <div style={{ fontSize: 22, fontWeight: 500, color: "#CFEBFF", marginTop: 2, fontVariantNumeric: "tabular-nums", letterSpacing: "-0.01em" }}>{Number(emp.egs || 0).toFixed(1)}</div>
                   </div>
                   {(role.canDelete || role.canEdit) && !(emp.resign && emp.resign.date) && (
                     <button onClick={function(){
@@ -17957,11 +17959,12 @@ export default function App() {
                     {visibleGroups.map(function(grp){
                       var tabsInGroup = byGroup[grp.id] || [];
                       if (tabsInGroup.length === 0) return null;
+                      var grpCollapsed = !!pgCollapsed[grp.id];
                       return (<div key={grp.id} style={{ marginBottom: 6 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 11px 4px", fontSize: 10, fontWeight: 700, color: C.textSoft, letterSpacing: "0.07em", textTransform: "uppercase" }}>
-                          <span style={{ fontSize: 12 }}>{grp.icon}</span><span>{grp.l}</span>
-                        </div>
-                        {tabsInGroup.map(function(tb){
+                        <button onClick={function(){ setPgCollapsed(function(p){ var n = Object.assign({}, p); n[grp.id] = !n[grp.id]; return n; }); }} style={{ display: "flex", alignItems: "center", gap: 6, width: "100%", border: "none", background: "transparent", cursor: "pointer", padding: "9px 11px 4px", fontSize: 10, fontWeight: 500, color: C.textSoft, letterSpacing: "0.07em", textTransform: "uppercase", fontFamily: ff }}>
+                          <span style={{ fontSize: 12 }}>{grp.icon}</span><span style={{ flex: 1, textAlign: "left" }}>{grp.l}</span><span style={{ fontSize: 9, transform: grpCollapsed ? "rotate(-90deg)" : "none", transition: "transform 0.15s" }}>▾</span>
+                        </button>
+                        {!grpCollapsed && tabsInGroup.map(function(tb){
                           var isActive = tab === tb.id;
                           var label = (tb.tk && T[lang] && T[lang][tb.tk]) ? T[lang][tb.tk] : tb.l;
                           return (<button key={tb.id} onClick={function(){ navToTab(tb.id); }} style={{
@@ -17998,7 +18001,7 @@ export default function App() {
         <div style={{ background: "#fff", borderRadius: 12, padding: 28, maxWidth: 420, width: "100%", fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
           <div style={{ textAlign: "center", marginBottom: 20 }}>
             <div style={{ fontSize: 48, marginBottom: 8 }}>{pinMode === "setup" ? "🔐" : "🔓"}</div>
-            <div style={{ fontSize: 18, fontWeight: 800, color: C.tx }}>{pinMode === "setup" ? "ตั้ง PIN ครั้งแรก" : "ปลดล็อกข้อมูล Sensitive"}</div>
+            <div style={{ fontSize: 18, fontWeight: 600, color: C.tx }}>{pinMode === "setup" ? "ตั้ง PIN ครั้งแรก" : "ปลดล็อกข้อมูล Sensitive"}</div>
             <div style={{ fontSize: 12, color: C.txS, marginTop: 6 }}>{pinMode === "setup" ? "PIN 4-6 หลัก สำหรับปลดล็อกข้อมูล sensitive" : "ใส่ PIN เพื่อดูข้อมูลของพนักงานคนนี้ 15 นาที"}</div>
           </div>
           <input type="password" value={pinInput} onChange={function(e){ setPinInput(e.target.value.replace(/[^0-9]/g, "").slice(0, 6)); setPinError(""); }} placeholder="••••" maxLength={6} autoFocus style={{ width: "100%", padding: "14px 18px", borderRadius: 8, border: "2px solid " + C.border, fontSize: 24, fontFamily: "monospace", textAlign: "center", letterSpacing: 8, outline: "none", marginBottom: 10 }} onKeyDown={function(e){ if (e.key === "Enter" && pinMode !== "setup") submitPin(); }} />
@@ -18006,7 +18009,7 @@ export default function App() {
           {pinError && <div style={{ padding: 10, background: "#FEE2E2", color: "#7F1D1D", borderRadius: 6, fontSize: 12, marginBottom: 12 }}>⚠️ {pinError}</div>}
           <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
             {pinMode !== "setup" && <button onClick={function(){ setPinMode(null); setPinInput(""); setPinError(""); }} style={{ padding: "10px 18px", background: "#fff", color: C.txS, border: "1px solid " + C.border, borderRadius: 6, fontFamily: ff, fontSize: 13, cursor: "pointer" }}>ยกเลิก</button>}
-            <button onClick={submitPin} style={{ padding: "10px 24px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>{pinMode === "setup" ? "✓ ตั้ง PIN" : "🔓 ปลดล็อก"}</button>
+            <button onClick={submitPin} style={{ padding: "10px 24px", background: C.g, color: "#fff", border: "none", borderRadius: 6, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>{pinMode === "setup" ? "✓ ตั้ง PIN" : "🔓 ปลดล็อก"}</button>
           </div>
           <div style={{ marginTop: 14, fontSize: 10, color: C.txM, textAlign: "center", lineHeight: 1.6 }}>🔒 ทุกการ unlock จะถูกบันทึกใน Audit Log<br/>(PDPA Compliance · มาตรา 37)</div>
         </div>
@@ -18017,7 +18020,7 @@ export default function App() {
         <div style={{ background: "#fff", borderRadius: 14, padding: 0, maxWidth: 720, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
           <div style={{ padding: "22px 28px", background: "linear-gradient(135deg, #0F5132 0%, #1D6B35 100%)", color: "#fff", borderRadius: "14px 14px 0 0" }}>
             <div style={{ fontSize: 13, fontWeight: 600, opacity: 0.9, letterSpacing: "0.04em" }}>PDPA — PERSONAL DATA PROTECTION ACT พ.ศ. 2562</div>
-            <div style={{ fontSize: 22, fontWeight: 800, marginTop: 6 }}>📄 Privacy Notice — ประกาศความเป็นส่วนตัว</div>
+            <div style={{ fontSize: 22, fontWeight: 600, marginTop: 6 }}>📄 Privacy Notice — ประกาศความเป็นส่วนตัว</div>
           </div>
           <div style={{ padding: 24, fontSize: 13, color: C.tx, lineHeight: 1.7 }}>
             <p><b>เรียน คุณ {currentUser.name}</b></p>
@@ -18068,23 +18071,23 @@ export default function App() {
             <p style={{ marginTop: 14, fontSize: 12, color: C.txS }}>💡 <b>ติดต่อ DPO:</b> ฝ่ายทรัพยากรบุคคล Synergy Group · เบอร์โทร 02-XXX-XXXX · อีเมล dpo@synergy.com</p>
           </div>
           <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end", background: "#FAFAF7", borderRadius: "0 0 14px 14px" }}>
-            <button onClick={function(){ if (confirm("ไม่ยอมรับ Privacy Notice = ออกจากระบบ\n\nยืนยัน?")) { try { authLogout && authLogout(); } catch(_){} setCurrentUser(null); }}} style={{ padding: "11px 22px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>❌ ไม่ยอมรับ (ออก)</button>
-            <button onClick={giveConsent} style={{ padding: "11px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 700, cursor: "pointer", boxShadow: "0 2px 6px rgba(15,81,50,0.3)" }}>✅ ยอมรับและเข้าใช้งาน</button>
+            <button onClick={function(){ if (confirm("ไม่ยอมรับ Privacy Notice = ออกจากระบบ\n\nยืนยัน?")) { try { authLogout && authLogout(); } catch(_){} setCurrentUser(null); }}} style={{ padding: "11px 22px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>❌ ไม่ยอมรับ (ออก)</button>
+            <button onClick={giveConsent} style={{ padding: "11px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 500, cursor: "pointer", boxShadow: "0 2px 6px rgba(15,81,50,0.3)" }}>✅ ยอมรับและเข้าใช้งาน</button>
           </div>
         </div>
       </div>)}
 
       {/* Session Timeout Warning */}
       {sessionWarn && currentUser && (<div style={{ position: "fixed", bottom: 20, right: 20, background: "#FEF3C7", border: "2px solid #F59E0B", borderRadius: 10, padding: "14px 20px", fontFamily: ff, boxShadow: "0 10px 30px rgba(0,0,0,0.2)", zIndex: 2900, maxWidth: 340 }}>
-        <div style={{ fontSize: 14, fontWeight: 800, color: "#92400E", marginBottom: 4 }}>⏰ Session กำลังหมด</div>
+        <div style={{ fontSize: 14, fontWeight: 600, color: "#92400E", marginBottom: 4 }}>⏰ Session กำลังหมด</div>
         <div style={{ fontSize: 12, color: "#92400E", marginBottom: 10 }}>ระบบจะออกอัตโนมัติใน <b>1 นาที</b> หากไม่มีกิจกรรม</div>
-        <button onClick={function(){ setIdleAt(Date.now()); setSessionWarn(false); }} style={{ padding: "8px 16px", background: "#F59E0B", color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 12, fontWeight: 700, cursor: "pointer" }}>🔄 ต่ออายุ Session</button>
+        <button onClick={function(){ setIdleAt(Date.now()); setSessionWarn(false); }} style={{ padding: "8px 16px", background: "#F59E0B", color: "#fff", border: "none", borderRadius: 5, fontFamily: ff, fontSize: 12, fontWeight: 500, cursor: "pointer" }}>🔄 ต่ออายุ Session</button>
       </div>)}
 
       {rsgOpen && emp && (<div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.55)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 20 }} onClick={function(){ setRsgOpen(false); }}>
         <div style={{ background: "#fff", borderRadius: 12, padding: 28, maxWidth: 520, fontFamily: ff }} onClick={function(e){ e.stopPropagation(); }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: C.r, marginBottom: 6 }}>⚠️ ฟอร์มลาออกอยู่ระหว่างซ่อม</div>
-          <button onClick={function(){ setRsgOpen(false); }} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 700, cursor: "pointer" }}>ปิด</button>
+          <div style={{ fontSize: 17, fontWeight: 500, color: C.r, marginBottom: 6 }}>⚠️ ฟอร์มลาออกอยู่ระหว่างซ่อม</div>
+          <button onClick={function(){ setRsgOpen(false); }} style={{ padding: "10px 22px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>ปิด</button>
         </div>
       </div>)}
 
@@ -18093,13 +18096,13 @@ export default function App() {
         <div style={{ background: "#fff", borderRadius: 14, padding: 0, maxWidth: 720, width: "100%", maxHeight: "90vh", overflowY: "auto", fontFamily: ff, boxShadow: "0 20px 60px rgba(0,0,0,0.3)" }} onClick={function(e){ e.stopPropagation(); }}>
           <div style={{ padding: "24px 28px 18px", background: "linear-gradient(135deg, " + C.g + " 0%, #1D6B35 100%)", color: "#fff", borderRadius: "14px 14px 0 0" }}>
             <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.9 }}>SYNERGY HR SYSTEM</div>
-            <div style={{ fontSize: 24, fontWeight: 800, marginTop: 6 }}>👋 ยินดีต้อนรับ, {currentUser.name}!</div>
+            <div style={{ fontSize: 24, fontWeight: 600, marginTop: 6 }}>👋 ยินดีต้อนรับ, {currentUser.name}!</div>
           </div>
           <div style={{ padding: 24 }}>
             <div style={{ fontSize: 14, color: C.tx }}>ระบบ HR Synergy Group · พร้อมใช้งาน</div>
           </div>
           <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end" }}>
-            <button onClick={dismissWelcome} style={{ padding: "12px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 15, fontWeight: 700, cursor: "pointer" }}>เข้าใจแล้ว เริ่มใช้งาน →</button>
+            <button onClick={dismissWelcome} style={{ padding: "12px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 8, fontFamily: ff, fontSize: 15, fontWeight: 500, cursor: "pointer" }}>เข้าใจแล้ว เริ่มใช้งาน →</button>
           </div>
         </div>
       </div>)}
