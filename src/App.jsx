@@ -2670,7 +2670,7 @@ export default function App() {
   function reopenWelcome(){ setShowWelcome(true); }
 
   // v2: Sidebar collapse
-  var _sbC = useState(function(){ try { var v = localStorage.getItem("synergy-sb-c"); return v === null ? true : v === "1"; } catch(_){ return true; }});
+  var _sbC = useState(function(){ try { var v = localStorage.getItem("synergy-sb-c"); return v === null ? false : v === "1"; } catch(_){ return false; }});
   var sbCollapsed = _sbC[0]; var setSbCollapsed = _sbC[1];
   function toggleSidebar(){ setSbCollapsed(function(p){ var n=!p; try{localStorage.setItem("synergy-sb-c",n?"1":"0");}catch(_){} return n; }); }
 
@@ -17328,10 +17328,10 @@ export default function App() {
         </div>);
       })()}
 
-      {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: sbCollapsed ? "64px 1fr" : "260px 1fr", minHeight: "calc(100vh - 60px)", transition: "grid-template-columns 0.25s ease", position: "relative" }}>
-        <button onClick={toggleSidebar} title={sbCollapsed ? "แสดงรายชื่อเต็ม" : "ย่อรายชื่อ"} style={{ position: "fixed", left: sbCollapsed ? 52 : 248, top: 76, zIndex: 60, width: 28, height: 28, borderRadius: 8, border: "1px solid " + C.borderSoft, background: "#fff", color: C.gDeep, cursor: "pointer", padding: 0, display: "grid", placeItems: "center", fontSize: 14, fontWeight: 500, boxShadow: "0 2px 6px rgba(28,82,57,0.08)", transition: "left 0.25s ease" }}>{sbCollapsed ? "\u203A" : "\u2039"}</button>
-        {sbCollapsed && (<aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "10px 8px", display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", overflowX: "hidden", maxHeight: "calc(100vh - 60px)" }}>{emps.filter(function(e){ return !(e.resign && e.resign.date); }).map(function(e){ var isSel = (e.id === selId); var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0]||""; }).join("").toUpperCase().slice(0,2); return (<div key={e.id} onClick={function(){ setSelId(e.id); }} title={e.name + " · " + (e.pos || "")} style={{ width: 46, height: 46, borderRadius: 12, cursor: "pointer", display: "grid", placeItems: "center", background: isSel ? C.gSoft : "transparent", border: isSel ? "2px solid " + C.gDeep : "2px solid transparent", fontSize: 13, fontWeight: 500, color: isSel ? C.gDeep : C.txS, transition: "all 0.15s ease" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover" }} /> : initials}</div>); })}</aside>)}
-        {!sbCollapsed && (<>
+      {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: selId ? "1fr" : (sbCollapsed ? "64px 1fr" : "260px 1fr"), minHeight: "calc(100vh - 60px)", transition: "grid-template-columns 0.25s ease", position: "relative" }}>
+        <button onClick={toggleSidebar} title={sbCollapsed ? "แสดงรายชื่อเต็ม" : "ย่อรายชื่อ"} style={{ position: "fixed", left: sbCollapsed ? 52 : 248, top: 76, zIndex: 60, width: 28, height: 28, borderRadius: 8, border: "1px solid " + C.borderSoft, background: "#fff", color: C.gDeep, cursor: "pointer", padding: 0, display: selId ? "none" : "grid", placeItems: "center", fontSize: 14, fontWeight: 500, boxShadow: "0 2px 6px rgba(28,82,57,0.08)", transition: "left 0.25s ease" }}>{sbCollapsed ? "\u203A" : "\u2039"}</button>
+        {!selId && sbCollapsed && (<aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "10px 8px", display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", overflowX: "hidden", maxHeight: "calc(100vh - 60px)" }}>{emps.filter(function(e){ return !(e.resign && e.resign.date); }).map(function(e){ var isSel = (e.id === selId); var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0]||""; }).join("").toUpperCase().slice(0,2); return (<div key={e.id} onClick={function(){ setSelId(e.id); }} title={e.name + " · " + (e.pos || "")} style={{ width: 46, height: 46, borderRadius: 12, cursor: "pointer", display: "grid", placeItems: "center", background: isSel ? C.gSoft : "transparent", border: isSel ? "2px solid " + C.gDeep : "2px solid transparent", fontSize: 13, fontWeight: 500, color: isSel ? C.gDeep : C.txS, transition: "all 0.15s ease" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover" }} /> : initials}</div>); })}</aside>)}
+        {!selId && !sbCollapsed && (<>
         {/* ═══ SIDEBAR ═══ */}
         <aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "14px 0 12px", display: "flex", flexDirection: "column" }}>
           {/* ─── V16 SIDEBAR: BIG SEARCH ─── */}
@@ -17857,6 +17857,7 @@ export default function App() {
         <main id="synergy-main-content" style={{ padding: 14, overflowY: "auto", maxHeight: "calc(100vh - 48px)" }}>
           {emp && (
             <div>
+              <button onClick={function(){ setSelId(null); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, background: "transparent", border: "1px solid " + C.borderSoft, borderRadius: 8, padding: "6px 12px", marginBottom: 12, fontSize: 12.5, fontWeight: 500, color: C.gDeep, cursor: "pointer", fontFamily: ff }} onMouseOver={function(e){ e.currentTarget.style.background = C.gL; }} onMouseOut={function(e){ e.currentTarget.style.background = "transparent"; }}>← รายชื่อพนักงาน</button>
               {/* Resignation Banner */}
               {emp.resign && emp.resign.date && (
                 <div style={{ marginBottom: 12, padding: "12px 16px", background: C.rL, borderRadius: 12, border: "1.5px solid " + C.r + "60", display: "flex", alignItems: "center", gap: 12 }}>
