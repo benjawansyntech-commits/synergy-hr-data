@@ -2661,6 +2661,13 @@ export default function App() {
   var _vw = useState("home"); var view = _vw[0]; var setView = _vw[1]; // home | main | payrollBO | daily | approvals | files | userMgmt
   // ═══ UX: Top menu dropdown state ═══
   var _omG = useState(null); var openMenuGroup = _omG[0]; var setOpenMenuGroup = _omG[1];
+  var _umO = useState(false); var userMenuOpen = _umO[0]; var setUserMenuOpen = _umO[1];
+  function umItem(C, ff){ return { display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "9px 11px", borderRadius: 6, border: "none", background: "transparent", color: C.tx, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer", textAlign: "left" }; }
+  useEffect(function(){
+    function onDoc(e){ if (userMenuOpen && !e.target.closest("[data-user-menu]")) setUserMenuOpen(false); }
+    document.addEventListener("click", onDoc);
+    return function(){ document.removeEventListener("click", onDoc); };
+  }, [userMenuOpen]);
   // ═══ UX: Welcome banner (first-time user) ═══
   var _wlc = useState(function(){
     try { return localStorage.getItem("synergy-welcomed") !== "1"; } catch(_){ return true; }
@@ -12309,71 +12316,98 @@ export default function App() {
             </div>
             {saveMsg && <Tag color={saveMsg.includes("✓") ? C.g : C.o} bg={saveMsg.includes("✓") ? C.gL : C.oL}>{saveMsg}</Tag>}
             <Tag color={C.g} bg={C.gL}>👥 {emps.length}</Tag>
-            {/* User Info + Role Switcher */}
-            <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "4px 10px", background: role.color + "12", borderRadius: 8, border: "1.5px solid " + role.color + "40" }}>
-              <span style={{ fontSize: 16 }}>{role.icon}</span>
-              <div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: role.color, lineHeight: 1.2 }}>{currentUser.name}</div>
-                {/* Role dropdown if user has multiple roles */}
-                {currentUser.availableRoles && currentUser.availableRoles.length > 1 ? (
-                  <select value={currentUser.role} onChange={async function(ev){
-                    var newRole = ev.target.value;
-                    if (newRole === currentUser.role) return;
-                    if (SUPABASE_ACTIVE && currentUser.userId) {
-                      var r = await switchActiveRole(currentUser.userId, newRole);
-                      if (r && r.error) { alert("เปลี่ยน role ไม่สำเร็จ: " + (r.error.message || r.error)); return; }
-                    }
-                    setCurrentUser(Object.assign({}, currentUser, { role: newRole }));
-                    var nr = ROLES[newRole] || ROLES.employee;
-                    if (nr.tabs && nr.tabs.length > 0 && nr.tabs.indexOf(tab) < 0) setTab(nr.tabs[0]);
-                  }} style={{
-                    border: "none", background: "transparent", color: C.txM,
-                    fontSize: 9, fontFamily: ff, outline: "none", cursor: "pointer", padding: 0, lineHeight: 1,
-                  }}>
-                    {currentUser.availableRoles.map(function(rn){
-                      var rr = ROLES[rn];
-                      return <option key={rn} value={rn}>{rr ? (rr.icon + " " + rr.name) : rn}</option>;
-                    })}
-                  </select>
-                ) : (
-                  <div style={{ fontSize: 9, color: C.txM, lineHeight: 1 }}>{role.name}</div>
-                )}
-              </div>
-              {/* Bulk Actions Hub */}
-              {(realRole.canEdit) && <button onClick={function(){ setBulk({ open: true, action: null, form: {}, selected: [], search: "", filterDept: "", filterCo: "" }); }} title={lang === "en" ? "Bulk Actions" : "ทำรวมหลายคน"} style={{
-                background: C.gL, border: "1px solid " + C.g + "33", cursor: "pointer",
-                color: C.g, fontSize: 11, fontWeight: 500, padding: "4px 10px",
-                borderRadius: 5, fontFamily: ff, marginLeft: 4,
-              }}>🪄 {lang === "en" ? "Bulk" : "Bulk"}</button>}
-              {/* Demo Preview Mode — admin/hrMgr only */}
-              {canPreview && (<select value={previewRole || ""} onChange={function(e){ applyPreviewRole(e.target.value || null); }} title={lang === "en" ? "Preview as another role (Demo)" : "Preview เป็น role อื่น (Demo)"} style={{
-                background: previewRole ? "#FFF8E1" : C.bL,
-                border: "1px solid " + (previewRole ? "#D4761A" : C.border),
-                color: previewRole ? "#A47917" : C.tx,
-                fontSize: 10.5, fontWeight: 500, padding: "4px 8px",
-                borderRadius: 5, fontFamily: ff, marginLeft: 4, cursor: "pointer", outline: "none",
+            {/* ── TOOLS: Bulk + Preview (แยกออกจากกล่อง user) ── */}
+            {(realRole.canEdit) && <button onClick={function(){ setBulk({ open: true, action: null, form: {}, selected: [], search: "", filterDept: "", filterCo: "" }); }} title={lang === "en" ? "Bulk Actions" : "ทำรวมหลายคน"} style={{
+              background: C.gL, border: "1px solid " + C.g + "33", cursor: "pointer",
+              color: C.g, fontSize: 12, fontWeight: 600, padding: "6px 12px",
+              borderRadius: 7, fontFamily: ff, display: "flex", alignItems: "center", gap: 5,
+            }}>🪄 Bulk</button>}
+            {canPreview && (<select value={previewRole || ""} onChange={function(e){ applyPreviewRole(e.target.value || null); }} title={lang === "en" ? "Preview as another role (Demo)" : "Preview เป็น role อื่น (Demo)"} style={{
+              background: previewRole ? "#FFF8E1" : C.bL,
+              border: "1px solid " + (previewRole ? "#D4761A" : C.border),
+              color: previewRole ? "#A47917" : C.tx,
+              fontSize: 12, fontWeight: 500, padding: "6px 10px",
+              borderRadius: 7, fontFamily: ff, cursor: "pointer", outline: "none",
+            }}>
+              <option value="">👁 {lang === "en" ? "Preview as..." : "Preview as..."}</option>
+              <option value="admin">⚙️ System Admin (L1)</option>
+              <option value="ceo">👑 CEO (L1)</option>
+              <option value="coceo">👑 Co-CEO (L1)</option>
+              <option value="hrMgr">👔 HR Manager (L1)</option>
+              <option value="cmo">💼 CMO (L2)</option>
+              <option value="cto">💼 CTO (L2)</option>
+              <option value="manager">🏢 Manager (L3)</option>
+              <option value="asstMgr">🏢 Asst. Manager (L3)</option>
+              <option value="officer">👤 Officer (L4)</option>
+            </select>)}
+
+            {/* ── เส้นคั่น ── */}
+            <div style={{ width: 1, height: 24, background: C.border }} />
+
+            {/* ── Language toggle (ใช้บ่อย คงไว้นอกเมนู) ── */}
+            <button onClick={function(){ flipLang(lang === "en" ? "th" : "en"); }} title={lang === "en" ? "Switch to Thai" : "เปลี่ยนเป็นอังกฤษ"} style={{
+              background: C.bL, border: "1px solid " + C.border, cursor: "pointer",
+              color: C.tx, fontSize: 11, fontWeight: 600, padding: "6px 10px",
+              borderRadius: 7, fontFamily: ff,
+            }}>{lang === "en" ? "🇬🇧 EN" : "🇹🇭 TH"}</button>
+
+            {/* ── เส้นคั่น ── */}
+            <div style={{ width: 1, height: 24, background: C.border }} />
+
+            {/* ── USER CHIP + dropdown (ยุบ utility ทั้งหมดไว้ในนี้) ── */}
+            <div data-user-menu style={{ position: "relative" }}>
+              <button onClick={function(e){ e.stopPropagation(); setUserMenuOpen(!userMenuOpen); }} style={{
+                display: "flex", alignItems: "center", gap: 8, padding: "5px 10px",
+                background: userMenuOpen ? C.bL : "transparent", border: "1px solid " + (userMenuOpen ? C.border : "transparent"),
+                borderRadius: 8, cursor: "pointer", fontFamily: ff,
               }}>
-                <option value="">👁 {lang === "en" ? "Preview as..." : "Preview as..."}</option>
-                <option value="admin">⚙️ System Admin (L1)</option>
-                <option value="ceo">👑 CEO (L1)</option>
-                <option value="coceo">👑 Co-CEO (L1)</option>
-                <option value="hrMgr">👔 HR Manager (L1)</option>
-                <option value="cmo">💼 CMO (L2)</option>
-                <option value="cto">💼 CTO (L2)</option>
-                <option value="manager">🏢 Manager (L3)</option>
-                <option value="asstMgr">🏢 Asst. Manager (L3)</option>
-                <option value="officer">👤 Officer (L4)</option>
-              </select>)}
-              {/* Language toggle TH/EN */}
-              <button onClick={function(){ flipLang(lang === "en" ? "th" : "en"); }} title={lang === "en" ? "Switch to Thai" : "เปลี่ยนเป็นอังกฤษ"} style={{
-                background: C.bL, border: "1px solid " + C.border, cursor: "pointer",
-                color: C.tx, fontSize: 10, fontWeight: 500, padding: "4px 8px",
-                borderRadius: 5, fontFamily: ff, marginLeft: 4,
-              }}>{lang === "en" ? "🇬🇧 EN" : "🇹🇭 TH"}</button>
-              {SUPABASE_ACTIVE && <button onClick={function(){ setCpOpen(true); setCpOld(""); setCpNew(""); setCpConfirm(""); setCpMsg(""); }} title={lang === "en" ? "Change password" : "เปลี่ยนรหัสผ่าน"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>🔑</button>}
-              <button onClick={toggleEyeComfort} title={eyeComfort ? "ปิด Eye Comfort (โหมดสบายตา)" : "เปิด Eye Comfort (ลด glare หน้าจอ)"} style={{ background: eyeComfort ? "#FEF3C7" : "none", border: eyeComfort ? "1px solid #F59E0B" : "none", borderRadius: 4, cursor: "pointer", color: eyeComfort ? "#92400E" : C.txS, fontSize: 14, padding: "2px 6px" }}>{eyeComfort ? "☀️" : "🌙"}</button>
-              <button onClick={reopenWelcome} title={lang === "en" ? "Help / Quick start (Ctrl+/)" : "ช่วยเหลือ / คู่มือใช้งาน (Ctrl+/)"} style={{ background: "none", border: "none", cursor: "pointer", color: C.b, fontSize: 14, padding: "0 4px" }}>❓</button>
-              <button onClick={function(){ if (confirm(lang === "en" ? "Sign out?" : "ออกจากระบบ?")) { authLogout(); setCurrentUser(null); setLgUn(""); setLgPw(""); setView("main"); } }} title={lang === "en" ? "Sign out" : "ออกจากระบบ"} style={{ background: "none", border: "none", cursor: "pointer", color: C.r, fontSize: 14, padding: "0 4px" }}>🚪</button>
+                <span style={{ width: 30, height: 30, borderRadius: "50%", background: role.color, color: "#fff", fontSize: 14, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>{role.icon}</span>
+                <div style={{ textAlign: "left", lineHeight: 1.25 }}>
+                  <div style={{ fontSize: 12, fontWeight: 600, color: C.tx }}>{currentUser.name}</div>
+                  <div style={{ fontSize: 10.5, color: C.txM }}>{role.name}</div>
+                </div>
+                <span style={{ fontSize: 9, color: C.txM, marginLeft: 2 }}>▾</span>
+              </button>
+
+              {userMenuOpen && (<div data-user-menu style={{
+                position: "absolute", top: "calc(100% + 6px)", right: 0, minWidth: 240,
+                background: "#fff", border: "1px solid " + C.border, borderRadius: 10,
+                boxShadow: "0 8px 24px rgba(0,0,0,0.12)", padding: 6, zIndex: 100,
+              }}>
+                {currentUser.availableRoles && currentUser.availableRoles.length > 1 && (
+                  <div style={{ padding: "6px 10px 10px", borderBottom: "1px solid " + C.border, marginBottom: 4 }}>
+                    <div style={{ fontSize: 10, color: C.txM, marginBottom: 4 }}>{lang === "en" ? "Switch role" : "สลับ role"}</div>
+                    <select value={currentUser.role} onChange={async function(ev){
+                      var newRole = ev.target.value;
+                      if (newRole === currentUser.role) return;
+                      if (SUPABASE_ACTIVE && currentUser.userId) {
+                        var r = await switchActiveRole(currentUser.userId, newRole);
+                        if (r && r.error) { alert("เปลี่ยน role ไม่สำเร็จ: " + (r.error.message || r.error)); return; }
+                      }
+                      setCurrentUser(Object.assign({}, currentUser, { role: newRole }));
+                      var nr = ROLES[newRole] || ROLES.employee;
+                      if (nr.tabs && nr.tabs.length > 0 && nr.tabs.indexOf(tab) < 0) setTab(nr.tabs[0]);
+                    }} style={{ width: "100%", border: "1px solid " + C.border, background: "#fff", color: C.tx, fontSize: 12, fontFamily: ff, outline: "none", cursor: "pointer", padding: "6px 8px", borderRadius: 6 }}>
+                      {currentUser.availableRoles.map(function(rn){ var rr = ROLES[rn]; return <option key={rn} value={rn}>{rr ? (rr.icon + " " + rr.name) : rn}</option>; })}
+                    </select>
+                  </div>
+                )}
+                {SUPABASE_ACTIVE && (
+                  <button onClick={function(){ setUserMenuOpen(false); setCpOpen(true); setCpOld(""); setCpNew(""); setCpConfirm(""); setCpMsg(""); }} style={umItem(C, ff)}>
+                    <span>🔑</span><span>{lang === "en" ? "Change password" : "เปลี่ยนรหัสผ่าน"}</span>
+                  </button>
+                )}
+                <button onClick={function(){ setUserMenuOpen(false); toggleEyeComfort(); }} style={umItem(C, ff)}>
+                  <span>{eyeComfort ? "☀️" : "🌙"}</span><span>{eyeComfort ? (lang === "en" ? "Eye comfort: On" : "โหมดสบายตา: เปิด") : (lang === "en" ? "Eye comfort" : "โหมดสบายตา")}</span>
+                </button>
+                <button onClick={function(){ setUserMenuOpen(false); reopenWelcome(); }} style={umItem(C, ff)}>
+                  <span>❓</span><span>{lang === "en" ? "Help / Quick start" : "ช่วยเหลือ / คู่มือ"}</span>
+                </button>
+                <div style={{ height: 1, background: C.border, margin: "4px 0" }} />
+                <button onClick={function(){ setUserMenuOpen(false); if (confirm(lang === "en" ? "Sign out?" : "ออกจากระบบ?")) { authLogout(); setCurrentUser(null); setLgUn(""); setLgPw(""); setView("main"); } }} style={Object.assign({}, umItem(C, ff), { color: C.r })}>
+                  <span>🚪</span><span>{lang === "en" ? "Sign out" : "ออกจากระบบ"}</span>
+                </button>
+              </div>)}
             </div>
           </div>
         </div>
