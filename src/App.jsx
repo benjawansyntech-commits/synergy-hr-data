@@ -17989,6 +17989,37 @@ export default function App() {
               })()}
             </div>
           )}
+          {!emp && (
+            <div style={{ padding: "20px 24px 40px" }}>
+              <div style={{ fontSize: 20, fontWeight: 600, color: C.tx, marginBottom: 4, fontFamily: ffHead }}>รายชื่อพนักงาน <span style={{ fontSize: 13, color: C.gDeep, background: C.gL, borderRadius: 999, padding: "2px 12px", marginLeft: 6, fontWeight: 600 }}>{filtered.length}</span></div>
+              <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 18 }}>คลิกการ์ดเพื่อดูโปรไฟล์เต็ม</div>
+              <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 16 }}>
+                {filtered.map(function(e){
+                  var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0] || ""; }).join("").toUpperCase().slice(0,2);
+                  var co = getCompany(e.company);
+                  var resigned = !!(e.resign && e.resign.date);
+                  return (<button key={e.id} onClick={function(){ setSelId(e.id); setTab("info"); }} style={{ textAlign: "left", background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 16, padding: 18, cursor: "pointer", fontFamily: ff, boxShadow: "0 1px 3px rgba(28,82,57,.05)", transition: "all 0.15s", display: "flex", flexDirection: "column" }}
+                    onMouseEnter={function(ev){ ev.currentTarget.style.boxShadow = "0 4px 16px rgba(28,82,57,.10)"; ev.currentTarget.style.transform = "translateY(-2px)"; ev.currentTarget.style.borderColor = C.t; }}
+                    onMouseLeave={function(ev){ ev.currentTarget.style.boxShadow = "0 1px 3px rgba(28,82,57,.05)"; ev.currentTarget.style.transform = "none"; ev.currentTarget.style.borderColor = C.borderSoft; }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                      <div style={{ width: 44, height: 44, borderRadius: "50%", background: C.gDeep, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, fontWeight: 600, flexShrink: 0, overflow: "hidden" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: "100%", height: "100%", objectFit: "cover" }} /> : initials}</div>
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 14.5, fontWeight: 600, color: C.tx, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.name || "(ไม่มีชื่อ)"}{e.nick ? " (" + e.nick + ")" : ""}</div>
+                        <div style={{ fontSize: 12.5, color: C.textMuted, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{e.pos || "—"}{co ? " · " + co.code : (e.company ? " · " + e.company : "")}</div>
+                      </div>
+                      {e.lv && <span style={{ fontSize: 11, fontWeight: 600, color: C.gDeep, background: C.gL, borderRadius: 8, padding: "3px 9px", flexShrink: 0 }}>{e.lv}</span>}
+                    </div>
+                    <div style={{ display: "flex", alignItems: "center", gap: 14, marginTop: 12, paddingTop: 12, borderTop: "1px solid " + C.borderSoft }}>
+                      <span style={{ fontSize: 11.5, color: C.textMuted }}>KPI {Math.round(e.tk || 0)}</span>
+                      <span style={{ fontSize: 11.5, color: C.textMuted }}>Eng {Number(e.egs || 0).toFixed(1)}</span>
+                      {resigned ? <span style={{ fontSize: 11.5, color: C.r, marginLeft: "auto" }}>ลาออก</span> : <span style={{ fontSize: 11.5, color: C.t, marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 4 }}><span style={{ width: 6, height: 6, borderRadius: "50%", background: C.green }}></span>ทำงานอยู่</span>}
+                    </div>
+                  </button>);
+                })}
+                {filtered.length === 0 && <div style={{ gridColumn: "1 / -1", textAlign: "center", color: C.txM, padding: 40, fontSize: 13 }}>ไม่พบพนักงานตามเงื่อนไข</div>}
+              </div>
+            </div>
+          )}
         </main>
       </div>}
 
