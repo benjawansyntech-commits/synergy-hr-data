@@ -18118,62 +18118,83 @@ export default function App() {
 
       {/* Privacy Notice Modal */}
       {currentUser && !consentGiven && (<div style={{ position: "fixed", inset: 0, background: "rgba(17,24,39,0.85)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 3000, padding: 20 }}>
-        <div style={{ background: "#fff", borderRadius: 14, padding: 0, maxWidth: 720, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
-          <div style={{ padding: "22px 28px", background: "linear-gradient(135deg, #0F5132 0%, #1D6B35 100%)", color: "#fff", borderRadius: "14px 14px 0 0" }}>
-            <div style={{ fontSize: 13, fontWeight: 600, opacity: 0.9, letterSpacing: "0.04em" }}>PDPA — PERSONAL DATA PROTECTION ACT พ.ศ. 2562</div>
-            <div style={{ fontSize: 22, fontWeight: 600, marginTop: 6 }}>📄 Privacy Notice — ประกาศความเป็นส่วนตัว</div>
+        <div style={{ background: "#fff", borderRadius: 14, padding: 0, maxWidth: 680, width: "100%", maxHeight: "92vh", overflowY: "auto", fontFamily: ff }}>
+          {/* Header */}
+          <div style={{ padding: "22px 28px", background: "linear-gradient(135deg, #1C5239 0%, #0d3a25 100%)", color: "#fff", borderRadius: "14px 14px 0 0" }}>
+            <div style={{ fontSize: 12, fontWeight: 600, opacity: 0.85, letterSpacing: "0.04em" }}>PDPA · PERSONAL DATA PROTECTION ACT พ.ศ. 2562</div>
+            <div style={{ fontSize: 21, fontWeight: 600, marginTop: 6, display: "flex", alignItems: "center", gap: 9 }}>🛡️ Privacy Notice — ประกาศความเป็นส่วนตัว</div>
           </div>
           <div style={{ padding: 24, fontSize: 13, color: C.tx, lineHeight: 1.7 }}>
-            <p><b>เรียน คุณ {currentUser.name}</b></p>
-            <p style={{ marginTop: 10 }}>บริษัท Synergy Group ขอแจ้งให้ทราบว่าระบบ HR Database นี้เก็บและประมวลผลข้อมูลส่วนบุคคลของพนักงานตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)</p>
-            <div style={{ background: C.bL, padding: 14, borderRadius: 8, marginTop: 14 }}>
-              <b style={{ color: C.g }}>📌 ข้อมูลที่เก็บ:</b>
-              <ul style={{ marginLeft: 20, marginTop: 6 }}>
-                <li>ข้อมูลพื้นฐาน (ชื่อ, นามสกุล, เลขบัตรประชาชน, วันเกิด)</li>
-                <li>ข้อมูลติดต่อ (ที่อยู่, เบอร์โทร, อีเมล)</li>
-                <li>ข้อมูลงาน (ตำแหน่ง, แผนก, เงินเดือน, สวัสดิการ)</li>
-                <li>ข้อมูล Sensitive (กรุ๊ปเลือด, ศาสนา, สุขภาพ) — ปกป้องพิเศษ ม.26</li>
-              </ul>
-            </div>
-            <div style={{ background: "#FEF3C7", padding: 14, borderRadius: 8, marginTop: 12 }}>
-              <b style={{ color: "#92400E" }}>🎯 วัตถุประสงค์:</b>
-              <ul style={{ marginLeft: 20, marginTop: 6 }}>
-                <li>บริหารจัดการบุคลากรในองค์กร</li>
-                <li>คำนวณเงินเดือน + สวัสดิการ + ภาษี + ประกันสังคม</li>
-                <li>วางแผนการพัฒนา (Training + IDP)</li>
-                <li>ปฏิบัติตามข้อกฎหมายแรงงาน</li>
-              </ul>
-            </div>
-            <div style={{ background: "#DBEAFE", padding: 14, borderRadius: 8, marginTop: 12 }}>
-              <b style={{ color: "#1E40AF" }}>⚖️ สิทธิของคุณ (Data Subject Rights):</b>
-              <ul style={{ marginLeft: 20, marginTop: 6 }}>
-                <li>สิทธิเข้าถึง/ขอสำเนาข้อมูลของตนเอง</li>
-                <li>สิทธิแก้ไขข้อมูลให้ถูกต้อง</li>
-                <li>สิทธิขอลบ/ระงับ/คัดค้านการใช้ข้อมูล</li>
-                <li>สิทธิถอนความยินยอม (ต้องแจ้งผลกระทบ)</li>
-              </ul>
-            </div>
-            <div style={{ background: "#D1FAE5", padding: 14, borderRadius: 8, marginTop: 12 }}>
-              <b style={{ color: "#065F46" }}>🛡️ มาตรการความปลอดภัย:</b>
-              <ul style={{ marginLeft: 20, marginTop: 6 }}>
-                <li>ข้อมูล Sensitive ถูก Mask โดย Default — ต้องใส่ PIN ก่อนเห็น</li>
-                <li>บันทึก Audit Log ทุกการเข้าถึงข้อมูล (เก็บ 90 วัน)</li>
-                <li>Auto-logout เมื่อไม่ active 15 นาที</li>
-                <li>จำกัดสิทธิ์การเข้าถึงตาม Role (RBAC 4-tier)</li>
-              </ul>
-            </div>
-            <div style={{ marginTop: 14, padding: 14, background: "#FEF3C7", border: "2px dashed #F59E0B", borderRadius: 8 }}>
-              <b style={{ color: "#92400E", fontSize: 13 }}>🔐 ขั้นต่อไป — ตั้ง PIN ปลดล็อกข้อมูล Sensitive</b>
-              <div style={{ marginTop: 6, fontSize: 12, color: "#92400E", lineHeight: 1.6 }}>
-                หลังจากกด "✅ ยอมรับและเข้าใช้งาน" ด้านล่าง → ระบบจะเปิดหน้าต่าง <b>ตั้ง PIN 4-6 หลัก</b> ให้อัตโนมัติ (ถ้ายังไม่เคยตั้ง)<br/>
-                ถ้าตั้งไปแล้วและต้องการเปลี่ยน → ไปที่ <b>⚙️ Settings → 🔐 ตั้งค่า PDPA</b>
+            <p style={{ color: C.tx }}><b>เรียน คุณ {currentUser.name}</b></p>
+            <p style={{ marginTop: 8, color: C.txS }}>บริษัท Synergy Group ขอแจ้งให้ทราบว่าระบบ HR Database นี้เก็บและประมวลผลข้อมูลส่วนบุคคลของพนักงานตาม พ.ร.บ. คุ้มครองข้อมูลส่วนบุคคล พ.ศ. 2562 (PDPA)</p>
+
+            {(function(){
+              var sectionStyle = { padding: "18px 0", borderBottom: "1px solid #ECEAE1" };
+              var icoStyle = { width: 30, height: 30, borderRadius: 8, background: C.gSoft, color: C.gDeep, display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 15 };
+              var titleStyle = { fontSize: 14, fontWeight: 700, color: C.tx };
+              var listStyle = { listStyle: "none", display: "flex", flexDirection: "column", gap: 7, paddingLeft: 40, margin: "10px 0 0" };
+              function bullet(txt){ return (<li key={txt} style={{ position: "relative", fontSize: 13, color: C.txS, paddingLeft: 16 }}><span style={{ position: "absolute", left: 0, top: 8, width: 5, height: 5, borderRadius: "50%", background: "#9CB3A4" }} />{txt}</li>); }
+              function head(emoji, title){ return (<div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 4 }}><span style={icoStyle}>{emoji}</span><span style={titleStyle}>{title}</span></div>); }
+              return (<React.Fragment>
+                <div style={sectionStyle}>
+                  {head("🗄️", "ข้อมูลที่เก็บ")}
+                  <ul style={listStyle}>
+                    {bullet("ข้อมูลพื้นฐาน (ชื่อ, นามสกุล, เลขบัตรประชาชน, วันเกิด)")}
+                    {bullet("ข้อมูลติดต่อ (ที่อยู่, เบอร์โทร, อีเมล)")}
+                    {bullet("ข้อมูลงาน (ตำแหน่ง, แผนก, เงินเดือน, สวัสดิการ)")}
+                  </ul>
+                  <div style={{ marginTop: 8, marginLeft: 40, background: "#FBF1E8", borderLeft: "3px solid #C78116", borderRadius: "0 8px 8px 0", padding: "10px 14px", fontSize: 12.5, color: "#7A5418", display: "flex", gap: 8, alignItems: "flex-start" }}>
+                    <span style={{ flexShrink: 0 }}>🔒</span>
+                    <span><b style={{ color: "#5C3D0A" }}>ข้อมูล Sensitive</b> (กรุ๊ปเลือด, ศาสนา, สุขภาพ) — ได้รับการปกป้องพิเศษตามมาตรา 26</span>
+                  </div>
+                </div>
+                <div style={sectionStyle}>
+                  {head("🎯", "วัตถุประสงค์")}
+                  <ul style={listStyle}>
+                    {bullet("บริหารจัดการบุคลากรในองค์กร")}
+                    {bullet("คำนวณเงินเดือน + สวัสดิการ + ภาษี + ประกันสังคม")}
+                    {bullet("วางแผนการพัฒนา (Training + IDP)")}
+                    {bullet("ปฏิบัติตามข้อกฎหมายแรงงาน")}
+                  </ul>
+                </div>
+                <div style={sectionStyle}>
+                  {head("⚖️", "สิทธิของคุณ · Data Subject Rights")}
+                  <ul style={listStyle}>
+                    {bullet("สิทธิเข้าถึง/ขอสำเนาข้อมูลของตนเอง")}
+                    {bullet("สิทธิแก้ไขข้อมูลให้ถูกต้อง")}
+                    {bullet("สิทธิขอลบ/ระงับ/คัดค้านการใช้ข้อมูล")}
+                    {bullet("สิทธิถอนความยินยอม (ต้องแจ้งผลกระทบ)")}
+                  </ul>
+                </div>
+                <div style={{ padding: "18px 0" }}>
+                  {head("🛡️", "มาตรการความปลอดภัย")}
+                  <ul style={listStyle}>
+                    {bullet("ข้อมูล Sensitive ถูก Mask โดย Default — ต้องใส่ PIN ก่อนเห็น")}
+                    {bullet("บันทึก Audit Log ทุกการเข้าถึงข้อมูล (เก็บ 90 วัน)")}
+                    {bullet("Auto-logout เมื่อไม่ active 15 นาที")}
+                    {bullet("จำกัดสิทธิ์การเข้าถึงตาม Role (RBAC 4-tier)")}
+                  </ul>
+                </div>
+              </React.Fragment>);
+            })()}
+
+            <div style={{ marginTop: 8, background: C.gTint, border: "1px solid #CADDD0", borderRadius: 10, padding: 16, display: "flex", gap: 12 }}>
+              <span style={{ width: 36, height: 36, borderRadius: 9, background: C.gDeep, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 17 }}>🔑</span>
+              <div>
+                <div style={{ fontSize: 13, fontWeight: 700, color: C.gDeep, marginBottom: 3 }}>ขั้นต่อไป — ตั้ง PIN ปลดล็อกข้อมูล Sensitive</div>
+                <div style={{ fontSize: 12, color: C.txS, lineHeight: 1.6 }}>หลังจากกด "ยอมรับและเข้าใช้งาน" ด้านล่าง → ระบบจะเปิดหน้าต่าง <b>ตั้ง PIN 4-6 หลัก</b> ให้อัตโนมัติ (ถ้ายังไม่เคยตั้ง) · เปลี่ยนภายหลังได้ที่ <b>Settings → ตั้งค่า PDPA</b></div>
               </div>
             </div>
-            <p style={{ marginTop: 14, fontSize: 12, color: C.txS }}>💡 <b>ติดต่อ DPO:</b> ฝ่ายทรัพยากรบุคคล Synergy Group · เบอร์โทร 02-XXX-XXXX · อีเมล dpo@synergy.com</p>
+
+            <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid #ECEAE1", fontSize: 12, color: C.txS, display: "flex", alignItems: "center", gap: 7 }}>
+              <span style={{ flexShrink: 0 }}>ℹ️</span>
+              <span><b style={{ color: C.txS }}>ติดต่อ DPO:</b> ฝ่ายทรัพยากรบุคคล Synergy Group · เบอร์โทร 02-XXX-XXXX · อีเมล dpo@synergy.com</span>
+            </div>
           </div>
+          {/* Footer */}
           <div style={{ padding: "16px 24px 22px", borderTop: "1px solid " + C.border, display: "flex", gap: 10, justifyContent: "flex-end", background: "#FAFAF7", borderRadius: "0 0 14px 14px" }}>
-            <button onClick={function(){ if (confirm("ไม่ยอมรับ Privacy Notice = ออกจากระบบ\n\nยืนยัน?")) { try { authLogout && authLogout(); } catch(_){} setCurrentUser(null); }}} style={{ padding: "11px 22px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>❌ ไม่ยอมรับ (ออก)</button>
-            <button onClick={giveConsent} style={{ padding: "11px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 500, cursor: "pointer", boxShadow: "0 2px 6px rgba(15,81,50,0.3)" }}>✅ ยอมรับและเข้าใช้งาน</button>
+            <button onClick={function(){ if (confirm("ไม่ยอมรับ Privacy Notice = ออกจากระบบ\n\nยืนยัน?")) { try { authLogout && authLogout(); } catch(_){} setCurrentUser(null); }}} style={{ padding: "11px 22px", background: "#fff", color: C.r, border: "1px solid " + C.r, borderRadius: 7, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>ไม่ยอมรับ (ออกจากระบบ)</button>
+            <button onClick={giveConsent} style={{ padding: "11px 28px", background: C.g, color: "#fff", border: "none", borderRadius: 7, fontFamily: ff, fontSize: 14, fontWeight: 500, cursor: "pointer", boxShadow: "0 2px 6px rgba(28,82,57,0.3)" }}>ยอมรับและเข้าใช้งาน</button>
           </div>
         </div>
       </div>)}
