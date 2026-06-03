@@ -17951,56 +17951,29 @@ export default function App() {
                   }, 0);
                 }
 
-                var subTabs = byGroup[currentGroup] || [];
-                return (<>
-                  {/* Primary nav — modern pill style with green underline */}
-                  <div style={{ display: "flex", gap: 4, marginBottom: 0, overflowX: "auto", borderBottom: "1px solid " + C.borderSoft, background: "#fff", borderRadius: "12px 12px 0 0", padding: "0 8px" }}>
-                    {visibleGroups.map(function(g){
-                      var isActive = currentGroup === g.id;
-                      return (<button key={g.id} onClick={function(){ navToGroup(g.id); }} title={g.desc}
-                        style={{
-                          padding: "14px 18px", marginBottom: -1,
-                          border: "none", borderBottom: isActive ? "2.5px solid " + C.gDeep : "2.5px solid transparent",
-                          cursor: "pointer", fontSize: 14, fontWeight: isActive ? 700 : 500, fontFamily: ff, whiteSpace: "nowrap",
-                          background: "transparent",
-                          color: isActive ? C.gDeep : C.textMuted,
-                          letterSpacing: "-0.005em",
-                          transition: "all 0.15s",
-                          display: "flex", alignItems: "center", gap: 8,
-                        }}
-                        onMouseOver={function(e){ if (!isActive) e.currentTarget.style.color = C.tx; }}
-                        onMouseOut={function(e){ if (!isActive) e.currentTarget.style.color = C.txS; }}>
-                        <span style={{ fontSize: 17 }}>{g.icon}</span>
-                        <span>{g.l}</span>
-                      </button>);
-                    })}
-                  </div>
-
-                  {/* Sub-tabs — เฉพาะกลุ่มที่มีมากกว่า 1 ลูก */}
-                  {subTabs.length > 1 && (<div style={{
-                    display: "inline-flex", gap: 4, padding: 5, marginBottom: 18, marginTop: 12,
-                    background: C.bgSoft, border: "none", borderRadius: 999, overflowX: "auto",
-                  }}>
-                    {subTabs.map(function(t){
-                      var isActive = tab === t.id;
-                      return (<button key={t.id} onClick={function(){ navToTab(t.id); }} style={{
-                        padding: "7px 16px", border: "none",
-                        borderRadius: 999, cursor: "pointer", fontSize: 13, fontWeight: isActive ? 600 : 500,
-                        fontFamily: ff, whiteSpace: "nowrap",
-                        background: isActive ? C.gDeep : "transparent",
-                        color: isActive ? "#fff" : C.textMuted,
-                        transition: "all 0.15s",
+                return (<div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
+                  {/* Vertical sidenav — mockup pf-sidenav style */}
+                  <aside style={{ width: 208, flexShrink: 0, background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 16, padding: 10, boxShadow: "0 1px 3px rgba(28,82,57,.05)", position: "sticky", top: 8, maxHeight: "calc(100vh - 90px)", overflowY: "auto" }}>
+                    {allowedTabs.map(function(tb){
+                      var isActive = tab === tb.id;
+                      var label = (tb.tk && T[lang] && T[lang][tb.tk]) ? T[lang][tb.tk] : tb.l;
+                      return (<button key={tb.id} onClick={function(){ navToTab(tb.id); }} style={{
+                        display: "flex", alignItems: "center", gap: 9, width: "100%", border: "none", cursor: "pointer",
+                        fontFamily: ff, fontSize: 13, fontWeight: isActive ? 600 : 500, textAlign: "left",
+                        padding: "9px 11px", borderRadius: 8, marginBottom: 2,
+                        background: isActive ? C.gL : "transparent",
+                        color: isActive ? C.gDeep : C.textMuted,
+                        transition: "all 0.12s", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
                       }}
-                      onMouseOver={function(e){ if (!isActive) e.currentTarget.style.color = C.tx; }}
-                      onMouseOut={function(e){ if (!isActive) e.currentTarget.style.color = C.txS; }}>
-                        {(t.tk && T[lang] && T[lang][t.tk]) ? T[lang][t.tk] : t.l}
+                      onMouseOver={function(e){ if (!isActive) { e.currentTarget.style.background = C.gL; e.currentTarget.style.color = C.gDeep; } }}
+                      onMouseOut={function(e){ if (!isActive) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.textMuted; } }}>
+                        {label}
                       </button>);
                     })}
-                  </div>)}
-                  {subTabs.length <= 1 && <div style={{ height: 16 }}></div>}
-                </>);
+                  </aside>
+                  <div style={{ flex: 1, minWidth: 0 }}>{renderTab()}</div>
+                </div>);
               })()}
-              {renderTab()}
             </div>
           )}
         </main>
