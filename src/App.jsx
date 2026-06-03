@@ -2254,6 +2254,9 @@ export default function App() {
   var userList = _uL[0]; var setUserList = _uL[1];
   // Profile sidenav — collapsed category map (click header to toggle)
   var _pgc = useState({}); var pgCollapsed = _pgc[0]; var setPgCollapsed = _pgc[1];
+  // Employees browse — department tab + advanced-filter rail toggle
+  var _dt = useState("all"); var deptTab = _dt[0]; var setDeptTab = _dt[1];
+  var _af = useState(false); var advFilters = _af[0]; var setAdvFilters = _af[1];
   function saveUserList(newList) {
     setUserList(newList);
     try { localStorage.setItem("synergy-users-v1", JSON.stringify(newList)); } catch(_){}
@@ -17328,10 +17331,10 @@ export default function App() {
         </div>);
       })()}
 
-      {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: selId ? "1fr" : (sbCollapsed ? "64px 1fr" : "260px 1fr"), minHeight: "calc(100vh - 60px)", transition: "grid-template-columns 0.25s ease", position: "relative" }}>
-        <button onClick={toggleSidebar} title={sbCollapsed ? "แสดงรายชื่อเต็ม" : "ย่อรายชื่อ"} style={{ position: "fixed", left: sbCollapsed ? 52 : 248, top: 76, zIndex: 60, width: 28, height: 28, borderRadius: 8, border: "1px solid " + C.borderSoft, background: "#fff", color: C.gDeep, cursor: "pointer", padding: 0, display: selId ? "none" : "grid", placeItems: "center", fontSize: 14, fontWeight: 500, boxShadow: "0 2px 6px rgba(28,82,57,0.08)", transition: "left 0.25s ease" }}>{sbCollapsed ? "\u203A" : "\u2039"}</button>
-        {!selId && sbCollapsed && (<aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "10px 8px", display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", overflowX: "hidden", maxHeight: "calc(100vh - 60px)" }}>{emps.filter(function(e){ return !(e.resign && e.resign.date); }).map(function(e){ var isSel = (e.id === selId); var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0]||""; }).join("").toUpperCase().slice(0,2); return (<div key={e.id} onClick={function(){ setSelId(e.id); }} title={e.name + " · " + (e.pos || "")} style={{ width: 46, height: 46, borderRadius: 12, cursor: "pointer", display: "grid", placeItems: "center", background: isSel ? C.gSoft : "transparent", border: isSel ? "2px solid " + C.gDeep : "2px solid transparent", fontSize: 13, fontWeight: 500, color: isSel ? C.gDeep : C.txS, transition: "all 0.15s ease" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover" }} /> : initials}</div>); })}</aside>)}
-        {!selId && !sbCollapsed && (<>
+      {view === "main" && <div style={{ maxWidth: "100%", margin: "0 auto", display: "grid", gridTemplateColumns: selId ? "1fr" : (advFilters ? (sbCollapsed ? "64px 1fr" : "260px 1fr") : "1fr"), minHeight: "calc(100vh - 60px)", transition: "grid-template-columns 0.25s ease", position: "relative" }}>
+        <button onClick={toggleSidebar} title={sbCollapsed ? "แสดงรายชื่อเต็ม" : "ย่อรายชื่อ"} style={{ position: "fixed", left: sbCollapsed ? 52 : 248, top: 76, zIndex: 60, width: 28, height: 28, borderRadius: 8, border: "1px solid " + C.borderSoft, background: "#fff", color: C.gDeep, cursor: "pointer", padding: 0, display: (selId || !advFilters) ? "none" : "grid", placeItems: "center", fontSize: 14, fontWeight: 500, boxShadow: "0 2px 6px rgba(28,82,57,0.08)", transition: "left 0.25s ease" }}>{sbCollapsed ? "\u203A" : "\u2039"}</button>
+        {!selId && advFilters && sbCollapsed && (<aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "10px 8px", display: "flex", flexDirection: "column", gap: 6, overflowY: "auto", overflowX: "hidden", maxHeight: "calc(100vh - 60px)" }}>{emps.filter(function(e){ return !(e.resign && e.resign.date); }).map(function(e){ var isSel = (e.id === selId); var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0]||""; }).join("").toUpperCase().slice(0,2); return (<div key={e.id} onClick={function(){ setSelId(e.id); }} title={e.name + " · " + (e.pos || "")} style={{ width: 46, height: 46, borderRadius: 12, cursor: "pointer", display: "grid", placeItems: "center", background: isSel ? C.gSoft : "transparent", border: isSel ? "2px solid " + C.gDeep : "2px solid transparent", fontSize: 13, fontWeight: 500, color: isSel ? C.gDeep : C.txS, transition: "all 0.15s ease" }}>{e.pic ? <img src={e.pic} alt="" style={{ width: 42, height: 42, borderRadius: 10, objectFit: "cover" }} /> : initials}</div>); })}</aside>)}
+        {!selId && advFilters && !sbCollapsed && (<>
         {/* ═══ SIDEBAR ═══ */}
         <aside style={{ background: "#fff", borderRight: "1px solid " + C.borderSoft, padding: "14px 0 12px", display: "flex", flexDirection: "column" }}>
           {/* ─── V16 SIDEBAR: BIG SEARCH ─── */}
@@ -17989,12 +17992,40 @@ export default function App() {
               })()}
             </div>
           )}
-          {!emp && (
-            <div style={{ padding: "20px 24px 40px" }}>
-              <div style={{ fontSize: 20, fontWeight: 600, color: C.tx, marginBottom: 4, fontFamily: ffHead }}>รายชื่อพนักงาน <span style={{ fontSize: 13, color: C.gDeep, background: C.gL, borderRadius: 999, padding: "2px 12px", marginLeft: 6, fontWeight: 600 }}>{filtered.length}</span></div>
-              <div style={{ fontSize: 13, color: C.textMuted, marginBottom: 18 }}>คลิกการ์ดเพื่อดูโปรไฟล์เต็ม</div>
+          {!emp && (function(){
+            var deptCounts = {};
+            filtered.forEach(function(e){ var d = e.dept || "ไม่ระบุ"; deptCounts[d] = (deptCounts[d] || 0) + 1; });
+            var deptList = Object.keys(deptCounts).sort(function(a, b){ return deptCounts[b] - deptCounts[a]; });
+            var gridList = deptTab === "all" ? filtered : filtered.filter(function(e){ return (e.dept || "ไม่ระบุ") === deptTab; });
+            var nActive = emps.filter(function(e){ return inScope(e) && !(e.resign && e.resign.date); }).length;
+            var nResigned = emps.filter(function(e){ return inScope(e) && (e.resign && e.resign.date); }).length;
+            var statusChips = [ { v: "active", l: "ทำงานอยู่", n: nActive }, { v: "resigned", l: "ลาออก", n: nResigned }, { v: "all", l: "ทั้งหมด", n: nActive + nResigned } ];
+            return (<div style={{ padding: "18px 24px 40px" }}>
+              {/* Header row */}
+              <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
+                <div style={{ fontSize: 20, fontWeight: 600, color: C.tx, fontFamily: ffHead }}>รายชื่อพนักงาน <span style={{ fontSize: 13, color: C.gDeep, background: C.gL, borderRadius: 999, padding: "2px 12px", marginLeft: 4, fontWeight: 600 }}>{filtered.length}</span></div>
+                <div style={{ flex: 1 }} />
+                {role.canDelete && <button onClick={addEmp} style={{ padding: "8px 14px", borderRadius: 8, border: "none", background: C.g, color: "#fff", fontFamily: ff, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>+ เพิ่มพนักงาน</button>}
+                <button onClick={function(){ setAdvFilters(!advFilters); }} style={{ padding: "8px 14px", borderRadius: 8, border: "1px solid " + (advFilters ? C.g : C.borderSoft), background: advFilters ? C.gL : "#fff", color: advFilters ? C.gDeep : C.textMuted, fontFamily: ff, fontSize: 13, fontWeight: 500, cursor: "pointer" }}>🔧 ตัวกรองขั้นสูง</button>
+              </div>
+              {/* Toolbar: search + status + quick presets */}
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
+                <div style={{ position: "relative", flex: "0 1 300px", minWidth: 200 }}>
+                  <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", fontSize: 14, color: C.txM, pointerEvents: "none" }}>⌕</span>
+                  <input placeholder={t.searchPlaceholder} value={search} onChange={function(e){ setSearch(e.target.value); }} style={{ width: "100%", padding: "9px 12px 9px 32px", borderRadius: 8, border: "1.5px solid " + C.border, fontSize: 13.5, fontFamily: ff, outline: "none", background: "#fff", boxSizing: "border-box" }} />
+                </div>
+                <div style={{ display: "inline-flex", gap: 4, padding: 4, background: C.bgSoft, borderRadius: 999 }}>
+                  {statusChips.map(function(s){ var on = viewResign === s.v; return (<button key={s.v} onClick={function(){ setViewResign(s.v); }} style={{ padding: "6px 14px", border: "none", borderRadius: 999, cursor: "pointer", fontFamily: ff, fontSize: 12.5, fontWeight: on ? 600 : 500, background: on ? C.gDeep : "transparent", color: on ? "#fff" : C.textMuted, whiteSpace: "nowrap" }}>{s.l} ({s.n})</button>); })}
+                </div>
+                {PRESETS.map(function(P){ var on = activePreset === P.id; var cnt = presetCounts[P.id] || 0; var dim = cnt === 0 && !on; return (<button key={P.id} onClick={function(){ setActivePreset(on ? "" : P.id); }} style={{ padding: "6px 12px", borderRadius: 999, cursor: "pointer", fontFamily: ff, fontSize: 12, fontWeight: 600, border: "1px solid " + (on ? P.c : C.borderSoft), background: on ? P.c : "#fff", color: on ? "#fff" : (dim ? C.txM : C.tx), opacity: dim ? 0.55 : 1, display: "inline-flex", alignItems: "center", gap: 5, whiteSpace: "nowrap" }}><span>{P.icon}</span><span>{P.l}</span><span style={{ padding: "0 6px", borderRadius: 999, background: on ? "rgba(255,255,255,0.25)" : C.bgSoft, fontSize: 10, fontWeight: 700 }}>{cnt}</span></button>); })}
+              </div>
+              {/* Department tabs */}
+              <div style={{ display: "flex", gap: 2, overflowX: "auto", borderBottom: "1px solid " + C.borderSoft, marginBottom: 18 }}>
+                {[{ k: "all", l: "ทั้งหมด", n: filtered.length }].concat(deptList.map(function(d){ return { k: d, l: d, n: deptCounts[d] }; })).map(function(tb){ var on = deptTab === tb.k; return (<button key={tb.k} onClick={function(){ setDeptTab(tb.k); }} style={{ padding: "10px 14px", border: "none", background: "transparent", cursor: "pointer", fontFamily: ff, fontSize: 13, fontWeight: on ? 600 : 500, color: on ? C.gDeep : C.textMuted, borderBottom: on ? "2px solid " + C.t : "2px solid transparent", marginBottom: -1, whiteSpace: "nowrap", flexShrink: 0, display: "inline-flex", alignItems: "center", gap: 6 }} onMouseOver={function(e){ if (!on) e.currentTarget.style.color = C.tx; }} onMouseOut={function(e){ if (!on) e.currentTarget.style.color = C.textMuted; }}>{tb.l} <span style={{ fontSize: 11, color: on ? C.t : C.txM, fontWeight: 600 }}>{tb.n}</span></button>); })}
+              </div>
+              {/* Card grid */}
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(240px, 1fr))", gap: 16 }}>
-                {filtered.map(function(e){
+                {gridList.map(function(e){
                   var initials = (e.name || e.ec || "?").trim().split(/\s+/).slice(0,2).map(function(s){ return s[0] || ""; }).join("").toUpperCase().slice(0,2);
                   var co = getCompany(e.company);
                   var resigned = !!(e.resign && e.resign.date);
@@ -18016,10 +18047,10 @@ export default function App() {
                     </div>
                   </button>);
                 })}
-                {filtered.length === 0 && <div style={{ gridColumn: "1 / -1", textAlign: "center", color: C.txM, padding: 40, fontSize: 13 }}>ไม่พบพนักงานตามเงื่อนไข</div>}
+                {gridList.length === 0 && <div style={{ gridColumn: "1 / -1", textAlign: "center", color: C.txM, padding: 40, fontSize: 13 }}>ไม่พบพนักงานตามเงื่อนไข</div>}
               </div>
-            </div>
-          )}
+            </div>);
+          })()}
         </main>
       </div>}
 
