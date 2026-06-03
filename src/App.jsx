@@ -13476,29 +13476,28 @@ export default function App() {
           var tenure = e.sd ? (Date.now() - new Date(e.sd).getTime()) / (365.25 * 86400000) : 0;
           return (Number(e.egs||0) < 3) && (Number(e.tk||0) < 70) && tenure > 2;
         });
-        // Probation milestones: 30 / 60 / 90 / 119 วัน — เตือนทุก milestone ที่จะถึงภายใน 14 วัน
+        // Probation milestones: 30 / 60 / 90 / 119 วัน — แสดงครบทุก milestone ของพนักงานที่อยู่ในช่วงทดลองงาน
         var today = new Date();
-        var in14 = new Date(today.getTime() + 14 * 86400000);
         var PROB_MILESTONES = [30, 60, 90, 119];
-        var probDueRaw = [];
+        var probRows = [];
         active.forEach(function(e){
           if (!e.sd) return;
           var sd = new Date(e.sd);
           if (isNaN(sd.getTime())) return;
-          PROB_MILESTONES.forEach(function(N){
+          var daysSince = Math.floor((today.getTime() - sd.getTime()) / 86400000);
+          // ในช่วงทดลองงาน: นิยามเดียวกับ preset — p119 (วันพ้นทดลอง) ยังมาไม่ถึง · หรือ et="ทดลองงาน" · หรือยังไม่เกิน 133 วัน
+          var isProb = (e.et === "ทดลองงาน") || (daysSince >= 0 && daysSince <= 133);
+          if (!isProb && e.p119) { var pD119 = new Date(e.p119).getTime(); if (!isNaN(pD119) && pD119 >= today.getTime()) isProb = true; }
+          if (!isProb) return;
+          var milestones = PROB_MILESTONES.map(function(N){
             var target = new Date(sd.getTime() + N * 86400000);
-            if (target >= today && target <= in14) {
-              probDueRaw.push({ emp: e, milestone: N, target: target });
-            }
+            var dleft = Math.ceil((target.getTime() - today.getTime()) / 86400000);
+            return { N: N, target: target, dleft: dleft, status: dleft < 0 ? "done" : (dleft <= 14 ? "due" : "upcoming") };
           });
+          probRows.push({ emp: e, daysSince: daysSince, milestones: milestones });
         });
-        probDueRaw.sort(function(a,b){ return a.target - b.target; });
-        // unique emps for count badge
-        var probDue = (function(){
-          var seen = {}; var out = [];
-          probDueRaw.forEach(function(r){ if (!seen[r.emp.id]) { seen[r.emp.id] = true; out.push(r.emp); } });
-          return out;
-        })();
+        probRows.sort(function(a, b){ return b.daysSince - a.daysSince; });
+        var probDue = probRows.map(function(r){ return r.emp; });
         // Birthdays this month
         var thisM = today.getMonth();
         var birthdays = active.filter(function(e){ if (!e.dob) return false; return new Date(e.dob).getMonth() === thisM; }).sort(function(a,b){ return new Date(a.dob).getDate() - new Date(b.dob).getDate(); });
@@ -13627,22 +13626,27 @@ export default function App() {
           {/* Row 3: Alerts */}
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12, marginBottom: 16 }}>
             <div style={{ background: C.card, border: "1px solid " + C.border, borderRadius: 10, padding: 18 }}>
-              <div style={{ fontSize: 11, color: C.txM, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 12 }}>🔔 Probation Review · 30/60/90/119 วัน ({probDueRaw.length} milestone · {probDue.length} คน)</div>
-              {probDueRaw.length === 0 ? <div style={{ fontSize: 12, color: C.txM, textAlign: "center", padding: 20 }}>ไม่มี milestone ที่จะถึงใน 14 วัน</div> :
-                probDueRaw.slice(0,8).map(function(r, idx){
-                  var e = r.emp; var days = Math.ceil((r.target - today) / 86400000);
-                  var mcolor = r.milestone === 30 ? "#2563EB" : r.milestone === 60 ? "#0F766E" : r.milestone === 90 ? "#B45309" : "#991B1B";
-                  return (<div key={e.id + "-" + r.milestone} onClick={function(){ setView("main"); setSelId(e.id); setTab("info"); }} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "8px 0", borderBottom: "1px solid " + C.border, cursor: "pointer" }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                      <span style={{ padding: "2px 7px", borderRadius: 999, background: mcolor + "15", color: mcolor, fontSize: 10, fontWeight: 600, letterSpacing: "0.02em", minWidth: 38, textAlign: "center" }}>{r.milestone}D</span>
+              <div style={{ fontSize: 11, color: C.txM, letterSpacing: "0.04em", textTransform: "uppercase", marginBottom: 12 }}>🔔 Probation Review · 30/60/90/119 วัน ({probRows.length} คน ในช่วงทดลองงาน)</div>
+              {probRows.length === 0 ? <div style={{ fontSize: 12, color: C.txM, textAlign: "center", padding: 20 }}>ไม่มีพนักงานในช่วงทดลองงาน</div> :
+                probRows.slice(0,8).map(function(r){
+                  var e = r.emp;
+                  return (<div key={e.id} onClick={function(){ setView("main"); setSelId(e.id); setTab("info"); }} style={{ padding: "10px 0", borderBottom: "1px solid " + C.border, cursor: "pointer" }}>
+                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7 }}>
                       <div>
                         <div style={{ fontSize: 12.5, color: C.tx }}>{e.name}</div>
-                        <div style={{ fontSize: 10.5, color: C.txS }}>{e.ec} · {e.pos || "—"}</div>
+                        <div style={{ fontSize: 10.5, color: C.txS }}>{e.ec} · {e.pos || "—"} · วันที่ {r.daysSince} ของการทดลองงาน</div>
                       </div>
                     </div>
-                    <div style={{ textAlign: "right" }}>
-                      <div style={{ fontSize: 11, color: days <= 3 ? C.r : days <= 7 ? C.o : C.b, fontWeight: 600 }}>อีก {days} วัน</div>
-                      <div style={{ fontSize: 10, color: C.txM }}>{fmtDate(r.target.toISOString().slice(0,10))}</div>
+                    <div style={{ display: "flex", gap: 6 }}>
+                      {r.milestones.map(function(m){
+                        var c = m.status === "done" ? C.g : (m.status === "due" ? C.o : C.txM);
+                        var bg = m.status === "done" ? C.gL : (m.status === "due" ? C.oL : "#F1F0EA");
+                        var note = m.status === "done" ? "✓ ผ่าน" : (m.status === "due" ? "อีก " + m.dleft + " ว." : fmtDate(m.target.toISOString().slice(0,10)).slice(0,5));
+                        return (<div key={m.N} style={{ flex: 1, textAlign: "center", padding: "5px 4px", borderRadius: 8, background: bg, border: "1px solid " + c + "33" }}>
+                          <div style={{ fontSize: 11, fontWeight: 600, color: c }}>{m.N}D</div>
+                          <div style={{ fontSize: 9, color: c, marginTop: 1 }}>{note}</div>
+                        </div>);
+                      })}
                     </div>
                   </div>);
                 })}
