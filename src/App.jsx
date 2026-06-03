@@ -17954,21 +17954,30 @@ export default function App() {
                 return (<div style={{ display: "flex", gap: 20, alignItems: "flex-start" }}>
                   {/* Vertical sidenav — mockup pf-sidenav style */}
                   <aside style={{ width: 208, flexShrink: 0, background: "#fff", border: "1px solid " + C.borderSoft, borderRadius: 16, padding: 10, boxShadow: "0 1px 3px rgba(28,82,57,.05)", position: "sticky", top: 8, maxHeight: "calc(100vh - 90px)", overflowY: "auto" }}>
-                    {allowedTabs.map(function(tb){
-                      var isActive = tab === tb.id;
-                      var label = (tb.tk && T[lang] && T[lang][tb.tk]) ? T[lang][tb.tk] : tb.l;
-                      return (<button key={tb.id} onClick={function(){ navToTab(tb.id); }} style={{
-                        display: "flex", alignItems: "center", gap: 9, width: "100%", border: "none", cursor: "pointer",
-                        fontFamily: ff, fontSize: 13, fontWeight: isActive ? 600 : 500, textAlign: "left",
-                        padding: "9px 11px", borderRadius: 8, marginBottom: 2,
-                        background: isActive ? C.gL : "transparent",
-                        color: isActive ? C.gDeep : C.textMuted,
-                        transition: "all 0.12s", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
-                      }}
-                      onMouseOver={function(e){ if (!isActive) { e.currentTarget.style.background = C.gL; e.currentTarget.style.color = C.gDeep; } }}
-                      onMouseOut={function(e){ if (!isActive) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.textMuted; } }}>
-                        {label}
-                      </button>);
+                    {visibleGroups.map(function(grp){
+                      var tabsInGroup = byGroup[grp.id] || [];
+                      if (tabsInGroup.length === 0) return null;
+                      return (<div key={grp.id} style={{ marginBottom: 6 }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 6, padding: "9px 11px 4px", fontSize: 10, fontWeight: 700, color: C.textSoft, letterSpacing: "0.07em", textTransform: "uppercase" }}>
+                          <span style={{ fontSize: 12 }}>{grp.icon}</span><span>{grp.l}</span>
+                        </div>
+                        {tabsInGroup.map(function(tb){
+                          var isActive = tab === tb.id;
+                          var label = (tb.tk && T[lang] && T[lang][tb.tk]) ? T[lang][tb.tk] : tb.l;
+                          return (<button key={tb.id} onClick={function(){ navToTab(tb.id); }} style={{
+                            display: "flex", alignItems: "center", gap: 9, width: "100%", border: "none", cursor: "pointer",
+                            fontFamily: ff, fontSize: 13, fontWeight: isActive ? 600 : 500, textAlign: "left",
+                            padding: "8px 11px 8px 18px", borderRadius: 8, marginBottom: 1,
+                            background: isActive ? C.gL : "transparent",
+                            color: isActive ? C.gDeep : C.textMuted,
+                            transition: "all 0.12s", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis",
+                          }}
+                          onMouseOver={function(e){ if (!isActive) { e.currentTarget.style.background = C.gL; e.currentTarget.style.color = C.gDeep; } }}
+                          onMouseOut={function(e){ if (!isActive) { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.textMuted; } }}>
+                            {label}
+                          </button>);
+                        })}
+                      </div>);
                     })}
                   </aside>
                   <div style={{ flex: 1, minWidth: 0 }}>{renderTab()}</div>
