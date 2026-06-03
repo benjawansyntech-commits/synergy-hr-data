@@ -17765,8 +17765,8 @@ export default function App() {
             );
           })()}
 
-          {/* ─── EMPLOYEE LIST (grouped by department, collapsible) ─── */}
-          <div style={{ flex: 1, overflowY: "auto", borderTop: "1px solid " + C.border, paddingTop: 4 }}>
+          {/* ─── EMPLOYEE LIST hidden in advanced-filter rail (card grid shows employees) ─── */}
+          {!advFilters && <div style={{ flex: 1, overflowY: "auto", borderTop: "1px solid " + C.border, paddingTop: 4 }}>
             {(function(){
               if (filtered.length === 0) {
                 return <div style={{ padding: 30, textAlign: "center", color: C.txM, fontSize: 12 }}>
@@ -17854,7 +17854,7 @@ export default function App() {
                 );
               });
             })()}
-          </div>
+          </div>}
         </aside></>)}
 
         <main id="synergy-main-content" style={{ padding: 14, overflowY: "auto", maxHeight: "calc(100vh - 48px)" }}>
