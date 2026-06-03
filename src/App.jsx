@@ -2670,7 +2670,7 @@ export default function App() {
   function reopenWelcome(){ setShowWelcome(true); }
 
   // v2: Sidebar collapse
-  var _sbC = useState(function(){ try { return localStorage.getItem("synergy-sb-c") === "1"; } catch(_){ return false; }});
+  var _sbC = useState(function(){ try { var v = localStorage.getItem("synergy-sb-c"); return v === null ? true : v === "1"; } catch(_){ return true; }});
   var sbCollapsed = _sbC[0]; var setSbCollapsed = _sbC[1];
   function toggleSidebar(){ setSbCollapsed(function(p){ var n=!p; try{localStorage.setItem("synergy-sb-c",n?"1":"0");}catch(_){} return n; }); }
 
