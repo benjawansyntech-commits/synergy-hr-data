@@ -119,3 +119,12 @@ const html = HTML_TEMPLATE.split("__SHIM__").join(SHIM).split("__BUNDLE__").join
 writeFileSync(HTML_PATH, html, "utf-8");
 const sizeKb = statSync(HTML_PATH).size / 1024;
 console.log(`Wrote ${HTML_PATH} (${sizeKb.toFixed(0)} KB)`);
+
+// Also keep the deploy copy in sync so the "real"/deployed app never lags behind.
+const DEPLOY_PATH = join(SCRIPT_DIR, "netlify-deploy", "index.html");
+try {
+  writeFileSync(DEPLOY_PATH, html, "utf-8");
+  console.log(`Wrote ${DEPLOY_PATH} (${(statSync(DEPLOY_PATH).size / 1024).toFixed(0)} KB) — deploy copy synced`);
+} catch (e) {
+  console.warn(`Could not update deploy copy (${DEPLOY_PATH}): ${e.message}`);
+}

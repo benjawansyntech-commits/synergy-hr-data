@@ -22,6 +22,7 @@ Output: Synergy-Employee-DB.html (~1.4 MB) — ready to open in browser
 """
 from pathlib import Path
 import sys
+from datetime import datetime
 
 # Adjust paths for your environment
 SCRIPT_DIR = Path(__file__).resolve().parent
@@ -57,7 +58,7 @@ HTML_TEMPLATE = """<!doctype html>
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="0" />
-<title>Synergy Employee DB v14</title>
+<title>Synergy Employee DB __BUILD_INFO__</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@300;400;500;600;700&family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -90,10 +91,38 @@ HTML_TEMPLATE = """<!doctype html>
 <body>
 <div id="root"></div>
 <div id="loader"><div class="spin"></div><div>กำลังโหลด Synergy Employee DB...</div></div>
-<div id="err-box"><div style="max-width:600px;color:#C0392B;background:#fff;padding:20px;border-radius:12px;border:1.5px solid #C0392B30;"><b style="font-size:16px;">โหลดไม่สำเร็จ / Failed to load</b><div id="err-msg" style="margin-top:10px;font-size:13px;color:#4a5e4a;"></div></div></div>
+<div id="err-box"><div style="max-width:600px;color:#C0392B;background:#fff;padding:20px;border-radius:12px;border:1.5px solid #C0392B30;"><b style="font-size:16px;">โหลดไม่สำเร็จ / Failed to load</b><div id="err-msg" style="margin-top:10px;font-size:13px;color:#4a5e4a;white-space:pre-wrap;"></div><div style="margin-top:12px;font-size:12px;color:#6b7280;">ลองรีเฟรชแบบล้างแคช: กด Ctrl+Shift+R · หรือเปิดในหน้าต่างไม่ระบุตัวตน (Incognito)</div></div></div>
+
+<script>
+// Safety net: turn silent blank screens into a readable message
+(function(){
+  var shown = false;
+  function showErr(msg){
+    if (shown) return; shown = true;
+    var ld = document.getElementById('loader'); if (ld) ld.remove();
+    var eb = document.getElementById('err-box'); if (!eb) return;
+    eb.classList.add('show');
+    var m = document.getElementById('err-msg'); if (m) m.innerText = msg || 'เกิดข้อผิดพลาดในการแสดงผล';
+  }
+  window.__showErr = showErr;
+  window.addEventListener('error', function(e){ showErr((e && e.message) ? e.message : 'เกิดข้อผิดพลาดในการแสดงผล'); });
+  setTimeout(function(){
+    var r = document.getElementById('root');
+    if (r && r.children.length > 0) return;
+    var miss = [];
+    if (typeof window.React === 'undefined') miss.push('React');
+    if (typeof window.ReactDOM === 'undefined') miss.push('ReactDOM');
+    if (typeof window.supabase === 'undefined') miss.push('Supabase');
+    if (typeof window.XLSX === 'undefined') miss.push('XLSX');
+    if (miss.length) showErr('โหลดไลบรารีจากอินเทอร์เน็ตไม่สำเร็จ: ' + miss.join(', ') + ' — ตรวจสอบการเชื่อมต่ออินเทอร์เน็ต/ไฟร์วอลล์ แล้วรีเฟรช');
+    else showErr('แอปยังแสดงผลไม่ขึ้น — กรุณารีเฟรชแบบล้างแคช (Ctrl+Shift+R)');
+  }, 5000);
+})();
+</script>
 
 <script>
 // Supabase config (replace with your project values if different)
+window.APP_BUILD         = "__BUILD_INFO__";
 window.SUPABASE_URL      = "https://iuygxnbdkzcsfvbpvgqy.supabase.co";
 window.SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1eWd4bmJka3pjc2Z2YnB2Z3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MDQwNDEsImV4cCI6MjA5MjM4MDA0MX0.RtIGcJRaFFAkbEiVNnALcJDLp4Jj_dwAutz_8_ouNUU";
 </script>
@@ -115,16 +144,20 @@ __BUNDLE__
   var l = document.getElementById('loader'); if (l) l.remove();
 } catch (err) {
   console.error(err);
-  var ld = document.getElementById('loader'); if (ld) ld.remove();
-  var eb = document.getElementById('err-box'); eb.classList.add('show');
-  document.getElementById('err-msg').innerText = (err && err.message ? err.message : String(err));
+  if (window.__showErr) window.__showErr(err && err.message ? err.message : String(err));
+  else {
+    var ld = document.getElementById('loader'); if (ld) ld.remove();
+    var eb = document.getElementById('err-box'); eb.classList.add('show');
+    document.getElementById('err-msg').innerText = (err && err.message ? err.message : String(err));
+  }
 }
 </script>
 </body>
 </html>
 """
 
-html = HTML_TEMPLATE.replace("__SHIM__", SHIM).replace("__BUNDLE__", bundle_js)
+build_info = "v28 · build " + datetime.now().strftime("%Y-%m-%d %H:%M")
+html = HTML_TEMPLATE.replace("__SHIM__", SHIM).replace("__BUNDLE__", bundle_js).replace("__BUILD_INFO__", build_info)
 HTML_PATH.write_text(html, encoding="utf-8")
 size_kb = HTML_PATH.stat().st_size / 1024
-print(f"Wrote {HTML_PATH} ({size_kb:.0f} KB)")
+print(f"Wrote {HTML_PATH} ({size_kb:.0f} KB) | {build_info}")
