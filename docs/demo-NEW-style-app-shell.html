@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synergy HR · NEW Style Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --g-deep:#1B5E3F; --g:#22A06B; --g-soft:#E8F5EE; --g-soft-2:#D2EBDB;
+  --gold:#A6884A; --gold-soft:#F4ECD8;
+  --red:#D14545; --red-soft:#FBE7E7;
+  --blue:#3D7BD9; --blue-soft:#E7EFFB;
+  --violet:#7B5BC2; --violet-soft:#EFE9F8;
+  --ink:#17201c; --ink-2:#3A4555; --muted:#6B7585; --subtle:#9AA3AF;
+  --bg:#F8F9FB; --surface:#FFFFFF; --surface-2:#F1F3F6;
+  --border:#E5E8EC; --border-2:#D4D8DE;
+  --sh-sm:0 1px 2px rgba(22,29,38,.04);
+  --sh-md:0 4px 16px rgba(22,29,38,.07);
+  --sh-lg:0 8px 32px rgba(22,29,38,.10);
+  --font-body:"IBM Plex Sans Thai",system-ui,sans-serif;
+  --font-heading:"Prompt","IBM Plex Sans Thai",sans-serif;
+  --font-document:"Sarabun","IBM Plex Sans Thai",sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font-body);color:var(--ink);font-size:15px;line-height:1.55;background:var(--bg);-webkit-font-smoothing:antialiased}
+.num{font-variant-numeric:tabular-nums}
+button{font-family:inherit;cursor:pointer}
+
+/* Heading font system */
+h1, h2, h3, .page-title, .kpi-number, .ph-name, .stat-c .val, .ph-stat .v {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.document-preview, .pdf-report {
+  font-family: var(--font-document);
+}
+
+/* ═══ APP SHELL LAYOUT ═══ */
+.app{display:grid;grid-template-columns:240px 1fr;height:100vh}
+
+/* ═══ SIDEBAR ═══ */
+.sidebar{background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;padding:18px 0}
+.sb-logo{padding:0 22px 24px;display:flex;align-items:center;gap:11px;border-bottom:1px solid var(--border);margin-bottom:14px}
+.sb-logo .mk{width:36px;height:36px;border-radius:9px;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:700;font-size:16px;letter-spacing:.5px}
+.sb-logo b{font-size:15px;font-weight:700;letter-spacing:2px;color:var(--ink)}
+.sb-logo small{font-size:9px;letter-spacing:3px;color:var(--subtle);display:block;margin-top:-2px}
+
+.sb-menu{flex:1;padding:0 12px;overflow-y:auto}
+.sb-item{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:8px;cursor:pointer;color:var(--ink-2);font-size:13.5px;font-weight:500;transition:.12s;margin-bottom:3px;text-decoration:none}
+.sb-item:hover{background:var(--surface-2);color:var(--ink)}
+.sb-item.on{background:var(--g-soft);color:var(--g-deep);font-weight:600}
+.sb-item.on .ic{color:var(--g)}
+.sb-item .ic{width:18px;height:18px;flex:none;display:grid;place-items:center;color:var(--muted)}
+.sb-item .arr{margin-left:auto;color:var(--subtle);font-size:11px}
+
+.sb-quick{margin:18px 12px 8px;padding:11px 12px;background:linear-gradient(135deg,var(--g-soft),var(--surface-2));border-radius:9px;display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid transparent;transition:.15s}
+.sb-quick:hover{border-color:var(--g);box-shadow:var(--sh-sm)}
+.sb-quick .ic{width:28px;height:28px;border-radius:7px;background:#fff;color:var(--g);display:grid;place-items:center;font-size:14px;flex:none}
+.sb-quick .tt{font-size:12.5px;font-weight:600;color:var(--ink)}
+.sb-quick .arr{margin-left:auto;color:var(--muted);font-size:13px}
+
+.sb-user{padding:12px;margin:0 12px 4px;border-radius:9px;background:var(--surface-2);display:flex;align-items:center;gap:10px;cursor:pointer;border:1px solid var(--border)}
+.sb-user .av{width:30px;height:30px;border-radius:50%;background:var(--violet);color:#fff;display:grid;place-items:center;font-size:11px;font-weight:600;flex:none}
+.sb-user .nm{font-size:12px;font-weight:600;line-height:1.2}
+.sb-user .rl{font-size:10.5px;color:var(--muted)}
+.sb-user .arr{margin-left:auto;color:var(--muted);font-size:13px}
+
+/* ═══ MAIN AREA ═══ */
+.main-area{display:flex;flex-direction:column;overflow:hidden}
+
+/* Top Bar */
+.topbar{background:var(--surface);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:16px;flex-shrink:0}
+.menu-btn{width:34px;height:34px;border-radius:7px;border:1px solid var(--border);background:#fff;display:grid;place-items:center;color:var(--ink-2);font-size:16px;cursor:pointer;transition:.12s}
+.menu-btn:hover{background:var(--surface-2)}
+.page-title{font-size:15.5px;font-weight:600;color:var(--ink)}
+.search{flex:1;max-width:480px;position:relative}
+.search input{width:100%;height:36px;padding:0 14px 0 38px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);font:inherit;font-size:13px;color:var(--ink);outline:none;transition:.12s}
+.search input:focus{background:#fff;border-color:var(--g);box-shadow:0 0 0 3px var(--g-soft)}
+.search::before{content:"🔍";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:13px;opacity:.5}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.icon-btn{width:36px;height:36px;border-radius:8px;border:1px solid transparent;background:transparent;display:grid;place-items:center;color:var(--ink-2);font-size:15px;cursor:pointer;position:relative;transition:.12s}
+.icon-btn:hover{background:var(--surface-2)}
+.icon-btn .badge{position:absolute;top:5px;right:6px;width:18px;height:18px;border-radius:50%;background:var(--g);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:2px solid #fff}
+.uc{display:flex;align-items:center;gap:10px;padding:5px 12px 5px 6px;border-radius:9px;cursor:pointer;border:1px solid var(--border);transition:.12s}
+.uc:hover{background:var(--surface-2)}
+.uc .av{width:30px;height:30px;border-radius:50%;background:linear-gradient(135deg,var(--violet),var(--blue));color:#fff;display:grid;place-items:center;font-weight:600;font-size:11px}
+.uc .info .nm{font-size:12.5px;font-weight:600;line-height:1.2}
+.uc .info .rl{font-size:10.5px;color:var(--muted)}
+.uc .arr{color:var(--muted);font-size:11px}
+
+/* Content area */
+.content{flex:1;overflow-y:auto;padding:24px 28px}
+
+/* Breadcrumb */
+.crumb{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);margin-bottom:14px}
+.crumb a{color:var(--muted);cursor:pointer;text-decoration:none}
+.crumb a:hover{color:var(--g)}
+.crumb .sep{color:var(--subtle);font-size:11px}
+.crumb b{color:var(--ink-2);font-weight:600}
+
+/* Page header */
+.page-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:22px}
+.page-head h1{font-size:26px;font-weight:700;color:var(--ink);line-height:1.2}
+.page-head .desc{font-size:13.5px;color:var(--muted);margin-top:4px}
+.page-head .actions{margin-left:auto;display:flex;gap:8px}
+.btn{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;font:inherit;font-size:13px;font-weight:600;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:7px;transition:.12s}
+.btn:hover{background:var(--surface-2)}
+.btn.p{background:var(--g);color:#fff;border-color:var(--g)}
+.btn.p:hover{background:var(--g-deep)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-2)}
+
+/* Profile Hero card */
+.profile-hero{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px 26px;display:flex;align-items:center;gap:20px;box-shadow:var(--sh-sm);margin-bottom:18px}
+.ph-av{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,var(--g-deep),var(--g));color:#fff;display:grid;place-items:center;font-size:26px;font-weight:600;flex:none;position:relative}
+.ph-av .badge-dot{position:absolute;bottom:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--g);border:3px solid #fff;display:grid;place-items:center;font-size:9px;color:#fff}
+.ph-info{flex:1}
+.ph-name{font-size:24px;font-weight:700;line-height:1.2;display:flex;align-items:center;gap:8px}
+.ph-name .nick{font-size:16px;color:var(--muted);font-weight:500}
+.ph-meta{display:flex;align-items:center;gap:16px;font-size:13px;color:var(--muted);margin-top:6px}
+.ph-meta .dot{width:5px;height:5px;border-radius:50%;background:var(--g);flex:none}
+.ph-meta .tag{padding:3px 10px;border-radius:5px;background:var(--g-soft);color:var(--g-deep);font-size:11.5px;font-weight:600;letter-spacing:.2px}
+.ph-stats{display:flex;gap:24px;padding:0 8px}
+.ph-stat{text-align:center}
+.ph-stat .l{font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
+.ph-stat .v{font-size:22px;font-weight:700;color:var(--ink);margin-top:2px;line-height:1}
+
+/* Horizontal tabs */
+.tabs-h{background:var(--surface);border:1px solid var(--border);border-radius:12px 12px 0 0;padding:0 20px;display:flex;gap:4px;border-bottom:none;margin-bottom:-1px}
+.tab{padding:14px 16px;font-size:13.5px;font-weight:500;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;display:inline-flex;align-items:center;gap:7px;transition:.12s}
+.tab:hover{color:var(--ink-2)}
+.tab.on{color:var(--g-deep);font-weight:600;border-bottom-color:var(--g)}
+.tab .em{font-size:14px}
+
+/* Sub tabs */
+.sub-h{background:var(--surface);border:1px solid var(--border);padding:10px 20px;display:flex;gap:6px;border-top:none;margin-top:0}
+.sub-h .stab{padding:6px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--muted);cursor:pointer;border:1px solid transparent}
+.sub-h .stab:hover{background:var(--surface-2)}
+.sub-h .stab.on{background:var(--g-soft);color:var(--g-deep);font-weight:600}
+
+/* Tab body */
+.tab-body{background:var(--surface);border:1px solid var(--border);border-top:none;border-radius:0 0 12px 12px;padding:22px;margin-bottom:20px}
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.stat-c{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--sh-sm);transition:.15s}
+.stat-c:hover{box-shadow:var(--sh-md);border-color:var(--border-2)}
+.stat-c .top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.stat-c .ic{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-size:18px;flex:none}
+.stat-c .ic.g{background:var(--g-soft);color:var(--g)}
+.stat-c .ic.v{background:var(--violet-soft);color:var(--violet)}
+.stat-c .ic.b{background:var(--blue-soft);color:var(--blue)}
+.stat-c .ic.gold{background:var(--gold-soft);color:var(--gold)}
+.stat-c .ic.r{background:var(--red-soft);color:var(--red)}
+.stat-c .lbl{font-size:12px;color:var(--muted);font-weight:500}
+.stat-c .val{font-size:28px;font-weight:700;color:var(--ink);line-height:1}
+.stat-c .val small{font-size:14px;color:var(--muted);font-weight:500;margin-left:4px}
+.stat-c .delta{margin-top:8px;font-size:11.5px;display:flex;align-items:center;gap:6px}
+.stat-c .delta b{font-weight:600}
+.stat-c .delta.up b{color:var(--g)}
+.stat-c .delta.down b{color:var(--red)}
+.stat-c .delta .vs{color:var(--muted)}
+
+/* Section card */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--sh-sm);margin-bottom:14px}
+.card-h{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.card-h .ic{width:32px;height:32px;border-radius:8px;background:var(--surface-2);display:grid;place-items:center;color:var(--ink-2);font-size:14px}
+.card-h h3{font-size:14.5px;font-weight:600;color:var(--ink)}
+.card-h .desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.card-h .more{margin-left:auto;font-size:12px;color:var(--g);font-weight:600;cursor:pointer}
+
+/* 2-col layout */
+.cols-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+
+/* Field row */
+.fr{display:flex;align-items:center;gap:14px;padding:10px 4px;border-bottom:1px solid var(--border);font-size:13.5px}
+.fr:last-child{border-bottom:none}
+.fr .fi{width:18px;color:var(--muted);font-size:13px;flex:none;display:grid;place-items:center}
+.fr .fl{color:var(--muted);width:130px;flex:none;font-size:12.5px}
+.fr .fv{font-weight:500;color:var(--ink);flex:1;display:flex;align-items:center;gap:6px}
+.fr .fv .green-dot{width:7px;height:7px;border-radius:50%;background:var(--g)}
+
+/* Address card */
+.addr-card{padding:14px;background:var(--surface-2);border-radius:9px;display:flex;align-items:flex-start;gap:12px;margin-top:8px}
+.addr-card .info{flex:1}
+.addr-card .ttl{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.addr-card .txt{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.addr-card .map-btn{padding:8px 12px;background:#fff;border:1px solid var(--border);border-radius:7px;font-size:12px;font-weight:600;color:var(--g);cursor:pointer;flex:none}
+
+/* Empty state */
+.empty{padding:36px 20px;text-align:center}
+.empty .icon{width:64px;height:64px;border-radius:50%;background:var(--surface-2);display:grid;place-items:center;font-size:28px;margin:0 auto 12px;color:var(--muted)}
+.empty .ttl{font-size:14.5px;font-weight:600;color:var(--ink)}
+.empty .desc{font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.empty .add-btn{margin-top:14px;padding:9px 18px;background:var(--g);color:#fff;border:none;border-radius:8px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.empty .add-btn:hover{background:var(--g-deep)}
+
+/* Footer note */
+.foot-note{padding:11px 16px;background:var(--g-soft);border:1px solid var(--g-soft-2);border-radius:8px;font-size:11.5px;color:var(--g-deep);display:flex;align-items:center;gap:8px;margin-top:18px}
+.foot-note .ic{font-size:13px}
+
+/* View switcher */
+.view-switch{position:fixed;bottom:20px;right:20px;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:8px;box-shadow:var(--sh-lg);display:flex;gap:4px;z-index:100}
+.view-switch button{padding:8px 14px;border:none;background:transparent;font:inherit;font-size:12.5px;font-weight:600;color:var(--muted);border-radius:7px;cursor:pointer}
+.view-switch button.on{background:var(--g);color:#fff}
+.view-switch button:not(.on):hover{background:var(--surface-2);color:var(--ink-2)}
+
+/* Roadmap */
+.roadmap{display:flex;align-items:center;justify-content:space-between;padding:24px 12px;position:relative}
+.roadmap::before{content:"";position:absolute;left:60px;right:60px;top:50%;height:2px;background:var(--border);transform:translateY(-50%)}
+.rm-node{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;flex:1}
+.rm-node .circle{width:44px;height:44px;border-radius:50%;background:var(--surface-2);border:2px solid var(--border);color:var(--muted);display:grid;place-items:center;font-weight:700;font-size:14px;z-index:1}
+.rm-node.done .circle{background:var(--g);border-color:var(--g);color:#fff}
+.rm-node.current .circle{background:#fff;border-color:var(--g);color:var(--g);box-shadow:0 0 0 4px var(--g-soft)}
+.rm-node .lbl{font-size:11.5px;color:var(--muted);font-weight:500}
+.rm-node.current .lbl{color:var(--g-deep);font-weight:700}
+.rm-node .ttl{font-size:12.5px;color:var(--ink);font-weight:500;margin-top:1px;text-align:center}
+
+/* Table */
+.tbl{width:100%;border-collapse:collapse}
+.tbl thead th{text-align:left;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.3px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.tbl tbody td{padding:13px 12px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:none}
+.tbl tbody tr:hover{background:var(--surface-2)}
+.tbl .crs{display:flex;align-items:center;gap:10px}
+.tbl .crs .ico{width:32px;height:32px;border-radius:7px;background:var(--g-soft);color:var(--g);display:grid;place-items:center;font-size:14px;flex:none}
+.tbl .crs .nm{font-weight:500}
+.tag-cat{padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;display:inline-block}
+.tag-cat.lead{background:var(--blue-soft);color:var(--blue)}
+.tag-cat.fin{background:var(--gold-soft);color:var(--gold)}
+.tag-cat.tech{background:var(--violet-soft);color:var(--violet)}
+.status-pill{padding:3px 9px;border-radius:5px;font-size:11px;font-weight:600;display:inline-block}
+.status-pill.done{background:var(--g-soft);color:var(--g-deep)}
+.status-pill.prog{background:var(--gold-soft);color:var(--gold)}
+.status-pill.todo{background:var(--surface-2);color:var(--muted)}
+
+/* Upcoming list */
+.up-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:9px;border:1px solid var(--border);margin-bottom:8px;transition:.12s;cursor:pointer}
+.up-item:hover{background:var(--surface-2);border-color:var(--border-2)}
+.up-item .ic{width:36px;height:36px;border-radius:8px;background:var(--g-soft);color:var(--g);display:grid;place-items:center;font-size:16px;flex:none}
+.up-item .info{flex:1;min-width:0}
+.up-item .tt{font-size:13px;font-weight:600;line-height:1.3}
+.up-item .org{font-size:11.5px;color:var(--muted);margin-top:2px}
+.up-item .meta{font-size:11px;color:var(--muted);display:flex;gap:10px;margin-top:4px}
+
+/* IDP Focus list */
+.idp-row{padding:10px 0;border-bottom:1px solid var(--border);font-size:13px}
+.idp-row:last-child{border-bottom:none}
+.idp-row .top{display:flex;justify-content:space-between;margin-bottom:5px}
+.idp-row .top .n{font-weight:500}
+.idp-row .top .p{font-weight:600;color:var(--g-deep);font-size:12.5px}
+.idp-row .bar{height:6px;background:var(--surface-2);border-radius:4px;overflow:hidden}
+.idp-row .bar .fl{height:100%;background:linear-gradient(90deg,var(--g),var(--g-deep));border-radius:4px;transition:width 1s ease}
+
+/* Donut + chart wrappers */
+.cw{position:relative;height:240px}
+.cw.sm{height:200px}
+
+/* Hide all pages except active */
+.page-content{display:none}
+.page-content.active{display:block}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══ SIDEBAR ═══ -->
+  <aside class="sidebar">
+    <div class="sb-logo">
+      <div class="mk">S</div>
+      <div><b>SYNERGY</b><small>GROUP</small></div>
+    </div>
+
+    <nav class="sb-menu">
+      <a class="sb-item" data-page="dashboard">
+        <span class="ic">⊞</span><span>Dashboard</span>
+      </a>
+      <a class="sb-item on" data-page="employees">
+        <span class="ic">👤</span><span>Employees</span>
+      </a>
+      <a class="sb-item" data-page="reports">
+        <span class="ic">📊</span><span>Reports</span><span class="arr">▸</span>
+      </a>
+      <a class="sb-item" data-page="development">
+        <span class="ic">📚</span><span>Development</span>
+      </a>
+      <a class="sb-item" data-page="operations">
+        <span class="ic">⚙</span><span>Operations</span>
+      </a>
+      <a class="sb-item" data-page="settings">
+        <span class="ic">⚙</span><span>Settings</span>
+      </a>
+    </nav>
+
+    <div class="sb-quick">
+      <div class="ic">⚡</div>
+      <div class="tt">Quick Actions</div>
+      <span class="arr">▸</span>
+    </div>
+
+    <div class="sb-user">
+      <div class="av">⚙</div>
+      <div class="info">
+        <div class="nm">System Admin (IT)</div>
+        <div class="rl">Admin Level</div>
+      </div>
+      <span class="arr">▾</span>
+    </div>
+  </aside>
+
+  <!-- ═══ MAIN ═══ -->
+  <div class="main-area">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <button class="menu-btn">☰</button>
+      <div class="page-title" id="pt">Employee Profile</div>
+      <div class="search"><input placeholder="Search by name, code, department..." /></div>
+      <div class="topbar-actions">
+        <button class="icon-btn">🔔<span class="badge">3</span></button>
+        <button class="icon-btn">?</button>
+        <div class="uc">
+          <div class="av">นม</div>
+          <div class="info"><div class="nm">นาย นิติ เมฆหมอก</div><div class="rl">CEO · Management</div></div>
+          <span class="arr">▾</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- ═══ PAGE 1: Profile Overview ═══ -->
+      <div class="page-content active" id="page-overview">
+        <div class="crumb">
+          <a>Employees</a><span class="sep">›</span>
+          <a>Profile</a><span class="sep">›</span>
+          <b>Overview</b>
+        </div>
+
+        <div class="page-head">
+          <div>
+            <h1>Employee Profile Overview</h1>
+            <div class="desc">ภาพรวมโปรไฟล์และผลการปฏิบัติงานของพนักงาน</div>
+          </div>
+          <div class="actions">
+            <button class="btn">⬇ Export PDF Report</button>
+          </div>
+        </div>
+
+        <!-- Profile Hero -->
+        <div class="profile-hero">
+          <div class="ph-av">นม<div class="badge-dot">✓</div></div>
+          <div class="ph-info">
+            <div class="ph-name">นาย นิติ เมฆหมอก <span class="nick">(Den)</span></div>
+            <div class="ph-meta">
+              <span>CEO · Management</span>
+              <span class="dot"></span>
+              <span>🏢 SYNERGY GROUP</span>
+              <span class="dot"></span>
+              <span class="tag">👑 Top Performer</span>
+            </div>
+          </div>
+          <div class="ph-stats">
+            <div class="ph-stat"><div class="l">EMP ID</div><div class="v num">2008001</div></div>
+            <div class="ph-stat"><div class="l">TENURE</div><div class="v num">17.9 ปี</div></div>
+            <div class="ph-stat"><div class="l">STATUS</div><div class="v" style="color:var(--g)">Active</div></div>
+          </div>
+        </div>
+
+        <!-- 4 Stat Cards -->
+        <div class="stat-grid">
+          <div class="stat-c">
+            <div class="top">
+              <div class="ic g">⭐</div>
+              <div><div class="lbl">POSSIBLE SCORE</div></div>
+            </div>
+            <div class="val num">8.5<small>/10</small></div>
+            <div class="delta up"><b>▲ +0.3</b><span class="vs">vs ไตรมาสก่อน</span></div>
+          </div>
+          <div class="stat-c">
+            <div class="top">
+              <div class="ic v">🎯</div>
+              <div><div class="lbl">KPI SCORE</div></div>
+            </div>
+            <div class="val num">92<small>/100</small></div>
+            <div class="delta up"><b>▲ +5%</b><span class="vs">เกินเป้า</span></div>
+          </div>
+          <div class="stat-c">
+            <div class="top">
+              <div class="ic b">❤️</div>
+              <div><div class="lbl">ENGAGEMENT</div></div>
+            </div>
+            <div class="val num">4.6<small>/5.0</small></div>
+            <div class="delta up"><b>▲ +0.2</b><span class="vs">ดีเยี่ยม</span></div>
+          </div>
+          <div class="stat-c">
+            <div class="top">
+              <div class="ic gold">🏆</div>
+              <div><div class="lbl">GRADE</div></div>
+            </div>
+            <div class="val">A+</div>
+            <div class="delta up"><b>★ Top 10%</b><span class="vs">ของบริษัท</span></div>
+          </div>
+        </div>
+
+        <!-- Tabs -->
+        <div class="tabs-h">
+          <div class="tab on" data-tab="profile"><span class="em">👤</span>Profile</div>
+          <div class="tab" data-tab="dev"><span class="em">📚</span>Development</div>
+          <div class="tab" data-tab="comp"><span class="em">💰</span>Compensation</div>
+          <div class="tab" data-tab="hrops"><span class="em">📋</span>HR Operations</div>
+          <div class="tab" data-tab="reports"><span class="em">📊</span>Reports</div>
+        </div>
+        <div class="sub-h">
+          <div class="stab on">Overview</div>
+          <div class="stab">Info</div>
+          <div class="stab">Resume</div>
+          <div class="stab">Skills</div>
+        </div>
+
+        <div class="tab-body">
+
+          <!-- Compensation + Culture row -->
+          <div class="cols-2" style="margin-bottom:14px">
+            <div class="card" style="margin-bottom:0">
+              <div class="card-h">
+                <div class="ic">💰</div>
+                <div><h3>Compensation Summary</h3><div class="desc">ข้อมูลค่าตอบแทนปัจจุบัน</div></div>
+                <span class="more">ดูทั้งหมด →</span>
+              </div>
+              <div style="background:var(--g-soft);border-radius:10px;padding:18px;margin-bottom:12px">
+                <div style="font-size:11px;color:var(--g-deep);font-weight:600;letter-spacing:.5px;text-transform:uppercase">TARGET TOTAL CASH</div>
+                <div style="font-size:32px;font-weight:700;color:var(--g-deep);margin-top:4px;line-height:1">฿4,484,000<span style="font-size:14px;color:var(--muted);font-weight:500;margin-left:6px">/ปี</span></div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:4px">รวมรายได้ประจำและโบนัส</div>
+              </div>
+              <div class="fr"><span class="fl">Base Salary</span><span class="fv num">฿2,880,000</span></div>
+              <div class="fr"><span class="fl">Bonus (target)</span><span class="fv num">฿1,200,000</span></div>
+              <div class="fr"><span class="fl">Benefits</span><span class="fv num">฿404,000</span></div>
+              <div style="font-size:10.5px;color:var(--subtle);margin-top:10px">ข้อมูลล่าสุด: 30 พ.ค. 2569</div>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <div class="card-h">
+                <div class="ic">🌿</div>
+                <div><h3>Culture Profile</h3><div class="desc">วัฒนธรรมองค์กร 8 ด้าน</div></div>
+                <span class="more">เทียบ Benchmark</span>
+              </div>
+              <div style="display:grid;grid-template-columns:140px 1fr;gap:14px;align-items:center">
+                <div style="height:160px;position:relative"><canvas id="radarCulture"></canvas></div>
+                <div style="font-size:12.5px">
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Customer Centric</span><b>4.0 / 5</b></div>
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Innovation</span><b style="color:var(--g)">4.5 / 5</b></div>
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Collaboration</span><b>4.0 / 5</b></div>
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Agility</span><b style="color:var(--gold)">3.5 / 5</b></div>
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Ownership</span><b>4.0 / 5</b></div>
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Integrity</span><b style="color:var(--g)">4.5 / 5</b></div>
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Excellence</span><b>4.0 / 5</b></div>
+                  <div style="display:flex;justify-content:space-between;padding:5px 0"><span>Sustainability</span><b>4.0 / 5</b></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3-col: Strengths + Highlights + Activities -->
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px">
+            <div class="card" style="margin-bottom:0">
+              <div class="card-h">
+                <div class="ic">⭐</div>
+                <div><h3>Top Strengths</h3><div class="desc">จุดเด่น 3 อันดับแรก</div></div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none">1</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">Strategic Thinking</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:1px">คิดเชิงกลยุทธ์ มองภาพรวม</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none">2</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">Leadership</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:1px">ภาวะผู้นำ ขับเคลื่อนทีม</div>
+                </div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:center;padding:10px 0">
+                <div style="width:24px;height:24px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:11px;font-weight:700;flex:none">3</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600">Decision Making</div>
+                  <div style="font-size:11.5px;color:var(--muted);margin-top:1px">ตัดสินใจได้รวดเร็ว</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <div class="card-h">
+                <div class="ic">📈</div>
+                <div><h3>Development Highlights</h3><div class="desc">ประเด็นการพัฒนา</div></div>
+              </div>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--g)">●</span><b style="font-size:13px">People Development</b></div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:3px;padding-left:14px">เสริมสร้างการโค้ชและพัฒนาทีม</div>
+              </div>
+              <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--g)">●</span><b style="font-size:13px">Change Management</b></div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:3px;padding-left:14px">เพิ่มทักษะการบริหารการเปลี่ยนแปลง</div>
+              </div>
+              <div style="padding:10px 0">
+                <div style="display:flex;gap:8px;align-items:center"><span style="color:var(--g)">●</span><b style="font-size:13px">Digital Mindset</b></div>
+                <div style="font-size:11.5px;color:var(--muted);margin-top:3px;padding-left:14px">ยกระดับความเข้าใจด้านเทคโนโลยี</div>
+              </div>
+            </div>
+
+            <div class="card" style="margin-bottom:0">
+              <div class="card-h">
+                <div class="ic">📋</div>
+                <div><h3>Recent Activities</h3><div class="desc">กิจกรรมล่าสุด</div></div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="width:30px;height:30px;border-radius:7px;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:13px;flex:none">📋</div>
+                <div style="flex:1;font-size:12.5px">
+                  <div style="font-weight:600">Performance Review</div>
+                  <div style="color:var(--muted);font-size:11px;margin-top:1px">รอบประเมิน 1/2569</div>
+                </div>
+                <div style="font-size:11px;color:var(--subtle)">30 พ.ค.</div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--border)">
+                <div style="width:30px;height:30px;border-radius:7px;background:var(--gold-soft);color:var(--gold);display:grid;place-items:center;font-size:13px;flex:none">💰</div>
+                <div style="flex:1;font-size:12.5px">
+                  <div style="font-weight:600">Compensation Review</div>
+                  <div style="color:var(--muted);font-size:11px;margin-top:1px">อัปเดตข้อมูลค่าตอบแทน</div>
+                </div>
+                <div style="font-size:11px;color:var(--subtle)">30 พ.ค.</div>
+              </div>
+              <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0">
+                <div style="width:30px;height:30px;border-radius:7px;background:var(--g-soft);color:var(--g);display:grid;place-items:center;font-size:13px;flex:none">🎯</div>
+                <div style="flex:1;font-size:12.5px">
+                  <div style="font-weight:600">Development Plan</div>
+                  <div style="color:var(--muted);font-size:11px;margin-top:1px">แผนพัฒนารายบุคคล</div>
+                </div>
+                <div style="font-size:11px;color:var(--subtle)">15 พ.ค.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="foot-note">
+            <span class="ic">🔒</span>
+            <span>ข้อมูลของคุณถูกปกป้องด้วยมาตรฐานความปลอดภัยระดับองค์กร · นโยบายความเป็นส่วนตัว · เงื่อนไขการใช้งาน</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE 2: Info ═══ -->
+      <div class="page-content" id="page-info">
+        <div class="crumb">
+          <a>Employees</a><span class="sep">›</span>
+          <a>Profile</a><span class="sep">›</span>
+          <b>Info</b>
+        </div>
+        <div class="page-head">
+          <div>
+            <h1>Personal Info</h1>
+            <div class="desc">ข้อมูลส่วนตัวและการติดต่อของพนักงาน</div>
+          </div>
+          <div class="actions">
+            <button class="btn">🔒 PIN</button>
+            <button class="btn p">✏️ Edit Profile</button>
+          </div>
+        </div>
+
+        <div class="profile-hero">
+          <div class="ph-av">นม<div class="badge-dot">✓</div></div>
+          <div class="ph-info">
+            <div class="ph-name">นาย นิติ เมฆหมอก <span class="nick">(Den)</span></div>
+            <div class="ph-meta">
+              <span>CEO · Management</span>
+              <span class="dot"></span>
+              <span>🏢 SYNTECH</span>
+              <span class="dot"></span>
+              <span class="tag">👑 C-Level</span>
+            </div>
+          </div>
+          <div class="ph-stats">
+            <div class="ph-stat"><div class="l">KPI</div><div class="v num">0</div></div>
+            <div class="ph-stat"><div class="l">ENGAGE</div><div class="v num">0.0</div></div>
+            <div class="ph-stat"><button class="btn">View Profile</button></div>
+          </div>
+        </div>
+
+        <div class="tabs-h">
+          <div class="tab on">👤 Profile</div>
+          <div class="tab">📚 Development</div>
+          <div class="tab">💰 Compensation</div>
+          <div class="tab">📋 HR Operations</div>
+          <div class="tab">📊 Reports</div>
+        </div>
+        <div class="sub-h">
+          <div class="stab">Overview</div>
+          <div class="stab on">Info</div>
+          <div class="stab">Resume</div>
+          <div class="stab">Skills</div>
+        </div>
+
+        <div class="tab-body">
+          <div class="cols-2">
+            <div class="card" style="margin-bottom:0">
+              <div class="card-h">
+                <div class="ic">👤</div>
+                <div><h3>Personal Information</h3></div>
+              </div>
+              <div class="fr"><span class="fi">📛</span><span class="fl">คำนำหน้า</span><span class="fv">นาย</span></div>
+              <div class="fr"><span class="fi">🧑</span><span class="fl">ชื่อ (ไทย)</span><span class="fv">นิติ</span></div>
+              <div class="fr"><span class="fi">🧑</span><span class="fl">นามสกุล (ไทย)</span><span class="fv">เมฆหมอก</span></div>
+              <div class="fr"><span class="fi">🌐</span><span class="fl">ชื่อ-สกุล (EN)</span><span class="fv">Mr. Niti Mekmok</span></div>
+              <div class="fr"><span class="fi">👁</span><span class="fl">ชื่อเล่น</span><span class="fv">Den</span></div>
+              <div class="fr"><span class="fi">⚧</span><span class="fl">เพศ</span><span class="fv">ชาย</span></div>
+              <div class="fr"><span class="fi">🎂</span><span class="fl">วันเกิด</span><span class="fv">27 มีนาคม 1971 (อายุ 55 ปี)</span></div>
+              <div class="fr"><span class="fi">🏳</span><span class="fl">สัญชาติ</span><span class="fv">ไทย</span></div>
+              <div class="fr"><span class="fi">🪪</span><span class="fl">เลขบัตรประชาชน</span><span class="fv">3 1206 00614 26 7</span></div>
+              <div class="fr"><span class="fi">🩸</span><span class="fl">กรุ๊ปเลือด</span><span class="fv" style="color:var(--subtle)">— ยังไม่ได้กรอก —</span></div>
+              <div class="fr"><span class="fi">💕</span><span class="fl">สถานภาพ</span><span class="fv">โสด</span></div>
+              <div class="fr"><span class="fi">🙏</span><span class="fl">ศาสนา</span><span class="fv">พุทธ</span></div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-h">
+                  <div class="ic">📞</div>
+                  <div><h3>Contact Information</h3></div>
+                </div>
+                <div class="fr"><span class="fi">✉</span><span class="fl">อีเมล (บริษัท)</span><span class="fv">niti.m@synergygroup.co.th</span></div>
+                <div class="fr"><span class="fi">✉</span><span class="fl">อีเมล (ส่วนตัว)</span><span class="fv">niti.mekmok@gmail.com</span></div>
+                <div class="fr"><span class="fi">📱</span><span class="fl">เบอร์โทร (มือถือ)</span><span class="fv">081-234-5678</span></div>
+                <div class="fr"><span class="fi">☎</span><span class="fl">เบอร์โทร (ที่ทำงาน)</span><span class="fv">02-345-6789 ต่อ 1001</span></div>
+                <div class="fr"><span class="fi">💬</span><span class="fl">LINE ID</span><span class="fv">den.mekmok</span></div>
+              </div>
+
+              <div class="card" style="margin-bottom:0">
+                <div class="card-h">
+                  <div class="ic">📍</div>
+                  <div><h3>Address Summary</h3></div>
+                </div>
+                <div class="addr-card">
+                  <div class="info">
+                    <div class="ttl">ที่อยู่ตามทะเบียนบ้าน</div>
+                    <div class="txt">99/123 หมู่ 4 ถนนรามคำแหง<br>แขวงสะพานสูง เขตสะพานสูง<br>กรุงเทพมหานคร 10240</div>
+                  </div>
+                  <button class="map-btn">📍 ดูบนแผนที่</button>
+                </div>
+                <div class="addr-card" style="margin-top:6px">
+                  <div class="info">
+                    <div class="ttl">ที่อยู่ปัจจุบัน</div>
+                    <div class="txt">99/123 หมู่ 4 ถนนรามคำแหง<br>แขวงสะพานสูง เขตสะพานสูง<br>กรุงเทพมหานคร 10240</div>
+                  </div>
+                  <button class="map-btn">📍 ดูบนแผนที่</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="foot-note">
+            <span class="ic">🔒</span>
+            <span>ข้อมูลของคุณถูกปกป้องด้วยมาตรฐานความปลอดภัยระดับองค์กร</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE 3: Training ═══ -->
+      <div class="page-content" id="page-training">
+        <div class="crumb">
+          <a>Employees</a><span class="sep">›</span>
+          <a>Development</a><span class="sep">›</span>
+          <b>Training</b>
+        </div>
+        <div class="page-head">
+          <div>
+            <h1>Training</h1>
+            <div class="desc">ภาพรวมการพัฒนาศักยภาพและการเรียนรู้ของพนักงาน</div>
+          </div>
+          <div class="profile-hero" style="padding:10px 16px;margin:0">
+            <div class="ph-av" style="width:42px;height:42px;font-size:14px">นม</div>
+            <div class="ph-info">
+              <div style="font-size:13px;font-weight:600">นาย นิติ เมฆหมอก <span style="color:var(--muted);font-weight:500;font-size:11.5px">(Den)</span></div>
+              <div style="font-size:11px;color:var(--muted)">CEO · Management · <span style="background:var(--g-soft);color:var(--g-deep);padding:1px 6px;border-radius:4px;font-weight:600">SYNERGY GROUP</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs-h">
+          <div class="tab">👤 Profile</div>
+          <div class="tab on">📚 Development</div>
+          <div class="tab">💰 Compensation</div>
+          <div class="tab">📋 HR Operations</div>
+          <div class="tab">📊 Reports</div>
+        </div>
+        <div class="sub-h">
+          <div class="stab on">Training</div>
+          <div class="stab">KPI</div>
+          <div class="stab">KPI Sheet</div>
+          <div class="stab">Career</div>
+          <div class="stab">Engagement</div>
+          <div class="stab">Appraisal</div>
+          <div class="stab">AI Adoption</div>
+        </div>
+
+        <div class="tab-body">
+
+          <div class="stat-grid" style="grid-template-columns:repeat(5,1fr)">
+            <div class="stat-c">
+              <div class="top"><div class="ic g">⏰</div><div><div class="lbl">Training Hours</div></div></div>
+              <div class="val num">48.5<small> ชม.</small></div>
+              <div class="delta up"><b>+12.5 ชม. (+34.8%)</b></div>
+              <div style="font-size:11px;color:var(--subtle);margin-top:3px">vs เดือนที่แล้ว</div>
+            </div>
+            <div class="stat-c">
+              <div class="top"><div class="ic v">🎓</div><div><div class="lbl">Completed Courses</div></div></div>
+              <div class="val num">12<small> หลักสูตร</small></div>
+              <div class="delta up"><b>+4 หลักสูตร (+50%)</b></div>
+              <div style="font-size:11px;color:var(--subtle);margin-top:3px">vs เดือนที่แล้ว</div>
+            </div>
+            <div class="stat-c">
+              <div class="top"><div class="ic b">📄</div><div><div class="lbl">IDP Items</div></div></div>
+              <div class="val num">5<small> รายการ</small></div>
+              <div class="delta up"><b>+2 รายการ (+66.7%)</b></div>
+              <div style="font-size:11px;color:var(--subtle);margin-top:3px">vs เดือนที่แล้ว</div>
+            </div>
+            <div class="stat-c">
+              <div class="top"><div class="ic g">✅</div><div><div class="lbl">Career Progress</div></div></div>
+              <div class="val num">32<small> %</small></div>
+              <div class="delta up"><b>+8%</b></div>
+              <div style="font-size:11px;color:var(--subtle);margin-top:3px">vs เดือนที่แล้ว</div>
+            </div>
+            <div class="stat-c">
+              <div class="top"><div class="ic gold">🏆</div><div><div class="lbl">Certificates Earned</div></div></div>
+              <div class="val num">3<small> ใบ</small></div>
+              <div class="delta up"><b>+1 ใบ (+50%)</b></div>
+              <div style="font-size:11px;color:var(--subtle);margin-top:3px">vs เดือนที่แล้ว</div>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+            <div>
+              <div class="card">
+                <div class="card-h">
+                  <div class="ic">🛤</div>
+                  <div><h3>Career & Training Roadmap</h3></div>
+                  <button class="btn ghost" style="margin-left:auto">+ Add Milestone</button>
+                </div>
+                <div class="roadmap">
+                  <div class="rm-node done"><div class="circle">✓</div><div class="lbl">Q1 · 2026</div><div class="ttl">Leadership Foundation</div></div>
+                  <div class="rm-node current"><div class="circle">●</div><div class="lbl">Q2 · 2026</div><div class="ttl">Strategic Decision Making</div></div>
+                  <div class="rm-node"><div class="circle">3</div><div class="lbl">Q3 · 2026</div><div class="ttl">Digital Transformation</div></div>
+                  <div class="rm-node"><div class="circle">4</div><div class="lbl">Q4 · 2026</div><div class="ttl">Board Governance</div></div>
+                  <div class="rm-node"><div class="circle">5</div><div class="lbl">2027</div><div class="ttl">Executive Coaching</div></div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:0">
+                <div class="card-h">
+                  <div class="ic">📋</div>
+                  <div><h3>Training Records</h3></div>
+                  <button class="btn p" style="margin-left:auto">📂 Open Training Form</button>
+                </div>
+                <table class="tbl">
+                  <thead><tr><th>Course / Program</th><th>Category</th><th>Provider</th><th>Date</th><th>Hours</th><th>Status</th><th>Certificate</th><th></th></tr></thead>
+                  <tbody>
+                    <tr>
+                      <td><div class="crs"><div class="ico">🎯</div><div class="nm">Strategic Decision Making</div></div></td>
+                      <td><span class="tag-cat lead">Leadership</span></td>
+                      <td>SkillLane</td><td>15 พ.ค. 2569</td><td class="num">12.0</td>
+                      <td><span class="status-pill done">Completed</span></td>
+                      <td>📄</td><td style="color:var(--subtle)">⋯</td>
+                    </tr>
+                    <tr>
+                      <td><div class="crs"><div class="ico" style="background:var(--blue-soft);color:var(--blue)">📊</div><div class="nm">Data-Driven Leadership</div></div></td>
+                      <td><span class="tag-cat lead">Leadership</span></td>
+                      <td>Coursera</td><td>28 เม.ย. 2569</td><td class="num">8.5</td>
+                      <td><span class="status-pill done">Completed</span></td>
+                      <td>📄</td><td style="color:var(--subtle)">⋯</td>
+                    </tr>
+                    <tr>
+                      <td><div class="crs"><div class="ico" style="background:var(--gold-soft);color:var(--gold)">💰</div><div class="nm">Financial Acumen for Executives</div></div></td>
+                      <td><span class="tag-cat fin">Finance</span></td>
+                      <td>SET e-Learning</td><td>10 เม.ย. 2569</td><td class="num">6.0</td>
+                      <td><span class="status-pill done">Completed</span></td>
+                      <td>📄</td><td style="color:var(--subtle)">⋯</td>
+                    </tr>
+                    <tr>
+                      <td><div class="crs"><div class="ico" style="background:var(--violet-soft);color:var(--violet)">🤖</div><div class="nm">AI for Business Leaders</div></div></td>
+                      <td><span class="tag-cat tech">Technology</span></td>
+                      <td>FutureSkill</td><td>25 มี.ค. 2569</td><td class="num">10.0</td>
+                      <td><span class="status-pill prog">In Progress</span></td>
+                      <td style="color:var(--subtle)">–</td><td style="color:var(--subtle)">⋯</td>
+                    </tr>
+                    <tr>
+                      <td><div class="crs"><div class="ico">💬</div><div class="nm">Coaching & Feedback Essentials</div></div></td>
+                      <td><span class="tag-cat lead">Leadership</span></td>
+                      <td>SkillLane</td><td style="color:var(--subtle)">–</td><td class="num" style="color:var(--subtle)">–</td>
+                      <td><span class="status-pill todo">Not Started</span></td>
+                      <td style="color:var(--subtle)">–</td><td style="color:var(--subtle)">⋯</td>
+                    </tr>
+                  </tbody>
+                </table>
+                <div style="text-align:center;margin-top:14px"><a style="color:var(--g);font-weight:600;font-size:12.5px;cursor:pointer">View all training records →</a></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="card">
+                <div class="card-h">
+                  <div class="ic">📅</div>
+                  <div><h3>Upcoming Training</h3></div>
+                  <span class="more">View all</span>
+                </div>
+                <div class="up-item">
+                  <div class="ic" style="background:var(--blue-soft);color:var(--blue)">📅</div>
+                  <div class="info">
+                    <div class="tt">Executive Communication</div>
+                    <div class="org">SkillLane</div>
+                    <div class="meta"><span>📅 12 มิ.ย. 2569</span><span>⏱ 6.0 ชม.</span></div>
+                  </div>
+                </div>
+                <div class="up-item">
+                  <div class="ic" style="background:var(--g-soft);color:var(--g)">🎨</div>
+                  <div class="info">
+                    <div class="tt">Design Thinking for Leaders</div>
+                    <div class="org">FutureSkill</div>
+                    <div class="meta"><span>📅 20 มิ.ย. 2569</span><span>⏱ 4.0 ชม.</span></div>
+                  </div>
+                </div>
+                <div class="up-item">
+                  <div class="ic" style="background:var(--violet-soft);color:var(--violet)">🔄</div>
+                  <div class="info">
+                    <div class="tt">Change Management</div>
+                    <div class="org">Coursera</div>
+                    <div class="meta"><span>📅 5 ก.ค. 2569</span><span>⏱ 5.0 ชม.</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card" style="margin-bottom:0">
+                <div class="card-h">
+                  <div class="ic">🎯</div>
+                  <div><h3>IDP Focus (This Quarter)</h3></div>
+                </div>
+                <div class="idp-row">
+                  <div class="top"><span class="n">Strategic Thinking</span><span class="p">75%</span></div>
+                  <div class="bar"><div class="fl" style="width:75%"></div></div>
+                </div>
+                <div class="idp-row">
+                  <div class="top"><span class="n">People Leadership</span><span class="p">60%</span></div>
+                  <div class="bar"><div class="fl" style="width:60%"></div></div>
+                </div>
+                <div class="idp-row">
+                  <div class="top"><span class="n">Financial Acumen</span><span class="p">50%</span></div>
+                  <div class="bar"><div class="fl" style="width:50%"></div></div>
+                </div>
+                <div class="idp-row">
+                  <div class="top"><span class="n">Digital Mindset</span><span class="p" style="color:var(--gold)">25%</span></div>
+                  <div class="bar"><div class="fl" style="width:25%;background:linear-gradient(90deg,var(--gold),var(--g))"></div></div>
+                </div>
+                <div style="text-align:right;margin-top:8px"><a style="color:var(--g);font-weight:600;font-size:12px;cursor:pointer">ดูทั้งหมด →</a></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="foot-note">
+            <span class="ic">✓</span>
+            <span>ข้อมูลการพัฒนาศักยภาพอัปเดตล่าสุด ณ วันที่ 30 พฤษภาคม 2569 09:30 ⟳</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ PAGE 4: Dashboard ═══ -->
+      <div class="page-content" id="page-dashboard">
+        <div class="page-head" style="margin-bottom:18px">
+          <div>
+            <h1>Executive Dashboard</h1>
+            <div class="desc">ภาพรวมองค์กร ณ วันที่ 30 พฤษภาคม 2569</div>
+          </div>
+          <div class="profile-hero" style="padding:10px 16px;margin:0">
+            <div class="ph-av" style="width:42px;height:42px;font-size:14px">นม</div>
+            <div class="ph-info">
+              <div style="font-size:13px;font-weight:600">นาย นิติ เมฆหมอก <span style="color:var(--muted);font-weight:500;font-size:11.5px">(Den)</span></div>
+              <div style="font-size:11px;color:var(--muted)">CEO · Management · <span style="background:var(--g-soft);color:var(--g-deep);padding:1px 6px;border-radius:4px;font-weight:600">SYNERGY GROUP</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-c">
+            <div class="top"><div class="ic g">👥</div><div><div class="lbl">Active Headcount</div></div></div>
+            <div class="val num">57<small> คน</small></div>
+            <div class="delta up"><b>↑ +1 (1.8%)</b><span class="vs">vs เดือนที่แล้ว</span></div>
+          </div>
+          <div class="stat-c">
+            <div class="top"><div class="ic v">💼</div><div><div class="lbl">Monthly Payroll</div></div></div>
+            <div class="val num">฿15M</div>
+            <div class="delta down"><b>↓ -฿263K (-1.7%)</b><span class="vs">vs เดือนที่แล้ว</span></div>
+          </div>
+          <div class="stat-c">
+            <div class="top"><div class="ic gold">❤️</div><div><div class="lbl">Average Engagement</div></div></div>
+            <div class="val num">0.0<small>/5.0</small></div>
+            <div class="delta"><span style="color:var(--muted)">—</span><span class="vs">vs เดือนที่แล้ว</span></div>
+          </div>
+          <div class="stat-c">
+            <div class="top"><div class="ic b">👋</div><div><div class="lbl">New Hires (This Month)</div></div></div>
+            <div class="val num">2<small> คน</small></div>
+            <div class="delta up"><b>↑ +2 (100%)</b><span class="vs">vs เดือนที่แล้ว</span></div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><h3>Headcount by Company</h3></div>
+            <div class="cw sm"><canvas id="donutComp"></canvas></div>
+            <div style="font-size:10.5px;color:var(--subtle);margin-top:8px;text-align:center">อัพเดทล่าสุด: 30 พ.ค. 2569 09:30 ⟳</div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><h3>Department Distribution <span style="color:var(--muted);font-weight:400;font-size:12px">(Top 6)</span></h3></div>
+            <div style="margin-top:6px">
+              <div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>HR & Admin</span><b>9 · 16%</b></div><div style="height:5px;background:var(--surface-2);border-radius:3px"><div style="height:100%;width:16%;background:var(--g);border-radius:3px"></div></div></div>
+              <div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>R&D Engineering</span><b>9 · 16%</b></div><div style="height:5px;background:var(--surface-2);border-radius:3px"><div style="height:100%;width:16%;background:var(--g);border-radius:3px"></div></div></div>
+              <div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>PMO</span><b>6 · 11%</b></div><div style="height:5px;background:var(--surface-2);border-radius:3px"><div style="height:100%;width:11%;background:var(--g);border-radius:3px"></div></div></div>
+              <div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>Kusto</span><b>6 · 11%</b></div><div style="height:5px;background:var(--surface-2);border-radius:3px"><div style="height:100%;width:11%;background:var(--g);border-radius:3px"></div></div></div>
+              <div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>SC</span><b>5 · 9%</b></div><div style="height:5px;background:var(--surface-2);border-radius:3px"><div style="height:100%;width:9%;background:var(--g);border-radius:3px"></div></div></div>
+              <div style="padding:8px 0"><div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px"><span>MKT</span><b>5 · 9%</b></div><div style="height:5px;background:var(--surface-2);border-radius:3px"><div style="height:100%;width:9%;background:var(--g);border-radius:3px"></div></div></div>
+            </div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><h3>Gender Pay Gap <span style="color:var(--muted);font-weight:400;font-size:12px">ⓘ</span></h3></div>
+            <div style="display:flex;gap:14px;margin:14px 0">
+              <div style="flex:1;text-align:center"><div style="font-size:11.5px;color:var(--muted)">ชาย (26 คน)</div><div style="font-size:22px;font-weight:700;color:var(--ink);margin-top:4px">฿0</div></div>
+              <div style="flex:1;text-align:center"><div style="font-size:11.5px;color:var(--muted)">หญิง (31 คน)</div><div style="font-size:22px;font-weight:700;color:var(--ink);margin-top:4px">฿4,484</div></div>
+            </div>
+            <div style="padding:14px;background:var(--g-soft);border-radius:9px;text-align:center">
+              <div style="font-size:22px;font-weight:700;color:var(--g-deep)">Gap 0%</div>
+              <div style="font-size:11.5px;color:var(--muted);margin-top:3px">(ชายได้มากกว่า)</div>
+            </div>
+            <div style="font-size:10.5px;color:var(--subtle);margin-top:10px;text-align:center">อัพเดทล่าสุด: 30 พ.ค. 2569 ⟳</div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:14px">
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h">
+              <h3>Workforce Trend</h3>
+              <select class="btn" style="margin-left:auto"><option>6 เดือนล่าสุด</option></select>
+            </div>
+            <div class="cw"><canvas id="trend"></canvas></div>
+          </div>
+          <div class="card" style="margin-bottom:0">
+            <div class="card-h"><h3>Quick Actions</h3></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+              <button class="btn" style="padding:12px;flex-direction:column;justify-content:center;height:62px"><span style="font-size:18px">👤</span><span>เพิ่มพนักงาน</span></button>
+              <button class="btn" style="padding:12px;flex-direction:column;justify-content:center;height:62px"><span style="font-size:18px">📋</span><span>สร้างแบบสำรวจ</span></button>
+              <button class="btn" style="padding:12px;flex-direction:column;justify-content:center;height:62px"><span style="font-size:18px">📄</span><span>คำขอเอกสารใหม่</span></button>
+              <button class="btn" style="padding:12px;flex-direction:column;justify-content:center;height:62px"><span style="font-size:18px">🎯</span><span>บันทึก KPI</span></button>
+              <button class="btn" style="padding:12px;flex-direction:column;justify-content:center;height:62px"><span style="font-size:18px">🎓</span><span>บันทึกการอบรม</span></button>
+              <button class="btn" style="padding:12px;flex-direction:column;justify-content:center;height:62px"><span style="font-size:18px">📊</span><span>ดูรายงาน</span></button>
+            </div>
+            <div style="text-align:center;margin-top:12px"><a style="color:var(--g);font-weight:600;font-size:12.5px;cursor:pointer">ดูทั้งหมด →</a></div>
+          </div>
+        </div>
+
+        <div class="foot-note">
+          <span class="ic">🔒</span>
+          <span>ข้อมูลของคุณถูกปกป้องด้วยมาตรฐานความปลอดภัยระดับองค์กร · นโยบายความเป็นส่วนตัว · เงื่อนไขการใช้งาน</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<!-- View switcher -->
+<div class="view-switch">
+  <button class="on" data-view="overview">📋 Overview</button>
+  <button data-view="info">ℹ️ Info</button>
+  <button data-view="training">🎓 Training</button>
+  <button data-view="dashboard">📊 Dashboard</button>
+</div>
+
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+Chart.defaults.font.family="IBM Plex Sans Thai";Chart.defaults.font.size=11;Chart.defaults.color=css('--muted');
+
+// Radar
+new Chart(document.getElementById('radarCulture'),{type:'radar',data:{labels:['Cust.','Innov.','Collab.','Agil.','Own.','Integ.','Excel.','Sust.'],datasets:[{data:[4,4.5,4,3.5,4,4.5,4,4],borderColor:css('--g'),backgroundColor:'rgba(34,160,107,.18)',pointBackgroundColor:css('--g'),pointRadius:3,borderWidth:2}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{r:{beginAtZero:true,max:5,ticks:{display:false,stepSize:1},grid:{color:css('--border')},pointLabels:{font:{size:9}}}}}});
+
+// Donut
+new Chart(document.getElementById('donutComp'),{type:'doughnut',data:{labels:['Synergy Technology · 82.5%','Kusto & Co · 12.3%','Synergy Innovation · 5.3%'],datasets:[{data:[47,7,3],backgroundColor:[css('--g'),css('--gold'),css('--blue')],borderWidth:2,borderColor:'#fff'}]},options:{cutout:'68%',plugins:{legend:{position:'right',labels:{boxWidth:9,padding:8,font:{size:11}}}}}});
+
+// Trend
+new Chart(document.getElementById('trend'),{type:'line',data:{labels:['ธ.ค. 68','ม.ค. 69','ก.พ. 69','มี.ค. 69','เม.ย. 69','พ.ค. 69'],datasets:[{data:[54,55,56,54,56,57],borderColor:css('--g'),backgroundColor:'rgba(34,160,107,.1)',tension:.35,fill:true,pointBackgroundColor:css('--g'),pointRadius:4,borderWidth:2.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:false,grid:{color:css('--border')},ticks:{stepSize:20}},x:{grid:{display:false}}}}});
+
+// View switcher
+document.querySelectorAll('.view-switch button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.view-switch button').forEach(b=>b.classList.remove('on'));
+    btn.classList.add('on');
+    const view=btn.dataset.view;
+    document.querySelectorAll('.page-content').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+view).classList.add('active');
+    const titles={overview:'Employee Profile',info:'Employee Database',training:'Employee Development',dashboard:'Executive Dashboard'};
+    document.getElementById('pt').textContent=titles[view];
+    document.querySelector('.content').scrollTop=0;
+  });
+});
+</script>
+</body>
+</html>

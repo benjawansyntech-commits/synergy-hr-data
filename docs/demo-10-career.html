@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR · Career + Resume + History</title>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g-deep:#1C5239;--g:#2E7D52;--g-soft:#E9F0EB;--sage:#7E9A87;--sage-soft:#EDF1ED;--gold:#A6884A;--gold-soft:#F1EAD9;--bg:#F7F6F1;--surface:#FFFFFF;--surface-2:#F2F1EA;--ink:#1E2A22;--ink-soft:#46554C;--muted:#6E7C73;--subtle:#9AA59E;--border:#E6E4DB;--border-2:#D8D6CC;--red:#B53D2F;--red-soft:#FCE6DD;--blue:#3C6E91;--blue-soft:#DCE9F1;--violet:#6A4B96;--violet-soft:#E6DEF1;--sh-sm:0 1px 2px rgba(28,82,57,.05);--sh-md:0 6px 22px rgba(28,82,57,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",serif}
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+.topnav{background:#fff;border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:8px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:24px}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;font-family:"Trirong",serif}
+.logo b{font-size:15px;letter-spacing:1.3px;color:var(--g-deep)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink-soft);font-weight:600}
+.tn-right{margin-left:auto}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif}
+
+.sub-tabs{background:#fff;border-bottom:1px solid var(--border);padding:8px 24px;display:flex;gap:6px;overflow-x:auto;position:sticky;top:60px;z-index:25}
+.pill{padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink-soft);cursor:pointer;border:1px solid transparent;white-space:nowrap;flex:none}
+.pill:hover{background:var(--surface-2)}
+.pill.on{background:var(--g-soft);color:var(--g-deep);font-weight:600;border-color:rgba(46,125,82,.2)}
+
+.wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:240px 1fr;gap:24px}
+.side{position:sticky;top:120px;align-self:start}
+.prof-mini{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--sh-sm);text-align:center}
+.prof-mini .av{width:80px;height:80px;border-radius:50%;background:var(--gold);color:#fff;font-family:"Trirong",serif;font-size:32px;display:grid;place-items:center;margin:0 auto 12px;border:4px solid var(--g-soft)}
+.prof-mini .nm{font-family:"Trirong",serif;font-size:17px;font-weight:600}
+.prof-mini .ps{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.sec-nav{margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 8px;box-shadow:var(--sh-sm)}
+.sec-nav .ttl{font-size:10.5px;letter-spacing:1.2px;color:var(--subtle);text-transform:uppercase;font-weight:600;padding:6px 10px}
+.sec-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--ink-soft);text-decoration:none}
+.sec-link:hover{background:var(--surface-2)}
+.sec-link.on{background:var(--g-soft);color:var(--g-deep);font-weight:600}
+.sec-link .ic{font-size:14px;width:20px}
+.sec-link .ct{margin-left:auto;color:var(--g);font-size:10.5px;font-weight:600}
+
+.main{display:flex;flex-direction:column;gap:18px}
+.hero-c{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 24px;display:flex;align-items:center;gap:20px;box-shadow:var(--sh-sm)}
+.hero-c h1{font-family:"Trirong",serif;font-size:22px;font-weight:500}
+.hero-c .desc{font-size:12.5px;color:var(--muted);margin-top:3px}
+.hero-c .stats{margin-left:auto;display:flex;gap:18px}
+.hero-c .st{text-align:center}
+.hero-c .st .v{font-family:"Trirong",serif;font-size:22px;font-weight:500;color:var(--g-deep);line-height:1}
+.hero-c .st .l{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+
+.section{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-sm);overflow:hidden}
+.sec-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sec-head .ic{width:34px;height:34px;border-radius:9px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:17px}
+.sec-head h2{font-family:"Trirong",serif;font-size:16px;font-weight:600}
+.sec-head .desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sec-head .mod-btn{margin-left:auto;font-size:11.5px;color:var(--g);cursor:pointer;font-weight:600;padding:6px 10px;border-radius:6px}
+
+/* Career Path */
+.path-wrap{padding:30px 24px}
+.path{display:grid;grid-template-columns:1fr 60px 1fr 60px 1fr;gap:0;align-items:center}
+.path-node{background:var(--surface-2);border:1px solid var(--border);border-radius:13px;padding:18px;text-align:center;position:relative}
+.path-node.current{background:linear-gradient(135deg,var(--g-deep),#16432f);color:#fff;border-color:var(--g-deep);transform:scale(1.05);box-shadow:0 8px 24px rgba(28,82,57,.25)}
+.path-node.future{border:2px dashed var(--gold);background:#fff}
+.path-node .lbl{font-size:10.5px;letter-spacing:1.2px;color:var(--muted);font-weight:600;text-transform:uppercase}
+.path-node.current .lbl{color:rgba(255,255,255,.7)}
+.path-node.future .lbl{color:var(--gold)}
+.path-node .role{font-family:"Trirong",serif;font-size:17px;font-weight:600;margin-top:6px;line-height:1.2}
+.path-node .pg{display:inline-block;margin-top:8px;padding:3px 10px;background:#fff;color:var(--g-deep);border-radius:6px;font-size:11.5px;font-weight:700;letter-spacing:.3px}
+.path-node.current .pg{background:rgba(255,255,255,.2);color:#fff}
+.path-node.future .pg{background:var(--gold-soft);color:#7d6230}
+.path-node .yr{font-size:11.5px;color:var(--muted);margin-top:5px}
+.path-node.current .yr{color:rgba(255,255,255,.7)}
+.path-node.future .yr{color:#7d6230}
+.path-arrow{font-size:22px;color:var(--subtle);text-align:center}
+
+/* Resume timeline */
+.timeline-wrap{padding:24px}
+.tl{position:relative;padding-left:36px}
+.tl::before{content:"";position:absolute;left:13px;top:8px;bottom:8px;width:2px;background:linear-gradient(to bottom,var(--g-deep),var(--g),var(--sage),var(--border))}
+.tl-item{position:relative;padding-bottom:22px;margin-bottom:4px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:"";position:absolute;left:-28px;top:6px;width:13px;height:13px;border-radius:50%;background:#fff;border:3px solid var(--g);box-shadow:0 0 0 3px var(--g-soft)}
+.tl-item.edu::before{border-color:var(--violet);box-shadow:0 0 0 3px var(--violet-soft)}
+.tl-item.cert::before{border-color:var(--gold);box-shadow:0 0 0 3px var(--gold-soft)}
+.tl-item.life::before{border-color:var(--red);box-shadow:0 0 0 3px var(--red-soft)}
+
+.tl-yr{font-family:"Trirong",serif;font-size:18px;font-weight:500;color:var(--g-deep);display:flex;align-items:center;gap:8px}
+.tl-yr .badge{font-size:10px;padding:2px 7px;border-radius:5px;background:var(--g-soft);color:var(--g-deep);font-weight:600;letter-spacing:.3px;text-transform:uppercase;font-family:'IBM Plex Sans Thai',sans-serif}
+.tl-yr .badge.edu{background:var(--violet-soft);color:var(--violet)}
+.tl-yr .badge.cert{background:var(--gold-soft);color:#7d6230}
+.tl-yr .badge.life{background:var(--red-soft);color:var(--red)}
+.tl-tt{font-size:14.5px;font-weight:600;margin-top:3px}
+.tl-org{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tl-dsc{font-size:12.5px;color:var(--ink-soft);margin-top:8px;padding:10px 14px;background:var(--surface-2);border-radius:9px;line-height:1.6}
+
+/* Successor recommendation */
+.suc-grid{padding:18px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.suc-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:16px;cursor:pointer;transition:.18s}
+.suc-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--g)}
+.suc-card .av{width:48px;height:48px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:600;font-size:16px;margin:0 auto 10px;font-family:"Trirong",serif}
+.suc-card .nm{font-size:13.5px;font-weight:600;text-align:center}
+.suc-card .ps{font-size:11.5px;color:var(--muted);text-align:center;margin-top:1px}
+.suc-card .ready{margin-top:10px;font-size:11.5px;text-align:center;color:var(--g-deep);font-weight:600}
+.suc-card .ready .bar{margin-top:5px;height:5px;background:var(--surface-2);border-radius:3px;overflow:hidden}
+.suc-card .ready .fill{height:100%;background:var(--g);border-radius:3px}
+.suc-card .tags{display:flex;gap:4px;justify-content:center;margin-top:8px}
+.suc-card .tag{font-size:9.5px;padding:2px 7px;border-radius:4px;background:var(--g-soft);color:var(--g-deep);font-weight:600;letter-spacing:.2px}
+
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3)}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><b>SYNERGY</b></div>
+  <div class="crumb"><span>พนักงาน</span> › <b>นาย นิติ เมฆหมอก</b> › <b>🚀 Career</b></div>
+  <div class="tn-right"><div class="uav">B</div></div>
+</div>
+
+<div class="sub-tabs">
+  <div class="pill">📋 Summary</div>
+  <div class="pill">📄 Resume</div>
+  <div class="pill">🎯 Skills</div>
+  <div class="pill">🎓 Training</div>
+  <div class="pill on">🚀 Career</div>
+  <div class="pill">📜 History</div>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="prof-mini">
+      <div class="av">นม</div>
+      <div class="nm">นาย นิติ เมฆหมอก</div>
+      <div class="ps">CEO · PG 9 · 17 ปี</div>
+    </div>
+    <div class="sec-nav">
+      <div class="ttl">หมวดในหน้านี้</div>
+      <a class="sec-link on"><span class="ic">🛤</span>Career Path</a>
+      <a class="sec-link"><span class="ic">📜</span>Timeline ชีวิต<span class="ct">12</span></a>
+      <a class="sec-link"><span class="ic">👥</span>ผู้สืบทอด<span class="ct">3</span></a>
+      <a class="sec-link"><span class="ic">🎯</span>IDP Goal</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="hero-c">
+      <div style="width:54px;height:54px;border-radius:11px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:24px">🚀</div>
+      <div>
+        <h1>เส้นทางอาชีพ</h1>
+        <div class="desc">CEO · PG 9 · ปัจจุบัน · เริ่ม 2551 · 17 ปี 4 เดือน · 5 ครั้งเลื่อนขั้น</div>
+      </div>
+      <div class="stats">
+        <div class="st"><div class="v num">5</div><div class="l">PROMOTION</div></div>
+        <div class="st"><div class="v num">17y</div><div class="l">SENIORITY</div></div>
+        <div class="st"><div class="v num">3</div><div class="l">SUCCESSOR</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">🛤</div>
+        <div><h2>Career Path</h2><div class="desc">เส้นทางอดีต · ปัจจุบัน · อนาคต</div></div>
+        <div class="mod-btn">✏️ ปรับ Goal</div>
+      </div>
+      <div class="path-wrap">
+        <div class="path">
+          <div class="path-node">
+            <div class="lbl">PAST · 2551</div>
+            <div class="role">COO</div>
+            <div class="pg">PG 7</div>
+            <div class="yr">5 ปี</div>
+          </div>
+          <div class="path-arrow">→</div>
+          <div class="path-node current">
+            <div class="lbl">CURRENT · 2566</div>
+            <div class="role">CEO</div>
+            <div class="pg">PG 9</div>
+            <div class="yr">3 ปี · มาแล้ว</div>
+          </div>
+          <div class="path-arrow">→</div>
+          <div class="path-node future">
+            <div class="lbl">FUTURE · 2571</div>
+            <div class="role">Chairman</div>
+            <div class="pg">PG 10</div>
+            <div class="yr">~ อีก 2 ปี</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">📜</div>
+        <div><h2>Timeline ชีวิตการทำงาน</h2><div class="desc">12 เหตุการณ์สำคัญ · เรียงเวลา</div></div>
+        <div class="mod-btn">+ เพิ่ม Event</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="tl">
+          <div class="tl-item life">
+            <div class="tl-yr">29 พ.ค. 2569 <span class="badge life">วันเกิด 🎂</span></div>
+            <div class="tl-tt">วันเกิดอายุ 58 + ฉลอง</div>
+            <div class="tl-org">ทีม HR จัด surprise + กิจกรรมการกุศล</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-yr">มกราคม 2569 <span class="badge">เลื่อนขั้น</span></div>
+            <div class="tl-tt">ปรับเงินเดือนประจำปี +8%</div>
+            <div class="tl-org">Performance Rating: Excellent</div>
+            <div class="tl-dsc">"ผลงานเดือนปลายปีทำได้ดีมาก โดยเฉพาะการนำพา Synergy เข้าสู่ตลาด AI"</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-yr">ธันวาคม 2568 <span class="badge cert">รางวัล 🏆</span></div>
+            <div class="tl-tt">CEO of the Year — Thailand SME Awards</div>
+            <div class="tl-org">รับรางวัลจาก กระทรวงพาณิชย์</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-yr">2566 <span class="badge">เลื่อนขั้น</span></div>
+            <div class="tl-tt">เลื่อนเป็น Chief Executive Officer (CEO)</div>
+            <div class="tl-org">จาก COO · ขึ้นเป็น CEO รุ่น 2 ของ Synergy</div>
+          </div>
+          <div class="tl-item edu">
+            <div class="tl-yr">2562 <span class="badge edu">การศึกษา</span></div>
+            <div class="tl-tt">Executive MBA</div>
+            <div class="tl-org">SASIN Graduate Institute · จุฬาฯ</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-yr">2558 <span class="badge">เลื่อนขั้น</span></div>
+            <div class="tl-tt">เลื่อนเป็น Chief Operating Officer (COO)</div>
+            <div class="tl-org">จาก VP Operations</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-yr">2554 <span class="badge">เลื่อนขั้น</span></div>
+            <div class="tl-tt">VP Operations</div>
+            <div class="tl-org">จาก Plant Manager</div>
+          </div>
+          <div class="tl-item">
+            <div class="tl-yr">มกราคม 2551 <span class="badge life">เริ่มงาน 🎉</span></div>
+            <div class="tl-tt">เริ่มงานในตำแหน่ง Plant Manager</div>
+            <div class="tl-org">Synergy Technology Co., Ltd. · วันแรก</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">👥</div>
+        <div><h2>Successor Pool</h2><div class="desc">ผู้สืบทอดตำแหน่ง CEO · 3 candidates · AI suggested</div></div>
+        <div class="mod-btn">⚙ ตั้งค่า</div>
+      </div>
+      <div class="suc-grid">
+        <div class="suc-card">
+          <div class="av" style="background:var(--violet)">รส</div>
+          <div class="nm">น.ส. รัศมี สืบชมภู</div>
+          <div class="ps">CO-CEO · PG 9</div>
+          <div class="ready">
+            พร้อม 95%
+            <div class="bar"><div class="fill" style="width:95%"></div></div>
+          </div>
+          <div class="tags">
+            <span class="tag">Ready Now</span>
+            <span class="tag">⭐ Top</span>
+          </div>
+        </div>
+        <div class="suc-card">
+          <div class="av">กท</div>
+          <div class="nm">นาย กฤษยศ ทอง</div>
+          <div class="ps">CMO · PG 8</div>
+          <div class="ready">
+            พร้อม 72%
+            <div class="bar"><div class="fill" style="width:72%;background:var(--gold)"></div></div>
+          </div>
+          <div class="tags">
+            <span class="tag" style="background:var(--gold-soft);color:#7d6230">2-3 yrs</span>
+            <span class="tag">High Pot</span>
+          </div>
+        </div>
+        <div class="suc-card">
+          <div class="av" style="background:var(--sage)">ปด</div>
+          <div class="nm">นาย ภานุวัตร ดวง</div>
+          <div class="ps">CTO · PG 8</div>
+          <div class="ready">
+            พร้อม 65%
+            <div class="bar"><div class="fill" style="width:65%;background:var(--gold)"></div></div>
+          </div>
+          <div class="tags">
+            <span class="tag" style="background:var(--gold-soft);color:#7d6230">3-5 yrs</span>
+            <span class="tag">Tech Star</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="demo-label">DEMO 10 · Career + Resume + Successor</div>
+</body>
+</html>

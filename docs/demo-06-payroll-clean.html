@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR · Payroll Tab Redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --g-deep:#1C5239; --g:#2E7D52; --g-soft:#E9F0EB;
+  --sage:#7E9A87; --sage-soft:#EDF1ED;
+  --gold:#A6884A; --gold-soft:#F1EAD9;
+  --bg:#F7F6F1; --surface:#FFFFFF; --surface-2:#F2F1EA;
+  --ink:#1E2A22; --ink-soft:#46554C; --muted:#6E7C73; --subtle:#9AA59E;
+  --border:#E6E4DB; --border-2:#D8D6CC;
+  --red:#B53D2F; --red-soft:#FCE6DD;
+  --blue:#3C6E91; --blue-soft:#DCE9F1;
+  --violet:#6A4B96; --violet-soft:#E6DEF1;
+  --sh-sm:0 1px 2px rgba(28,82,57,.05);
+  --sh-md:0 6px 22px rgba(28,82,57,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",serif}
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+
+/* Top */
+.topnav{background:#fff;border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:8px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:24px}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;font-family:"Trirong",serif}
+.logo b{font-size:15px;letter-spacing:1.3px;color:var(--g-deep)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink-soft);font-weight:600}
+.tn-right{margin-left:auto}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif}
+
+.wrap{max-width:1320px;margin:0 auto;padding:24px}
+
+/* Hero with PIN */
+.locked{background:linear-gradient(135deg,#fff,#f7f4ec);border:1.5px dashed var(--gold);border-radius:13px;padding:32px;text-align:center;margin-bottom:24px;position:relative;overflow:hidden}
+.locked::before{content:"🔒";position:absolute;left:30px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.06}
+.locked::after{content:"💰";position:absolute;right:30px;top:50%;transform:translateY(-50%);font-size:80px;opacity:.06}
+.locked .ttl{font-family:"Trirong",serif;font-size:22px;font-weight:600;color:#7d6230}
+.locked .ds{font-size:13px;color:#8b6b30;margin-top:6px}
+.locked input{margin-top:18px;padding:11px 18px;border:2px solid var(--gold);border-radius:8px;font:inherit;font-size:18px;text-align:center;letter-spacing:8px;width:200px;font-weight:600}
+.locked button{margin-left:8px;padding:11px 22px;border:none;background:var(--gold);color:#fff;border-radius:8px;font:inherit;font-weight:600;cursor:pointer}
+
+/* Payroll Hero (when unlocked) */
+.pay-hero{background:linear-gradient(135deg,var(--g-deep) 0%,#0d3a25 100%);color:#fff;border-radius:13px;padding:28px;position:relative;overflow:hidden;margin-bottom:18px}
+.pay-hero::before{content:"💰";position:absolute;right:30px;top:-20px;font-size:170px;opacity:.06;transform:rotate(-10deg)}
+.eye{font-size:11px;letter-spacing:2.5px;color:rgba(255,255,255,.7);font-weight:600;text-transform:uppercase}
+.pay-hero h1{font-family:"Trirong",serif;font-size:26px;font-weight:500;margin-top:6px}
+.pay-hero .sub{color:rgba(255,255,255,.8);font-size:13px;margin-top:3px}
+.pay-hero .big-num{font-family:"Trirong",serif;font-size:46px;font-weight:500;line-height:1;margin-top:18px}
+.pay-hero .big-num small{font-size:18px;font-weight:400;opacity:.8;margin-left:6px}
+
+.cols{display:grid;grid-template-columns:1.4fr 1fr;gap:18px;margin-bottom:18px}
+
+/* Payslip card */
+.slip{background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:var(--sh-sm);overflow:hidden}
+.slip-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px;background:linear-gradient(to right,var(--g-soft),transparent)}
+.slip-head .pp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-soft)}
+.slip-head .pp select{padding:5px 10px;border:1px solid var(--border);border-radius:6px;font:inherit;font-size:12.5px;background:#fff;cursor:pointer;font-weight:600}
+.slip-head h2{font-family:"Trirong",serif;font-size:18px;font-weight:600;margin-left:auto}
+
+.slip-body{padding:0}
+.slip-section{padding:16px 22px;border-bottom:1px solid var(--border)}
+.slip-section:last-child{border-bottom:none}
+.slip-section h3{font-size:10.5px;letter-spacing:.5px;color:var(--muted);font-weight:700;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.slip-section h3 .sum{margin-left:auto;font-family:"Trirong",serif;font-size:16px;color:var(--ink);font-weight:500;letter-spacing:0;text-transform:none}
+.slip-section h3 .sum.pos{color:var(--g-deep)}
+.slip-section h3 .sum.neg{color:var(--red)}
+
+.li{display:flex;justify-content:space-between;align-items:center;padding:6px 0;font-size:13px}
+.li .lbl{display:flex;align-items:center;gap:8px;color:var(--ink-soft)}
+.li .lbl .ico{width:22px;height:22px;border-radius:5px;display:grid;place-items:center;font-size:11px;background:var(--surface-2);color:var(--ink-soft)}
+.li .v{font-variant-numeric:tabular-nums;font-weight:500;color:var(--ink)}
+.li .v.pos{color:var(--g-deep)}
+.li .v.neg{color:var(--red)}
+.li .v.muted{color:var(--subtle)}
+
+/* Compact line */
+.li-c{display:grid;grid-template-columns:1fr auto;gap:4px;padding:4px 0;font-size:12.5px;border-bottom:1px dotted var(--border);align-items:center}
+.li-c:last-child{border-bottom:none}
+
+/* Net pay highlight */
+.net-row{background:linear-gradient(to right,var(--g-soft),#fff);padding:18px 22px;border-top:2px solid var(--g-deep);display:flex;align-items:center;gap:14px}
+.net-row .l{font-size:12.5px;color:var(--muted);font-weight:500}
+.net-row .v{font-family:"Trirong",serif;font-size:34px;font-weight:500;color:var(--g-deep);margin-left:auto;line-height:1}
+.net-row .actions{margin-left:14px;display:flex;gap:6px}
+.net-row .actions button{padding:8px 14px;border:1px solid var(--border);background:#fff;border-radius:7px;font:inherit;font-size:12px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+.net-row .actions button:hover{background:var(--g-deep);color:#fff;border-color:var(--g-deep)}
+
+/* Right column */
+.r-card{background:#fff;border:1px solid var(--border);border-radius:13px;padding:20px;box-shadow:var(--sh-sm);margin-bottom:14px}
+.r-card h3{font-family:"Trirong",serif;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.r-card .ssub{font-size:11.5px;color:var(--muted);margin-top:2px;margin-bottom:14px}
+
+.donut-wrap{position:relative;height:200px}
+
+/* YTD summary */
+.ytd-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ytd-card{background:var(--surface-2);border-radius:9px;padding:13px}
+.ytd-card .l{font-size:10.5px;color:var(--muted);letter-spacing:.3px;font-weight:600;text-transform:uppercase}
+.ytd-card .v{font-family:"Trirong",serif;font-size:20px;font-weight:500;color:var(--ink);margin-top:3px;line-height:1.1}
+.ytd-card .v.pos{color:var(--g-deep)}
+.ytd-card .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+/* History */
+.hist-card{background:#fff;border:1px solid var(--border);border-radius:13px;box-shadow:var(--sh-sm);overflow:hidden}
+.hist-head{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.hist-head h2{font-family:"Trirong",serif;font-size:17px;font-weight:600}
+.hist-head .desc{font-size:11.5px;color:var(--muted)}
+.hist-head .filt{margin-left:auto;display:flex;gap:6px}
+.hist-head .filt button{padding:6px 11px;border:1px solid var(--border);background:#fff;border-radius:6px;font:inherit;font-size:12px;color:var(--ink-soft);cursor:pointer}
+.hist-head .filt button.on{background:var(--g-deep);color:#fff;border-color:var(--g-deep)}
+
+.ht{width:100%;border-collapse:collapse}
+.ht thead th{text-align:left;font-size:10.5px;letter-spacing:.4px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:11px 18px;border-bottom:1px solid var(--border)}
+.ht thead th.num{text-align:right}
+.ht tbody td{padding:14px 18px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.ht tbody td.num{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.ht tbody tr:hover{background:var(--surface-2);cursor:pointer}
+.ht tbody tr:last-child td{border-bottom:none}
+.ht .period{font-weight:500}
+.ht .net{color:var(--g-deep);font-weight:600}
+.ht .status{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:5px}
+.ht .status.paid{background:var(--g-soft);color:var(--g-deep)}
+.ht .dl{color:var(--g);font-size:18px;cursor:pointer}
+.ht .trend{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600}
+.ht .trend.up{color:var(--g)}.ht .trend.dn{color:var(--red)}
+
+/* Demo */
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3);z-index:50}
+
+.problem-box{background:#FFF8F0;border:1px solid var(--gold);border-radius:11px;padding:14px 18px;margin-bottom:18px;font-size:12.5px;color:#7d6230;display:flex;gap:12px}
+.problem-box .ic{font-size:22px;flex:none}
+.problem-box b{color:#5e4a1f}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><b>SYNERGY</b></div>
+  <div class="crumb">
+    <span>พนักงาน</span> › <b>นาย นิติ เมฆหมอก</b> › <b>💵 Payroll</b>
+  </div>
+  <div class="tn-right"><div class="uav">B</div></div>
+</div>
+
+<div class="wrap">
+
+  <div class="problem-box">
+    <div class="ic">⚡</div>
+    <div>
+      <b>ปัญหาเดิม:</b> Payslip มี 15+ line item โผล่หมดในตารางเดียว · ผสมกับ History · YTD · Trend ในหน้าเดียว — รก!
+      <br><b>วิธีแก้:</b> แบ่งเป็น 3 zones — Slip ใหญ่ตัวเดียวซ้าย / Donut+YTD เล็กขวา / History ตารางสะอาดล่าง · เน้น Net Pay เป็น hero
+    </div>
+  </div>
+
+  <!-- PAY HERO -->
+  <div class="pay-hero">
+    <div class="eye">PAYROLL · PERIOD พฤษภาคม 2569</div>
+    <h1>💰 เงินเดือนเดือนนี้</h1>
+    <div class="sub">จ่ายล่าสุด 28 พ.ค. 2569 · ธนาคารกสิกร xxxxx-1234 · สถานะ: จ่ายแล้ว ✓</div>
+    <div class="big-num num">฿58,420<small>.00 net</small></div>
+  </div>
+
+  <!-- 2-col: Slip + Stats -->
+  <div class="cols">
+
+    <!-- LEFT: Slip -->
+    <div class="slip">
+      <div class="slip-head">
+        <div class="pp">งวด <select><option>พ.ค. 69</option><option>เม.ย. 69</option><option>มี.ค. 69</option></select></div>
+        <h2>Pay Slip</h2>
+      </div>
+      <div class="slip-body">
+
+        <div class="slip-section">
+          <h3>💵 รายได้ <span class="sum pos">+ ฿72,000.00</span></h3>
+          <div class="li">
+            <span class="lbl"><span class="ico">฿</span>เงินเดือนพื้นฐาน</span>
+            <span class="v pos">65,000.00</span>
+          </div>
+          <div class="li">
+            <span class="lbl"><span class="ico">+</span>Position Allowance</span>
+            <span class="v pos">5,000.00</span>
+          </div>
+          <div class="li">
+            <span class="lbl"><span class="ico">⏰</span>OT (12 ชม.)</span>
+            <span class="v pos">2,000.00</span>
+          </div>
+        </div>
+
+        <div class="slip-section">
+          <h3>🔻 หักภาษีและประกันสังคม <span class="sum neg">− ฿8,580.00</span></h3>
+          <div class="li">
+            <span class="lbl"><span class="ico">%</span>ภาษีหัก ณ ที่จ่าย</span>
+            <span class="v neg">5,830.00</span>
+          </div>
+          <div class="li">
+            <span class="lbl"><span class="ico">SS</span>ประกันสังคม</span>
+            <span class="v neg">750.00</span>
+          </div>
+          <div class="li">
+            <span class="lbl"><span class="ico">P</span>กองทุนสำรองเลี้ยงชีพ 5%</span>
+            <span class="v neg">2,000.00</span>
+          </div>
+        </div>
+
+        <div class="slip-section">
+          <h3>🏥 สวัสดิการ <span class="sum">— ไม่หัก</span></h3>
+          <div class="li">
+            <span class="lbl"><span class="ico">+</span>นายจ้างสมทบ ปกส.</span>
+            <span class="v muted">750.00</span>
+          </div>
+          <div class="li">
+            <span class="lbl"><span class="ico">+</span>นายจ้างสมทบ PVD</span>
+            <span class="v muted">2,000.00</span>
+          </div>
+        </div>
+
+        <!-- Net Pay Highlight -->
+        <div class="net-row">
+          <div class="l">เงินที่ได้รับสุทธิ <div style="font-size:10px;color:var(--subtle);margin-top:2px">โอนเข้า กสิกร xxxxx-1234</div></div>
+          <div class="v num">฿58,420<small style="font-size:18px;font-weight:400">.00</small></div>
+          <div class="actions">
+            <button>📄 PDF</button>
+            <button>📧 Email</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT: Donut + YTD -->
+    <div>
+      <div class="r-card">
+        <h3>🍩 องค์ประกอบเดือนนี้</h3>
+        <div class="ssub">รายได้รวม ฿72,000 → สุทธิ ฿58,420 (81%)</div>
+        <div class="donut-wrap"><canvas id="donut"></canvas></div>
+      </div>
+
+      <div class="r-card">
+        <h3>📊 YTD สรุปทั้งปี 2569</h3>
+        <div class="ssub">มกราคม - พฤษภาคม (5 เดือน)</div>
+        <div class="ytd-grid">
+          <div class="ytd-card">
+            <div class="l">รายได้รวม</div>
+            <div class="v num pos">฿360,000</div>
+            <div class="d">5 × ฿72,000</div>
+          </div>
+          <div class="ytd-card">
+            <div class="l">ภาษีสะสม</div>
+            <div class="v num">฿29,150</div>
+            <div class="d">8.1% ของรายได้</div>
+          </div>
+          <div class="ytd-card">
+            <div class="l">ปกส. สะสม</div>
+            <div class="v num">฿3,750</div>
+            <div class="d">5 × ฿750</div>
+          </div>
+          <div class="ytd-card">
+            <div class="l">PVD สะสม</div>
+            <div class="v num">฿10,000</div>
+            <div class="d">ลูกจ้าง + นายจ้าง</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="r-card" style="background:linear-gradient(135deg,var(--g-soft),#fff)">
+        <h3 style="color:var(--g-deep)">💡 ใกล้ปลายปี</h3>
+        <div style="font-size:12.5px;color:var(--ink-soft);margin-top:6px">
+          คาดการณ์ภาษีปลายปี <b style="color:var(--g-deep)">฿58,300</b><br>
+          อย่าลืมลดหย่อน LTF/SSF/ประกันชีวิต ภายใน 31 ธ.ค.
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- HISTORY -->
+  <div class="hist-card">
+    <div class="hist-head">
+      <div>
+        <h2>📜 ประวัติเงินเดือน</h2>
+        <div class="desc">ย้อนหลัง 12 เดือน · พร้อม trend</div>
+      </div>
+      <div class="filt">
+        <button>3 เดือน</button>
+        <button class="on">12 เดือน</button>
+        <button>YTD</button>
+        <button>All</button>
+      </div>
+    </div>
+    <table class="ht">
+      <thead>
+        <tr>
+          <th>งวด</th>
+          <th class="num">รายได้รวม</th>
+          <th class="num">ภาษี</th>
+          <th class="num">ปกส.</th>
+          <th class="num">PVD</th>
+          <th class="num">สุทธิ</th>
+          <th class="num">vs ก่อน</th>
+          <th>สถานะ</th>
+          <th style="width:50px"></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="period">พ.ค. 2569</td>
+          <td class="num">72,000</td>
+          <td class="num">5,830</td>
+          <td class="num">750</td>
+          <td class="num">2,000</td>
+          <td class="num net">฿58,420</td>
+          <td class="num"><span class="trend up">▲ +2.3%</span></td>
+          <td><span class="status paid">● จ่ายแล้ว</span></td>
+          <td><span class="dl">⬇</span></td>
+        </tr>
+        <tr>
+          <td class="period">เม.ย. 2569</td>
+          <td class="num">71,500</td>
+          <td class="num">5,795</td>
+          <td class="num">750</td>
+          <td class="num">2,000</td>
+          <td class="num net">฿57,105</td>
+          <td class="num"><span class="trend up">▲ +0.6%</span></td>
+          <td><span class="status paid">● จ่ายแล้ว</span></td>
+          <td><span class="dl">⬇</span></td>
+        </tr>
+        <tr>
+          <td class="period">มี.ค. 2569</td>
+          <td class="num">71,000</td>
+          <td class="num">5,760</td>
+          <td class="num">750</td>
+          <td class="num">2,000</td>
+          <td class="num net">฿56,765</td>
+          <td class="num"><span class="trend dn">▼ -1.2%</span></td>
+          <td><span class="status paid">● จ่ายแล้ว</span></td>
+          <td><span class="dl">⬇</span></td>
+        </tr>
+        <tr>
+          <td class="period">ก.พ. 2569</td>
+          <td class="num">71,500</td>
+          <td class="num">5,795</td>
+          <td class="num">750</td>
+          <td class="num">2,000</td>
+          <td class="num net">฿57,455</td>
+          <td class="num"><span class="trend up">▲ +5.4%</span></td>
+          <td><span class="status paid">● จ่ายแล้ว · โบนัส</span></td>
+          <td><span class="dl">⬇</span></td>
+        </tr>
+        <tr>
+          <td class="period">ม.ค. 2569</td>
+          <td class="num">68,000</td>
+          <td class="num">5,510</td>
+          <td class="num">750</td>
+          <td class="num">2,000</td>
+          <td class="num net">฿54,505</td>
+          <td class="num" style="color:var(--subtle)">—</td>
+          <td><span class="status paid">● จ่ายแล้ว</span></td>
+          <td><span class="dl">⬇</span></td>
+        </tr>
+        <tr>
+          <td class="period" style="color:var(--muted)">ธ.ค. 2568</td>
+          <td class="num" style="color:var(--muted)">98,000</td>
+          <td class="num" style="color:var(--muted)">8,540</td>
+          <td class="num" style="color:var(--muted)">750</td>
+          <td class="num" style="color:var(--muted)">2,000</td>
+          <td class="num" style="color:var(--g-deep);font-weight:600">฿82,985</td>
+          <td class="num"><span class="trend up">▲ +52% โบนัส</span></td>
+          <td><span class="status paid">● จ่ายแล้ว</span></td>
+          <td><span class="dl">⬇</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+</div>
+
+<div class="demo-label">DEMO 06 · Payroll Redesign</div>
+
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+Chart.defaults.font.family="IBM Plex Sans Thai"; Chart.defaults.font.size=11; Chart.defaults.color=css('--muted');
+
+new Chart(document.getElementById('donut'),{
+  type:'doughnut',
+  data:{
+    labels:['Net Pay','ภาษี','ปกส.','PVD'],
+    datasets:[{
+      data:[58420,5830,750,2000],
+      backgroundColor:[css('--g-deep'),css('--red'),css('--gold'),css('--violet')],
+      borderWidth:3,borderColor:'#fff'
+    }]
+  },
+  options:{
+    cutout:'68%',
+    plugins:{
+      legend:{position:'bottom',labels:{boxWidth:9,padding:8,font:{size:11}}},
+      tooltip:{callbacks:{label:c=>c.label+': ฿'+c.raw.toLocaleString()}}
+    }
+  }
+});
+</script>
+
+</body>
+</html>

@@ -53,6 +53,13 @@ uploads/
 # Git lock files
 .git/index.lock
 
+# Vite scratch / temp junk (regenerated)
+vite.config.js.timestamp-*.mjs
+*.tmp
+
+# Local backups folder (App.jsx.* snapshots, stale build artifacts) — keep local, don't commit
+backups/
+
 # Note: Keep these IN git (they are deliverables):
 # - Synergy-Employee-DB.html (the standalone built HTML)
 # - Synergy-Document-Generator.html (Contract/PDPA generator)

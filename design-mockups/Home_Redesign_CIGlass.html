@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Synergy HR — CI Glass (ขาว-เขียว Minimal)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;500;600;700;800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Sarabun','Noto Sans Thai',sans-serif;background:#E8EDEA;color:#10241C;-webkit-font-smoothing:antialiased;}
+  .switcher{position:sticky;top:0;z-index:50;background:rgba(255,255,255,.85);backdrop-filter:blur(12px);border-bottom:1px solid #E5E7EB;padding:12px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+  .switcher .ttl{font-weight:800;font-size:15px;color:#0B6A47;margin-right:6px;}
+  .switcher .ttl span{color:#9CA3AF;font-weight:500;font-size:12.5px;}
+  .seg{display:inline-flex;background:#EEF2EF;border-radius:12px;padding:4px;gap:2px;}
+  .seg button{border:none;background:transparent;font-family:inherit;font-size:13px;font-weight:700;color:#5B7268;padding:8px 16px;border-radius:9px;cursor:pointer;transition:all .15s;}
+  .seg button.on{background:#fff;color:#0B6A47;box-shadow:0 1px 4px rgba(0,0,0,.1);}
+  .hint{font-size:12px;color:#9CA3AF;}
+  .stage{padding:22px;}
+  .caption{max-width:1180px;margin:0 auto 14px;font-size:13px;color:#6B7280;padding:0 4px;}
+  .caption b{color:#10241C;}
+  .frame{max-width:1180px;margin:0 auto;border-radius:24px;overflow:hidden;box-shadow:0 14px 50px rgba(11,70,50,.14);}
+  .variant{display:none;} .variant.show{display:block;}
+  .variant-cap{display:none;} .variant-cap.show{display:block;}
+
+  /* shared glass dashboard structure */
+  .dash{position:relative;overflow:hidden;padding:34px;}
+  .aurora{position:absolute;inset:0;z-index:0;filter:blur(70px);}
+  .aurora span{position:absolute;border-radius:50%;}
+  .inner{position:relative;z-index:1;}
+  .glass{border-radius:22px;backdrop-filter:blur(16px) saturate(1.1);}
+  .hdr{padding:26px 30px;margin-bottom:18px;}
+  .eye{font-size:11.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
+  .hdr h1{font-size:28px;font-weight:800;margin-top:8px;letter-spacing:-.01em;}
+  .hdr .sub{font-size:13px;margin-top:8px;}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;}
+  .stat{padding:20px 22px;}
+  .stat .lbl{font-size:12.5px;font-weight:600;}
+  .stat .num{font-size:34px;font-weight:800;line-height:1;margin-top:9px;letter-spacing:-.02em;}
+  .stat .dl{font-size:11px;margin-top:9px;}
+  h3{font-size:15px;font-weight:800;margin:6px 0 14px;}
+  h3 span{font-size:12px;font-weight:500;color:#8AA398;margin-left:8px;}
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:18px;}
+  .mcard{padding:18px 20px;}
+  .mtop{display:flex;justify-content:space-between;align-items:baseline;}
+  .mtop .ml{font-size:12.5px;font-weight:600;color:#3E5B50;}
+  .mtop .mp{font-size:24px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;}
+  .ms{font-size:11px;color:#8AA398;margin:5px 0 16px;}
+  .bar{height:8px;border-radius:5px;background:rgba(11,70,50,.08);overflow:hidden;}
+  .bar>i{display:block;height:100%;border-radius:5px;}
+  .acts{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  .act{padding:20px;cursor:pointer;display:flex;gap:14px;align-items:center;transition:transform .12s,box-shadow .15s;}
+  .act:hover{transform:translateY(-3px);}
+  .act .ai{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;}
+  .act .at{font-size:14.5px;font-weight:700;}
+  .act .ad{font-size:11.5px;margin-top:3px;}
+
+  /* ============ G — CI MINT GLASS (Light & Minimal) ============ */
+  .vg{background:#F4FAF7;}
+  .vg .aurora span:nth-child(1){width:380px;height:380px;background:rgba(22,160,107,.30);left:-90px;top:-120px;}
+  .vg .aurora span:nth-child(2){width:320px;height:320px;background:rgba(0,168,224,.18);right:-60px;top:-80px;}
+  .vg .aurora span:nth-child(3){width:300px;height:300px;background:rgba(245,200,66,.16);right:200px;bottom:-150px;}
+  .vg .glass{background:rgba(255,255,255,.72);border:1px solid rgba(11,70,50,.10);box-shadow:0 8px 26px rgba(11,70,50,.07);}
+  .vg .eye{color:#0B6A47;}
+  .vg .hdr h1{color:#10241C;}
+  .vg .hdr .sub{color:#5B7268;}
+  .vg .stat .lbl{color:#5B7268;}
+  .vg .stat .num{color:#0B6A47;}
+  .vg .stat .dl{color:#9CB3A8;}
+  .vg h3{color:#10241C;}
+  .vg .mtop .mp{color:#0B6A47;}
+  .vg .b-g{background:linear-gradient(90deg,#0E7A52,#16A06B);}
+  .vg .b-b{background:linear-gradient(90deg,#0E7FB0,#19A7DE);}
+  .vg .b-y{background:linear-gradient(90deg,#D99A1E,#F5C842);}
+  .vg .act .at{color:#15281F;}
+  .vg .act .ad{color:#8AA398;}
+  .vg .act .ai{background:rgba(22,160,107,.10);}
+
+  /* ============ H — CI MINT GLASS (Tinted, a touch more สีสัน) ============ */
+  .vh{background:#EAF4EE;}
+  .vh .aurora span:nth-child(1){width:420px;height:420px;background:rgba(14,122,82,.38);left:-100px;top:-140px;}
+  .vh .aurora span:nth-child(2){width:360px;height:360px;background:rgba(0,168,224,.26);right:-70px;top:-60px;}
+  .vh .aurora span:nth-child(3){width:340px;height:340px;background:rgba(245,200,66,.22);right:140px;bottom:-180px;}
+  .vh .aurora span:nth-child(4){width:300px;height:300px;background:rgba(123,63,160,.14);left:220px;bottom:-160px;}
+  .vh .glass{background:rgba(255,255,255,.62);border:1px solid rgba(255,255,255,.6);box-shadow:0 10px 30px rgba(11,70,50,.10);}
+  .vh .eye{color:#0B6A47;}
+  .vh .hdr{background:linear-gradient(120deg,rgba(14,122,82,.16),rgba(0,168,224,.10));}
+  .vh .hdr h1{color:#0E2A1F;}
+  .vh .hdr .sub{color:#4F6A5E;}
+  .vh .stat{position:relative;overflow:hidden;}
+  .vh .stat .lbl{color:#4F6A5E;}
+  .vh .stat .dl{color:#8AA89A;}
+  .vh .stat.c1 .num{background:linear-gradient(135deg,#0E7A52,#16A06B);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vh .stat.c2 .num{background:linear-gradient(135deg,#0E7FB0,#19A7DE);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vh .stat.c3 .num{background:linear-gradient(135deg,#D99A1E,#F5C842);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vh .stat.c4 .num{background:linear-gradient(135deg,#7B3FA0,#9B5DE0);-webkit-background-clip:text;background-clip:text;color:transparent;}
+  .vh h3{color:#0E2A1F;}
+  .vh .mtop .mp{color:#0B6A47;}
+  .vh .ring{width:84px;height:84px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:4px;}
+  .vh .ring .ic{width:64px;height:64px;border-radius:50%;background:rgba(255,255,255,.85);display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800;color:#0B6A47;}
+  .vh .mcard{text-align:center;}
+  .vh .mcard .ml2{font-size:13px;font-weight:700;color:#1F3A2E;margin-top:8px;}
+  .vh .mcard .ms{margin:2px 0 0;}
+  .vh .act .at{color:#15281F;}
+  .vh .act .ad{color:#7E9488;}
+</style>
+</head>
+<body>
+
+<div class="switcher">
+  <div class="ttl">Synergy HR · CI Glass <span>— ขาว-เขียว · Minimal มีมิติ</span></div>
+  <div class="seg">
+    <button data-v="g" class="on" onclick="pick('g',this)">G · Mint Glass (สว่าง สะอาด)</button>
+    <button data-v="h" onclick="pick('h',this)">H · Tinted (สีสันขึ้นนิด)</button>
+  </div>
+  <div class="hint">โทน CI Synergy · ข้อมูลจริง 58 คน</div>
+</div>
+
+<div class="stage">
+
+  <!-- ====== G ====== -->
+  <div class="caption variant-cap show" data-vc="g">แบบ <b>G · Mint Glass (สว่าง)</b> — พื้นขาว aurora เขียวมิ้นต์จาง ๆ การ์ดกระจกขาวโปร่ง เน้นเขียว CI เป็นหลัก เรียบ minimal แต่มีมิติจากเงานุ่ม+กระจก แตะฟ้า/เหลืองนิดเดียว</div>
+  <div class="frame variant show" data-vv="g">
+    <div class="vg dash">
+      <div class="aurora"><span></span><span></span><span></span></div>
+      <div class="inner">
+        <div class="glass hdr">
+          <div class="eye">☀ Good Morning</div>
+          <h1>สวัสดีตอนเช้า คุณเบญจวรรณ 👋</h1>
+          <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+        </div>
+        <div class="stats">
+          <div class="glass stat"><div class="lbl">👥 พนักงานทั้งหมด</div><div class="num">58</div><div class="dl">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+          <div class="glass stat"><div class="lbl">✅ ทำงานอยู่</div><div class="num">57</div><div class="dl">ลาออก 1 คน</div></div>
+          <div class="glass stat"><div class="lbl">⏳ รออนุมัติ</div><div class="num">0</div><div class="dl">ไม่มีคำขอ</div></div>
+          <div class="glass stat"><div class="lbl">📚 อบรมเดือนนี้</div><div class="num">0</div><div class="dl">คลาส</div></div>
+        </div>
+        <h3>🎯 ตัวชี้วัดทีม <span>ภาพรวมประจำเดือน</span></h3>
+        <div class="metrics">
+          <div class="glass mcard"><div class="mtop"><div class="ml">Training</div><div class="mp">92%</div></div><div class="ms">0 คลาส</div><div class="bar"><i class="b-g" style="width:92%"></i></div></div>
+          <div class="glass mcard"><div class="mtop"><div class="ml">จ้างงาน</div><div class="mp">67%</div></div><div class="ms">เข้าใหม่ 0 คน</div><div class="bar"><i class="b-y" style="width:67%"></i></div></div>
+          <div class="glass mcard"><div class="mtop"><div class="ml">Engagement</div><div class="mp">78%</div></div><div class="ms">เฉลี่ย 3.9/5</div><div class="bar"><i class="b-b" style="width:78%"></i></div></div>
+          <div class="glass mcard"><div class="mtop"><div class="ml">KPI</div><div class="mp">85%</div></div><div class="ms">องค์กร</div><div class="bar"><i class="b-g" style="width:85%"></i></div></div>
+        </div>
+        <h3>🚀 ทำต่อจากที่ค้าง</h3>
+        <div class="acts">
+          <div class="glass act"><div class="ai">👥</div><div><div class="at">รายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข / เพิ่มข้อมูล</div></div></div>
+          <div class="glass act"><div class="ai">📊</div><div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">สรุปภาพรวมบริษัท</div></div></div>
+          <div class="glass act"><div class="ai">📚</div><div><div class="at">ศูนย์อบรม</div><div class="ad">จัดการ Training & Catalog</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====== H ====== -->
+  <div class="caption variant-cap" data-vc="h">แบบ <b>H · Tinted (สีสันขึ้นนิด)</b> — พื้นเขียวอ่อน aurora เข้มขึ้นเล็กน้อย ตัวเลขสถิติเป็น gradient 4 สี CI (เขียว/ฟ้า/เหลือง/ม่วง) ตัวชี้วัดเป็นวงแหวน — ยัง minimal แต่มีชีวิตชีวาขึ้น</div>
+  <div class="frame variant" data-vv="h">
+    <div class="vh dash">
+      <div class="aurora"><span></span><span></span><span></span><span></span></div>
+      <div class="inner">
+        <div class="glass hdr">
+          <div class="eye">☀ Good Morning</div>
+          <h1>สวัสดีตอนเช้า คุณเบญจวรรณ 👋</h1>
+          <div class="sub">วันอาทิตย์ที่ 31 พฤษภาคม 2569 · ระบบ HR Synergy Group</div>
+        </div>
+        <div class="stats">
+          <div class="glass stat c1"><div class="lbl">👥 พนักงานทั้งหมด</div><div class="num">58</div><div class="dl">ไม่มีคนเข้าใหม่เดือนนี้</div></div>
+          <div class="glass stat c2"><div class="lbl">✅ ทำงานอยู่</div><div class="num">57</div><div class="dl">ลาออก 1 คน</div></div>
+          <div class="glass stat c3"><div class="lbl">⏳ รออนุมัติ</div><div class="num">0</div><div class="dl">ไม่มีคำขอ</div></div>
+          <div class="glass stat c4"><div class="lbl">📚 อบรมเดือนนี้</div><div class="num">0</div><div class="dl">คลาส</div></div>
+        </div>
+        <h3>🎯 ตัวชี้วัดทีม <span>ภาพรวมประจำเดือน</span></h3>
+        <div class="metrics">
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#16A06B 92%,rgba(11,70,50,.08) 0)"><div class="ic">92%</div></div><div class="ml2">Training</div><div class="ms">0 คลาส</div></div>
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#F5C842 67%,rgba(11,70,50,.08) 0)"><div class="ic">67%</div></div><div class="ml2">จ้างงาน</div><div class="ms">เข้าใหม่ 0 คน</div></div>
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#19A7DE 78%,rgba(11,70,50,.08) 0)"><div class="ic">78%</div></div><div class="ml2">Engagement</div><div class="ms">เฉลี่ย 3.9/5</div></div>
+          <div class="glass mcard"><div class="ring" style="background:conic-gradient(#0E7A52 85%,rgba(11,70,50,.08) 0)"><div class="ic">85%</div></div><div class="ml2">KPI</div><div class="ms">องค์กร</div></div>
+        </div>
+        <h3>🚀 ทำต่อจากที่ค้าง</h3>
+        <div class="acts">
+          <div class="glass act"><div class="ai" style="background:rgba(22,160,107,.12)">👥</div><div><div class="at">รายชื่อพนักงาน</div><div class="ad">ค้นหา / แก้ไข / เพิ่มข้อมูล</div></div></div>
+          <div class="glass act"><div class="ai" style="background:rgba(0,168,224,.12)">📊</div><div><div class="at">Dashboard ผู้บริหาร</div><div class="ad">สรุปภาพรวมบริษัท</div></div></div>
+          <div class="glass act"><div class="ai" style="background:rgba(245,200,66,.16)">📚</div><div><div class="at">ศูนย์อบรม</div><div class="ad">จัดการ Training & Catalog</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function pick(v,btn){
+    document.querySelectorAll('.seg button').forEach(function(b){b.classList.remove('on');});
+    btn.classList.add('on');
+    document.querySelectorAll('.variant').forEach(function(el){el.classList.toggle('show',el.getAttribute('data-vv')===v);});
+    document.querySelectorAll('.variant-cap').forEach(function(el){el.classList.toggle('show',el.getAttribute('data-vc')===v);});
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+</script>
+</body>
+</html>

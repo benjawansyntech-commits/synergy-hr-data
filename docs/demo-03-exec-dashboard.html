@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synergy HR · Executive Dashboard Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --g-deep:#1C5239; --g:#2E7D52; --g-soft:#E9F0EB;
+  --sage:#7E9A87; --sage-soft:#EDF1ED;
+  --gold:#A6884A; --gold-soft:#F1EAD9;
+  --bg:#F7F6F1; --surface:#FFFFFF; --surface-2:#F2F1EA;
+  --ink:#1E2A22; --ink-soft:#46554C; --muted:#6E7C73; --subtle:#9AA59E;
+  --border:#E6E4DB; --border-2:#D8D6CC;
+  --red:#B53D2F; --red-soft:#FCE6DD;
+  --blue:#3C6E91; --blue-soft:#DCE9F1;
+  --violet:#6A4B96; --violet-soft:#E6DEF1;
+  --sh-sm:0 1px 2px rgba(28,82,57,.05);
+  --sh-md:0 6px 22px rgba(28,82,57,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",system-ui,sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",Georgia,serif}
+
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+.topnav{background:var(--surface);border-bottom:1px solid var(--border);height:64px;display:flex;align-items:center;gap:10px;padding:0 30px}
+.logo{display:flex;align-items:center;gap:11px;margin-right:30px}
+.logo .mk{width:34px;height:34px;border-radius:9px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:17px;font-family:"Trirong",serif}
+.logo b{font-size:17px;letter-spacing:1.5px;font-weight:600;color:var(--g-deep)}
+.logo small{font-size:9px;letter-spacing:3.5px;color:var(--subtle);display:block;margin-top:-2px}
+.tnav{display:flex;gap:2px}
+.tnav a{color:var(--ink-soft);padding:9px 15px;font-size:13.5px;font-weight:500;border-bottom:2px solid transparent;cursor:pointer}
+.tnav a.on{color:var(--g-deep);border-bottom-color:var(--g);font-weight:600}
+.tn-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.headcount{font-size:12.5px;color:var(--muted)}.headcount b{color:var(--ink);font-weight:600}
+.divv{width:1px;height:26px;background:var(--border)}
+.uav{width:34px;height:34px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif;border:1px solid var(--border)}
+
+.wrap{max-width:1460px;margin:0 auto;padding:26px 30px}
+
+/* Hero strip */
+.dash-hero{background:linear-gradient(135deg,var(--g-deep) 0%,#0d3a25 100%);color:#fff;border-radius:14px;padding:32px;position:relative;overflow:hidden;margin-bottom:24px}
+.dash-hero::before{content:"📊";position:absolute;right:30px;top:-25px;font-size:230px;opacity:.06;transform:rotate(-10deg)}
+.dash-hero .eye{font-size:11px;letter-spacing:2.5px;color:rgba(255,255,255,.7);font-weight:600;text-transform:uppercase}
+.dash-hero h1{font-family:"Trirong",serif;font-size:34px;font-weight:500;margin-top:8px;line-height:1.15}
+.dash-hero .sub{color:rgba(255,255,255,.8);font-size:14px;margin-top:6px}
+.dh-stats{display:flex;gap:30px;margin-top:24px;flex-wrap:wrap}
+.dh-stat{padding:14px 22px;background:rgba(255,255,255,.08);border-radius:11px;border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px)}
+.dh-stat .l{font-size:11px;color:rgba(255,255,255,.7);font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.dh-stat .v{font-family:"Trirong",serif;font-size:28px;font-weight:500;line-height:1;margin-top:3px}
+.dh-stat .d{font-size:11px;color:rgba(255,255,255,.65);margin-top:3px}
+.dh-stat .d.up{color:#7FC99E}
+.dh-stat .d.down{color:#F2A39A}
+
+/* Grid */
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:18px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:var(--sh-sm)}
+.card h3{font-size:15px;font-weight:600;font-family:"Trirong",serif;display:flex;align-items:center;gap:8px}
+.card .csub{font-size:11.5px;color:var(--muted);margin:2px 0 16px}
+.card.span4{grid-column:span 4}
+.card.span6{grid-column:span 6}
+.card.span8{grid-column:span 8}
+.card.span12{grid-column:span 12}
+
+/* KPI minicard */
+.kbox{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;box-shadow:var(--sh-sm);position:relative;overflow:hidden;transition:.2s}
+.kbox:hover{transform:translateY(-2px);box-shadow:var(--sh-md)}
+.kbox::after{content:"";position:absolute;top:-25px;right:-25px;width:80px;height:80px;border-radius:50%;opacity:.08}
+.kbox.green::after{background:var(--g-deep)}
+.kbox.gold::after{background:var(--gold)}
+.kbox.sage::after{background:var(--sage)}
+.kbox.violet::after{background:var(--violet)}
+.kbox .em{font-size:24px;margin-bottom:8px}
+.kbox .l{font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.2px}
+.kbox .v{font-family:"Trirong",serif;font-size:32px;font-weight:500;color:var(--g-deep);line-height:1;margin-top:4px}
+.kbox .d{font-size:11.5px;color:var(--muted);margin-top:6px}
+.kbox .d.up{color:var(--g)}
+.kbox .d.down{color:var(--red)}
+
+/* Chart wrappers */
+.cw{position:relative;height:240px}
+.cw.lg{height:300px}
+.cw.sm{height:200px}
+
+/* Heatmap */
+.heat{display:grid;grid-template-columns:repeat(12,1fr);gap:3px;margin-top:8px}
+.heat .cell{aspect-ratio:1;border-radius:3px;background:var(--g-soft);position:relative}
+.heat .cell:hover{outline:2px solid var(--g);outline-offset:1px}
+.heat-lab{display:flex;justify-content:space-between;font-size:10px;color:var(--subtle);margin-top:6px;letter-spacing:.5px}
+
+/* Watchlist */
+.wl{width:100%;border-collapse:collapse}
+.wl thead th{text-align:left;font-size:11px;letter-spacing:.4px;font-weight:600;color:var(--muted);text-transform:uppercase;padding:0 14px 11px;border-bottom:1px solid var(--border-2)}
+.wl td{padding:0 14px;height:54px;border-bottom:1px solid var(--border);font-size:13.5px}
+.wl tr:hover{background:var(--surface-2)}
+.wl .emp{display:flex;align-items:center;gap:11px}
+.wl .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:11px;font-weight:600;flex:none}
+.wl .nm{font-weight:500}.wl .id{font-size:11px;color:var(--subtle)}
+.flag{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:600;padding:4px 11px;border-radius:6px}
+.flag .d{width:6px;height:6px;border-radius:50%}
+.flag.risk{background:var(--gold-soft);color:#8a6d2e}.flag.risk .d{background:var(--gold);animation:pulse 2s infinite}
+.flag.promo{background:var(--g-soft);color:var(--g-deep)}.flag.promo .d{background:var(--g)}
+.flag.ret{background:var(--sage-soft);color:#52705c}.flag.ret .d{background:var(--sage)}
+.flag.crit{background:var(--red-soft);color:var(--red)}.flag.crit .d{background:var(--red);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* Pyramid */
+.pyramid{display:flex;flex-direction:column;gap:5px;padding:8px 0}
+.prow{display:flex;align-items:center;gap:10px;font-size:12px}
+.prow .lab{width:60px;color:var(--muted);font-weight:500}
+.prow .bar{flex:1;display:flex;align-items:center;gap:6px;height:24px;justify-content:flex-end}
+.prow .seg{height:22px;border-radius:3px;display:grid;place-items:center;color:#fff;font-size:10.5px;font-weight:600;min-width:25px}
+.prow .seg.m{background:var(--g)}
+.prow .seg.f{background:var(--sage)}
+.prow .ct{width:35px;text-align:right;font-weight:600;color:var(--ink)}
+
+/* Demo */
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3);z-index:50}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><div><b>SYNERGY</b><small>GROUP</small></div></div>
+  <nav class="tnav">
+    <a>🏠 หน้าหลัก</a><a>👥 พนักงาน</a><a class="on">📊 รายงาน</a><a>📚 พัฒนา</a><a>⚙️ ปฏิบัติการ</a><a>⚙ ตั้งค่า</a>
+  </nav>
+  <div class="tn-right">
+    <div class="headcount">พนักงาน <b class="num">58</b></div>
+    <div class="divv"></div>
+    <div class="uav">B</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="dash-hero">
+    <div class="eye">EXECUTIVE OVERVIEW</div>
+    <h1>ภาพรวม Synergy Group · พฤษภาคม 2569</h1>
+    <div class="sub">ข้อมูลสรุปทั้งบริษัท · อัพเดตล่าสุด 5 นาทีที่แล้ว · สถานะ: ปกติ</div>
+    <div class="dh-stats">
+      <div class="dh-stat">
+        <div class="l">Headcount</div>
+        <div class="v num">58</div>
+        <div class="d up">↑ 3 เดือนนี้</div>
+      </div>
+      <div class="dh-stat">
+        <div class="l">Revenue/Employee</div>
+        <div class="v num">฿1.2M</div>
+        <div class="d up">↑ +12% YoY</div>
+      </div>
+      <div class="dh-stat">
+        <div class="l">Engagement</div>
+        <div class="v num">78%</div>
+        <div class="d up">↑ +5 pts</div>
+      </div>
+      <div class="dh-stat">
+        <div class="l">Turnover</div>
+        <div class="v num">1.7%</div>
+        <div class="d down">↓ ดีเยี่ยม</div>
+      </div>
+      <div class="dh-stat">
+        <div class="l">Training ROI</div>
+        <div class="v num">3.2x</div>
+        <div class="d up">↑ บนเป้า</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI Mini Cards (4) -->
+  <div class="grid" style="margin-bottom:18px">
+    <div class="kbox green" style="grid-column:span 3">
+      <div class="em">🎓</div>
+      <div class="l">Training Completion</div>
+      <div class="v num">92%</div>
+      <div class="d up">↑ +8% MoM</div>
+    </div>
+    <div class="kbox gold" style="grid-column:span 3">
+      <div class="em">🎯</div>
+      <div class="l">Hiring Target Q2</div>
+      <div class="v num">67%</div>
+      <div class="d">10/15 อัตรา</div>
+    </div>
+    <div class="kbox sage" style="grid-column:span 3">
+      <div class="em">❤️</div>
+      <div class="l">Engagement Score</div>
+      <div class="v num">78</div>
+      <div class="d up">↑ vs ปีก่อน 73</div>
+    </div>
+    <div class="kbox violet" style="grid-column:span 3">
+      <div class="em">💎</div>
+      <div class="l">Retention Rate</div>
+      <div class="v num">94%</div>
+      <div class="d up">↑ ลาออก 1 คน</div>
+    </div>
+  </div>
+
+  <!-- Main grid -->
+  <div class="grid">
+
+    <!-- Headcount by Dept (donut) -->
+    <div class="card span4">
+      <h3>👥 พนักงานตามแผนก</h3>
+      <div class="csub">11 หน่วยงาน · รวม 58 คน</div>
+      <div class="cw"><canvas id="bydept"></canvas></div>
+    </div>
+
+    <!-- Engagement Trend -->
+    <div class="card span8">
+      <h3>📈 Engagement & Performance Trend</h3>
+      <div class="csub">ย้อนหลัง 12 เดือน · เติบโตต่อเนื่อง</div>
+      <div class="cw"><canvas id="trend"></canvas></div>
+    </div>
+
+    <!-- Generation Pyramid -->
+    <div class="card span4">
+      <h3>👶 Generation Pyramid</h3>
+      <div class="csub">ชาย / หญิง · ตามช่วงอายุ</div>
+      <div class="pyramid" style="margin-top:14px">
+        <div class="prow">
+          <span class="lab">Boomer</span>
+          <div class="bar"><span class="seg m" style="flex:0 0 12%">2</span><span class="seg f" style="flex:0 0 6%">1</span></div>
+          <span class="ct">3</span>
+        </div>
+        <div class="prow">
+          <span class="lab">Gen X</span>
+          <div class="bar"><span class="seg m" style="flex:0 0 32%">5</span><span class="seg f" style="flex:0 0 28%">4</span></div>
+          <span class="ct">9</span>
+        </div>
+        <div class="prow">
+          <span class="lab">Gen Y</span>
+          <div class="bar"><span class="seg m" style="flex:0 0 60%">12</span><span class="seg f" style="flex:0 0 70%">15</span></div>
+          <span class="ct">27</span>
+        </div>
+        <div class="prow">
+          <span class="lab">Gen Z</span>
+          <div class="bar"><span class="seg m" style="flex:0 0 48%">9</span><span class="seg f" style="flex:0 0 60%">10</span></div>
+          <span class="ct">19</span>
+        </div>
+        <div style="display:flex;gap:18px;margin-top:14px;font-size:11.5px;color:var(--muted);justify-content:center">
+          <span style="display:flex;gap:6px;align-items:center"><i style="display:inline-block;width:10px;height:10px;background:var(--g);border-radius:2px"></i>ชาย 28</span>
+          <span style="display:flex;gap:6px;align-items:center"><i style="display:inline-block;width:10px;height:10px;background:var(--sage);border-radius:2px"></i>หญิง 30</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Salary Distribution -->
+    <div class="card span8">
+      <h3>💰 Salary Distribution by Level</h3>
+      <div class="csub">เงินเดือนเฉลี่ยตามระดับ PG · ตามเพศ</div>
+      <div class="cw"><canvas id="salary"></canvas></div>
+    </div>
+
+    <!-- Watchlist -->
+    <div class="card span12">
+      <h3>🔍 รายชื่อที่ควรติดตาม</h3>
+      <div class="csub">ระบบวิเคราะห์อัตโนมัติ · 8 รายการ</div>
+      <table class="wl" style="margin-top:8px">
+        <thead><tr><th>พนักงาน</th><th>ตำแหน่ง</th><th>แผนก</th><th>Performance</th><th>สถานะที่ตรวจพบ</th><th style="text-align:right">Action</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="emp"><div class="av" style="background:var(--gold)">นจ</div><div><div class="nm">น.ส. นวพร จรรยา</div><div class="id">EMP-2019044 · 5 ปี 2 เดือน</div></div></div></td>
+            <td>Junior Buyer · PG 3</td>
+            <td>Supply Chain</td>
+            <td><span class="num" style="color:var(--gold);font-weight:600">7.2</span></td>
+            <td><span class="flag crit"><span class="d"></span>เสี่ยงลาออกสูง</span></td>
+            <td style="text-align:right;font-size:12px;color:var(--g);font-weight:600;cursor:pointer">นัดคุย →</td>
+          </tr>
+          <tr>
+            <td><div class="emp"><div class="av" style="background:var(--g)">พภ</div><div><div class="nm">นาย พรชัย ภู่ต้องหลง</div><div class="id">EMP-2015022 · 9 ปี 8 เดือน</div></div></div></td>
+            <td>Sr. Store Officer · PG 5</td>
+            <td>Supply Chain</td>
+            <td><span class="num" style="color:var(--g-deep);font-weight:600">9.4</span></td>
+            <td><span class="flag promo"><span class="d"></span>พร้อมเลื่อนขั้น</span></td>
+            <td style="text-align:right;font-size:12px;color:var(--g);font-weight:600;cursor:pointer">เริ่ม IDP →</td>
+          </tr>
+          <tr>
+            <td><div class="emp"><div class="av" style="background:var(--violet)">นม</div><div><div class="nm">นาย นิติ เมฆหมอก</div><div class="id">EMP-2008001 · 17 ปี 4 เดือน</div></div></div></td>
+            <td>CEO</td>
+            <td>Management</td>
+            <td><span class="num" style="color:var(--g-deep);font-weight:600">9.8</span></td>
+            <td><span class="flag ret"><span class="d"></span>ใกล้เกษียณ 7.6 ปี</span></td>
+            <td style="text-align:right;font-size:12px;color:var(--g);font-weight:600;cursor:pointer">Succession →</td>
+          </tr>
+          <tr>
+            <td><div class="emp"><div class="av" style="background:var(--sage)">ณบ</div><div><div class="nm">น.ส. ณัฐกฤตา บัวเผื่อน</div><div class="id">EMP-2021018 · 3 ปี 11 เดือน</div></div></div></td>
+            <td>Purchase · PG 3</td>
+            <td>Supply Chain</td>
+            <td><span class="num" style="color:var(--gold);font-weight:600">7.5</span></td>
+            <td><span class="flag risk"><span class="d"></span>เสี่ยงลาออก</span></td>
+            <td style="text-align:right;font-size:12px;color:var(--g);font-weight:600;cursor:pointer">นัดคุย →</td>
+          </tr>
+          <tr>
+            <td><div class="emp"><div class="av" style="background:var(--blue)">อท</div><div><div class="nm">นาย อานนท์ ทองเต็ม</div><div class="id">EMP-2022023 · 3 ปี 3 เดือน</div></div></div></td>
+            <td>Sr. R&D Mgr · PG 8</td>
+            <td>R&D Engineering</td>
+            <td><span class="num" style="color:var(--g-deep);font-weight:600">9.2</span></td>
+            <td><span class="flag promo"><span class="d"></span>Talent · 9-box A1</span></td>
+            <td style="text-align:right;font-size:12px;color:var(--g);font-weight:600;cursor:pointer">Develop →</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Activity Heatmap -->
+    <div class="card span12">
+      <h3>🌡️ ภาพรวมการเข้างาน · 12 เดือนล่าสุด</h3>
+      <div class="csub">เข้ม = active สูง · จาง = active ต่ำ (รวมการลา / sick day)</div>
+      <div class="heat" id="heatmap"></div>
+      <div class="heat-lab">
+        <span>มิ.ย. 68</span><span>ก.ค.</span><span>ส.ค.</span><span>ก.ย.</span><span>ต.ค.</span><span>พ.ย.</span><span>ธ.ค.</span><span>ม.ค.</span><span>ก.พ.</span><span>มี.ค.</span><span>เม.ย.</span><span>พ.ค. 69</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="demo-label">DEMO · Executive Dashboard</div>
+
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+Chart.defaults.font.family="IBM Plex Sans Thai"; Chart.defaults.font.size=12; Chart.defaults.color=css('--muted');
+const grid=css('--border');
+
+// Donut
+new Chart(document.getElementById('bydept'),{
+  type:'doughnut',
+  data:{
+    labels:['Supply Chain','R&D Eng','Marketing','HR & Admin','F&A','QA','Mgmt','Other'],
+    datasets:[{
+      data:[12,9,8,5,6,7,4,7],
+      backgroundColor:[css('--g-deep'),css('--g'),css('--sage'),css('--gold'),css('--violet'),css('--blue'),'#7d6230','#9AA59E'],
+      borderWidth:2,borderColor:'#fff'
+    }]
+  },
+  options:{cutout:'62%',plugins:{legend:{position:'right',labels:{boxWidth:10,padding:10,font:{size:11}}}}}
+});
+
+// Trend
+new Chart(document.getElementById('trend'),{
+  type:'line',
+  data:{
+    labels:['มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.','ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.'],
+    datasets:[
+      {label:'Engagement %',data:[71,72,73,73,75,75,76,77,76,78,77,78],borderColor:css('--g-deep'),backgroundColor:'rgba(28,82,57,.08)',tension:.35,fill:true,borderWidth:2.5,pointRadius:0,pointHoverRadius:4},
+      {label:'Performance Index',data:[82,83,85,85,86,87,88,88,89,89,90,91],borderColor:css('--gold'),backgroundColor:'rgba(166,136,74,.06)',tension:.35,fill:true,borderWidth:2.5,pointRadius:0,pointHoverRadius:4}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10,font:{size:11.5}}}},
+    scales:{
+      y:{grid:{color:grid},ticks:{font:{size:11}}},
+      x:{grid:{display:false},ticks:{font:{size:11}}}
+    }
+  }
+});
+
+// Salary
+new Chart(document.getElementById('salary'),{
+  type:'bar',
+  data:{
+    labels:['PG 1-2','PG 3','PG 4','PG 5','PG 6','PG 7','PG 8','PG 9+'],
+    datasets:[
+      {label:'ชาย',data:[18,25,32,42,55,75,110,180],backgroundColor:css('--g'),borderRadius:4,barPercentage:.7},
+      {label:'หญิง',data:[19,26,30,40,52,72,105,165],backgroundColor:css('--sage'),borderRadius:4,barPercentage:.7}
+    ]
+  },
+  options:{
+    responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{position:'top',align:'end',labels:{boxWidth:10,font:{size:11.5}}},tooltip:{callbacks:{label:c=>c.dataset.label+': '+c.raw+'k ฿/ด'}}},
+    scales:{y:{grid:{color:grid},ticks:{font:{size:11},callback:v=>v+'k'}},x:{grid:{display:false},ticks:{font:{size:11}}}}
+  }
+});
+
+// Heatmap (12 x 30 days)
+const heat=document.getElementById('heatmap');
+const colors=['#F2F1EA','#D6E2D9','#A8C5B0','#7AA689','#4D8767','#2E7D52','#1C5239'];
+let html='';
+for(let m=0;m<12;m++){
+  for(let d=0;d<5;d++){ // 5 weeks per month
+    const v=Math.floor(Math.random()*6+(m>8?1.5:0));
+    html+=`<div class="cell" style="background:${colors[v]}" title="ดี: ${v*15+25}%"></div>`;
+  }
+}
+heat.innerHTML=html;
+heat.style.gridTemplateColumns='repeat(60,1fr)';
+</script>
+
+</body>
+</html>

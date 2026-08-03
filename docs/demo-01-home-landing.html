@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synergy HR · Home Landing Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --g-deep:#1C5239; --g:#2E7D52; --g-soft:#E9F0EB;
+  --sage:#7E9A87; --sage-soft:#EDF1ED;
+  --gold:#A6884A; --gold-soft:#F1EAD9;
+  --bg:#F7F6F1; --surface:#FFFFFF; --surface-2:#F2F1EA;
+  --ink:#1E2A22; --ink-soft:#46554C; --muted:#6E7C73; --subtle:#9AA59E;
+  --border:#E6E4DB; --border-2:#D8D6CC;
+  --red:#B53D2F; --red-soft:#FCE6DD;
+  --blue:#3C6E91; --blue-soft:#DCE9F1;
+  --violet:#6A4B96; --violet-soft:#E6DEF1;
+  --sh-sm:0 1px 2px rgba(28,82,57,.05);
+  --sh-md:0 6px 22px rgba(28,82,57,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font-family:"IBM Plex Sans Thai",system-ui,sans-serif; color:var(--ink);
+  font-size:14px; line-height:1.65; background:var(--bg); -webkit-font-smoothing:antialiased;
+}
+.num{font-variant-numeric:tabular-nums}
+.serif{font-family:"Trirong",Georgia,serif}
+
+/* Top */
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+.topnav{background:var(--surface);border-bottom:1px solid var(--border);height:64px;
+  display:flex;align-items:center;gap:10px;padding:0 30px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:11px;margin-right:30px}
+.logo .mk{width:34px;height:34px;border-radius:9px;background:var(--g-deep);color:#fff;
+  display:grid;place-items:center;font-weight:600;font-size:17px;font-family:"Trirong",serif}
+.logo b{font-size:17px;letter-spacing:1.5px;font-weight:600;color:var(--g-deep)}
+.logo small{font-size:9px;letter-spacing:3.5px;color:var(--subtle);display:block;margin-top:-2px}
+.tnav{display:flex;gap:2px}
+.tnav a{color:var(--ink-soft);text-decoration:none;padding:9px 15px;font-size:13.5px;font-weight:500;
+  border-bottom:2px solid transparent;cursor:pointer;transition:.15s;letter-spacing:.2px}
+.tnav a:hover{color:var(--g)}
+.tnav a.on{color:var(--g-deep);border-bottom-color:var(--g);font-weight:600}
+.tn-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.headcount{font-size:12.5px;color:var(--muted);display:flex;gap:7px;align-items:center}
+.headcount b{color:var(--ink);font-weight:600}
+.divv{width:1px;height:26px;background:var(--border)}
+.uchip{display:flex;align-items:center;gap:10px}
+.uchip .nm{font-size:13px;font-weight:600;line-height:1.2}
+.uchip .rl{font-size:11px;color:var(--subtle)}
+.uav{width:34px;height:34px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);
+  display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif;border:1px solid var(--border)}
+
+/* Layout */
+.wrap{max-width:1380px;margin:0 auto;padding:30px}
+.hero-block{background:var(--surface);border-radius:14px;padding:36px;border:1px solid var(--border);box-shadow:var(--sh-sm);position:relative;overflow:hidden}
+.hero-block::before{content:"🌿";position:absolute;right:30px;top:-10px;font-size:200px;opacity:.04;transform:rotate(15deg)}
+.eyebrow{font-size:11px;letter-spacing:2.5px;color:var(--g);font-weight:600;text-transform:uppercase}
+.hero-greet{font-size:38px;font-family:"Trirong",serif;font-weight:500;margin-top:10px;line-height:1.15}
+.hero-greet .wave{display:inline-block;animation:wave 2.5s ease-in-out infinite;transform-origin:70% 70%}
+@keyframes wave{0%,60%,100%{transform:rotate(0)}10%{transform:rotate(14deg)}20%{transform:rotate(-8deg)}30%{transform:rotate(14deg)}40%{transform:rotate(-4deg)}50%{transform:rotate(10deg)}}
+.hero-sub{color:var(--muted);font-size:14.5px;margin-top:10px}
+.hero-strip{display:flex;gap:30px;margin-top:30px;flex-wrap:wrap}
+.hero-stat{background:var(--surface-2);border-radius:11px;padding:16px 22px;min-width:130px;border:1px solid var(--border)}
+.hero-stat .lbl{font-size:11.5px;color:var(--muted);font-weight:500}
+.hero-stat .val{font-family:"Trirong",serif;font-size:30px;font-weight:500;color:var(--g-deep);margin-top:2px;line-height:1}
+.hero-stat.warn{background:var(--gold-soft);border-color:#e8dbb6}.hero-stat.warn .val{color:#7d6230}
+.hero-stat.alert{background:var(--red-soft);border-color:#f4d2c4}.hero-stat.alert .val{color:var(--red)}
+
+/* Section */
+.section{margin-top:32px}
+.sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:18px}
+.sec-head h2{font-size:22px;font-family:"Trirong",serif;font-weight:500;letter-spacing:.2px}
+.sec-head .desc{font-size:13px;color:var(--muted)}
+.sec-head .more{margin-left:auto;font-size:13px;color:var(--g);font-weight:600;cursor:pointer}
+
+/* Action Items */
+.actions{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:6px;box-shadow:var(--sh-sm)}
+.action{display:flex;align-items:center;gap:14px;padding:16px;border-radius:9px;cursor:pointer;transition:.15s;border-bottom:1px solid var(--border)}
+.action:last-child{border-bottom:none}
+.action:hover{background:var(--surface-2)}
+.action .ico{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;font-size:20px;flex:none}
+.action .ico.urgent{background:var(--red-soft);color:var(--red);animation:pulse 2s ease-in-out infinite}
+.action .ico.warn{background:var(--gold-soft);color:#7d6230}
+.action .ico.info{background:var(--blue-soft);color:var(--blue)}
+.action .ico.good{background:var(--g-soft);color:var(--g-deep)}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(181,61,47,.4)}50%{box-shadow:0 0 0 8px rgba(181,61,47,0)}}
+.action .txt{flex:1}
+.action .tl{font-size:14.5px;font-weight:500;color:var(--ink)}
+.action .meta{font-size:12px;color:var(--muted);margin-top:2px}
+.action .ct{background:var(--surface-2);color:var(--ink-soft);padding:4px 11px;border-radius:6px;font-size:12.5px;font-weight:600}
+.action .ct.urgent{background:var(--red);color:#fff}
+.action .arr{color:var(--subtle);font-size:18px}
+
+/* Quick Grid */
+.qgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:24px;cursor:pointer;
+  transition:all .2s;position:relative;overflow:hidden;box-shadow:var(--sh-sm)}
+.qcard:hover{transform:translateY(-3px);box-shadow:var(--sh-md);border-color:var(--g)}
+.qcard .ico{font-size:32px;margin-bottom:12px;filter:saturate(.85)}
+.qcard .tl{font-size:15.5px;font-weight:600;color:var(--ink);font-family:"Trirong",serif}
+.qcard .sub{font-size:12px;color:var(--muted);margin-top:5px}
+.qcard::after{content:"";position:absolute;bottom:-30px;right:-30px;width:80px;height:80px;border-radius:50%;background:var(--g-soft);opacity:0;transition:.3s}
+.qcard:hover::after{opacity:1}
+.qcard.feat{background:linear-gradient(135deg,var(--g-deep) 0%,#16432f 100%);color:#fff;border-color:transparent}
+.qcard.feat .tl{color:#fff}
+.qcard.feat .sub{color:rgba(255,255,255,.75)}
+.qcard.feat::after{background:rgba(255,255,255,.08)}
+
+/* KPI Mascots */
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:22px;box-shadow:var(--sh-sm);transition:.2s}
+.kpi:hover{box-shadow:var(--sh-md)}
+.kpi .top{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+.kpi .lab{font-size:13.5px;font-weight:500;color:var(--ink-soft)}
+.kpi .pct{font-family:"Trirong",serif;font-size:28px;font-weight:500;line-height:1}
+.kpi .sub{font-size:11.5px;color:var(--muted);margin-bottom:22px}
+.kpi .track{position:relative;height:7px;border-radius:8px;background:var(--surface-2);margin-top:30px}
+.kpi .fill{height:100%;border-radius:8px;width:0;transition:width 1.4s cubic-bezier(.25,.8,.35,1)}
+.kpi .pet{position:absolute;bottom:8px;left:0;transform:translateX(-50%);font-size:22px;transition:left 1.4s cubic-bezier(.25,.8,.35,1);cursor:pointer}
+.kpi .pet:hover{animation:bounce .5s ease}
+@keyframes bounce{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.35)}}
+.kpi .goal{position:absolute;right:-1px;top:-3px;font-size:9px;color:var(--subtle);letter-spacing:.5px}
+
+/* Birthday banner */
+.bday{background:linear-gradient(135deg,#FFF5E6,#FFE9C8);border:1.5px solid #E8C988;border-radius:13px;padding:18px 22px;display:flex;align-items:center;gap:18px;margin-bottom:22px;position:relative;overflow:hidden;animation:slideIn .6s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:translateY(0)}}
+.bday::before{content:"🎉";position:absolute;left:10px;top:-5px;font-size:40px;opacity:.18;transform:rotate(-15deg)}
+.bday::after{content:"🎂";position:absolute;right:20px;bottom:-15px;font-size:80px;opacity:.12}
+.bday .em{font-size:36px}
+.bday .tt{font-family:"Trirong",serif;font-size:18px;font-weight:600;color:#7d5a1f}
+.bday .ss{font-size:12.5px;color:#8b6b30;margin-top:2px}
+
+/* Demo label */
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3);z-index:50}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><div><b>SYNERGY</b><small>GROUP</small></div></div>
+  <nav class="tnav">
+    <a class="on">🏠 หน้าหลัก</a><a>👥 พนักงาน</a><a>📊 รายงาน</a><a>📚 พัฒนา</a><a>⚙️ ปฏิบัติการ</a><a>⚙ ตั้งค่า</a>
+  </nav>
+  <div class="tn-right">
+    <div class="headcount">พนักงาน <b class="num">58</b> · Active <b class="num">57</b></div>
+    <div class="divv"></div>
+    <div class="uchip">
+      <div style="text-align:right">
+        <div class="nm">Benjawan C.</div>
+        <div class="rl">System Admin · IT</div>
+      </div>
+      <div class="uav">B</div>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <!-- HERO -->
+  <div class="hero-block">
+    <div class="eyebrow">🌅 อรุณสวัสดิ์ค่ะ</div>
+    <h1 class="hero-greet">สวัสดีตอนเช้า คุณ Benjawan <span class="wave">👋</span></h1>
+    <div class="hero-sub">วันศุกร์ที่ 29 พฤษภาคม 2569 · 09:42 น. · ระบบ HR Synergy Group</div>
+    <div class="hero-strip">
+      <div class="hero-stat">
+        <div class="lbl">พนักงานทั้งหมด</div>
+        <div class="val num">58</div>
+      </div>
+      <div class="hero-stat">
+        <div class="lbl">มาทำงานวันนี้</div>
+        <div class="val num">96.5%</div>
+      </div>
+      <div class="hero-stat warn">
+        <div class="lbl">วันเกิดเดือนนี้</div>
+        <div class="val num">3</div>
+      </div>
+      <div class="hero-stat alert">
+        <div class="lbl">รออนุมัติด่วน</div>
+        <div class="val num">5</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Birthday Easter Egg -->
+  <div class="section">
+    <div class="bday">
+      <div class="em">🎂</div>
+      <div>
+        <div class="tt">วันนี้เป็นวันเกิดของ คุณนิติ เมฆหมอก (CEO)</div>
+        <div class="ss">อย่าลืมส่งคำอวยพรกันนะคะ · 🎁 ทีมจัด surprise party ตอน 15:00 ที่ห้องประชุมใหญ่</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ACTION ITEMS -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>📋 งานวันนี้</h2>
+      <span class="desc">Action items ที่ต้องดำเนินการ</span>
+      <span class="more">ดูทั้งหมด →</span>
+    </div>
+    <div class="actions">
+      <div class="action">
+        <div class="ico urgent">⏰</div>
+        <div class="txt">
+          <div class="tl">มี 5 ใบลารออนุมัติ — ด่วน</div>
+          <div class="meta">3 ลาป่วย · 2 ลากิจ · เก่าสุด 2 วันที่แล้ว</div>
+        </div>
+        <div class="ct urgent">5</div>
+        <div class="arr">→</div>
+      </div>
+      <div class="action">
+        <div class="ico warn">🎓</div>
+        <div class="txt">
+          <div class="tl">3 คนหมดทดลองงานสัปดาห์นี้</div>
+          <div class="meta">ต้องประเมิน 60-day evaluation · ปิด 6 มิ.ย.</div>
+        </div>
+        <div class="ct">3</div>
+        <div class="arr">→</div>
+      </div>
+      <div class="action">
+        <div class="ico info">📊</div>
+        <div class="txt">
+          <div class="tl">KPI Mid-year Review เริ่มแล้ว</div>
+          <div class="meta">58 คน · ส่งแล้ว 23 · เหลือ 35</div>
+        </div>
+        <div class="ct">35</div>
+        <div class="arr">→</div>
+      </div>
+      <div class="action">
+        <div class="ico good">✅</div>
+        <div class="txt">
+          <div class="tl">เงินเดือนเดือน พ.ค. ออกแล้ว</div>
+          <div class="meta">ทุกคนได้รับครบ · ไม่มี issue · 28 พ.ค. 17:00</div>
+        </div>
+        <div class="ct">58</div>
+        <div class="arr">→</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI MASCOTS DEMO -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>🎯 ตัวชี้วัดทีม Q2/2569</h2>
+      <span class="desc">เลื่อนตัวสัตว์ตามความคืบหน้า — กดเล่นได้ 🐇</span>
+      <span class="more">ดูทั้งหมด →</span>
+    </div>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="top">
+          <span class="lab">📚 การฝึกอบรมภาคบังคับ</span>
+          <span class="pct" style="color:var(--g-deep)">92%</span>
+        </div>
+        <div class="sub">53 จาก 58 คน เรียนจบหลักสูตร · เป้า 95%</div>
+        <div class="track">
+          <div class="fill" data-w="92" style="background:var(--g)"></div>
+          <div class="pet" data-l="92" title="กระต่ายวิ่งเร็ว">🐇</div>
+          <span class="goal">เป้า</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="top">
+          <span class="lab">🎯 เป้าจ้างงาน Q2</span>
+          <span class="pct" style="color:var(--gold)">67%</span>
+        </div>
+        <div class="sub">รับแล้ว 10 จาก 15 อัตรา · ขาด 5</div>
+        <div class="track">
+          <div class="fill" data-w="67" style="background:var(--gold)"></div>
+          <div class="pet" data-l="67">🦊</div>
+          <span class="goal">เป้า</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="top">
+          <span class="lab">❤️ ความผูกพันพนักงาน</span>
+          <span class="pct" style="color:var(--sage)">78%</span>
+        </div>
+        <div class="sub">จากผลสำรวจ 54 คน · ดีขึ้น +5%</div>
+        <div class="track">
+          <div class="fill" data-w="78" style="background:var(--sage)"></div>
+          <div class="pet" data-l="78">🐨</div>
+          <span class="goal">เป้า</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="top">
+          <span class="lab">📊 OKR องค์กร</span>
+          <span class="pct" style="color:var(--g-deep)">85%</span>
+        </div>
+        <div class="sub">17 จาก 20 เป้าหมาย · บนเส้นทาง</div>
+        <div class="track">
+          <div class="fill" data-w="85" style="background:var(--g)"></div>
+          <div class="pet" data-l="85">🐢</div>
+          <span class="goal">เป้า</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="top">
+          <span class="lab">🛡️ วันปลอดอุบัติเหตุ</span>
+          <span class="pct" style="color:var(--g-deep)">99%</span>
+        </div>
+        <div class="sub">182 จาก 184 วัน · เกือบ perfect 🎉</div>
+        <div class="track">
+          <div class="fill" data-w="99" style="background:var(--g)"></div>
+          <div class="pet" data-l="99">🐸</div>
+          <span class="goal">เป้า</span>
+        </div>
+      </div>
+      <div class="kpi">
+        <div class="top">
+          <span class="lab">💎 อัตราคงอยู่</span>
+          <span class="pct" style="color:var(--g-deep)">94%</span>
+        </div>
+        <div class="sub">ลาออกปีนี้เพียง 1 คน · ดีเยี่ยม</div>
+        <div class="track">
+          <div class="fill" data-w="94" style="background:var(--g)"></div>
+          <div class="pet" data-l="94">🐶</div>
+          <span class="goal">เป้า</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTIONS -->
+  <div class="section">
+    <div class="sec-head">
+      <h2>⚡ เมนูใช้บ่อย</h2>
+      <span class="desc">เข้าถึงงานหลักได้ใน 1 คลิก</span>
+    </div>
+    <div class="qgrid">
+      <div class="qcard feat">
+        <div class="ico">👥</div>
+        <div class="tl">รายชื่อพนักงาน</div>
+        <div class="sub">58 คน · กรอง / ค้นหา / แก้ไข</div>
+      </div>
+      <div class="qcard">
+        <div class="ico">📊</div>
+        <div class="tl">Dashboard ผู้บริหาร</div>
+        <div class="sub">ภาพรวมทั้งบริษัท</div>
+      </div>
+      <div class="qcard">
+        <div class="ico">🎓</div>
+        <div class="tl">ศูนย์อบรม</div>
+        <div class="sub">12 หลักสูตรเดือนนี้</div>
+      </div>
+      <div class="qcard">
+        <div class="ico">🌳</div>
+        <div class="tl">ผังองค์กร</div>
+        <div class="sub">3 บริษัท · 47 ตำแหน่ง</div>
+      </div>
+      <div class="qcard">
+        <div class="ico">💰</div>
+        <div class="tl">Payroll</div>
+        <div class="sub">เงินเดือน · โบนัส · ภาษี</div>
+      </div>
+      <div class="qcard">
+        <div class="ico">📋</div>
+        <div class="tl">เอกสาร / Forms</div>
+        <div class="sub">8 templates พร้อมใช้</div>
+      </div>
+      <div class="qcard">
+        <div class="ico">🎯</div>
+        <div class="tl">KPI / Appraisal</div>
+        <div class="sub">Q2 review · 35 รอประเมิน</div>
+      </div>
+      <div class="qcard">
+        <div class="ico">📈</div>
+        <div class="tl">HR Analytics</div>
+        <div class="sub">Trend · Forecast · Insights</div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="demo-label">DEMO · Home Landing</div>
+
+<script>
+// Animate KPI fills + mascots
+setTimeout(() => {
+  document.querySelectorAll('.fill').forEach(el => {
+    el.style.width = el.dataset.w + '%';
+  });
+  document.querySelectorAll('.pet').forEach(el => {
+    el.style.left = el.dataset.l + '%';
+  });
+}, 200);
+
+// Click mascot = bounce
+document.querySelectorAll('.pet').forEach(p => {
+  p.addEventListener('click', () => {
+    p.style.animation = 'none';
+    setTimeout(() => p.style.animation = 'bounce .5s ease', 10);
+  });
+});
+</script>
+
+</body>
+</html>

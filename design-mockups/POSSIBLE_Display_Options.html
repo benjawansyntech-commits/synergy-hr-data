@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>POSSIBLE — รูปแบบการแสดงผล (3 แบบ)</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{--green:#0c6b45;--green2:#16a06b;--greenL:#e8f4ee;--ink:#142019;--muted:#7c8a82;--line:#e6ece8;--track:#eef2f0;--amber:#c78116;}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'IBM Plex Sans Thai',sans-serif;background:#f4f8f6;color:var(--ink);padding:24px}
+  h1,h2,h3,.kanit{font-family:'Kanit',sans-serif}
+  .switcher{max-width:760px;margin:0 auto 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .switcher .ttl{font-weight:800;font-size:15px;color:var(--green);font-family:Kanit;margin-right:6px}
+  .seg{display:inline-flex;background:#eef2ef;border-radius:11px;padding:4px;gap:2px}
+  .seg button{border:none;background:transparent;font-family:Kanit;font-size:13px;font-weight:600;color:#5b7268;padding:8px 14px;border-radius:8px;cursor:pointer}
+  .seg button.on{background:#fff;color:var(--green);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+  .card{max-width:760px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px rgba(21,55,38,.06);padding:24px}
+  .card h2{font-size:18px;margin-bottom:4px}
+  .card .cap{color:var(--muted);font-size:12.5px;margin-bottom:20px}
+  .variant{display:none}.variant.show{display:block}
+
+  /* A — bars + target */
+  .row{display:flex;align-items:center;gap:12px;padding:9px 0}
+  .badge{width:26px;height:26px;border-radius:8px;background:var(--greenL);color:var(--green);display:grid;place-items:center;font-weight:800;font-size:12px;flex-shrink:0;font-family:Kanit}
+  .nm{font-size:13.5px;font-weight:600;min-width:104px}
+  .track{flex:1;height:8px;border-radius:5px;background:var(--track);position:relative}
+  .fill{height:100%;border-radius:5px;background:linear-gradient(90deg,var(--green),var(--green2))}
+  .target{position:absolute;top:-3px;width:2px;height:14px;background:#b94b4b;border-radius:2px}
+  .sc{font-size:13px;font-weight:800;font-family:Kanit;min-width:42px;text-align:right}
+  .gap{font-size:10.5px;font-weight:700;color:var(--amber);background:#fdf3e2;border-radius:999px;padding:2px 7px}
+  .ok{color:var(--green);background:var(--greenL)}
+
+  /* B — ring grid */
+  .rings{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+  .ringItem{text-align:center}
+  .ring{width:78px;height:78px;border-radius:50%;margin:0 auto 8px;display:grid;place-items:center}
+  .ring .in{width:60px;height:60px;border-radius:50%;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .in b{font-size:17px;font-family:Kanit;color:var(--green);line-height:1}
+  .ring .in small{font-size:9px;color:var(--muted)}
+  .ringItem .lab{font-size:11px;font-weight:600;color:#3c5247}
+  .ringItem .gp{font-size:9.5px;font-weight:700;color:var(--amber);margin-top:2px}
+
+  /* C — radar + compact list */
+  .radarWrap{display:grid;grid-template-columns:300px 1fr;gap:20px;align-items:center}
+  .clist{display:grid;gap:7px}
+  .crow{display:flex;align-items:center;gap:10px;font-size:13px}
+  .crow .d{width:8px;height:8px;border-radius:50%;background:var(--green)}
+  .crow .cn{font-weight:600;flex:1}
+  .crow .cv{font-weight:800;font-family:Kanit;color:var(--green)}
+  .crow .cg{font-size:10px;color:var(--amber);font-weight:700}
+  @media(max-width:680px){.rings{grid-template-columns:repeat(3,1fr)}.radarWrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="switcher">
+  <div class="ttl">POSSIBLE — เลือกรูปแบบ</div>
+  <div class="seg">
+    <button class="on" onclick="pick('a',this)">A · แท่ง + เป้า</button>
+    <button onclick="pick('b',this)">B · วงแหวน</button>
+    <button onclick="pick('c',this)">C · Radar + ลิสต์</button>
+  </div>
+</div>
+
+<!-- A -->
+<div class="card variant show" data-v="a" id="va">
+  <h2>🌟 POSSIBLE Culture</h2>
+  <div class="cap">แบบ A — แท่งแนวนอน + เส้นเป้าหมาย (อ่านช่องว่างง่าย โทนเขียวเดียว มินิมอล)</div>
+  <div id="barsA"></div>
+</div>
+
+<!-- B -->
+<div class="card variant" data-v="b">
+  <h2>🌟 POSSIBLE Culture</h2>
+  <div class="cap">แบบ B — วงแหวนเปอร์เซ็นต์ (โมเดิร์น กะทัดรัด เหมือน dashboard)</div>
+  <div class="rings" id="ringsB"></div>
+</div>
+
+<!-- C -->
+<div class="card variant" data-v="c">
+  <h2>🌟 POSSIBLE Culture</h2>
+  <div class="cap">แบบ C — Radar เด่น + ลิสต์สรุปสั้น (เห็นภาพรวมรูปทรงทันที)</div>
+  <div class="radarWrap">
+    <svg viewBox="0 0 300 300" width="300" height="300" id="radarC"></svg>
+    <div class="clist" id="clistC"></div>
+  </div>
+</div>
+
+<script>
+  var POS=[
+    {k:'P',n:'Possibility',s:5,r:7},{k:'O',n:'Ownership',s:5,r:7},{k:'S',n:'Successor',s:5,r:6},
+    {k:'S',n:'Sincere',s:5,r:8},{k:'I',n:'Ideation',s:5,r:6},{k:'B',n:'Be Better',s:5,r:7},
+    {k:'L',n:'Learner',s:5,r:7},{k:'E',n:'Empathy',s:5,r:7},{k:'Y',n:'Yes we Can',s:5,r:7},{k:'C',n:'Communication',s:5,r:7}
+  ];
+  // A
+  var barsA=POS.map(function(p){var gap=p.r-p.s;return '<div class="row"><div class="badge">'+p.k+'</div><div class="nm">'+p.n+'</div><div class="track"><div class="fill" style="width:'+(p.s*10)+'%"></div><div class="target" style="left:'+(p.r*10)+'%"></div></div><div class="sc">'+p.s+'/10</div>'+(gap>0?'<span class="gap">+'+gap+'</span>':'<span class="gap ok">✓</span>')+'</div>';}).join('');
+  document.getElementById('barsA').innerHTML=barsA;
+  // B
+  var ringsB=POS.map(function(p){var pct=p.s*10;var gap=p.r-p.s;return '<div class="ringItem"><div class="ring" style="background:conic-gradient(#16a06b '+pct+'%, #eef2f0 0)"><div class="in"><b>'+p.s+'</b><small>/10</small></div></div><div class="lab">'+p.n+'</div>'+(gap>0?'<div class="gp">เป้า '+p.r+'</div>':'<div class="gp" style="color:#0c6b45">✓ ถึงเป้า</div>')+'</div>';}).join('');
+  document.getElementById('ringsB').innerHTML=ringsB;
+  // C radar
+  (function(){
+    var cx=150,cy=150,R=110,n=POS.length,els='';
+    function pt(i,r){var a=(Math.PI*2*i)/n-Math.PI/2;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];}
+    [2,4,6,8,10].forEach(function(lv){var pts='';for(var i=0;i<n;i++){var p=pt(i,R*lv/10);pts+=p[0]+','+p[1]+' ';}els+='<polygon points="'+pts+'" fill="none" stroke="#e6ece8" stroke-width="'+(lv===10?1.2:0.6)+'"/>';});
+    for(var i=0;i<n;i++){var p=pt(i,R);els+='<line x1="'+cx+'" y1="'+cy+'" x2="'+p[0]+'" y2="'+p[1]+'" stroke="#eef2f0" stroke-width="0.6"/>';}
+    var rp='';for(var i=0;i<n;i++){var p=pt(i,R*POS[i].r/10);rp+=p[0]+','+p[1]+' ';}els+='<polygon points="'+rp+'" fill="none" stroke="#b94b4b" stroke-width="1.3" stroke-dasharray="4,3"/>';
+    var sp='';for(var i=0;i<n;i++){var p=pt(i,R*POS[i].s/10);sp+=p[0]+','+p[1]+' ';}els+='<polygon points="'+sp+'" fill="rgba(12,107,69,.18)" stroke="#0c6b45" stroke-width="2"/>';
+    for(var i=0;i<n;i++){var p=pt(i,R*POS[i].s/10);els+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="3.2" fill="#0c6b45"/>';var lp=pt(i,R+16);els+='<text x="'+lp[0]+'" y="'+lp[1]+'" text-anchor="middle" dominant-baseline="central" font-size="8.5" font-weight="600" fill="#7c8a82" font-family="IBM Plex Sans Thai">'+POS[i].k+'</text>';}
+    document.getElementById('radarC').innerHTML=els;
+    document.getElementById('clistC').innerHTML=POS.map(function(p){var gap=p.r-p.s;return '<div class="crow"><span class="d"></span><span class="cn">'+p.n+'</span><span class="cv">'+p.s+'</span>'+(gap>0?'<span class="cg">เป้า '+p.r+'</span>':'<span class="cg" style="color:#0c6b45">✓</span>')+'</div>';}).join('');
+  })();
+  function pick(v,btn){document.querySelectorAll('.seg button').forEach(function(b){b.classList.remove('on');});btn.classList.add('on');document.querySelectorAll('.variant').forEach(function(el){el.classList.toggle('show',el.getAttribute('data-v')===v);});}
+</script>
+</body>
+</html>

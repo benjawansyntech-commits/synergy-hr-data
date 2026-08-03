@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Font Comparison · Synergy HR</title>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;500;600;700&family=Bai+Jamjuree:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Kanit:wght@400;500;600;700&family=Mitr:wght@400;500;600;700&family=Noto+Sans+Thai:wght@400;500;600;700&family=Prompt:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g-deep:#1B5E3F; --g:#22A06B; --g-soft:#E8F5EE;
+  --bg:#F8F9FB; --surface:#FFFFFF; --surface-2:#F1F3F6;
+  --ink:#161D26; --ink-2:#3A4555; --muted:#6B7585; --subtle:#9AA3AF;
+  --border:#E5E8EC;
+  --gold:#A6884A; --gold-soft:#F4ECD8;
+  --blue:#3D7BD9; --blue-soft:#E7EFFB;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui;padding:30px;line-height:1.5}
+
+.header{max-width:1280px;margin:0 auto 30px}
+.header h1{font-size:30px;font-weight:700;color:var(--g-deep);font-family:"Anuphan",sans-serif}
+.header p{color:var(--muted);margin-top:6px;font-family:"Anuphan",sans-serif}
+
+.legend{max-width:1280px;margin:0 auto 24px;background:#fff;border-radius:11px;padding:18px;border:1px solid var(--border);font-family:"Anuphan",sans-serif;font-size:13px;color:var(--ink-2);line-height:1.7}
+.legend b{color:var(--g-deep)}
+
+.grid{max-width:1280px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:18px}
+
+.card{background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.card.recommended{border:2px solid var(--g);position:relative}
+.card.recommended::before{content:"⭐ แนะนำ";position:absolute;top:-12px;left:20px;background:var(--g);color:#fff;padding:4px 11px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.5px;font-family:"Anuphan",sans-serif}
+
+.font-label{display:flex;align-items:center;gap:10px;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:18px;font-family:"Anuphan",sans-serif}
+.font-label .name{font-size:18px;font-weight:700;color:var(--ink)}
+.font-label .badge{margin-left:auto;padding:3px 9px;border-radius:5px;background:var(--g-soft);color:var(--g-deep);font-size:11px;font-weight:600}
+.font-label .badge.exec{background:var(--blue-soft);color:var(--blue)}
+.font-label .badge.hot{background:#FBE7E7;color:#D14545}
+.font-label .pros{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+/* Sample content */
+.sample{margin-bottom:14px}
+.sample h2{font-size:24px;font-weight:700;color:var(--ink);line-height:1.2;margin-bottom:4px}
+.sample .meta{font-size:13px;color:var(--muted);margin-bottom:10px}
+.sample p{font-size:14px;color:var(--ink-2);line-height:1.6;margin-bottom:8px}
+.sample .num{font-size:32px;font-weight:700;color:var(--g-deep);line-height:1;font-variant-numeric:tabular-nums}
+.sample .small{font-size:12px;color:var(--muted)}
+.sample .label{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px}
+
+.sample-row{display:flex;align-items:center;gap:14px;padding:10px 0;border-bottom:1px solid var(--border)}
+.sample-row .l{color:var(--muted);width:130px;font-size:12.5px}
+.sample-row .v{font-weight:500;color:var(--ink);font-size:13.5px}
+
+.btn-sample{display:inline-block;padding:8px 16px;background:var(--g);color:#fff;border-radius:8px;font-weight:600;font-size:13px;cursor:pointer;margin-top:10px}
+
+/* Font classes */
+.f-anuphan{font-family:"Anuphan",sans-serif}
+.f-noto{font-family:"Noto Sans Thai",sans-serif}
+.f-sarabun{font-family:"Sarabun",sans-serif}
+.f-prompt{font-family:"Prompt",sans-serif}
+.f-bai{font-family:"Bai Jamjuree",sans-serif}
+.f-ibm{font-family:"IBM Plex Sans Thai",sans-serif}
+.f-kanit{font-family:"Kanit",sans-serif}
+.f-mitr{font-family:"Mitr",sans-serif}
+
+.pros-list{margin-top:14px;padding:12px;background:var(--surface-2);border-radius:9px;font-family:"Anuphan",sans-serif;font-size:12px;color:var(--ink-2);line-height:1.7}
+.pros-list b{color:var(--g-deep)}
+.pros-list .neg{color:var(--gold)}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🔤 เปรียบเทียบ Font Thai สำหรับ Synergy HR</h1>
+  <p>เลือกอันที่ชอบที่สุด — ผมจะเอาไปใช้ทั้งระบบ</p>
+</div>
+
+<div class="legend">
+  <b>วิธีดู:</b> แต่ละการ์ดแสดงเนื้อหาเดียวกัน (heading 24px · body 14px · number 32px · button 13px) — กดเลือกที่ชอบที่สุด
+  <br><br>
+  <b>เกณฑ์เลือก:</b> อ่านง่าย · เข้ากับ HR/Business · มีน้ำหนัก (weight) 4-7 ระดับ · รองรับภาษาอังกฤษด้วย · ฟรีบน Google Fonts
+</div>
+
+<div class="grid">
+
+  <!-- ANUPHAN - Top Pick -->
+  <div class="card recommended">
+    <div class="font-label">
+      <div>
+        <div class="name">Anuphan</div>
+        <div class="pros">ทันสมัย · เห็นได้บ่อยในแอปยุคใหม่ · มาจาก Cadson Demak</div>
+      </div>
+      <span class="badge">SaaS</span>
+    </div>
+    <div class="sample f-anuphan">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> ตัวอักษร humanist · อ่านสบายตา · เห็นเด่นใน UI · มี 7 weights · vibe เหมือน Inter ภาษาไทย<br>
+      <span class="neg">⚠ จุดอ่อน:</span> ค่อนข้างใหม่ (2024) — ยังไม่คุ้นเท่า Sarabun
+    </div>
+  </div>
+
+  <!-- NOTO SANS THAI -->
+  <div class="card recommended">
+    <div class="font-label">
+      <div>
+        <div class="name">Noto Sans Thai</div>
+        <div class="pros">มาตรฐาน Google · ใช้ใน Material Design</div>
+      </div>
+      <span class="badge">ฮิต</span>
+    </div>
+    <div class="sample f-noto">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> เป็นกลาง · เชื่อใจได้ 100% · มี weights ครบ · render เร็ว · ใช้ใน Google products<br>
+      <span class="neg">⚠ จุดอ่อน:</span> ดูเรียบไป — ไม่มีบุคลิกพิเศษ
+    </div>
+  </div>
+
+  <!-- SARABUN -->
+  <div class="card">
+    <div class="font-label">
+      <div>
+        <div class="name">Sarabun</div>
+        <div class="pros">มาตรฐานราชการไทย · คุ้นตามาก</div>
+      </div>
+      <span class="badge hot">คนไทยรู้จัก</span>
+    </div>
+    <div class="sample f-sarabun">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> ใช้ในเอกสารราชการ · พนักงานทุกระดับอ่านง่าย · มี weights ครบ · อยู่ในระบบเดิมแล้ว<br>
+      <span class="neg">⚠ จุดอ่อน:</span> ดู traditional เกินไปสำหรับ SaaS modern
+    </div>
+  </div>
+
+  <!-- PROMPT -->
+  <div class="card">
+    <div class="font-label">
+      <div>
+        <div class="name">Prompt</div>
+        <div class="pros">Geometric modern · ยอดนิยมใน creative</div>
+      </div>
+      <span class="badge exec">Brand</span>
+    </div>
+    <div class="sample f-prompt">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> ทันสมัย · geometric · เด่นใน UI · ดูเป็น brand · ใช้บ่อยใน startup ไทย<br>
+      <span class="neg">⚠ จุดอ่อน:</span> ภาษาอังกฤษอ่านลำบากเล็กน้อยใน body text เล็ก
+    </div>
+  </div>
+
+  <!-- BAI JAMJUREE -->
+  <div class="card">
+    <div class="font-label">
+      <div>
+        <div class="name">Bai Jamjuree</div>
+        <div class="pros">Cadson Demak · clean professional</div>
+      </div>
+      <span class="badge">Pro</span>
+    </div>
+    <div class="sample f-bai">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> สะอาด · professional · serif feel แต่เป็น sans · เหมาะ document<br>
+      <span class="neg">⚠ จุดอ่อน:</span> ดูเป็นทางการนิดนึง — ไม่ playful
+    </div>
+  </div>
+
+  <!-- IBM PLEX (current) -->
+  <div class="card">
+    <div class="font-label">
+      <div>
+        <div class="name">IBM Plex Sans Thai <span style="color:var(--muted);font-size:13px;font-weight:500">(ปัจจุบัน)</span></div>
+        <div class="pros">corporate · tech feel</div>
+      </div>
+      <span class="badge">Current</span>
+    </div>
+    <div class="sample f-ibm">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> เป็น corporate · tech · ใช้กับ HR ได้ดี · มี monospace ในชุดเดียวกัน<br>
+      <span class="neg">⚠ จุดอ่อน:</span> ภาษาไทยตัวเล็กไปนิด · feel เป็นญี่ปุ่น/ตะวันตกเกินไป
+    </div>
+  </div>
+
+  <!-- KANIT -->
+  <div class="card">
+    <div class="font-label">
+      <div>
+        <div class="name">Kanit</div>
+        <div class="pros">Display · เน้น heading · condensed</div>
+      </div>
+      <span class="badge exec">Display</span>
+    </div>
+    <div class="sample f-kanit">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> สวยเป็น display · เด่นใน heading · ยอดนิยมใน branding ไทย<br>
+      <span class="neg">⚠ จุดอ่อน:</span> body text 14px เริ่มอ่านยาก · เหมาะ heading มากกว่า
+    </div>
+  </div>
+
+  <!-- MITR -->
+  <div class="card">
+    <div class="font-label">
+      <div>
+        <div class="name">Mitr</div>
+        <div class="pros">Friendly · rounded · มนุษย์</div>
+      </div>
+      <span class="badge hot">Friendly</span>
+    </div>
+    <div class="sample f-mitr">
+      <div class="label">EMPLOYEE PROFILE</div>
+      <h2>นาย นิติ เมฆหมอก</h2>
+      <div class="meta">CEO · Management · SYNERGY GROUP</div>
+      <div class="num">฿4,484,000</div>
+      <p>ผู้บริหารระดับสูงที่มีประสบการณ์ด้านกลยุทธ์องค์กร การพัฒนาธุรกิจ และการบริหารจัดการมากกว่า 15 ปี</p>
+      <div class="sample-row"><span class="l">รหัสพนักงาน</span><span class="v">EMP-2008001</span></div>
+      <div class="sample-row"><span class="l">เริ่มงาน</span><span class="v">1 ม.ค. 2562 (7 ปี 5 เดือน)</span></div>
+      <div class="btn-sample">✏️ Edit Profile</div>
+    </div>
+    <div class="pros-list">
+      <b>✓ จุดเด่น:</b> เป็นมิตร · ดูใหม่กว่า Sarabun · มีบุคลิก · เหมาะ HR ที่อยากดูอบอุ่น<br>
+      <span class="neg">⚠ จุดอ่อน:</span> ใช้ใน executive context อาจดูไม่จริงจัง
+    </div>
+  </div>
+
+</div>
+
+<div style="max-width:1280px;margin:40px auto 20px;background:#fff;border:1px solid var(--border);border-radius:14px;padding:24px;font-family:'Anuphan',sans-serif">
+  <h2 style="font-size:18px;font-weight:700;color:var(--g-deep);margin-bottom:12px">📋 สรุป Top 3 แนะนำ</h2>
+
+  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:14px">
+    <div style="padding:16px;background:var(--g-soft);border-radius:11px;border:1.5px solid var(--g)">
+      <div style="font-size:11px;color:var(--g-deep);font-weight:700;letter-spacing:1px;margin-bottom:4px">🥇 อันดับ 1</div>
+      <div style="font-family:'Anuphan',sans-serif;font-size:22px;font-weight:700;color:var(--ink)">Anuphan</div>
+      <div style="font-size:12px;color:var(--ink-2);margin-top:8px;line-height:1.6">SaaS / Modern / Professional<br>เหมาะที่สุดสำหรับ Synergy HR Dashboard ที่ทันสมัย</div>
+    </div>
+    <div style="padding:16px;background:var(--surface-2);border-radius:11px;border:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--ink-2);font-weight:700;letter-spacing:1px;margin-bottom:4px">🥈 อันดับ 2</div>
+      <div style="font-family:'Noto Sans Thai',sans-serif;font-size:22px;font-weight:700;color:var(--ink)">Noto Sans Thai</div>
+      <div style="font-size:12px;color:var(--ink-2);margin-top:8px;line-height:1.6">เป็นกลาง · ปลอดภัย · ใช้ได้ตลอดไป<br>ถ้ากลัวเสี่ยง เลือกตัวนี้</div>
+    </div>
+    <div style="padding:16px;background:var(--surface-2);border-radius:11px;border:1px solid var(--border)">
+      <div style="font-size:11px;color:var(--ink-2);font-weight:700;letter-spacing:1px;margin-bottom:4px">🥉 อันดับ 3</div>
+      <div style="font-family:'Sarabun',sans-serif;font-size:22px;font-weight:700;color:var(--ink)">Sarabun</div>
+      <div style="font-size:12px;color:var(--ink-2);margin-top:8px;line-height:1.6">คนไทยคุ้นชิน · อ่านง่าย<br>ถ้าผู้ใช้อายุมากเยอะ เลือกอันนี้</div>
+    </div>
+  </div>
+
+  <div style="margin-top:18px;padding:14px;background:var(--blue-soft);border-radius:9px;font-size:12.5px;color:var(--ink-2)">
+    💡 <b>Pro tip:</b> ใช้ <b>Anuphan</b> สำหรับ body + <b>Trirong</b> (serif) สำหรับ heading ใหญ่ๆ เช่นชื่อพนักงาน → ได้ feeling editorial premium
+  </div>
+</div>
+
+</body>
+</html>

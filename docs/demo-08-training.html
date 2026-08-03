@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR · Training Tab</title>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--g-deep:#1C5239;--g:#2E7D52;--g-soft:#E9F0EB;--sage:#7E9A87;--sage-soft:#EDF1ED;--gold:#A6884A;--gold-soft:#F1EAD9;--bg:#F7F6F1;--surface:#FFFFFF;--surface-2:#F2F1EA;--ink:#1E2A22;--ink-soft:#46554C;--muted:#6E7C73;--subtle:#9AA59E;--border:#E6E4DB;--border-2:#D8D6CC;--red:#B53D2F;--red-soft:#FCE6DD;--blue:#3C6E91;--blue-soft:#DCE9F1;--violet:#6A4B96;--violet-soft:#E6DEF1;--sh-sm:0 1px 2px rgba(28,82,57,.05);--sh-md:0 6px 22px rgba(28,82,57,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",serif}
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+.topnav{background:#fff;border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:8px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:24px}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;font-family:"Trirong",serif}
+.logo b{font-size:15px;letter-spacing:1.3px;color:var(--g-deep)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink-soft);font-weight:600}
+.tn-right{margin-left:auto}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif}
+
+.sub-tabs{background:#fff;border-bottom:1px solid var(--border);padding:8px 24px;display:flex;gap:6px;overflow-x:auto;position:sticky;top:60px;z-index:25}
+.pill{padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink-soft);cursor:pointer;border:1px solid transparent;white-space:nowrap;flex:none}
+.pill:hover{background:var(--surface-2)}
+.pill.on{background:var(--g-soft);color:var(--g-deep);font-weight:600;border-color:rgba(46,125,82,.2)}
+.pill .ct{display:inline-block;margin-left:5px;padding:0 6px;background:#fff;border-radius:8px;font-size:10.5px;color:var(--muted)}
+.pill.on .ct{background:var(--g);color:#fff}
+
+.wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:240px 1fr;gap:24px}
+.side{position:sticky;top:120px;align-self:start}
+.prof-mini{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--sh-sm);text-align:center}
+.prof-mini .av{width:80px;height:80px;border-radius:50%;background:var(--gold);color:#fff;font-family:"Trirong",serif;font-size:32px;display:grid;place-items:center;margin:0 auto 12px;border:4px solid var(--g-soft)}
+.prof-mini .nm{font-family:"Trirong",serif;font-size:17px;font-weight:600}
+.prof-mini .ps{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.sec-nav{margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 8px;box-shadow:var(--sh-sm)}
+.sec-nav .ttl{font-size:10.5px;letter-spacing:1.2px;color:var(--subtle);text-transform:uppercase;font-weight:600;padding:6px 10px}
+.sec-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--ink-soft);text-decoration:none}
+.sec-link:hover{background:var(--surface-2)}
+.sec-link.on{background:var(--g-soft);color:var(--g-deep);font-weight:600}
+.sec-link .ic{font-size:14px;width:20px}
+.sec-link .ct{margin-left:auto;color:var(--g);font-size:10.5px;font-weight:600}
+
+.main{display:flex;flex-direction:column;gap:18px}
+.hero-c{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 24px;display:flex;align-items:center;gap:20px;box-shadow:var(--sh-sm)}
+.hero-c h1{font-family:"Trirong",serif;font-size:22px;font-weight:500}
+.hero-c .desc{font-size:12.5px;color:var(--muted);margin-top:3px}
+.hero-c .stats{margin-left:auto;display:flex;gap:18px}
+.hero-c .st{text-align:center}
+.hero-c .st .v{font-family:"Trirong",serif;font-size:22px;font-weight:500;color:var(--g-deep);line-height:1}
+.hero-c .st .l{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+
+.section{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-sm);overflow:hidden}
+.sec-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sec-head .ic{width:34px;height:34px;border-radius:9px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:17px}
+.sec-head h2{font-family:"Trirong",serif;font-size:16px;font-weight:600}
+.sec-head .desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sec-head .mod-btn{margin-left:auto;font-size:11.5px;color:var(--g);cursor:pointer;font-weight:600;padding:6px 10px;border-radius:6px}
+.sec-head .mod-btn:hover{background:var(--g-soft)}
+
+/* Progress overview */
+.prog-grid{padding:24px;display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px}
+.prog-card{background:var(--surface-2);border-radius:11px;padding:18px;position:relative;overflow:hidden}
+.prog-card::after{content:"";position:absolute;bottom:-30px;right:-25px;width:80px;height:80px;border-radius:50%;opacity:.1}
+.prog-card.fire::after{background:var(--red)}
+.prog-card.green::after{background:var(--g-deep)}
+.prog-card.gold::after{background:var(--gold)}
+.prog-card.blue::after{background:var(--blue)}
+.prog-card .em{font-size:24px;margin-bottom:8px}
+.prog-card .v{font-family:"Trirong",serif;font-size:30px;font-weight:500;color:var(--g-deep);line-height:1}
+.prog-card .l{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase;margin-top:6px}
+.prog-card .d{font-size:11.5px;color:var(--ink-soft);margin-top:4px}
+
+/* Timeline / Gantt */
+.timeline-wrap{padding:20px 24px}
+.gantt{position:relative;background:var(--surface-2);border-radius:10px;padding:18px}
+.gantt-months{display:grid;grid-template-columns:130px repeat(12,1fr);gap:1px;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.gantt-months span{text-align:center;text-transform:uppercase}
+.gantt-row{display:grid;grid-template-columns:130px repeat(12,1fr);gap:1px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(0,0,0,.04);position:relative;min-height:40px}
+.gantt-row:last-child{border-bottom:none}
+.gantt-row .name{font-size:12.5px;font-weight:500;padding-right:10px}
+.gantt-row .name .em{margin-right:5px}
+.gantt-bar{height:24px;border-radius:5px;display:flex;align-items:center;padding:0 8px;color:#fff;font-size:11px;font-weight:600;cursor:pointer;transition:.15s;position:relative}
+.gantt-bar:hover{filter:brightness(1.1)}
+.gantt-bar.done{background:var(--g-deep)}
+.gantt-bar.now{background:var(--gold);box-shadow:0 0 0 2px var(--gold-soft)}
+.gantt-bar.next{background:var(--blue)}
+.gantt-bar.green{background:var(--g)}
+.gantt-bar.violet{background:var(--violet)}
+
+/* Training Catalog */
+.cat-grid{padding:18px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.cat-card{background:#fff;border:1px solid var(--border);border-radius:11px;overflow:hidden;cursor:pointer;transition:.18s}
+.cat-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--g)}
+.cat-card .img{height:90px;background:linear-gradient(135deg,var(--g-soft),var(--surface-2));display:grid;place-items:center;font-size:38px;position:relative}
+.cat-card .badge{position:absolute;top:8px;right:8px;background:var(--g-deep);color:#fff;padding:3px 8px;border-radius:5px;font-size:10px;font-weight:600}
+.cat-card .body{padding:14px}
+.cat-card .ct{font-size:9.5px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.cat-card .tt{font-family:"Trirong",serif;font-size:14px;font-weight:600;margin-top:3px;line-height:1.3}
+.cat-card .me{font-size:11.5px;color:var(--muted);margin-top:6px;display:flex;align-items:center;gap:10px}
+.cat-card .me span{display:inline-flex;gap:3px;align-items:center}
+.cat-card .foot{padding:8px 14px;background:var(--surface-2);border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:11.5px}
+.cat-card .seat{color:var(--ink-soft);font-weight:500}
+.cat-card .seat b{color:var(--g-deep)}
+.cat-card .reg{color:var(--g);font-weight:600}
+
+/* History */
+.hist-wrap{padding:0}
+.ht{width:100%;border-collapse:collapse}
+.ht thead th{text-align:left;font-size:10.5px;letter-spacing:.4px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:13px 24px;background:var(--surface-2);border-bottom:1px solid var(--border-2)}
+.ht thead th.num{text-align:right}
+.ht tbody td{padding:14px 24px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.ht tbody td.num{text-align:right;font-variant-numeric:tabular-nums}
+.ht tbody tr:hover{background:var(--surface-2)}
+.ht tbody tr:last-child td{border-bottom:none}
+.ht .tt{font-weight:500}
+.ht .tt .em{margin-right:6px}
+.ht .me{font-size:11.5px;color:var(--muted);margin-top:1px}
+.ht .res{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:5px}
+.ht .res.pass{background:var(--g-soft);color:var(--g-deep)}
+.ht .res.cert{background:var(--gold-soft);color:#7d6230}
+.ht .cert-link{color:var(--g);font-size:18px;cursor:pointer}
+
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3)}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><b>SYNERGY</b></div>
+  <div class="crumb"><span>พนักงาน</span> › <b>นาย นิติ เมฆหมอก</b> › <b>🎓 Training</b></div>
+  <div class="tn-right"><div class="uav">B</div></div>
+</div>
+
+<div class="sub-tabs">
+  <div class="pill">📋 Summary</div>
+  <div class="pill">ℹ️ Info</div>
+  <div class="pill">📄 Resume</div>
+  <div class="pill">🎯 Skills</div>
+  <div class="pill on">🎓 Training <span class="ct">8</span></div>
+  <div class="pill">💰 Salary</div>
+  <div class="pill">💵 Payroll</div>
+  <div class="pill">📊 KPI</div>
+  <div class="pill">🚀 Career</div>
+  <div class="pill">❤️ Engagement</div>
+  <div class="pill">🏖 Leave</div>
+  <div class="pill">📜 History</div>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="prof-mini">
+      <div class="av">นม</div>
+      <div class="nm">นาย นิติ เมฆหมอก</div>
+      <div class="ps">CEO · PG 9 · 17 ปี</div>
+    </div>
+    <div class="sec-nav">
+      <div class="ttl">หมวดในหน้านี้</div>
+      <a class="sec-link on"><span class="ic">📊</span>สรุปการอบรม</a>
+      <a class="sec-link"><span class="ic">📅</span>Training Roadmap<span class="ct">5</span></a>
+      <a class="sec-link"><span class="ic">📚</span>Catalog แนะนำ<span class="ct">6</span></a>
+      <a class="sec-link"><span class="ic">📜</span>ประวัติย้อนหลัง<span class="ct">23</span></a>
+      <a class="sec-link"><span class="ic">📋</span>FM 14 (IDP)</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="hero-c">
+      <div style="width:54px;height:54px;border-radius:11px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:24px">🎓</div>
+      <div>
+        <h1>การฝึกอบรมและพัฒนา</h1>
+        <div class="desc">ปี 2569 · Q2 · 🔥 5 อบรมติดต่อกัน!</div>
+      </div>
+      <div class="stats">
+        <div class="st"><div class="v num">85h</div><div class="l">ปีนี้</div></div>
+        <div class="st"><div class="v num">8</div><div class="l">หลักสูตร</div></div>
+        <div class="st"><div class="v num">2</div><div class="l">อบรมเดือนนี้</div></div>
+        <div class="st"><div class="v num" style="color:var(--gold)">3</div><div class="l">CERT</div></div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">📊</div>
+        <div><h2>สรุปภาพรวม</h2><div class="desc">เป้า 40 ชม./ปี · ทำได้ 85 ชม. = 213% 🏆</div></div>
+      </div>
+      <div class="prog-grid">
+        <div class="prog-card fire">
+          <div class="em">🔥</div>
+          <div class="v num">5</div>
+          <div class="l">STREAK</div>
+          <div class="d">อบรม 5 เดือนติด</div>
+        </div>
+        <div class="prog-card green">
+          <div class="em">📚</div>
+          <div class="v num">8</div>
+          <div class="l">หลักสูตรปีนี้</div>
+          <div class="d">+3 vs ปี 68</div>
+        </div>
+        <div class="prog-card gold">
+          <div class="em">🏆</div>
+          <div class="v num">3</div>
+          <div class="l">CERTIFICATE</div>
+          <div class="d">รอใหม่อีก 2</div>
+        </div>
+        <div class="prog-card blue">
+          <div class="em">🎯</div>
+          <div class="v num">213%</div>
+          <div class="l">ของเป้า</div>
+          <div class="d">เกินเป้า 113%</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">📅</div>
+        <div><h2>Training Roadmap 2569</h2><div class="desc">Timeline 12 เดือน · กดเพื่อดูรายละเอียด</div></div>
+        <div class="mod-btn">+ เพิ่มหลักสูตร</div>
+      </div>
+      <div class="timeline-wrap">
+        <div class="gantt">
+          <div class="gantt-months">
+            <span></span><span>ม.ค.</span><span>ก.พ.</span><span>มี.ค.</span><span>เม.ย.</span><span>พ.ค.</span><span>มิ.ย.</span><span>ก.ค.</span><span>ส.ค.</span><span>ก.ย.</span><span>ต.ค.</span><span>พ.ย.</span><span>ธ.ค.</span>
+          </div>
+          <div class="gantt-row">
+            <span class="name"><span class="em">🤖</span>AI for HR</span>
+            <div></div>
+            <div class="gantt-bar done">✓ Done</div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <div class="gantt-row">
+            <span class="name"><span class="em">👑</span>Leadership Exc.</span>
+            <div></div><div></div><div></div>
+            <div class="gantt-bar done">✓ Done</div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <div class="gantt-row">
+            <span class="name"><span class="em">📊</span>Excel Advanced</span>
+            <div></div><div></div><div></div><div></div>
+            <div class="gantt-bar now">🔄 Now</div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <div class="gantt-row">
+            <span class="name"><span class="em">💼</span>Strategy 2030</span>
+            <div></div><div></div><div></div><div></div><div></div>
+            <div class="gantt-bar next">→ Next</div>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+          </div>
+          <div class="gantt-row">
+            <span class="name"><span class="em">🎓</span>HBS OPM</span>
+            <div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div>
+            <div class="gantt-bar violet" style="grid-column:span 3">📅 Q4 (9 wks)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">📚</div>
+        <div><h2>Catalog แนะนำ</h2><div class="desc">เปิดรับสมัครเดือนนี้ · 6 หลักสูตร</div></div>
+        <div class="mod-btn">ดูทั้งหมด →</div>
+      </div>
+      <div class="cat-grid">
+        <div class="cat-card">
+          <div class="img">🤖<span class="badge">HOT 🔥</span></div>
+          <div class="body">
+            <div class="ct">AI · TECH</div>
+            <div class="tt">Generative AI for Business</div>
+            <div class="me"><span>📅 22 มิ.ย.</span><span>⏰ 6h</span><span>🏛 Online</span></div>
+          </div>
+          <div class="foot">
+            <span class="seat">เหลือ <b>12/30</b> ที่</span>
+            <span class="reg">ลงทะเบียน →</span>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="img">📊</div>
+          <div class="body">
+            <div class="ct">Data · Analytics</div>
+            <div class="tt">Power BI for Managers</div>
+            <div class="me"><span>📅 5-6 ก.ค.</span><span>⏰ 14h</span><span>🏛 ห้อง A</span></div>
+          </div>
+          <div class="foot">
+            <span class="seat">เหลือ <b>8/20</b> ที่</span>
+            <span class="reg">ลงทะเบียน →</span>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="img">🌏<span class="badge" style="background:var(--gold)">CERT</span></div>
+          <div class="body">
+            <div class="ct">Language · Business</div>
+            <div class="tt">Business English Advanced</div>
+            <div class="me"><span>📅 ตลอดปี</span><span>⏰ 40h</span><span>🏛 Online</span></div>
+          </div>
+          <div class="foot">
+            <span class="seat">ไม่จำกัด</span>
+            <span class="reg">ลงทะเบียน →</span>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="img">⚖️</div>
+          <div class="body">
+            <div class="ct">Compliance · Law</div>
+            <div class="tt">PDPA for HR Practitioners</div>
+            <div class="me"><span>📅 12 ก.ค.</span><span>⏰ 6h</span><span>🏛 ห้อง B</span></div>
+          </div>
+          <div class="foot">
+            <span class="seat">เหลือ <b>18/25</b> ที่</span>
+            <span class="reg">ลงทะเบียน →</span>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="img">💼</div>
+          <div class="body">
+            <div class="ct">Leadership</div>
+            <div class="tt">Coaching for Performance</div>
+            <div class="me"><span>📅 20 ก.ค.</span><span>⏰ 8h</span><span>🏛 รีสอร์ท</span></div>
+          </div>
+          <div class="foot">
+            <span class="seat">เหลือ <b>5/15</b> ที่</span>
+            <span class="reg">ลงทะเบียน →</span>
+          </div>
+        </div>
+        <div class="cat-card">
+          <div class="img">🛡️</div>
+          <div class="body">
+            <div class="ct">Safety · Mandatory</div>
+            <div class="tt">Workplace Safety Refresher</div>
+            <div class="me"><span>📅 ทุกเดือน</span><span>⏰ 3h</span><span>🏛 Online</span></div>
+          </div>
+          <div class="foot">
+            <span class="seat">เหลือ <b>—</b></span>
+            <span class="reg">ลงทะเบียน →</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">📜</div>
+        <div><h2>ประวัติการอบรม</h2><div class="desc">5 หลักสูตรล่าสุด · ทั้งหมด 23</div></div>
+        <div class="mod-btn">ดูทั้งหมด →</div>
+      </div>
+      <div class="hist-wrap">
+        <table class="ht">
+          <thead>
+            <tr><th>หลักสูตร</th><th>วันที่</th><th class="num">ชม.</th><th>วิทยากร</th><th>ผล</th><th></th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>
+                <div class="tt"><span class="em">🤖</span>AI for HR Practitioners</div>
+                <div class="me">Coursera · Coursera Self-paced</div>
+              </td>
+              <td>ก.พ. 2569</td>
+              <td class="num">18</td>
+              <td>Online</td>
+              <td><span class="res cert">🏆 Certificate</span></td>
+              <td><span class="cert-link">⬇</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tt"><span class="em">👑</span>Leadership Excellence</div>
+                <div class="me">In-house · ห้องประชุม A</div>
+              </td>
+              <td>เม.ย. 2569</td>
+              <td class="num">16</td>
+              <td>อ.วินัย ภาคไพศาล</td>
+              <td><span class="res pass">✓ ผ่าน</span></td>
+              <td><span class="cert-link">⬇</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tt"><span class="em">📊</span>Strategic Decision Making</div>
+                <div class="me">External · CMMU</div>
+              </td>
+              <td>ม.ค. 2569</td>
+              <td class="num">24</td>
+              <td>Dr. Sak Chongsri</td>
+              <td><span class="res cert">🏆 Certificate</span></td>
+              <td><span class="cert-link">⬇</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tt"><span class="em">⚖️</span>PDPA Compliance</div>
+                <div class="me">Mandatory · Online</div>
+              </td>
+              <td>ม.ค. 2569</td>
+              <td class="num">6</td>
+              <td>SET Training</td>
+              <td><span class="res pass">✓ ผ่าน</span></td>
+              <td><span class="cert-link">⬇</span></td>
+            </tr>
+            <tr>
+              <td>
+                <div class="tt"><span class="em">🌍</span>Sustainability for Executives</div>
+                <div class="me">External · INSEAD</div>
+              </td>
+              <td>ธ.ค. 2568</td>
+              <td class="num">21</td>
+              <td>INSEAD Faculty</td>
+              <td><span class="res cert">🏆 Certificate</span></td>
+              <td><span class="cert-link">⬇</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="demo-label">DEMO 08 · Training Tab</div>
+</body>
+</html>

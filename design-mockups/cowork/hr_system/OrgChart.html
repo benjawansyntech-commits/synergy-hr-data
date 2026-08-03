@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synergy HR — Org Chart</title>
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="hr.css">
+<link rel="stylesheet" href="hr_devops.css">
+</head>
+<body>
+<div id="root"></div>
+
+<script src="https://unpkg.com/react@18.3.1/umd/react.development.js" integrity="sha384-hD6/rw4ppMLGNu3tX5cjIb+uRZ7UkRJ6BPkLpg4hAu/6onKUg4lLsHAs9EBPT82L" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js" integrity="sha384-u6aeetuaXnQ38mYT8rp6sbXaQe3NL9t+IBXmnYxwkUI2Hw4bsp2Wvmx4yRQF1uAm" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/@babel/standalone@7.29.0/babel.min.js" integrity="sha384-m08KidiNqLdpJqLq95G/LEi8Qvjl/xUYll3QILypMoQ65QorJ9Lvtp2RXYGBFj1y" crossorigin="anonymous"></script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script type="text/babel" src="ui.jsx"></script>
+<script type="text/babel" src="shell.jsx"></script>
+<script type="text/babel" src="employees_data.jsx"></script>
+
+<script type="text/babel" src="ops_pages.jsx"></script>
+<script type="text/babel">
+function App() {
+  const [lang, setLang] = React.useState(() => localStorage.getItem('hr_lang') || 'th');
+  const [collapsed, setCollapsed] = React.useState(() => localStorage.getItem('hr_rail') === '1');
+  const [active, setActive] = React.useState('orgChart');
+  const [openGroups, setOpenGroups] = React.useState({ reports: true, develop: true, ops: true, settings: false });
+  const toggleGroup = id => setOpenGroups(s => ({ ...s, [id]: !s[id] }));
+  const t = makeT(lang);
+  React.useEffect(() => { document.documentElement.lang = lang; localStorage.setItem('hr_lang', lang); }, [lang]);
+  React.useEffect(() => { localStorage.setItem('hr_rail', collapsed ? '1' : '0'); }, [collapsed]);
+  return (
+    <div className={`brand-syntech hr-app ${collapsed ? 'is-collapsed' : ''}`}>
+      <Sidebar t={t} collapsed={collapsed} active={active} setActive={setActive} openGroups={openGroups} toggleGroup={toggleGroup} />
+      <div className="hr-main">
+        <Topbar t={t} lang={lang} setLang={setLang} collapsed={collapsed} setCollapsed={setCollapsed} />
+        <div className="hr-scroll"><OrgChartPage t={t} lang={lang} /></div>
+      </div>
+    </div>
+  );
+}
+ReactDOM.createRoot(document.getElementById('root')).render(React.createElement(App));
+</script>
+</body>
+</html>

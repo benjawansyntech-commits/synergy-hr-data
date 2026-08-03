@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR · Skills Tab</title>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--g-deep:#1C5239;--g:#2E7D52;--g-soft:#E9F0EB;--sage:#7E9A87;--sage-soft:#EDF1ED;--gold:#A6884A;--gold-soft:#F1EAD9;--bg:#F7F6F1;--surface:#FFFFFF;--surface-2:#F2F1EA;--ink:#1E2A22;--ink-soft:#46554C;--muted:#6E7C73;--subtle:#9AA59E;--border:#E6E4DB;--border-2:#D8D6CC;--red:#B53D2F;--red-soft:#FCE6DD;--blue:#3C6E91;--blue-soft:#DCE9F1;--violet:#6A4B96;--violet-soft:#E6DEF1;--sh-sm:0 1px 2px rgba(28,82,57,.05);--sh-md:0 6px 22px rgba(28,82,57,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",serif}
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+.topnav{background:#fff;border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:8px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:24px}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;font-family:"Trirong",serif}
+.logo b{font-size:15px;letter-spacing:1.3px;color:var(--g-deep)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink-soft);font-weight:600}
+.tn-right{margin-left:auto}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif}
+
+.sub-tabs{background:#fff;border-bottom:1px solid var(--border);padding:8px 24px;display:flex;gap:6px;overflow-x:auto;position:sticky;top:60px;z-index:25}
+.pill{padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink-soft);cursor:pointer;border:1px solid transparent;white-space:nowrap;flex:none}
+.pill:hover{background:var(--surface-2)}
+.pill.on{background:var(--g-soft);color:var(--g-deep);font-weight:600;border-color:rgba(46,125,82,.2)}
+.pill .ct{display:inline-block;margin-left:5px;padding:0 6px;background:#fff;border-radius:8px;font-size:10.5px;color:var(--muted)}
+.pill.on .ct{background:var(--g);color:#fff}
+
+.wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:240px 1fr;gap:24px}
+.side{position:sticky;top:120px;align-self:start}
+.prof-mini{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--sh-sm);text-align:center}
+.prof-mini .av{width:80px;height:80px;border-radius:50%;background:var(--gold);color:#fff;font-family:"Trirong",serif;font-size:32px;display:grid;place-items:center;margin:0 auto 12px;border:4px solid var(--g-soft)}
+.prof-mini .nm{font-family:"Trirong",serif;font-size:17px;font-weight:600;line-height:1.2}
+.prof-mini .ps{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.sec-nav{margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 8px;box-shadow:var(--sh-sm)}
+.sec-nav .ttl{font-size:10.5px;letter-spacing:1.2px;color:var(--subtle);text-transform:uppercase;font-weight:600;padding:6px 10px}
+.sec-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--ink-soft);text-decoration:none}
+.sec-link:hover{background:var(--surface-2)}
+.sec-link.on{background:var(--g-soft);color:var(--g-deep);font-weight:600}
+.sec-link .ic{font-size:14px;width:20px}
+.sec-link .ct{margin-left:auto;color:var(--g);font-size:10.5px;font-weight:600}
+
+.main{display:flex;flex-direction:column;gap:18px}
+.hero-c{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 24px;display:flex;align-items:center;gap:20px;box-shadow:var(--sh-sm)}
+.hero-c h1{font-family:"Trirong",serif;font-size:22px;font-weight:500}
+.hero-c .desc{font-size:12.5px;color:var(--muted);margin-top:3px}
+.hero-c .stats{margin-left:auto;display:flex;gap:18px}
+.hero-c .st{text-align:center}
+.hero-c .st .v{font-family:"Trirong",serif;font-size:22px;font-weight:500;color:var(--g-deep);line-height:1}
+.hero-c .st .l{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+
+.section{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-sm);overflow:hidden}
+.sec-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sec-head .ic{width:34px;height:34px;border-radius:9px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:17px}
+.sec-head h2{font-family:"Trirong",serif;font-size:16px;font-weight:600}
+.sec-head .desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sec-head .mod-btn{margin-left:auto;font-size:11.5px;color:var(--g);cursor:pointer;font-weight:600;padding:6px 10px;border-radius:6px}
+.sec-head .mod-btn:hover{background:var(--g-soft)}
+
+/* Radar + Skills 2-col */
+.skills-grid{padding:24px;display:grid;grid-template-columns:1fr 1.2fr;gap:24px;align-items:start}
+.radar-wrap{position:relative;height:300px}
+.skill-cats{display:flex;gap:8px;margin-bottom:16px}
+.cat-pill{padding:7px 13px;border-radius:7px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid var(--border);background:#fff;color:var(--ink-soft);display:inline-flex;gap:5px;align-items:center}
+.cat-pill.on{background:var(--g-soft);color:var(--g-deep);font-weight:600;border-color:rgba(46,125,82,.25)}
+.cat-pill .ct{background:rgba(0,0,0,.06);padding:1px 6px;border-radius:6px;font-size:10.5px}
+.cat-pill.on .ct{background:var(--g);color:#fff}
+
+.skill-list{display:flex;flex-direction:column;gap:10px}
+.skill-row{display:grid;grid-template-columns:1fr 130px 50px;gap:14px;align-items:center;padding:11px 14px;background:var(--surface-2);border-radius:9px;transition:.12s}
+.skill-row:hover{background:#fff;box-shadow:var(--sh-sm)}
+.skill-row.gap{background:var(--gold-soft);border-left:3px solid var(--gold)}
+.sk-name{font-size:13px;font-weight:500}
+.sk-name .gap-ic{display:inline-block;margin-left:6px;color:var(--gold);font-size:11px}
+.sk-bar{position:relative;height:7px;background:rgba(0,0,0,.08);border-radius:5px}
+.sk-bar .fill{height:100%;border-radius:5px;background:var(--g);transition:width 1.2s ease}
+.sk-bar .target{position:absolute;top:-3px;width:2px;height:13px;background:var(--gold);border-radius:1px}
+.sk-bar .target::after{content:attr(data-t);position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:9px;color:var(--gold);font-weight:600;white-space:nowrap}
+.sk-score{font-family:"Trirong",serif;font-size:18px;font-weight:500;color:var(--g-deep);text-align:right}
+.sk-score .max{font-size:11px;color:var(--muted);font-weight:400}
+
+/* Empty cat */
+.empty-cat{padding:30px;text-align:center;color:var(--muted)}
+.empty-cat .em{font-size:36px;opacity:.4}
+.empty-cat .tt{font-size:13px;margin-top:8px}
+
+/* Gap analysis */
+.gap-card{background:linear-gradient(135deg,var(--gold-soft),#fff);border:1.5px solid #e8dbb6;border-radius:13px;padding:22px;display:flex;align-items:center;gap:18px}
+.gap-card .em{font-size:42px}
+.gap-card h3{font-family:"Trirong",serif;font-size:17px;font-weight:600;color:#7d6230;line-height:1.2}
+.gap-card .ds{font-size:12.5px;color:#8b6b30;margin-top:4px;line-height:1.5}
+.gap-card .btn{margin-left:auto;background:var(--gold);color:#fff;padding:10px 16px;border:none;border-radius:8px;font:inherit;font-weight:600;font-size:13px;cursor:pointer;flex:none}
+
+/* Recommended Training */
+.rec-grid{padding:18px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.rec-card{background:#fff;border:1px solid var(--border);border-radius:11px;padding:16px;transition:.18s;cursor:pointer;position:relative}
+.rec-card:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:var(--g)}
+.rec-card .em{font-size:28px;margin-bottom:8px}
+.rec-card .ct{font-size:9.5px;color:var(--muted);font-weight:600;letter-spacing:.4px;text-transform:uppercase}
+.rec-card .tt{font-family:"Trirong",serif;font-size:14.5px;font-weight:600;margin-top:2px;line-height:1.25}
+.rec-card .me{font-size:11.5px;color:var(--muted);margin-top:6px}
+.rec-card .tag{display:inline-block;margin-top:10px;padding:3px 9px;background:var(--g-soft);color:var(--g-deep);border-radius:5px;font-size:10.5px;font-weight:600}
+.rec-card .gap-fix{position:absolute;top:14px;right:14px;background:var(--gold);color:#fff;padding:2px 8px;border-radius:5px;font-size:10px;font-weight:600;letter-spacing:.3px}
+
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3)}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><b>SYNERGY</b></div>
+  <div class="crumb"><span>พนักงาน</span> › <b>นาย นิติ เมฆหมอก</b> › <b>🎯 Skills</b></div>
+  <div class="tn-right"><div class="uav">B</div></div>
+</div>
+
+<div class="sub-tabs">
+  <div class="pill">📋 Summary</div>
+  <div class="pill">ℹ️ Info</div>
+  <div class="pill">📄 Resume</div>
+  <div class="pill on">🎯 Skills <span class="ct">12</span></div>
+  <div class="pill">🎓 Training <span class="ct">8</span></div>
+  <div class="pill">💰 Salary</div>
+  <div class="pill">💵 Payroll</div>
+  <div class="pill">📊 KPI</div>
+  <div class="pill">🚀 Career</div>
+  <div class="pill">❤️ Engagement</div>
+  <div class="pill">🏖 Leave</div>
+  <div class="pill">📜 History</div>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="prof-mini">
+      <div class="av">นม</div>
+      <div class="nm">นาย นิติ เมฆหมอก</div>
+      <div class="ps">CEO · PG 9 · 17 ปี</div>
+    </div>
+    <div class="sec-nav">
+      <div class="ttl">หมวดในหน้านี้</div>
+      <a class="sec-link on" href="#radar"><span class="ic">📊</span>Skills Radar</a>
+      <a class="sec-link" href="#detail"><span class="ic">🎯</span>Skills รายละเอียด<span class="ct">12</span></a>
+      <a class="sec-link" href="#gap"><span class="ic">⚠️</span>Skill Gap<span class="ct" style="color:var(--gold)">3</span></a>
+      <a class="sec-link" href="#rec"><span class="ic">💡</span>หลักสูตรแนะนำ<span class="ct">6</span></a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="hero-c">
+      <div style="width:54px;height:54px;border-radius:11px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:24px">🎯</div>
+      <div>
+        <h1>ทักษะและสมรรถนะ</h1>
+        <div class="desc">Hard / Soft / Culture / Language · ประเมินล่าสุด 15 มี.ค. 2569</div>
+      </div>
+      <div class="stats">
+        <div class="st"><div class="v num">12</div><div class="l">SKILLS</div></div>
+        <div class="st"><div class="v num">8.4</div><div class="l">เฉลี่ย</div></div>
+        <div class="st"><div class="v num" style="color:var(--gold)">3</div><div class="l">GAP</div></div>
+      </div>
+    </div>
+
+    <div class="section" id="radar">
+      <div class="sec-head">
+        <div class="ic">📊</div>
+        <div><h2>Skills Radar</h2><div class="desc">เทียบ ปัจจุบัน vs เป้าหมาย (10 = สูงสุด)</div></div>
+        <div class="mod-btn">📷 Export PNG</div>
+      </div>
+      <div class="skills-grid">
+        <div class="radar-wrap"><canvas id="radar"></canvas></div>
+        <div>
+          <div class="skill-cats">
+            <span class="cat-pill on">ทั้งหมด <span class="ct">12</span></span>
+            <span class="cat-pill">🔧 Hard <span class="ct">5</span></span>
+            <span class="cat-pill">🤝 Soft <span class="ct">4</span></span>
+            <span class="cat-pill">🌏 Culture <span class="ct">2</span></span>
+            <span class="cat-pill">🗣 Language <span class="ct">1</span></span>
+          </div>
+          <div class="skill-list">
+            <div class="skill-row">
+              <div class="sk-name">Strategic Planning</div>
+              <div class="sk-bar"><div class="fill" style="width:95%"></div><span class="target" style="left:100%" data-t="10"></span></div>
+              <div class="sk-score">9.5<span class="max">/10</span></div>
+            </div>
+            <div class="skill-row">
+              <div class="sk-name">Leadership</div>
+              <div class="sk-bar"><div class="fill" style="width:92%"></div><span class="target" style="left:100%" data-t="10"></span></div>
+              <div class="sk-score">9.2<span class="max">/10</span></div>
+            </div>
+            <div class="skill-row">
+              <div class="sk-name">Decision Making</div>
+              <div class="sk-bar"><div class="fill" style="width:90%"></div><span class="target" style="left:100%" data-t="10"></span></div>
+              <div class="sk-score">9.0<span class="max">/10</span></div>
+            </div>
+            <div class="skill-row gap">
+              <div class="sk-name">Digital Transformation <span class="gap-ic">⚠ Gap</span></div>
+              <div class="sk-bar"><div class="fill" style="width:65%;background:var(--gold)"></div><span class="target" style="left:90%" data-t="9"></span></div>
+              <div class="sk-score" style="color:var(--gold)">6.5<span class="max">/10</span></div>
+            </div>
+            <div class="skill-row gap">
+              <div class="sk-name">Data Analytics <span class="gap-ic">⚠ Gap</span></div>
+              <div class="sk-bar"><div class="fill" style="width:60%;background:var(--gold)"></div><span class="target" style="left:85%" data-t="8.5"></span></div>
+              <div class="sk-score" style="color:var(--gold)">6.0<span class="max">/10</span></div>
+            </div>
+            <div class="skill-row">
+              <div class="sk-name">Communication</div>
+              <div class="sk-bar"><div class="fill" style="width:88%"></div><span class="target" style="left:90%" data-t="9"></span></div>
+              <div class="sk-score">8.8<span class="max">/10</span></div>
+            </div>
+            <div class="skill-row">
+              <div class="sk-name">Project Management</div>
+              <div class="sk-bar"><div class="fill" style="width:85%"></div><span class="target" style="left:85%" data-t="8.5"></span></div>
+              <div class="sk-score">8.5<span class="max">/10</span></div>
+            </div>
+            <div class="skill-row gap">
+              <div class="sk-name">AI/ML Basics <span class="gap-ic">⚠ Gap</span></div>
+              <div class="sk-bar"><div class="fill" style="width:55%;background:var(--gold)"></div><span class="target" style="left:80%" data-t="8"></span></div>
+              <div class="sk-score" style="color:var(--gold)">5.5<span class="max">/10</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="gap">
+      <div class="sec-head">
+        <div class="ic" style="background:var(--gold-soft);color:#7d6230">⚠️</div>
+        <div><h2>Skill Gap Analysis</h2><div class="desc">3 ทักษะที่ต่ำกว่าเป้า — แนะนำให้พัฒนา</div></div>
+      </div>
+      <div style="padding:18px 24px;display:flex;flex-direction:column;gap:12px">
+        <div class="gap-card">
+          <div class="em">🤖</div>
+          <div>
+            <h3>Digital Transformation · ขาด 2.5 จุด</h3>
+            <div class="ds">ทักษะนี้สำคัญสำหรับ CEO ในยุค digital · แนะนำหลักสูตร "Digital Leadership for Executives" 3 วัน</div>
+          </div>
+          <button class="btn">📚 ดูหลักสูตร →</button>
+        </div>
+        <div class="gap-card">
+          <div class="em">📊</div>
+          <div>
+            <h3>Data Analytics · ขาด 2.5 จุด</h3>
+            <div class="ds">เพื่อตัดสินใจจาก data ได้ดีขึ้น · ลงทะเบียน "Data-Driven Decision Making" workshop</div>
+          </div>
+          <button class="btn">📚 ดูหลักสูตร →</button>
+        </div>
+        <div class="gap-card">
+          <div class="em">🧠</div>
+          <div>
+            <h3>AI/ML Basics · ขาด 2.5 จุด</h3>
+            <div class="ds">รู้ AI ขั้นพื้นฐานเพื่อนำมาใช้ตัดสินใจ business · แนะนำ "AI for C-Level" ออนไลน์</div>
+          </div>
+          <button class="btn">📚 ดูหลักสูตร →</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="section" id="rec">
+      <div class="sec-head">
+        <div class="ic">💡</div>
+        <div><h2>หลักสูตรแนะนำ</h2><div class="desc">6 หลักสูตรเข้ากับ profile + skill gap</div></div>
+        <div class="mod-btn">⚙ ปรับ AI</div>
+      </div>
+      <div class="rec-grid">
+        <div class="rec-card">
+          <span class="gap-fix">⚠ FIX GAP</span>
+          <div class="em">🤖</div>
+          <div class="ct">Leadership · Digital</div>
+          <div class="tt">Digital Leadership for Executives</div>
+          <div class="me">3 วัน · 22-24 มิ.ย. · ห้องประชุม A</div>
+          <span class="tag">+2.5 pts</span>
+        </div>
+        <div class="rec-card">
+          <span class="gap-fix">⚠ FIX GAP</span>
+          <div class="em">📊</div>
+          <div class="ct">Data · Analytics</div>
+          <div class="tt">Data-Driven Decision Making</div>
+          <div class="me">2 วัน · 12-13 ก.ค. · Online</div>
+          <span class="tag">+2 pts</span>
+        </div>
+        <div class="rec-card">
+          <span class="gap-fix">⚠ FIX GAP</span>
+          <div class="em">🧠</div>
+          <div class="ct">AI · Strategy</div>
+          <div class="tt">AI for C-Level Executives</div>
+          <div class="me">6 ชม. · Self-paced · Coursera</div>
+          <span class="tag">+1.5 pts</span>
+        </div>
+        <div class="rec-card">
+          <div class="em">🌏</div>
+          <div class="ct">Culture · Global</div>
+          <div class="tt">Cross-cultural Leadership</div>
+          <div class="me">1 วัน · 5 ส.ค. · INSEAD</div>
+          <span class="tag">+1 pt</span>
+        </div>
+        <div class="rec-card">
+          <div class="em">💼</div>
+          <div class="ct">Strategy</div>
+          <div class="tt">Strategic Foresight 2030</div>
+          <div class="me">2 วัน · 14-15 ส.ค. · TLCA</div>
+          <span class="tag">+1.5 pts</span>
+        </div>
+        <div class="rec-card">
+          <div class="em">🎓</div>
+          <div class="ct">Executive Education</div>
+          <div class="tt">Harvard Business School OPM</div>
+          <div class="me">9 wks · Q4 · Boston</div>
+          <span class="tag">+3 pts</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="demo-label">DEMO 07 · Skills Tab</div>
+
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+Chart.defaults.font.family="IBM Plex Sans Thai";Chart.defaults.font.size=11;Chart.defaults.color=css('--muted');
+new Chart(document.getElementById('radar'),{type:'radar',data:{labels:['Strategic','Leadership','Decision','Digital','Data','Comm','Project','AI/ML'],datasets:[{label:'ปัจจุบัน',data:[9.5,9.2,9,6.5,6,8.8,8.5,5.5],borderColor:css('--g-deep'),backgroundColor:'rgba(28,82,57,.15)',pointBackgroundColor:css('--g-deep'),pointRadius:4,borderWidth:2},{label:'เป้าหมาย',data:[10,10,10,9,8.5,9,8.5,8],borderColor:css('--gold'),backgroundColor:'rgba(166,136,74,.05)',borderDash:[6,4],pointRadius:0,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'bottom',labels:{boxWidth:10,padding:14,font:{size:11.5}}}},scales:{r:{beginAtZero:true,max:10,ticks:{stepSize:2,font:{size:10}},grid:{color:css('--border')},pointLabels:{font:{size:11.5}}}}}});
+</script>
+</body>
+</html>

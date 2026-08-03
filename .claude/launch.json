@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "synergy-dev",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "talent-preview",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "serve", "C:/Users/Banjawan/Downloads", "-l", "5599"],
+      "port": 5599
+    },
+    {
+      "name": "line-oa",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "serve", "C:/synergy-app/line-oa", "-l", "5601"],
+      "port": 5601
+    },
+    {
+      "name": "syncert",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "serve", "C:/Document/SynCert", "-l", "5603"],
+      "port": 5603
+    },
+    {
+      "name": "resume-screening",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["-y", "serve", "C:/Resume", "-l", "5602"],
+      "port": 5602
+    }
+  ]
+}

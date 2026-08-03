@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR · Info Tab Redesign</title>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --g-deep:#1C5239; --g:#2E7D52; --g-soft:#E9F0EB;
+  --sage:#7E9A87; --sage-soft:#EDF1ED;
+  --gold:#A6884A; --gold-soft:#F1EAD9;
+  --bg:#F7F6F1; --surface:#FFFFFF; --surface-2:#F2F1EA;
+  --ink:#1E2A22; --ink-soft:#46554C; --muted:#6E7C73; --subtle:#9AA59E;
+  --border:#E6E4DB; --border-2:#D8D6CC;
+  --red:#B53D2F; --red-soft:#FCE6DD;
+  --blue:#3C6E91; --blue-soft:#DCE9F1;
+  --violet:#6A4B96; --violet-soft:#E6DEF1;
+  --sh-sm:0 1px 2px rgba(28,82,57,.05);
+  --sh-md:0 6px 22px rgba(28,82,57,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",serif}
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+
+/* Compact top nav */
+.topnav{background:#fff;border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:8px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:24px}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;font-family:"Trirong",serif}
+.logo b{font-size:15px;letter-spacing:1.3px;color:var(--g-deep)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink-soft);font-weight:600}
+.crumb svg{width:12px;height:12px;color:var(--subtle)}
+.tn-right{margin-left:auto;display:flex;align-items:center;gap:12px}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif}
+
+/* Sub-tab pills */
+.sub-tabs{background:#fff;border-bottom:1px solid var(--border);padding:8px 24px;display:flex;gap:6px;overflow-x:auto;position:sticky;top:60px;z-index:25}
+.pill{padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink-soft);cursor:pointer;transition:.15s;border:1px solid transparent;white-space:nowrap;flex:none}
+.pill:hover{background:var(--surface-2)}
+.pill.on{background:var(--g-soft);color:var(--g-deep);font-weight:600;border-color:rgba(46,125,82,.2)}
+.pill .ct{display:inline-block;margin-left:5px;padding:0 6px;background:#fff;border-radius:8px;font-size:10.5px;color:var(--muted)}
+.pill.on .ct{background:var(--g);color:#fff}
+
+/* Layout */
+.wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:240px 1fr;gap:24px}
+.side{position:sticky;top:120px;align-self:start}
+
+/* Profile mini */
+.prof-mini{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--sh-sm);text-align:center}
+.prof-mini .av{width:80px;height:80px;border-radius:50%;background:var(--gold);color:#fff;font-family:"Trirong",serif;font-size:32px;display:grid;place-items:center;margin:0 auto 12px;border:4px solid var(--g-soft)}
+.prof-mini .nm{font-family:"Trirong",serif;font-size:17px;font-weight:600;line-height:1.2}
+.prof-mini .ps{font-size:11.5px;color:var(--muted);margin-top:2px}
+.prof-mini .tags{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.tag-mini{font-size:10.5px;padding:3px 8px;border-radius:5px;font-weight:600;letter-spacing:.2px}
+.tag-mini.g{background:var(--g-soft);color:var(--g-deep)}
+.tag-mini.gold{background:var(--gold-soft);color:#7d6230}
+
+/* Section nav */
+.sec-nav{margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 8px;box-shadow:var(--sh-sm)}
+.sec-nav .ttl{font-size:10.5px;letter-spacing:1.2px;color:var(--subtle);text-transform:uppercase;font-weight:600;padding:6px 10px}
+.sec-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;transition:.12s;color:var(--ink-soft)}
+.sec-link:hover{background:var(--surface-2)}
+.sec-link.on{background:var(--g-soft);color:var(--g-deep);font-weight:600}
+.sec-link .ic{font-size:14px;width:20px}
+.sec-link .done{margin-left:auto;color:var(--g);font-size:10px}
+
+/* Main content */
+.main{display:flex;flex-direction:column;gap:18px}
+
+/* Profile Hero compact */
+.hero-c{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 24px;display:flex;align-items:center;gap:20px;box-shadow:var(--sh-sm)}
+.hero-c h1{font-family:"Trirong",serif;font-size:22px;font-weight:500;line-height:1.2}
+.hero-c .desc{font-size:12.5px;color:var(--muted);margin-top:3px}
+.hero-c .actions{margin-left:auto;display:flex;gap:6px}
+.btn{padding:8px 14px;border-radius:7px;border:1px solid var(--border);background:#fff;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer;display:inline-flex;gap:5px;align-items:center;transition:.15s}
+.btn:hover{background:var(--surface-2)}
+.btn.p{background:var(--g-deep);color:#fff;border-color:var(--g-deep)}
+.btn.p:hover{background:#16432f}
+
+/* Card */
+.section{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-sm);overflow:hidden}
+.sec-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sec-head .ic{width:34px;height:34px;border-radius:9px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:17px}
+.sec-head h2{font-family:"Trirong",serif;font-size:16px;font-weight:600}
+.sec-head .desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sec-head .mod-btn{margin-left:auto;font-size:11.5px;color:var(--g);cursor:pointer;font-weight:600;padding:6px 10px;border-radius:6px}
+.sec-head .mod-btn:hover{background:var(--g-soft)}
+
+/* Fields grid — 3 column compact */
+.fields{padding:18px 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px 22px}
+.fld{display:flex;flex-direction:column;gap:3px;min-width:0}
+.fld .l{font-size:10.5px;color:var(--muted);font-weight:500;letter-spacing:.2px;text-transform:uppercase}
+.fld .v{font-size:13.5px;color:var(--ink);font-weight:500;line-height:1.4;padding:7px 0 8px;border-bottom:1px solid transparent;cursor:text;transition:.12s;min-height:33px;display:flex;align-items:center;gap:6px}
+.fld:hover .v{border-bottom-color:var(--border);background:linear-gradient(to bottom,transparent 70%,var(--surface-2) 70%)}
+.fld .v.empty{color:var(--subtle);font-style:italic;font-weight:400}
+.fld .v.secret{color:var(--ink-soft);font-family:monospace;letter-spacing:1.5px}
+.fld .v .lock{color:var(--gold);font-size:11px}
+.fld .v .green{color:var(--g);font-size:11px}
+
+/* Wide field */
+.fld.w2{grid-column:span 2}
+.fld.w3{grid-column:span 3}
+
+/* Empty fields collapsed */
+.empty-note{padding:12px 24px;background:var(--surface-2);font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:8px;border-top:1px solid var(--border)}
+.empty-note .show-empty{color:var(--g);cursor:pointer;font-weight:600;text-decoration:underline}
+
+/* BU pill row */
+.bu-row{padding:8px 24px 22px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bu-chip{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:7px;font-size:12px;font-weight:600;letter-spacing:.2px;border:1px solid}
+.bu-chip.ss{background:rgba(46,125,82,.08);color:var(--g-deep);border-color:rgba(46,125,82,.25)}
+.bu-chip.sn{background:rgba(166,136,74,.1);color:#7d6230;border-color:rgba(166,136,74,.3)}
+.bu-chip.kt{background:rgba(60,110,145,.1);color:var(--blue);border-color:rgba(60,110,145,.3)}
+.bu-chip .pct{font-family:"Trirong",serif;font-size:13px;font-weight:600}
+.bu-chip .x{color:var(--subtle);cursor:pointer;padding-left:3px;border-left:1px solid currentColor;margin-left:3px;opacity:.4}
+.bu-chip .x:hover{opacity:1;color:var(--red)}
+.bu-add{padding:6px 11px;border:1px dashed var(--border-2);border-radius:7px;color:var(--muted);font-size:12px;cursor:pointer;background:#fff}
+.bu-add:hover{border-color:var(--g);color:var(--g)}
+.bu-total{margin-left:auto;font-size:11.5px;color:var(--muted);font-weight:500}
+.bu-total b{color:var(--g-deep);font-family:"Trirong",serif;font-size:14px}
+
+/* Manager row */
+.mgr-section{padding:18px 24px}
+.mgr-mode{display:inline-flex;background:var(--surface-2);border-radius:8px;padding:3px;gap:2px;margin-bottom:14px}
+.mgr-mode button{padding:6px 14px;border:none;background:transparent;font:inherit;font-size:12px;font-weight:500;color:var(--muted);border-radius:5px;cursor:pointer;transition:.15s}
+.mgr-mode button.on{background:#fff;color:var(--g-deep);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.mgr-card{display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px}
+.mgr-card .av{width:36px;height:36px;border-radius:50%;background:var(--g);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px}
+.mgr-card .nm{font-size:13.5px;font-weight:500}
+.mgr-card .ps{font-size:11.5px;color:var(--muted);margin-top:1px}
+.mgr-card .badge{margin-left:auto;font-size:10.5px;padding:3px 9px;border-radius:5px;background:var(--g-soft);color:var(--g-deep);font-weight:600}
+.mgr-card .x{color:var(--subtle);cursor:pointer;margin-left:8px;font-size:14px;padding:6px}
+
+/* Demo */
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3);z-index:50}
+
+.before-after{position:fixed;top:80px;right:20px;background:#fff;border:2px solid var(--g-deep);border-radius:11px;padding:14px 18px;max-width:280px;box-shadow:var(--sh-md);z-index:40;font-size:12px}
+.before-after .ttl{font-family:"Trirong",serif;font-weight:600;color:var(--g-deep);margin-bottom:8px}
+.ba-row{display:flex;justify-content:space-between;padding:3px 0;border-bottom:1px dotted var(--border)}
+.ba-row:last-child{border-bottom:none}
+.ba-row .l{color:var(--muted)}
+.ba-row .v{font-weight:600;color:var(--ink)}
+.ba-row .v.bad{color:var(--red)}
+.ba-row .v.good{color:var(--g-deep)}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><b>SYNERGY</b></div>
+  <div class="crumb">
+    <span>พนักงาน</span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <b>นาย นิติ เมฆหมอก</b>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <b>Info</b>
+  </div>
+  <div class="tn-right">
+    <div class="uav">B</div>
+  </div>
+</div>
+
+<!-- Sub-tabs (compact pills) -->
+<div class="sub-tabs">
+  <div class="pill">📋 Summary</div>
+  <div class="pill on">ℹ️ Info <span class="ct">34</span></div>
+  <div class="pill">📄 Resume</div>
+  <div class="pill">🎯 Skills <span class="ct">12</span></div>
+  <div class="pill">🎓 Training <span class="ct">8</span></div>
+  <div class="pill">💰 Salary</div>
+  <div class="pill">💵 Payroll</div>
+  <div class="pill">📊 KPI</div>
+  <div class="pill">🚀 Career</div>
+  <div class="pill">❤️ Engagement</div>
+  <div class="pill">🏖 Leave</div>
+  <div class="pill">📜 History</div>
+</div>
+
+<div class="wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="prof-mini">
+      <div class="av">นม</div>
+      <div class="nm">นาย นิติ เมฆหมอก</div>
+      <div class="ps">CEO · PG 9 · 17 ปี</div>
+      <div class="tags">
+        <span class="tag-mini g">⭐ Top</span>
+        <span class="tag-mini gold">🎂 BD</span>
+      </div>
+    </div>
+
+    <div class="sec-nav">
+      <div class="ttl">หมวดในหน้านี้</div>
+      <a class="sec-link on" href="#personal"><span class="ic">👤</span>ส่วนบุคคล<span class="done">✓ ครบ</span></a>
+      <a class="sec-link" href="#work"><span class="ic">💼</span>การทำงาน<span class="done">✓ ครบ</span></a>
+      <a class="sec-link" href="#contact"><span class="ic">📞</span>ติดต่อ</a>
+      <a class="sec-link" href="#family"><span class="ic">👨‍👩‍👧</span>ครอบครัว</a>
+      <a class="sec-link" href="#bank"><span class="ic">🏦</span>การเงิน<span class="done" style="color:var(--gold)">2/4</span></a>
+      <a class="sec-link" href="#docs"><span class="ic">📄</span>เอกสาร</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- Hero compact -->
+    <div class="hero-c">
+      <div style="width:54px;height:54px;border-radius:11px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:24px">ℹ️</div>
+      <div>
+        <h1>ข้อมูลพนักงาน</h1>
+        <div class="desc">รหัส EMP-2008001 · เริ่มงาน 1 ม.ค. 2551 · กดที่ค่าเพื่อแก้ไข inline</div>
+      </div>
+      <div class="actions">
+        <button class="btn">🔒 PIN</button>
+        <button class="btn">📥 Export</button>
+        <button class="btn p">✓ บันทึก</button>
+      </div>
+    </div>
+
+    <!-- SECTION 1: Personal -->
+    <div class="section" id="personal">
+      <div class="sec-head">
+        <div class="ic">👤</div>
+        <div>
+          <h2>ข้อมูลส่วนบุคคล</h2>
+          <div class="desc">ชื่อ · เพศ · วันเกิด · กรุ๊ปเลือด · ศาสนา</div>
+        </div>
+        <div class="mod-btn">⚙ ตั้งค่า</div>
+      </div>
+
+      <div class="fields">
+        <div class="fld">
+          <div class="l">คำนำหน้า</div>
+          <div class="v">นาย</div>
+        </div>
+        <div class="fld">
+          <div class="l">ชื่อ (ไทย)</div>
+          <div class="v">นิติ</div>
+        </div>
+        <div class="fld">
+          <div class="l">นามสกุล (ไทย)</div>
+          <div class="v">เมฆหมอก</div>
+        </div>
+        <div class="fld">
+          <div class="l">ชื่อเล่น</div>
+          <div class="v">นิติ</div>
+        </div>
+        <div class="fld w2">
+          <div class="l">ชื่อ-สกุล (EN)</div>
+          <div class="v">Mr. Niti Mekmork</div>
+        </div>
+        <div class="fld">
+          <div class="l">เพศ</div>
+          <div class="v">ชาย</div>
+        </div>
+        <div class="fld">
+          <div class="l">วันเกิด</div>
+          <div class="v">29 พ.ค. 2511 (อายุ 58)</div>
+        </div>
+        <div class="fld">
+          <div class="l">ปีนักษัตร</div>
+          <div class="v">วอก</div>
+        </div>
+        <div class="fld">
+          <div class="l">กรุ๊ปเลือด</div>
+          <div class="v">O</div>
+        </div>
+        <div class="fld">
+          <div class="l">สถานภาพ</div>
+          <div class="v">สมรส</div>
+        </div>
+        <div class="fld">
+          <div class="l">ศาสนา</div>
+          <div class="v">พุทธ</div>
+        </div>
+        <div class="fld w3">
+          <div class="l"><span class="lock" style="color:var(--gold)">🔒</span> เลขบัตรประชาชน <span style="color:var(--subtle);font-weight:400;text-transform:none;font-size:10px;letter-spacing:0">· เข้ารหัส PDPA</span></div>
+          <div class="v secret">x-xxxx-xxxxx-xx-1 <span class="lock">PIN เพื่อแสดง</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 2: Work + BU + Manager -->
+    <div class="section" id="work">
+      <div class="sec-head">
+        <div class="ic">💼</div>
+        <div>
+          <h2>การทำงาน</h2>
+          <div class="desc">บริษัท · แผนก · ตำแหน่ง · BU · หัวหน้า</div>
+        </div>
+        <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+          <span style="font-size:11.5px;color:var(--muted)">อายุงาน</span>
+          <span style="font-family:'Trirong',serif;font-size:20px;color:var(--g-deep);font-weight:500">17 ปี 4 เดือน</span>
+        </div>
+      </div>
+
+      <div class="fields">
+        <div class="fld">
+          <div class="l">รหัสพนักงาน</div>
+          <div class="v">2008001</div>
+        </div>
+        <div class="fld">
+          <div class="l">บริษัท</div>
+          <div class="v">SYNTECH</div>
+        </div>
+        <div class="fld">
+          <div class="l">ระดับ (PG)</div>
+          <div class="v">PG 9</div>
+        </div>
+        <div class="fld">
+          <div class="l">แผนก</div>
+          <div class="v">Management</div>
+        </div>
+        <div class="fld w2">
+          <div class="l">ตำแหน่ง</div>
+          <div class="v">CEO · Chief Executive Officer</div>
+        </div>
+        <div class="fld">
+          <div class="l">ประเภทพนักงาน</div>
+          <div class="v"><span class="green">●</span> ประจำ</div>
+        </div>
+        <div class="fld">
+          <div class="l">วันเริ่มงาน</div>
+          <div class="v">1 ม.ค. 2551</div>
+        </div>
+        <div class="fld">
+          <div class="l">Group</div>
+          <div class="v">Executive</div>
+        </div>
+      </div>
+
+      <!-- BU Allocations -->
+      <div style="padding:0 24px 4px;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase">🎯 BU Allocations</div>
+      <div class="bu-row">
+        <span class="bu-chip ss"><b>SS</b> Synergy Singapore <span class="pct">60%</span> <span class="x">×</span></span>
+        <span class="bu-chip sn"><b>SN</b> Synergy Network <span class="pct">35%</span> <span class="x">×</span></span>
+        <span class="bu-chip kt"><b>KT</b> Kusto Tech <span class="pct">5%</span> <span class="x">×</span></span>
+        <button class="bu-add">+ เพิ่ม BU</button>
+        <span class="bu-total">รวม <b>100%</b></span>
+      </div>
+
+      <!-- Manager -->
+      <div style="border-top:1px solid var(--border);padding:18px 24px 8px;font-size:10.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase">👤 หัวหน้า (Manager)</div>
+      <div class="mgr-section" style="padding-top:0">
+        <div class="mgr-mode">
+          <button>🤖 Auto-infer</button>
+          <button class="on">✏️ Manual (1 คน)</button>
+          <button>🚫 ไม่มี (Top)</button>
+        </div>
+        <div class="mgr-card">
+          <div class="av" style="background:var(--violet)">รส</div>
+          <div>
+            <div class="nm">น.ส. รัศมี สืบชมภู</div>
+            <div class="ps">CO-CEO · Management · PG 9</div>
+          </div>
+          <span class="badge">Primary</span>
+          <span class="x">✕</span>
+        </div>
+        <button class="bu-add" style="margin-top:6px">+ เพิ่มหัวหน้า (Secondary)</button>
+      </div>
+    </div>
+
+    <!-- SECTION 3: Contact (collapsed empty) -->
+    <div class="section" id="contact">
+      <div class="sec-head">
+        <div class="ic">📞</div>
+        <div>
+          <h2>ติดต่อ</h2>
+          <div class="desc">โทร · Email · Line · ที่อยู่</div>
+        </div>
+        <div class="mod-btn">▼ ขยายดู</div>
+      </div>
+
+      <div class="fields">
+        <div class="fld">
+          <div class="l">โทรศัพท์</div>
+          <div class="v">081-234-5678</div>
+        </div>
+        <div class="fld">
+          <div class="l">Email</div>
+          <div class="v">niti@synergy.co.th</div>
+        </div>
+        <div class="fld">
+          <div class="l">Line ID</div>
+          <div class="v">niti_synergy</div>
+        </div>
+        <div class="fld w3">
+          <div class="l">ที่อยู่ปัจจุบัน</div>
+          <div class="v">88/8 อาคาร Synergy Plaza, ถ.สุขุมวิท แขวงคลองตันเหนือ เขตวัฒนา กรุงเทพฯ 10110</div>
+        </div>
+        <div class="fld w3">
+          <div class="l">ที่อยู่ตามทะเบียนบ้าน</div>
+          <div class="v empty">— ยังไม่ได้กรอก —</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECTION 4: Family (collapsed) -->
+    <div class="section" id="family">
+      <div class="sec-head">
+        <div class="ic">👨‍👩‍👧</div>
+        <div>
+          <h2>ครอบครัว</h2>
+          <div class="desc">บิดา · มารดา · คู่สมรส · ผู้ติดต่อฉุกเฉิน</div>
+        </div>
+        <div class="mod-btn">▼ ขยายดู</div>
+      </div>
+      <div class="empty-note">
+        💡 ข้อมูลครอบครัวถูกซ่อนไว้ — <span class="show-empty">แตะเพื่อแสดง 6 fields</span>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="before-after">
+  <div class="ttl">📊 Before vs After</div>
+  <div class="ba-row"><span class="l">Sections</span><span class="v bad">6 ยาวต่อกัน</span></div>
+  <div class="ba-row"><span class="l">Sections (new)</span><span class="v good">6 + sticky nav</span></div>
+  <div class="ba-row"><span class="l">Fields/row</span><span class="v bad">1 (แนวนอน)</span></div>
+  <div class="ba-row"><span class="l">Fields/row (new)</span><span class="v good">3 (grid)</span></div>
+  <div class="ba-row"><span class="l">Empty fields</span><span class="v bad">แสดงทั้งหมด</span></div>
+  <div class="ba-row"><span class="l">Empty (new)</span><span class="v good">ซ่อน · pop ขึ้นเมื่อเล็ง</span></div>
+  <div class="ba-row"><span class="l">BU UI</span><span class="v bad">ตาราง + dropdown</span></div>
+  <div class="ba-row"><span class="l">BU (new)</span><span class="v good">Pill chips สวยกว่า</span></div>
+</div>
+
+<div class="demo-label">DEMO 04 · Info Tab Redesign</div>
+
+</body>
+</html>

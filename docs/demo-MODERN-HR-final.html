@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synergy HR · Modern Final Demo</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root {
+  --font-main: "Noto Sans Thai", system-ui, sans-serif;
+  --text-main: #111827; --text-muted: #6b7280; --text-soft: #9ca3af;
+  --green-main: #075f3f; --green-soft: #eef7f2; --green-border: #cfe6d9;
+  --yellow: #F5C842; --yellow-soft: #FBF1CD; --red-warm: #E8896C;
+  --bg-page: #F4EFE6; --bg-card: #ffffff; --bg-dark: #1A1D1F;
+  --border-soft: #E8E2D5; --border-line: #e5e7eb;
+  --radius-sm: 10px; --radius-md: 14px; --radius-lg: 20px; --radius-xl: 24px;
+}
+* { box-sizing: border-box; }
+body { margin:0; font-family:var(--font-main); font-size:14px; line-height:1.55; color:var(--text-main); background:var(--bg-page); -webkit-font-smoothing:antialiased; }
+strong, b { font-weight: 600; }
+
+/* Layout */
+.app-layout { display:grid; grid-template-columns:72px 1fr; min-height:100vh; }
+
+/* Floating Sidebar (dark icon-only) */
+.sidebar { padding:16px 12px; display:flex; flex-direction:column; align-items:center; gap:8px; }
+.logo-mark { width:48px; height:48px; border-radius:14px; background:var(--bg-dark); color:#fff; display:grid; place-items:center; font-size:18px; font-weight:700; letter-spacing:1px; margin-bottom:14px; }
+.nav-icon { width:44px; height:44px; border-radius:12px; background:transparent; color:#6b7280; display:grid; place-items:center; cursor:pointer; transition:.15s; border:none; }
+.nav-icon:hover { background:rgba(255,255,255,.6); color:var(--text-main); }
+.nav-icon.active { background:var(--bg-dark); color:#fff; }
+.nav-icon svg { width:18px; height:18px; }
+.nav-spacer { flex:1; }
+.user-mini { width:44px; height:44px; border-radius:50%; background:linear-gradient(135deg,#075f3f,#0a8b5a); color:#fff; display:grid; place-items:center; font-size:13px; font-weight:600; cursor:pointer; border:2px solid #fff; }
+
+/* Main */
+.main { padding:20px 24px 24px 0; min-width:0; }
+
+/* Top Bar inside main */
+.topbar { display:flex; align-items:center; gap:16px; margin-bottom:20px; padding:0 4px; }
+.greeting { flex:1; }
+.greeting h1 { margin:0; font-size:26px; font-weight:600; line-height:1.2; letter-spacing:-0.01em; color:var(--text-main); }
+.greeting p { margin:2px 0 0; font-size:13px; color:var(--text-muted); }
+
+.search-pill { display:flex; align-items:center; gap:8px; padding:10px 16px; background:#fff; border:1px solid var(--border-soft); border-radius:999px; width:300px; }
+.search-pill svg { width:16px; height:16px; color:var(--text-soft); }
+.search-pill input { border:none; outline:none; flex:1; font:inherit; font-size:13px; background:transparent; }
+.search-pill input::placeholder { color:var(--text-soft); }
+
+.topbar-actions { display:flex; align-items:center; gap:8px; }
+.icon-pill { width:40px; height:40px; border-radius:50%; background:#fff; border:1px solid var(--border-soft); display:grid; place-items:center; cursor:pointer; color:var(--text-main); position:relative; }
+.icon-pill:hover { background:#fbfaf5; }
+.icon-pill svg { width:17px; height:17px; }
+.icon-pill .dot { position:absolute; top:8px; right:9px; width:8px; height:8px; border-radius:50%; background:var(--yellow); border:2px solid #fff; }
+
+.user-chip { display:flex; align-items:center; gap:10px; padding:6px 14px 6px 6px; background:#fff; border:1px solid var(--border-soft); border-radius:999px; cursor:pointer; }
+.user-chip .av { width:30px; height:30px; border-radius:50%; background:linear-gradient(135deg,#7B5BC2,#3D7BD9); color:#fff; display:grid; place-items:center; font-size:11px; font-weight:600; }
+.user-chip .info .nm { font-size:12.5px; font-weight:600; line-height:1.1; }
+.user-chip .info .rl { font-size:10.5px; color:var(--text-muted); }
+
+/* Tabs pill */
+.tab-pills { display:inline-flex; padding:5px; background:#fff; border:1px solid var(--border-soft); border-radius:999px; gap:2px; }
+.tab-pill { padding:8px 18px; border-radius:999px; font-size:13px; font-weight:500; color:var(--text-muted); cursor:pointer; border:none; background:transparent; }
+.tab-pill:hover { color:var(--text-main); }
+.tab-pill.active { background:var(--bg-dark); color:#fff; font-weight:600; }
+
+/* Pages */
+.page-content { display:none; }
+.page-content.active { display:block; }
+
+/* Card */
+.card { background:#fff; border-radius:var(--radius-lg); padding:22px; }
+.card.dark { background:var(--bg-dark); color:#fff; }
+.card.warm { background:linear-gradient(135deg,#FBF1CD,#F5E5B8); }
+.card.cream { background:#FAF6EE; }
+.card-header { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:14px; }
+.card-title { margin:0; font-size:15px; font-weight:600; }
+.card-title.lg { font-size:18px; }
+.card .caption { font-size:11.5px; color:var(--text-soft); }
+.card.dark .caption { color:rgba(255,255,255,.6); }
+
+/* Profile Hero Card (Crextio-style) */
+.profile-card { background:#fff; border-radius:var(--radius-xl); padding:0; overflow:hidden; position:relative; height:100%; }
+.profile-card .photo { width:100%; aspect-ratio:1.05; background:linear-gradient(135deg,#5a6470,#3a4046); display:grid; place-items:center; color:#fff; font-size:80px; font-weight:600; position:relative; }
+.profile-card .photo .badge-tag { position:absolute; bottom:20px; right:20px; padding:6px 14px; background:rgba(255,255,255,.95); border-radius:999px; color:var(--text-main); font-size:12.5px; font-weight:600; backdrop-filter:blur(10px); }
+.profile-card .info-block { padding:18px 22px; }
+.profile-card .name { font-size:18px; font-weight:600; line-height:1.2; }
+.profile-card .role { font-size:13px; color:var(--text-muted); margin-top:2px; }
+.profile-card .salary { display:inline-flex; align-items:center; gap:6px; margin-top:14px; padding:8px 14px; background:#FAF6EE; border-radius:999px; font-size:13px; font-weight:600; color:var(--green-main); }
+
+/* Stats horizontal mini */
+.stat-row { display:flex; align-items:center; gap:14px; padding:14px 18px; background:#fff; border-radius:var(--radius-lg); }
+.stat-mini { flex:1; }
+.stat-mini .l { font-size:11px; color:var(--text-muted); font-weight:500; }
+.stat-mini .v { font-size:20px; font-weight:600; margin-top:2px; font-variant-numeric:tabular-nums; letter-spacing:-0.01em; }
+.stat-mini.green .v { color:var(--green-main); }
+.stat-mini.yellow .v { color:#A87B0D; }
+.stat-mini.dark .v { color:var(--text-main); }
+.stat-mini .progress { height:5px; background:#f3f4f6; border-radius:3px; margin-top:8px; overflow:hidden; }
+.stat-mini .progress .fill { height:100%; border-radius:3px; }
+
+/* Big stat numbers */
+.big-stats { display:flex; gap:36px; }
+.big-stat { display:flex; align-items:center; gap:10px; }
+.big-stat .ico { width:32px; height:32px; border-radius:8px; background:#FAF6EE; color:var(--green-main); display:grid; place-items:center; }
+.big-stat .ico svg { width:16px; height:16px; }
+.big-stat .v { font-size:30px; font-weight:600; line-height:1; font-variant-numeric:tabular-nums; }
+.big-stat .l { font-size:11.5px; color:var(--text-muted); margin-top:3px; }
+
+/* Card: progress bar chart */
+.bar-chart-mini { display:flex; align-items:flex-end; gap:6px; height:80px; margin-top:14px; }
+.bar-chart-mini .bar { flex:1; border-radius:4px 4px 0 0; background:#E5E7EB; position:relative; }
+.bar-chart-mini .bar.hi { background:var(--bg-dark); }
+.bar-chart-mini .bar.peak { background:var(--yellow); }
+.bar-chart-mini .bar .lb { position:absolute; bottom:-22px; left:50%; transform:translateX(-50%); font-size:10px; color:var(--text-soft); }
+
+/* Time tracker (radial) */
+.time-tracker { display:flex; align-items:center; justify-content:center; gap:16px; padding:14px 0; }
+.tt-circle { position:relative; width:140px; height:140px; }
+.tt-circle svg { transform:rotate(-90deg); }
+.tt-circle .v { position:absolute; inset:0; display:grid; place-items:center; font-size:26px; font-weight:600; font-variant-numeric:tabular-nums; }
+.tt-controls { display:flex; gap:8px; justify-content:center; margin-top:14px; }
+.tt-btn { width:38px; height:38px; border-radius:50%; background:#fff; border:1px solid var(--border-soft); display:grid; place-items:center; cursor:pointer; color:var(--text-main); }
+.tt-btn.primary { background:var(--bg-dark); color:#fff; border-color:var(--bg-dark); }
+.tt-btn svg { width:14px; height:14px; }
+
+/* Onboarding progress */
+.onb-bar { display:flex; gap:6px; margin-top:10px; }
+.onb-seg { flex:1; height:8px; border-radius:4px; background:#E5E7EB; }
+.onb-seg.f1 { background:var(--yellow); }
+.onb-seg.f2 { background:var(--bg-dark); }
+.onb-pcts { display:flex; justify-content:space-between; font-size:11px; color:var(--text-muted); margin-top:6px; font-weight:500; }
+
+/* Onboarding Task list (dark card) */
+.task-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid rgba(255,255,255,.06); }
+.task-item:last-child { border-bottom:none; }
+.task-item .ico { width:32px; height:32px; border-radius:8px; background:rgba(255,255,255,.08); display:grid; place-items:center; color:#fff; }
+.task-item .ico svg { width:15px; height:15px; }
+.task-item .info { flex:1; }
+.task-item .tt { font-size:13px; font-weight:500; color:#fff; }
+.task-item .dt { font-size:11px; color:rgba(255,255,255,.5); margin-top:1px; }
+.task-item .check { width:22px; height:22px; border-radius:50%; border:2px solid rgba(255,255,255,.2); display:grid; place-items:center; }
+.task-item .check.done { background:var(--yellow); border-color:var(--yellow); color:var(--bg-dark); }
+.task-item .check svg { width:11px; height:11px; }
+
+/* Calendar */
+.cal-header { display:flex; align-items:center; justify-content:center; gap:24px; font-size:13px; }
+.cal-header .month { color:var(--text-soft); font-weight:500; cursor:pointer; }
+.cal-header .month.active { color:var(--text-main); font-weight:600; }
+.cal-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:6px; margin-top:14px; }
+.cal-grid .wd { text-align:center; font-size:10.5px; color:var(--text-soft); font-weight:500; padding-bottom:4px; text-transform:uppercase; }
+.cal-grid .day { aspect-ratio:1; border-radius:50%; display:grid; place-items:center; font-size:13px; cursor:pointer; }
+.cal-grid .day.today { background:var(--yellow); font-weight:600; }
+.cal-grid .day.event { background:#FAF6EE; }
+.cal-grid .day.other { color:var(--text-soft); }
+.cal-grid .day:hover:not(.today) { background:#f3f4f6; }
+
+/* Event timeline */
+.ev-row { display:grid; grid-template-columns:60px 1fr; gap:10px; padding:10px 0; border-bottom:1px solid var(--border-soft); align-items:center; }
+.ev-row:last-child { border-bottom:none; }
+.ev-row .time { font-size:11.5px; color:var(--text-muted); font-weight:500; }
+.ev-row .ev { padding:10px 12px; border-radius:10px; }
+.ev-row .ev.dark { background:var(--bg-dark); color:#fff; }
+.ev-row .ev.cream { background:#FAF6EE; }
+.ev-row .ev .tt { font-size:13px; font-weight:600; }
+.ev-row .ev .ds { font-size:11px; opacity:.7; margin-top:2px; }
+.ev-row .ev .avs { display:inline-flex; margin-left:auto; }
+.ev-row .ev.flex { display:flex; align-items:center; gap:10px; }
+
+/* Mini list */
+.list-item { display:flex; align-items:center; gap:12px; padding:11px 0; border-bottom:1px solid var(--border-soft); }
+.list-item:last-child { border-bottom:none; }
+.list-item .av { width:36px; height:36px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:12px; font-weight:600; flex-shrink:0; }
+.list-item .tt { font-size:13px; font-weight:500; }
+.list-item .ds { font-size:11px; color:var(--text-muted); margin-top:1px; }
+.list-item .rt { font-size:13px; font-weight:600; font-variant-numeric:tabular-nums; }
+.list-item .rt.up { color:var(--green-main); }
+
+/* Layout grids for dashboard */
+.dash-grid { display:grid; grid-template-columns:repeat(12,1fr); gap:16px; }
+
+/* Section title */
+.section-title { font-size:18px; font-weight:600; margin-bottom:14px; letter-spacing:-0.01em; }
+
+/* View switcher */
+.vs { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:var(--bg-dark); border-radius:999px; padding:5px; display:flex; gap:2px; box-shadow:0 8px 30px rgba(0,0,0,.18); z-index:100; }
+.vs button { padding:9px 18px; border:none; background:transparent; font:inherit; font-size:12.5px; font-weight:500; color:rgba(255,255,255,.6); border-radius:999px; cursor:pointer; }
+.vs button.active { background:#fff; color:var(--text-main); font-weight:600; }
+.vs button:not(.active):hover { color:#fff; }
+
+/* Emp list (compact) */
+.elist { padding:0; }
+.elist .grp { font-size:10.5px; color:var(--text-soft); letter-spacing:.1em; text-transform:uppercase; font-weight:600; padding:14px 12px 8px; }
+.eitem { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:12px; cursor:pointer; }
+.eitem:hover { background:#FAF6EE; }
+.eitem.sel { background:var(--bg-dark); color:#fff; }
+.eitem.sel .ds { color:rgba(255,255,255,.6); }
+.eitem .av { width:34px; height:34px; border-radius:50%; display:grid; place-items:center; color:#fff; font-size:11px; font-weight:600; flex-shrink:0; }
+.eitem .info { flex:1; min-width:0; }
+.eitem .nm { font-size:13px; font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.eitem .ds { font-size:11px; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.eitem .ind { width:6px; height:6px; border-radius:50%; }
+.eitem .ind.g { background:var(--green-main); }
+.eitem .ind.y { background:var(--yellow); }
+.eitem .ind.r { background:var(--red-warm); }
+
+/* Skill pill */
+.skill-row { display:grid; grid-template-columns:1fr 120px 40px; gap:10px; align-items:center; padding:9px 0; font-size:12.5px; border-bottom:1px solid var(--border-soft); }
+.skill-row:last-child { border-bottom:none; }
+.skill-row .sk-bar { height:5px; background:#f3f4f6; border-radius:3px; overflow:hidden; }
+.skill-row .sk-fill { height:100%; border-radius:3px; }
+.skill-row .sc { text-align:right; font-weight:600; font-variant-numeric:tabular-nums; }
+
+/* Pill */
+.pill { display:inline-flex; align-items:center; gap:5px; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:500; }
+.pill.green { background:var(--green-soft); color:var(--green-main); }
+.pill.yellow { background:var(--yellow-soft); color:#A87B0D; }
+.pill.warm { background:#FBE9DC; color:#8B4A2B; }
+.pill .dot { width:5px; height:5px; border-radius:50%; background:currentColor; }
+
+/* KPI radial */
+.radial { position:relative; width:90px; height:90px; margin:0 auto; }
+.radial svg { transform:rotate(-90deg); }
+.radial .center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-variant-numeric:tabular-nums; }
+.radial .center .v { font-size:18px; font-weight:600; line-height:1; }
+.radial .center .l { font-size:9px; color:var(--text-muted); margin-top:2px; }
+
+/* Workout blob (Ref 4 inspired) */
+.blob-wrap { position:relative; height:240px; padding:20px 0; display:flex; align-items:center; justify-content:center; }
+.blob { position:absolute; border-radius:50%; filter:blur(4px); opacity:.88; }
+.blob.yellow { width:160px; height:160px; background:radial-gradient(circle,var(--yellow) 0%,#F5C842 50%,transparent 70%); left:50%; top:20%; transform:translateX(-30%); }
+.blob.red { width:130px; height:130px; background:radial-gradient(circle,var(--red-warm) 0%,#E8896C 50%,transparent 70%); left:30%; top:35%; }
+.blob.dark { width:90px; height:90px; background:radial-gradient(circle,#3a4046 0%,#1A1D1F 50%,transparent 70%); left:20%; top:10%; }
+.blob-label { position:absolute; padding:6px 11px; background:rgba(255,255,255,.92); border-radius:999px; font-size:11px; font-weight:600; backdrop-filter:blur(10px); }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <defs>
+    <symbol id="i-dash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+    <symbol id="i-ppl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></symbol>
+    <symbol id="i-cog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></symbol>
+    <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></symbol>
+    <symbol id="i-grad" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20,6 9,17 4,12"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12,6 12,12 16,14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="5,3 19,12 5,21"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-trend-up" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23,6 13.5,15.5 8.5,10.5 1,18"/><polyline points="17,6 23,6 23,12"/></symbol>
+    <symbol id="i-arrow-up-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7,7 17,7 17,17"/></symbol>
+    <symbol id="i-dollar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></symbol>
+    <symbol id="i-award" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="7"/><polyline points="8.21,13.89 7,23 12,20 17,23 15.79,13.88"/></symbol>
+  </defs>
+</svg>
+
+<div class="app-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo-mark">S</div>
+    <button class="nav-icon" data-nav="dashboard" title="Dashboard"><svg><use href="#i-dash"/></svg></button>
+    <button class="nav-icon active" data-nav="profile" title="Employees"><svg><use href="#i-ppl"/></svg></button>
+    <button class="nav-icon" data-nav="list" title="Directory"><svg><use href="#i-chart"/></svg></button>
+    <button class="nav-icon" data-nav="dev" title="Training"><svg><use href="#i-book"/></svg></button>
+    <button class="nav-icon" data-nav="ops" title="Operations"><svg><use href="#i-cal"/></svg></button>
+    <button class="nav-icon" title="Settings"><svg><use href="#i-cog"/></svg></button>
+    <div class="nav-spacer"></div>
+    <div class="user-mini">บจ</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ═════════════ PROFILE PAGE ═════════════ -->
+    <div class="page-content active" id="page-profile">
+
+      <div class="topbar">
+        <div class="greeting">
+          <h1>Welcome back, Benjawan</h1>
+          <p>วันศุกร์ที่ 30 พฤษภาคม 2569 · ภาพรวมพนักงาน</p>
+        </div>
+        <div class="search-pill">
+          <svg><use href="#i-search"/></svg>
+          <input placeholder="ค้นหาพนักงาน, แผนก, รหัส..." />
+        </div>
+        <div class="topbar-actions">
+          <div class="tab-pills">
+            <button class="tab-pill active">Profile</button>
+            <button class="tab-pill">Performance</button>
+            <button class="tab-pill">Salary</button>
+            <button class="tab-pill">Training</button>
+          </div>
+          <button class="icon-pill"><svg><use href="#i-bell"/></svg><span class="dot"></span></button>
+          <div class="user-chip">
+            <div class="av">นม</div>
+            <div class="info"><div class="nm">นาย นิติ</div><div class="rl">CEO</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats row at top (Crextio-style) -->
+      <div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">
+        <div class="stat-row" style="flex:1">
+          <div class="stat-mini green">
+            <div class="l">Probation Done</div>
+            <div class="v">85%</div>
+            <div class="progress"><div class="fill" style="width:85%;background:var(--green-main)"></div></div>
+          </div>
+          <div class="stat-mini yellow">
+            <div class="l">KPI Reviewed</div>
+            <div class="v">62%</div>
+            <div class="progress"><div class="fill" style="width:62%;background:var(--yellow)"></div></div>
+          </div>
+          <div class="stat-mini dark">
+            <div class="l">Training Hr.</div>
+            <div class="v">85h</div>
+            <div class="progress"><div class="fill" style="width:75%;background:var(--bg-dark)"></div></div>
+          </div>
+          <div class="stat-mini">
+            <div class="l">Output Score</div>
+            <div class="v" style="color:var(--text-soft)">92</div>
+            <div class="progress"><div class="fill" style="width:92%;background:#d1d5db"></div></div>
+          </div>
+        </div>
+
+        <div class="big-stats">
+          <div class="big-stat">
+            <div class="ico"><svg><use href="#i-ppl"/></svg></div>
+            <div><div class="v">58</div><div class="l">Employees</div></div>
+          </div>
+          <div class="big-stat">
+            <div class="ico" style="background:var(--yellow-soft);color:#A87B0D"><svg><use href="#i-target"/></svg></div>
+            <div><div class="v">12</div><div class="l">Open KPI</div></div>
+          </div>
+          <div class="big-stat">
+            <div class="ico" style="background:#FBE9DC;color:#8B4A2B"><svg><use href="#i-grad"/></svg></div>
+            <div><div class="v">203</div><div class="l">Trainings</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main grid -->
+      <div class="dash-grid">
+
+        <!-- Profile photo card -->
+        <div style="grid-column:span 3">
+          <div class="profile-card">
+            <div class="photo">
+              นม
+              <div class="badge-tag">฿ 240,000/ด</div>
+            </div>
+            <div class="info-block">
+              <div class="name">นาย นิติ เมฆหมอก</div>
+              <div class="role">CEO · Management · SYNTECH</div>
+              <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+                <span class="pill green"><span class="dot"></span>Active</span>
+                <span class="pill yellow">PG 9 · 17.9 yr</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Progress + Time Tracker (Crextio-style) -->
+        <div style="grid-column:span 3">
+          <div class="card" style="height:100%">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Progress</h3>
+                <p class="caption">Work Time this week</p>
+              </div>
+              <button style="background:none;border:1px solid var(--border-soft);width:30px;height:30px;border-radius:50%;cursor:pointer"><svg width="12" height="12"><use href="#i-arrow-up-right"/></svg></button>
+            </div>
+            <div style="font-size:32px;font-weight:600;letter-spacing:-0.02em">6.1<span style="font-size:16px;color:var(--text-muted);font-weight:400">h</span></div>
+            <div class="bar-chart-mini" style="margin-top:18px">
+              <div class="bar" style="height:30%"><span class="lb">M</span></div>
+              <div class="bar" style="height:50%"><span class="lb">T</span></div>
+              <div class="bar hi" style="height:75%"><span class="lb">W</span></div>
+              <div class="bar peak" style="height:95%"><span class="lb">T</span></div>
+              <div class="bar" style="height:60%"><span class="lb">F</span></div>
+              <div class="bar" style="height:20%"><span class="lb">S</span></div>
+              <div class="bar" style="height:15%"><span class="lb">S</span></div>
+            </div>
+            <div style="margin-top:32px;font-size:11.5px;color:var(--text-muted)">Peak: <b style="color:var(--text-main)">5h 23m</b> on Thursday</div>
+          </div>
+        </div>
+
+        <div style="grid-column:span 3">
+          <div class="card" style="height:100%">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Time Tracker</h3>
+                <p class="caption">Today's work session</p>
+              </div>
+              <button style="background:none;border:1px solid var(--border-soft);width:30px;height:30px;border-radius:50%;cursor:pointer"><svg width="12" height="12"><use href="#i-arrow-up-right"/></svg></button>
+            </div>
+            <div class="time-tracker">
+              <div class="tt-circle">
+                <svg width="140" height="140" viewBox="0 0 140 140">
+                  <circle cx="70" cy="70" r="60" fill="none" stroke="#F3EFE3" stroke-width="10"/>
+                  <circle cx="70" cy="70" r="60" fill="none" stroke="var(--yellow)" stroke-width="10" stroke-dasharray="377" stroke-dashoffset="120" stroke-linecap="round"/>
+                </svg>
+                <div class="v">02:35</div>
+              </div>
+            </div>
+            <div class="tt-controls">
+              <button class="tt-btn"><svg><use href="#i-shield"/></svg></button>
+              <button class="tt-btn primary"><svg><use href="#i-pause"/></svg></button>
+              <button class="tt-btn"><svg><use href="#i-play"/></svg></button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onboarding progress -->
+        <div style="grid-column:span 3">
+          <div class="card" style="background:#FAF6EE;height:100%">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Onboarding</h3>
+                <p class="caption">New hire progress</p>
+              </div>
+              <div style="font-size:22px;font-weight:600">18%</div>
+            </div>
+            <div class="onb-bar">
+              <div class="onb-seg f1"></div>
+              <div class="onb-seg f1"></div>
+              <div class="onb-seg f2"></div>
+              <div class="onb-seg"></div>
+              <div class="onb-seg"></div>
+            </div>
+            <div class="onb-pcts">
+              <span style="color:var(--text-main)">30%</span>
+              <span>25%</span>
+              <span>0%</span>
+            </div>
+            <div style="margin-top:18px">
+              <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:4px">Tasks completed</div>
+              <div style="font-size:22px;font-weight:600;letter-spacing:-0.01em">2 <span style="color:var(--text-muted);font-size:14px;font-weight:400">of 8</span></div>
+            </div>
+            <button style="margin-top:12px;width:100%;padding:10px;background:#fff;border:1px solid var(--border-soft);border-radius:10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer">View checklist →</button>
+          </div>
+        </div>
+
+        <!-- Compensation Card -->
+        <div style="grid-column:span 4">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Compensation Summary</h3>
+                <p class="caption">เงินเดือนและสวัสดิการ</p>
+              </div>
+              <button style="background:none;border:1px solid var(--border-soft);width:30px;height:30px;border-radius:50%;cursor:pointer"><svg width="12" height="12"><use href="#i-arrow-up-right"/></svg></button>
+            </div>
+            <div style="background:linear-gradient(135deg,#FBF1CD,#F5E5B8);border-radius:14px;padding:18px;margin-bottom:14px">
+              <div style="font-size:11px;color:#A87B0D;font-weight:600;letter-spacing:.05em;text-transform:uppercase">Target Total Cash</div>
+              <div style="font-size:30px;font-weight:600;margin-top:4px;letter-spacing:-0.02em;font-variant-numeric:tabular-nums">฿4,484,000<span style="font-size:13px;color:var(--text-muted);font-weight:400;margin-left:6px">/ปี</span></div>
+              <div style="font-size:11.5px;color:var(--text-muted);margin-top:4px">รวมเงินเดือน + โบนัส + สวัสดิการ</div>
+            </div>
+            <div class="list-item">
+              <div class="av" style="background:var(--green-main);width:32px;height:32px;font-size:10px;border-radius:8px"><svg style="width:14px;height:14px"><use href="#i-dollar"/></svg></div>
+              <div style="flex:1"><div class="tt">Base Salary</div><div class="ds">รายเดือน 240,000</div></div>
+              <div class="rt">฿2,880,000</div>
+            </div>
+            <div class="list-item">
+              <div class="av" style="background:var(--yellow);color:var(--bg-dark);width:32px;height:32px;font-size:10px;border-radius:8px"><svg style="width:14px;height:14px"><use href="#i-award"/></svg></div>
+              <div style="flex:1"><div class="tt">Bonus (Target)</div><div class="ds">ปี 2569 · 5 เดือน</div></div>
+              <div class="rt">฿1,200,000</div>
+            </div>
+            <div class="list-item">
+              <div class="av" style="background:var(--red-warm);width:32px;height:32px;font-size:10px;border-radius:8px"><svg style="width:14px;height:14px"><use href="#i-heart"/></svg></div>
+              <div style="flex:1"><div class="tt">Benefits & Welfare</div><div class="ds">ประกัน · PVD · กิจกรรม</div></div>
+              <div class="rt">฿404,000</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calendar -->
+        <div style="grid-column:span 5">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Training Calendar</h3>
+                <p class="caption">หลักสูตรเดือนนี้</p>
+              </div>
+              <div class="cal-header">
+                <span class="month">August</span>
+                <span class="month active">September 2569</span>
+                <span class="month">October</span>
+              </div>
+            </div>
+            <div class="cal-grid">
+              <div class="wd">Mon</div><div class="wd">Tue</div><div class="wd">Wed</div><div class="wd">Thu</div><div class="wd">Fri</div><div class="wd">Sat</div><div class="wd">Sun</div>
+              <div class="day other">25</div><div class="day other">26</div><div class="day other">27</div><div class="day other">28</div><div class="day other">29</div><div class="day other">30</div><div class="day">1</div>
+              <div class="day">2</div><div class="day event">3</div><div class="day">4</div><div class="day">5</div><div class="day event">6</div><div class="day">7</div><div class="day">8</div>
+              <div class="day">9</div><div class="day">10</div><div class="day">11</div><div class="day">12</div><div class="day today">13</div><div class="day">14</div><div class="day event">15</div>
+              <div class="day">16</div><div class="day event">17</div><div class="day">18</div><div class="day">19</div><div class="day">20</div><div class="day">21</div><div class="day">22</div>
+              <div class="day">23</div><div class="day">24</div><div class="day event">25</div><div class="day">26</div><div class="day">27</div><div class="day">28</div><div class="day">29</div>
+            </div>
+            <div style="margin-top:18px;padding-top:18px;border-top:1px solid var(--border-soft)">
+              <div class="ev-row">
+                <div class="time">8:00 am</div>
+                <div class="ev cream flex">
+                  <div>
+                    <div class="tt">Weekly Team Sync</div>
+                    <div class="ds">Discuss progress on projects</div>
+                  </div>
+                  <div style="display:flex;margin-left:auto">
+                    <div class="av" style="width:24px;height:24px;border-radius:50%;background:var(--green-main);color:#fff;font-size:9px;display:grid;place-items:center;border:2px solid #fff">นม</div>
+                    <div class="av" style="width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--bg-dark);font-size:9px;display:grid;place-items:center;border:2px solid #fff;margin-left:-8px">รส</div>
+                    <div class="av" style="width:24px;height:24px;border-radius:50%;background:var(--red-warm);color:#fff;font-size:9px;display:grid;place-items:center;border:2px solid #fff;margin-left:-8px">อท</div>
+                  </div>
+                </div>
+              </div>
+              <div class="ev-row">
+                <div class="time">9:00 am</div>
+                <div class="ev"></div>
+              </div>
+              <div class="ev-row">
+                <div class="time">10:00 am</div>
+                <div class="ev dark flex">
+                  <div>
+                    <div class="tt">Onboarding Session</div>
+                    <div class="ds">Introduction for new hires</div>
+                  </div>
+                  <div style="display:flex;margin-left:auto">
+                    <div class="av" style="width:24px;height:24px;border-radius:50%;background:#fff;color:var(--bg-dark);font-size:9px;display:grid;place-items:center;border:2px solid var(--bg-dark)">ใ</div>
+                    <div class="av" style="width:24px;height:24px;border-radius:50%;background:var(--yellow);color:var(--bg-dark);font-size:9px;display:grid;place-items:center;border:2px solid var(--bg-dark);margin-left:-8px">ก</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Onboarding Task list (dark) -->
+        <div style="grid-column:span 3">
+          <div class="card dark">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title" style="color:#fff">Onboarding Task</h3>
+                <p class="caption">Progress for new hires</p>
+              </div>
+              <div style="font-size:14px;font-weight:600;background:var(--yellow);color:var(--bg-dark);padding:4px 10px;border-radius:6px">2/8</div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-ppl"/></svg></div>
+              <div class="info"><div class="tt">Interview Round 1</div><div class="dt">Sep 13, 08:30</div></div>
+              <div class="check done"><svg><use href="#i-check"/></svg></div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-cal"/></svg></div>
+              <div class="info"><div class="tt">Team Meeting</div><div class="dt">Sep 13, 10:30</div></div>
+              <div class="check done"><svg><use href="#i-check"/></svg></div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-file"/></svg></div>
+              <div class="info"><div class="tt">Project Update</div><div class="dt">Sep 13, 13:00</div></div>
+              <div class="check"></div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-target"/></svg></div>
+              <div class="info"><div class="tt">Discuss Q3 Goals</div><div class="dt">Sep 13, 14:45</div></div>
+              <div class="check"></div>
+            </div>
+            <div class="task-item">
+              <div class="ico"><svg><use href="#i-book"/></svg></div>
+              <div class="info"><div class="tt">HR Policy Review</div><div class="dt">Sep 13, 16:30</div></div>
+              <div class="check"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ═════════════ EMPLOYEES LIST PAGE ═════════════ -->
+    <div class="page-content" id="page-list">
+
+      <div class="topbar">
+        <div class="greeting">
+          <h1>All Employees</h1>
+          <p>58 คน · Active 57 · Resigned 1</p>
+        </div>
+        <div class="search-pill">
+          <svg><use href="#i-search"/></svg>
+          <input placeholder="ค้นหาพนักงาน..." />
+        </div>
+        <button class="icon-pill" style="background:var(--bg-dark);color:#fff;border-color:var(--bg-dark);width:auto;padding:0 18px;border-radius:999px;gap:6px"><svg><use href="#i-plus"/></svg><span style="font-size:13px;font-weight:600">เพิ่มพนักงาน</span></button>
+      </div>
+
+      <div style="display:grid;grid-template-columns:280px 1fr 320px;gap:16px">
+
+        <!-- Employee list (left) -->
+        <div class="card" style="padding:14px">
+          <div class="elist">
+            <div class="grp">MANAGEMENT</div>
+            <div class="eitem sel">
+              <div class="av" style="background:linear-gradient(135deg,#075f3f,#0a8b5a)">นม</div>
+              <div class="info"><div class="nm">นาย นิติ เมฆหมอก</div><div class="ds">CEO</div></div>
+              <div class="ind g"></div>
+            </div>
+            <div class="eitem">
+              <div class="av" style="background:linear-gradient(135deg,#7B5BC2,#3D7BD9)">รส</div>
+              <div class="info"><div class="nm">น.ส. รัศมี สืบชมภู</div><div class="ds">CO-CEO</div></div>
+              <div class="ind g"></div>
+            </div>
+            <div class="grp">R&D ENGINEERING</div>
+            <div class="eitem">
+              <div class="av" style="background:linear-gradient(135deg,#A6884A,#d4b070)">อท</div>
+              <div class="info"><div class="nm">นาย อานนท์ ทองเต็ม</div><div class="ds">Senior R&D Mgr · PG 8</div></div>
+              <div class="ind g"></div>
+            </div>
+            <div class="eitem">
+              <div class="av" style="background:linear-gradient(135deg,#E8896C,#f4ab94)">นส</div>
+              <div class="info"><div class="nm">นาย ณรงรัตน์ สวัสดิ์</div><div class="ds">R&D Mgr · PG 7</div></div>
+              <div class="ind g"></div>
+            </div>
+            <div class="grp">MARKETING</div>
+            <div class="eitem">
+              <div class="av" style="background:linear-gradient(135deg,#075f3f,#0a8b5a)">อม</div>
+              <div class="info"><div class="nm">น.ส. อุษณีย์ มณีรัตน์</div><div class="ds">Marketing Mgr · PG 7</div></div>
+              <div class="ind g"></div>
+            </div>
+            <div class="grp">F&A</div>
+            <div class="eitem">
+              <div class="av" style="background:linear-gradient(135deg,#F5C842,#d4a920)">กส</div>
+              <div class="info"><div class="nm">น.ส. กนิษนันท์ สุขใจ</div><div class="ds">Finance Mgr · PG 7</div></div>
+              <div class="ind y"></div>
+            </div>
+            <div class="grp">RESIGNED</div>
+            <div class="eitem">
+              <div class="av" style="background:#9CA3AF">ปส</div>
+              <div class="info"><div class="nm">นาย เอกสินธุ์ ปานสุข</div><div class="ds">Sr Engineer · ลาออก</div></div>
+              <div class="ind r"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Profile detail (center) -->
+        <div>
+          <div class="profile-card" style="aspect-ratio:initial">
+            <div style="display:flex;gap:0">
+              <div class="photo" style="width:240px;aspect-ratio:0.85;flex-shrink:0">นม</div>
+              <div style="padding:24px;flex:1">
+                <div style="font-size:22px;font-weight:600;letter-spacing:-0.01em">นาย นิติ เมฆหมอก</div>
+                <div style="font-size:14px;color:var(--text-muted);margin-top:3px">CEO · Management · SYNTECH</div>
+
+                <div style="display:flex;gap:6px;margin-top:14px;flex-wrap:wrap">
+                  <span class="pill green"><span class="dot"></span>Active</span>
+                  <span class="pill yellow">17.9 yr</span>
+                  <span class="pill warm">PG 9</span>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px">
+                  <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#FAF6EE;border-radius:10px">
+                    <svg style="width:15px;height:15px;color:var(--text-muted)"><use href="#i-mail"/></svg>
+                    <span style="font-size:12px">niti.m@synergy.co.th</span>
+                  </div>
+                  <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#FAF6EE;border-radius:10px">
+                    <svg style="width:15px;height:15px;color:var(--text-muted)"><use href="#i-mail"/></svg>
+                    <span style="font-size:12px">081-234-5678</span>
+                  </div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-top:14px">
+                  <button style="padding:9px 18px;background:var(--bg-dark);color:#fff;border:none;border-radius:10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer">View Full Profile</button>
+                  <button style="padding:9px 18px;background:#fff;border:1px solid var(--border-soft);border-radius:10px;font:inherit;font-size:12.5px;font-weight:600;cursor:pointer">Send Message</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills/KPI radials -->
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:14px">
+            <div class="card" style="padding:18px;text-align:center">
+              <div class="radial">
+                <svg width="90" height="90" viewBox="0 0 90 90">
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="#F3EFE3" stroke-width="6"/>
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="var(--green-main)" stroke-width="6" stroke-dasharray="238" stroke-dashoffset="36" stroke-linecap="round"/>
+                </svg>
+                <div class="center"><div class="v">85%</div><div class="l">Performance</div></div>
+              </div>
+            </div>
+            <div class="card" style="padding:18px;text-align:center">
+              <div class="radial">
+                <svg width="90" height="90" viewBox="0 0 90 90">
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="#F3EFE3" stroke-width="6"/>
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="var(--yellow)" stroke-width="6" stroke-dasharray="238" stroke-dashoffset="50" stroke-linecap="round"/>
+                </svg>
+                <div class="center"><div class="v">92%</div><div class="l">KPI Score</div></div>
+              </div>
+            </div>
+            <div class="card" style="padding:18px;text-align:center">
+              <div class="radial">
+                <svg width="90" height="90" viewBox="0 0 90 90">
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="#F3EFE3" stroke-width="6"/>
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="var(--red-warm)" stroke-width="6" stroke-dasharray="238" stroke-dashoffset="24" stroke-linecap="round"/>
+                </svg>
+                <div class="center"><div class="v">4.6</div><div class="l">Engagement</div></div>
+              </div>
+            </div>
+            <div class="card" style="padding:18px;text-align:center">
+              <div class="radial">
+                <svg width="90" height="90" viewBox="0 0 90 90">
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="#F3EFE3" stroke-width="6"/>
+                  <circle cx="45" cy="45" r="38" fill="none" stroke="var(--bg-dark)" stroke-width="6" stroke-dasharray="238" stroke-dashoffset="12" stroke-linecap="round"/>
+                </svg>
+                <div class="center"><div class="v">A+</div><div class="l">Grade</div></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Skills -->
+          <div class="card" style="margin-top:14px">
+            <div class="card-header">
+              <h3 class="card-title">Top Skills</h3>
+              <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px">ดูทั้งหมด →</button>
+            </div>
+            <div class="skill-row">
+              <span>Strategic Thinking</span>
+              <div class="sk-bar"><div class="sk-fill" style="width:95%;background:var(--green-main)"></div></div>
+              <span class="sc">9.5</span>
+            </div>
+            <div class="skill-row">
+              <span>Leadership</span>
+              <div class="sk-bar"><div class="sk-fill" style="width:92%;background:var(--green-main)"></div></div>
+              <span class="sc">9.2</span>
+            </div>
+            <div class="skill-row">
+              <span>Decision Making</span>
+              <div class="sk-bar"><div class="sk-fill" style="width:90%;background:var(--green-main)"></div></div>
+              <span class="sc">9.0</span>
+            </div>
+            <div class="skill-row">
+              <span>Digital Transformation <span class="pill yellow" style="font-size:9px;padding:1px 6px;margin-left:4px">Gap</span></span>
+              <div class="sk-bar"><div class="sk-fill" style="width:65%;background:var(--yellow)"></div></div>
+              <span class="sc" style="color:#A87B0D">6.5</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right panel: Activities + Notes -->
+        <div>
+          <div class="card cream" style="margin-bottom:14px">
+            <div class="card-header">
+              <h3 class="card-title">Notes</h3>
+              <button class="icon-pill" style="width:30px;height:30px;background:#fff"><svg><use href="#i-plus"/></svg></button>
+            </div>
+            <p class="caption" style="margin-bottom:10px">After our conversation, the following tasks remained:</p>
+            <div style="padding:10px;background:#fff;border-radius:8px;margin-bottom:8px;font-size:12px;display:flex;gap:8px;align-items:flex-start">
+              <span class="pill yellow" style="font-size:9px;padding:2px 6px;flex-shrink:0">8:15 PM</span>
+              <span>Enroll in real estate courses to update knowledge and skills</span>
+            </div>
+            <div style="padding:10px;background:#fff;border-radius:8px;margin-bottom:8px;font-size:12px;display:flex;gap:8px;align-items:flex-start">
+              <span class="pill yellow" style="font-size:9px;padding:2px 6px;flex-shrink:0">8:32 PM</span>
+              <span>Conduct a price-pricing analysis of real estate in the selected area</span>
+            </div>
+            <div style="padding:10px;background:#fff;border-radius:8px;font-size:12px;display:flex;gap:8px;align-items:flex-start">
+              <span class="pill green" style="font-size:9px;padding:2px 6px;flex-shrink:0">8:12 PM</span>
+              <span>Enhance the feedback and review system for clients</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3 class="card-title">Recent Activity</h3>
+              <button style="background:none;border:none;color:var(--text-muted);cursor:pointer;font-size:12px">All →</button>
+            </div>
+            <div class="list-item">
+              <div class="av" style="background:var(--green-main)"><svg style="width:14px;height:14px;color:#fff"><use href="#i-file"/></svg></div>
+              <div style="flex:1"><div class="tt">Performance Review</div><div class="ds">2 hours ago</div></div>
+            </div>
+            <div class="list-item">
+              <div class="av" style="background:var(--yellow);color:var(--bg-dark)"><svg style="width:14px;height:14px"><use href="#i-money"/></svg></div>
+              <div style="flex:1"><div class="tt">Salary Adjusted +8%</div><div class="ds">Yesterday</div></div>
+            </div>
+            <div class="list-item">
+              <div class="av" style="background:var(--red-warm)"><svg style="width:14px;height:14px;color:#fff"><use href="#i-grad"/></svg></div>
+              <div style="flex:1"><div class="tt">Training Completed</div><div class="ds">3 days ago</div></div>
+            </div>
+            <div class="list-item">
+              <div class="av" style="background:var(--bg-dark)"><svg style="width:14px;height:14px;color:#fff"><use href="#i-target"/></svg></div>
+              <div style="flex:1"><div class="tt">Q1 KPI Updated</div><div class="ds">1 week ago</div></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="vs">
+  <button class="active" data-view="profile">Dashboard</button>
+  <button data-view="list">Employee Detail</button>
+</div>
+
+<script>
+document.querySelectorAll('.vs button').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    document.querySelectorAll('.vs button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.page-content').forEach(p=>p.classList.remove('active'));
+    document.getElementById('page-'+btn.dataset.view).classList.add('active');
+    window.scrollTo(0,0);
+  });
+});
+</script>
+</body>
+</html>

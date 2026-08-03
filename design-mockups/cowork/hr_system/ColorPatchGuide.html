@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>App.jsx Color Patch Guide — Synergy HR</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'IBM Plex Sans Thai',sans-serif;background:#F7F6F1;color:#1E2A22;font-size:14px;line-height:1.65;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:960px;margin:0 auto;padding:36px 28px 80px;}
+.hero{background:linear-gradient(135deg,#1C5239,#0d3a25);color:#fff;border-radius:14px;padding:28px 32px;margin-bottom:28px;}
+.hero h1{font-size:24px;font-weight:700;margin-bottom:6px;}
+.hero p{color:rgba(255,255,255,.8);font-size:14px;}
+.hero .badge{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.15);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;margin-top:14px;}
+.card{background:#fff;border:1px solid #E6E4DB;border-radius:12px;padding:24px;margin-bottom:18px;}
+.card h2{font-size:17px;font-weight:700;margin-bottom:6px;color:#1C5239;}
+.card p{font-size:13px;color:#6E7C73;margin-bottom:16px;}
+.step{display:flex;gap:14px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #E6E4DB;}
+.step:last-child{border-bottom:0;}
+.step__num{width:26px;height:26px;border-radius:50%;background:#1C5239;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;}
+.step__body{flex:1;}
+.step__label{font-size:13px;font-weight:600;color:#1E2A22;margin-bottom:6px;}
+.code-block{background:#1E2A22;border-radius:10px;padding:18px;font-family:'IBM Plex Mono',monospace;font-size:12.5px;line-height:1.7;overflow-x:auto;position:relative;}
+.code-block .copy-btn{position:absolute;top:12px;right:12px;background:#2E7D52;color:#fff;border:0;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;}
+.code-block .copy-btn:hover{background:#1C5239;}
+.del{color:#F87171;}
+.add{color:#86EFAC;}
+.cmt{color:#6E7C73;}
+.key{color:#93C5FD;}
+.str{color:#FDE68A;}
+.swatch-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px;}
+.swatch{border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:4px;border:1px solid rgba(0,0,0,.06);}
+.swatch__dot{width:28px;height:28px;border-radius:50%;margin-bottom:6px;}
+.swatch__k{font-family:'IBM Plex Mono',monospace;font-size:11px;color:#6E7C73;}
+.swatch__v{font-family:'IBM Plex Mono',monospace;font-size:12.5px;font-weight:700;}
+.swatch__arrow{font-size:11px;color:#6E7C73;}
+.note{background:#E9F0EB;border:1px solid rgba(46,125,82,.2);border-radius:10px;padding:14px 18px;font-size:13px;color:#1C5239;}
+.note strong{font-weight:700;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <h1>🎨 App.jsx Color Patch Guide</h1>
+    <p>ขั้นตอนแก้ไขสี <code>C</code> object ใน <code>src/App.jsx</code> ให้ตรงกับ design system ใหม่<br>Font (IBM Plex Sans Thai) ถูกต้องแล้ว — ไม่ต้องแก้ไข ✅</p>
+    <span class="badge">⏱ ใช้เวลาประมาณ 2 นาที · ค้นหาและแทนที่ทีละค่า</span>
+  </div>
+
+  <div class="card">
+    <h2>1. เปิดไฟล์ src/App.jsx</h2>
+    <p>ใช้ VS Code หรือ editor ที่คุณถนัด ค้นหาส่วน <code>const C = {</code> (อยู่ประมาณบรรทัด 22)</p>
+    <div class="code-block">
+      <span class="cmt">/* ═══ SYNERGY CI BRAND v2 — Green + Blue + Yellow + White ═══ */</span><br>
+      <span class="key">const</span> C = {<br>
+      &nbsp;&nbsp;<span class="cmt">// ← แก้ไขส่วนนี้ตามด้านล่าง</span><br>
+      };
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. แทนที่ทั้งบล็อก C object ด้วยค่าใหม่</h2>
+    <p>ใช้ <strong>Ctrl+H</strong> (Find & Replace) เพื่อเปลี่ยนทีละค่า หรือ copy บล็อกด้านล่างไปแทนที่ทั้งหมด</p>
+
+    <p style="font-size:12px;color:#B53D2F;font-weight:600;margin-bottom:8px;">❌ เดิม (ลบออก)</p>
+    <div class="code-block" style="background:#2A1515;">
+<span class="del">  bg: "#FFFFFF", card: "#FFFFFF", border: "#E5E7EB", bL: "#F8FAF9",</span><br>
+<span class="del">  tx: "#111827", txS: "#6B7280", txM: "#9CA3AF",</span><br>
+<span class="del">  g: "#075F3F", gL: "#EAF5EE", t: "#0E7A52", tL: "#EAF5EE",</span><br>
+<span class="del">  gDeep: "#075F3F", gMid: "#0E7A52", gSoft: "#EAF5EE", gTint: "#F4FAF6",</span><br>
+<span class="del">  green: "#0E7A52",</span><br>
+<span class="del">  bgPage: "#FFFFFF", bgSoft: "#F8FAF9",</span><br>
+<span class="del">  borderSoft: "#E5E7EB", borderMid: "#D1D5DB",</span><br>
+<span class="del">  textMain: "#111827", textMuted: "#6B7280", textSoft: "#9CA3AF",</span>
+    </div>
+
+    <p style="font-size:12px;color:#2E7D52;font-weight:600;margin:14px 0 8px;">✅ ใหม่ (ใส่แทน)</p>
+    <div class="code-block" id="patch" style="background:#0F1E16;">
+      <button class="copy-btn" onclick="copyPatch()">Copy</button>
+<span class="add">  bg: "#FFFFFF", card: "#FFFFFF", border: "#E6E4DB", bL: "#F2F1EA",</span><br>
+<span class="add">  tx: "#1E2A22", txS: "#6E7C73", txM: "#9AA59E",</span><br>
+<span class="add">  g: "#1C5239", gL: "#E9F0EB", t: "#2E7D52", tL: "#E9F0EB",</span><br>
+<span class="add">  gDeep: "#1C5239", gMid: "#2E7D52", gSoft: "#E9F0EB", gTint: "#F4FAF6",</span><br>
+<span class="add">  green: "#2E7D52",</span><br>
+<span class="add">  bgPage: "#F7F6F1", bgSoft: "#F2F1EA",</span><br>
+<span class="add">  borderSoft: "#E6E4DB", borderMid: "#D8D6CC",</span><br>
+<span class="add">  textMain: "#1E2A22", textMuted: "#6E7C73", textSoft: "#9AA59E",</span>
+    </div>
+    <p style="font-size:12px;color:#6E7C73;margin-top:8px;">ค่าอื่นๆ ใน C (y, b, r, o, blue, yellow, warmRed) ไม่ต้องแก้ไข</p>
+  </div>
+
+  <div class="card">
+    <h2>3. สรุปการเปลี่ยนแปลง</h2>
+    <p>ผลลัพธ์ที่จะเห็น</p>
+    <div class="swatch-row">
+      <div class="swatch"><div class="swatch__dot" style="background:#1C5239;"></div><div class="swatch__k">C.g (primary dark)</div><div class="swatch__v" style="color:#1C5239;">#1C5239</div><div class="swatch__arrow">← #075F3F</div></div>
+      <div class="swatch"><div class="swatch__dot" style="background:#2E7D52;"></div><div class="swatch__k">C.t / C.green</div><div class="swatch__v" style="color:#2E7D52;">#2E7D52</div><div class="swatch__arrow">← #0E7A52</div></div>
+      <div class="swatch"><div class="swatch__dot" style="background:#E9F0EB;border:1px solid #D0DDD3;"></div><div class="swatch__k">C.gL / C.gSoft</div><div class="swatch__v" style="color:#2E7D52;">#E9F0EB</div><div class="swatch__arrow">← #EAF5EE</div></div>
+      <div class="swatch"><div class="swatch__dot" style="background:#F7F6F1;border:1px solid #E6E4DB;"></div><div class="swatch__k">C.bgPage</div><div class="swatch__v" style="color:#6E7C73;">#F7F6F1</div><div class="swatch__arrow">← #FFFFFF</div></div>
+      <div class="swatch"><div class="swatch__dot" style="background:#E6E4DB;"></div><div class="swatch__k">C.border / borderSoft</div><div class="swatch__v" style="color:#6E7C73;">#E6E4DB</div><div class="swatch__arrow">← #E5E7EB</div></div>
+      <div class="swatch"><div class="swatch__dot" style="background:#1E2A22;"></div><div class="swatch__k">C.textMain</div><div class="swatch__v" style="color:#1E2A22;">#1E2A22</div><div class="swatch__arrow">← #111827</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>4. Rebuild HTML</h2>
+    <p>หลังแก้ไข App.jsx แล้ว run คำสั่งนี้เพื่อ rebuild standalone HTML</p>
+    <div class="code-block">
+      <span class="cmt"># ใน terminal ที่ folder synergy-app</span><br>
+      <span class="add">npx esbuild src/main.jsx \</span><br>
+      <span class="add">&nbsp;&nbsp;--bundle --format=iife --global-name=SynergyModule \</span><br>
+      <span class="add">&nbsp;&nbsp;--loader:.jsx=jsx --jsx=transform \</span><br>
+      <span class="add">&nbsp;&nbsp;--jsx-factory=React.createElement --jsx-fragment=React.Fragment \</span><br>
+      <span class="add">&nbsp;&nbsp;--external:react --external:react-dom --external:xlsx \</span><br>
+      <span class="add">&nbsp;&nbsp;--external:@supabase/supabase-js \</span><br>
+      <span class="add">&nbsp;&nbsp;--minify --outfile=app.appbundle.js</span><br><br>
+      <span class="add">python3 build_optimized.py</span>
+    </div>
+    <p style="font-size:12px;color:#6E7C73;margin-top:10px;">หรือดับเบิ้ลคลิก <strong>tools/SAVE_CHECKPOINT.bat</strong> เพื่อ backup ก่อน แล้วค่อย build</p>
+  </div>
+
+  <div class="note">
+    <strong>💡 Font ไม่ต้องแก้ไข</strong> — App.jsx ใช้ <code>IBM Plex Sans Thai</code> อยู่แล้วตั้งแต่ต้น ตรงกับ design system ใหม่ทุกประการ ✅
+  </div>
+</div>
+
+<script>
+function copyPatch() {
+  const text = `  bg: "#FFFFFF", card: "#FFFFFF", border: "#E6E4DB", bL: "#F2F1EA",
+  tx: "#1E2A22", txS: "#6E7C73", txM: "#9AA59E",
+  g: "#1C5239", gL: "#E9F0EB", t: "#2E7D52", tL: "#E9F0EB",
+  gDeep: "#1C5239", gMid: "#2E7D52", gSoft: "#E9F0EB", gTint: "#F4FAF6",
+  green: "#2E7D52",
+  bgPage: "#F7F6F1", bgSoft: "#F2F1EA",
+  borderSoft: "#E6E4DB", borderMid: "#D8D6CC",
+  textMain: "#1E2A22", textMuted: "#6E7C73", textSoft: "#9AA59E",`;
+  navigator.clipboard.writeText(text).then(()=>{
+    document.querySelector('.copy-btn').textContent = 'Copied!';
+    setTimeout(()=>document.querySelector('.copy-btn').textContent='Copy',1500);
+  });
+}
+</script>
+</body>
+</html>

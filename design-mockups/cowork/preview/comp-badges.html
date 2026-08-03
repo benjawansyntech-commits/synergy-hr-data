@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<link rel="stylesheet" href="../colors_and_type.css">
+<link rel="stylesheet" href="_card.css">
+<style>
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-body);font-size:13px;font-weight:600;padding:6px 13px;border-radius:999px;}
+.dot{width:7px;height:7px;border-radius:50%;}
+.set{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+.tag-fill{background:var(--syn-green);color:#fff;}
+.tag-tint{background:var(--syn-green-soft);color:var(--syn-green-deep);}
+.tag-cyan{background:var(--syn-cyan-soft);color:#0086BB;}
+.tag-yellow{background:#FFF3C4;color:#7a5c00;}
+.tag-out{background:#fff;border:1.5px solid var(--line-strong);color:var(--fg2);}
+</style>
+</head>
+<body>
+<p class="lbl">Badges &amp; chips</p>
+<div class="set">
+  <span class="chip tag-fill"><span class="dot" style="background:#9be0bf;"></span>Active</span>
+  <span class="chip tag-tint">Engineering</span>
+  <span class="chip tag-cyan">Incubator</span>
+  <span class="chip tag-yellow">Beta</span>
+  <span class="chip tag-out">Tag</span>
+  <span class="chip tag-out">+3</span>
+</div>
+</body></html>

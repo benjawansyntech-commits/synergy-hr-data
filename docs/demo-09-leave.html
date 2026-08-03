@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR · Leave Tab</title>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--g-deep:#1C5239;--g:#2E7D52;--g-soft:#E9F0EB;--sage:#7E9A87;--sage-soft:#EDF1ED;--gold:#A6884A;--gold-soft:#F1EAD9;--bg:#F7F6F1;--surface:#FFFFFF;--surface-2:#F2F1EA;--ink:#1E2A22;--ink-soft:#46554C;--muted:#6E7C73;--subtle:#9AA59E;--border:#E6E4DB;--border-2:#D8D6CC;--red:#B53D2F;--red-soft:#FCE6DD;--blue:#3C6E91;--blue-soft:#DCE9F1;--violet:#6A4B96;--violet-soft:#E6DEF1;--sh-sm:0 1px 2px rgba(28,82,57,.05);--sh-md:0 6px 22px rgba(28,82,57,.08)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",serif}
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+.topnav{background:#fff;border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:8px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:24px}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;font-family:"Trirong",serif}
+.logo b{font-size:15px;letter-spacing:1.3px;color:var(--g-deep)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink-soft);font-weight:600}
+.tn-right{margin-left:auto}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif}
+
+.sub-tabs{background:#fff;border-bottom:1px solid var(--border);padding:8px 24px;display:flex;gap:6px;overflow-x:auto;position:sticky;top:60px;z-index:25}
+.pill{padding:7px 14px;border-radius:7px;font-size:12.5px;font-weight:500;color:var(--ink-soft);cursor:pointer;border:1px solid transparent;white-space:nowrap;flex:none}
+.pill:hover{background:var(--surface-2)}
+.pill.on{background:var(--g-soft);color:var(--g-deep);font-weight:600;border-color:rgba(46,125,82,.2)}
+.pill .ct{display:inline-block;margin-left:5px;padding:0 6px;background:#fff;border-radius:8px;font-size:10.5px;color:var(--muted)}
+.pill.on .ct{background:var(--g);color:#fff}
+
+.wrap{max-width:1280px;margin:0 auto;padding:24px;display:grid;grid-template-columns:240px 1fr;gap:24px}
+.side{position:sticky;top:120px;align-self:start}
+.prof-mini{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;box-shadow:var(--sh-sm);text-align:center}
+.prof-mini .av{width:80px;height:80px;border-radius:50%;background:var(--gold);color:#fff;font-family:"Trirong",serif;font-size:32px;display:grid;place-items:center;margin:0 auto 12px;border:4px solid var(--g-soft)}
+.prof-mini .nm{font-family:"Trirong",serif;font-size:17px;font-weight:600}
+.prof-mini .ps{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.sec-nav{margin-top:14px;background:#fff;border:1px solid var(--border);border-radius:12px;padding:12px 8px;box-shadow:var(--sh-sm)}
+.sec-nav .ttl{font-size:10.5px;letter-spacing:1.2px;color:var(--subtle);text-transform:uppercase;font-weight:600;padding:6px 10px}
+.sec-link{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:7px;cursor:pointer;font-size:12.5px;color:var(--ink-soft);text-decoration:none}
+.sec-link:hover{background:var(--surface-2)}
+.sec-link.on{background:var(--g-soft);color:var(--g-deep);font-weight:600}
+.sec-link .ic{font-size:14px;width:20px}
+.sec-link .ct{margin-left:auto;color:var(--g);font-size:10.5px;font-weight:600}
+
+.main{display:flex;flex-direction:column;gap:18px}
+.hero-c{background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px 24px;display:flex;align-items:center;gap:20px;box-shadow:var(--sh-sm)}
+.hero-c h1{font-family:"Trirong",serif;font-size:22px;font-weight:500}
+.hero-c .desc{font-size:12.5px;color:var(--muted);margin-top:3px}
+.hero-c .actions{margin-left:auto;display:flex;gap:8px}
+.hero-c .btn{padding:10px 16px;border-radius:8px;border:1px solid var(--border);background:#fff;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+.hero-c .btn.p{background:var(--g-deep);color:#fff;border-color:var(--g-deep)}
+
+/* Balance cards (donuts) */
+.bal-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.bal-card{background:#fff;border:1px solid var(--border);border-radius:13px;padding:20px;box-shadow:var(--sh-sm);display:flex;gap:18px;align-items:center;position:relative;overflow:hidden}
+.bal-card::after{content:"";position:absolute;bottom:-25px;right:-25px;width:70px;height:70px;border-radius:50%;opacity:.07}
+.bal-card.vac::after{background:var(--g-deep)}
+.bal-card.sick::after{background:var(--red)}
+.bal-card.per::after{background:var(--gold)}
+.bal-card.spc::after{background:var(--violet)}
+
+.bal-donut{position:relative;width:62px;height:62px;flex:none}
+.bal-donut svg{transform:rotate(-90deg)}
+.bal-donut .pct{position:absolute;inset:0;display:grid;place-items:center;font-family:"Trirong",serif;font-size:14px;font-weight:600;color:var(--ink-soft)}
+.bal-info .em{font-size:14px}
+.bal-info .nm{font-size:12.5px;color:var(--muted);font-weight:600;letter-spacing:.2px}
+.bal-info .v{font-family:"Trirong",serif;font-size:24px;font-weight:500;color:var(--g-deep);margin-top:1px;line-height:1}
+.bal-info .v small{font-size:13px;color:var(--muted);font-weight:400}
+.bal-info .d{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+.section{background:#fff;border:1px solid var(--border);border-radius:12px;box-shadow:var(--sh-sm);overflow:hidden}
+.sec-head{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:12px}
+.sec-head .ic{width:34px;height:34px;border-radius:9px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:17px}
+.sec-head h2{font-family:"Trirong",serif;font-size:16px;font-weight:600}
+.sec-head .desc{font-size:11.5px;color:var(--muted);margin-top:1px}
+.sec-head .mod-btn{margin-left:auto;display:flex;gap:6px;align-items:center}
+.cal-nav{display:inline-flex;background:var(--surface-2);border-radius:8px;padding:3px}
+.cal-nav button{padding:5px 10px;border:none;background:transparent;font:inherit;font-size:12px;color:var(--muted);cursor:pointer;border-radius:5px}
+.cal-nav button.on{background:#fff;color:var(--g-deep);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+
+/* Calendar */
+.cal-wrap{padding:18px 24px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal .wd{padding:8px 4px;font-size:10.5px;color:var(--muted);font-weight:600;text-align:center;letter-spacing:.5px;text-transform:uppercase}
+.cal .day{aspect-ratio:1.2;border-radius:8px;background:var(--surface-2);padding:6px 8px;font-size:12px;color:var(--ink-soft);font-weight:500;position:relative;cursor:pointer;transition:.12s;display:flex;flex-direction:column;align-items:flex-start}
+.cal .day:hover{background:var(--g-soft);transform:translateY(-1px)}
+.cal .day.today{outline:2px solid var(--g);outline-offset:-2px;background:#fff}
+.cal .day.other{color:var(--subtle);background:transparent}
+.cal .day.lv-v{background:var(--g-soft);color:var(--g-deep)}
+.cal .day.lv-v::after{content:"P";position:absolute;bottom:4px;right:6px;font-size:9px;font-weight:700;color:var(--g)}
+.cal .day.lv-s{background:var(--red-soft);color:var(--red)}
+.cal .day.lv-s::after{content:"S";position:absolute;bottom:4px;right:6px;font-size:9px;font-weight:700;color:var(--red)}
+.cal .day.lv-p{background:var(--gold-soft);color:#7d6230}
+.cal .day.lv-p::after{content:"PE";position:absolute;bottom:4px;right:5px;font-size:9px;font-weight:700;color:var(--gold)}
+.cal .day.hol{background:var(--violet-soft);color:var(--violet)}
+.cal .day.hol::after{content:"H";position:absolute;bottom:4px;right:6px;font-size:9px;font-weight:700;color:var(--violet)}
+.cal .day .num{font-size:13px;font-weight:600}
+
+.cal-legend{padding:14px 24px;display:flex;gap:18px;background:var(--surface-2);font-size:11.5px;color:var(--muted);border-top:1px solid var(--border)}
+.cal-legend .grp{display:inline-flex;align-items:center;gap:6px}
+.cal-legend .sw{display:inline-block;width:12px;height:12px;border-radius:3px}
+.cal-legend .sw.v{background:var(--g-soft);border:1px solid var(--g)}
+.cal-legend .sw.s{background:var(--red-soft);border:1px solid var(--red)}
+.cal-legend .sw.p{background:var(--gold-soft);border:1px solid var(--gold)}
+.cal-legend .sw.h{background:var(--violet-soft);border:1px solid var(--violet)}
+
+/* Request list */
+.req-row{padding:14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px}
+.req-row:last-child{border-bottom:none}
+.req-row .ic{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;font-size:16px;flex:none}
+.req-row .ic.v{background:var(--g-soft);color:var(--g-deep)}
+.req-row .ic.s{background:var(--red-soft);color:var(--red)}
+.req-row .ic.p{background:var(--gold-soft);color:#7d6230}
+.req-row .info{flex:1}
+.req-row .tt{font-size:13.5px;font-weight:500}
+.req-row .me{font-size:11.5px;color:var(--muted);margin-top:2px}
+.req-row .days{font-family:"Trirong",serif;font-size:18px;font-weight:500;color:var(--ink-soft)}
+.req-row .stat{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:5px}
+.req-row .stat.approved{background:var(--g-soft);color:var(--g-deep)}
+.req-row .stat.pending{background:var(--gold-soft);color:#7d6230}
+.req-row .stat.rejected{background:var(--red-soft);color:var(--red)}
+
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3)}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><b>SYNERGY</b></div>
+  <div class="crumb"><span>พนักงาน</span> › <b>นาย นิติ เมฆหมอก</b> › <b>🏖 Time & Leave</b></div>
+  <div class="tn-right"><div class="uav">B</div></div>
+</div>
+
+<div class="sub-tabs">
+  <div class="pill">📋 Summary</div>
+  <div class="pill">ℹ️ Info</div>
+  <div class="pill">🎯 Skills</div>
+  <div class="pill">🎓 Training</div>
+  <div class="pill">💰 Salary</div>
+  <div class="pill">💵 Payroll</div>
+  <div class="pill">📊 KPI</div>
+  <div class="pill">🚀 Career</div>
+  <div class="pill">❤️ Engagement</div>
+  <div class="pill on">🏖 Leave <span class="ct">5</span></div>
+  <div class="pill">📜 History</div>
+</div>
+
+<div class="wrap">
+  <aside class="side">
+    <div class="prof-mini">
+      <div class="av">นม</div>
+      <div class="nm">นาย นิติ เมฆหมอก</div>
+      <div class="ps">CEO · PG 9</div>
+    </div>
+    <div class="sec-nav">
+      <div class="ttl">หมวดในหน้านี้</div>
+      <a class="sec-link on"><span class="ic">📊</span>Balance สรุป</a>
+      <a class="sec-link"><span class="ic">📅</span>ปฏิทินการลา</a>
+      <a class="sec-link"><span class="ic">📋</span>คำขอลา<span class="ct">5</span></a>
+      <a class="sec-link"><span class="ic">⏰</span>Attendance</a>
+    </div>
+  </aside>
+
+  <main class="main">
+
+    <div class="hero-c">
+      <div style="width:54px;height:54px;border-radius:11px;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-size:24px">🏖</div>
+      <div>
+        <h1>วันลาและเวลา</h1>
+        <div class="desc">ปี 2569 · ลาไปแล้ว 7 วัน · เหลือ 21 วัน</div>
+      </div>
+      <div class="actions">
+        <button class="btn">📥 ดาวน์โหลด</button>
+        <button class="btn p">+ ขอลา</button>
+      </div>
+    </div>
+
+    <div class="bal-grid">
+      <div class="bal-card vac">
+        <div class="bal-donut">
+          <svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="var(--g-soft)" stroke-width="8"/><circle cx="31" cy="31" r="26" fill="none" stroke="var(--g-deep)" stroke-width="8" stroke-dasharray="163" stroke-dashoffset="61" stroke-linecap="round"/></svg>
+          <div class="pct">63%</div>
+        </div>
+        <div class="bal-info">
+          <div class="nm"><span class="em">🌴</span> ลาพักร้อน</div>
+          <div class="v num">7<small>/14 วัน</small></div>
+          <div class="d">เหลือ 7 วัน · หมดอายุ ธ.ค.</div>
+        </div>
+      </div>
+      <div class="bal-card sick">
+        <div class="bal-donut">
+          <svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="var(--red-soft)" stroke-width="8"/><circle cx="31" cy="31" r="26" fill="none" stroke="var(--red)" stroke-width="8" stroke-dasharray="163" stroke-dashoffset="138" stroke-linecap="round"/></svg>
+          <div class="pct">15%</div>
+        </div>
+        <div class="bal-info">
+          <div class="nm"><span class="em">🤒</span> ลาป่วย</div>
+          <div class="v num">3<small>/30 วัน</small></div>
+          <div class="d">เหลือ 27 วัน · ปกติดี</div>
+        </div>
+      </div>
+      <div class="bal-card per">
+        <div class="bal-donut">
+          <svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="var(--gold-soft)" stroke-width="8"/><circle cx="31" cy="31" r="26" fill="none" stroke="var(--gold)" stroke-width="8" stroke-dasharray="163" stroke-dashoffset="120" stroke-linecap="round"/></svg>
+          <div class="pct">26%</div>
+        </div>
+        <div class="bal-info">
+          <div class="nm"><span class="em">💼</span> ลากิจ</div>
+          <div class="v num">2<small>/8 วัน</small></div>
+          <div class="d">เหลือ 6 วัน</div>
+        </div>
+      </div>
+      <div class="bal-card spc">
+        <div class="bal-donut">
+          <svg width="62" height="62" viewBox="0 0 62 62"><circle cx="31" cy="31" r="26" fill="none" stroke="var(--violet-soft)" stroke-width="8"/><circle cx="31" cy="31" r="26" fill="none" stroke="var(--violet)" stroke-width="8" stroke-dasharray="163" stroke-dashoffset="163" stroke-linecap="round"/></svg>
+          <div class="pct">0%</div>
+        </div>
+        <div class="bal-info">
+          <div class="nm"><span class="em">🎁</span> ลาพิเศษ</div>
+          <div class="v num">0<small>/5 วัน</small></div>
+          <div class="d">ยังไม่ได้ใช้</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">📅</div>
+        <div><h2>ปฏิทินการลา · พฤษภาคม 2569</h2><div class="desc">เห็นวันลาทั้งหมดในเดือน · กดวันที่เพื่อขอลา</div></div>
+        <div class="mod-btn">
+          <div class="cal-nav">
+            <button>← ก่อน</button>
+            <button class="on">เดือน</button>
+            <button>ถัดไป →</button>
+          </div>
+        </div>
+      </div>
+      <div class="cal-wrap">
+        <div class="cal">
+          <div class="wd">อา</div><div class="wd">จ</div><div class="wd">อ</div><div class="wd">พ</div><div class="wd">พฤ</div><div class="wd">ศ</div><div class="wd">ส</div>
+          <div class="day other"><span class="num">27</span></div>
+          <div class="day other"><span class="num">28</span></div>
+          <div class="day other"><span class="num">29</span></div>
+          <div class="day other"><span class="num">30</span></div>
+          <div class="day"><span class="num">1</span></div>
+          <div class="day"><span class="num">2</span></div>
+          <div class="day"><span class="num">3</span></div>
+
+          <div class="day"><span class="num">4</span></div>
+          <div class="day hol"><span class="num">5</span><div style="font-size:9px;margin-top:auto">วันฉัตรมงคล</div></div>
+          <div class="day"><span class="num">6</span></div>
+          <div class="day lv-s"><span class="num">7</span><div style="font-size:9px;margin-top:auto">ปวดหัว</div></div>
+          <div class="day lv-s"><span class="num">8</span></div>
+          <div class="day"><span class="num">9</span></div>
+          <div class="day"><span class="num">10</span></div>
+
+          <div class="day"><span class="num">11</span></div>
+          <div class="day"><span class="num">12</span></div>
+          <div class="day lv-v"><span class="num">13</span><div style="font-size:9px;margin-top:auto">พักร้อน</div></div>
+          <div class="day lv-v"><span class="num">14</span></div>
+          <div class="day lv-v"><span class="num">15</span></div>
+          <div class="day lv-v"><span class="num">16</span></div>
+          <div class="day lv-v"><span class="num">17</span></div>
+
+          <div class="day"><span class="num">18</span></div>
+          <div class="day"><span class="num">19</span></div>
+          <div class="day"><span class="num">20</span></div>
+          <div class="day"><span class="num">21</span></div>
+          <div class="day"><span class="num">22</span></div>
+          <div class="day hol"><span class="num">23</span><div style="font-size:9px;margin-top:auto">วันวิสาขบูชา</div></div>
+          <div class="day"><span class="num">24</span></div>
+
+          <div class="day"><span class="num">25</span></div>
+          <div class="day"><span class="num">26</span></div>
+          <div class="day"><span class="num">27</span></div>
+          <div class="day"><span class="num">28</span></div>
+          <div class="day today"><span class="num">29</span><div style="font-size:9px;margin-top:auto;color:var(--g-deep);font-weight:600">วันนี้</div></div>
+          <div class="day"><span class="num">30</span></div>
+          <div class="day"><span class="num">31</span></div>
+        </div>
+      </div>
+      <div class="cal-legend">
+        <div class="grp"><span class="sw v"></span>ลาพักร้อน (5 วัน)</div>
+        <div class="grp"><span class="sw s"></span>ลาป่วย (2 วัน)</div>
+        <div class="grp"><span class="sw p"></span>ลากิจ (0 วัน)</div>
+        <div class="grp"><span class="sw h"></span>วันหยุดบริษัท (2 วัน)</div>
+        <span style="margin-left:auto;font-weight:600">รวมเดือนนี้ <b style="color:var(--ink)">7 วันลา + 2 วันหยุด</b></span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="sec-head">
+        <div class="ic">📋</div>
+        <div><h2>คำขอลา</h2><div class="desc">5 รายการ · 2 รออนุมัติ</div></div>
+        <div class="mod-btn">ดูทั้งหมด →</div>
+      </div>
+      <div>
+        <div class="req-row">
+          <div class="ic v">🌴</div>
+          <div class="info">
+            <div class="tt">ลาพักร้อน 13-17 พ.ค. (5 วัน)</div>
+            <div class="me">เที่ยวเชียงใหม่กับครอบครัว · ขอเมื่อ 1 พ.ค.</div>
+          </div>
+          <div class="days num">5d</div>
+          <span class="stat approved">✓ Approved</span>
+        </div>
+        <div class="req-row">
+          <div class="ic s">🤒</div>
+          <div class="info">
+            <div class="tt">ลาป่วย 7-8 พ.ค. (2 วัน)</div>
+            <div class="me">ปวดหัวไมเกรน · ใบรับรองแพทย์แนบมาแล้ว</div>
+          </div>
+          <div class="days num">2d</div>
+          <span class="stat approved">✓ Approved</span>
+        </div>
+        <div class="req-row">
+          <div class="ic p">💼</div>
+          <div class="info">
+            <div class="tt">ลากิจ 5 มิ.ย. (1 วัน)</div>
+            <div class="me">ไปทำธุรกรรมที่ราชการ · รอ HR Mgr อนุมัติ</div>
+          </div>
+          <div class="days num">1d</div>
+          <span class="stat pending">⏰ รออนุมัติ</span>
+        </div>
+        <div class="req-row">
+          <div class="ic v">🌴</div>
+          <div class="info">
+            <div class="tt">ลาพักร้อน 8-12 ก.ค. (5 วัน)</div>
+            <div class="me">วันหยุดยาว · ขอล่วงหน้า</div>
+          </div>
+          <div class="days num">5d</div>
+          <span class="stat pending">⏰ รออนุมัติ</span>
+        </div>
+        <div class="req-row">
+          <div class="ic v">🌴</div>
+          <div class="info">
+            <div class="tt">ลาพักร้อน 4 เม.ย. (1 วัน)</div>
+            <div class="me">วันสงกรานต์ · ยกเลิกแล้ว — ป่วยกะทันหัน</div>
+          </div>
+          <div class="days num">1d</div>
+          <span class="stat rejected">✕ ยกเลิก</span>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="demo-label">DEMO 09 · Leave Tab</div>
+</body>
+</html>

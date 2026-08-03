@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>Synergy HR · KPI Sheet Redesign (รก #1)</title>
+<link href="https://fonts.googleapis.com/css2?family=Trirong:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{
+  --g-deep:#1C5239; --g:#2E7D52; --g-soft:#E9F0EB;
+  --sage:#7E9A87; --sage-soft:#EDF1ED;
+  --gold:#A6884A; --gold-soft:#F1EAD9;
+  --bg:#F7F6F1; --surface:#FFFFFF; --surface-2:#F2F1EA;
+  --ink:#1E2A22; --ink-soft:#46554C; --muted:#6E7C73; --subtle:#9AA59E;
+  --border:#E6E4DB; --border-2:#D8D6CC;
+  --red:#B53D2F; --red-soft:#FCE6DD;
+  --blue:#3C6E91; --blue-soft:#DCE9F1;
+  --violet:#6A4B96; --violet-soft:#E6DEF1;
+  --sh-sm:0 1px 2px rgba(28,82,57,.05);
+  --sh-md:0 6px 22px rgba(28,82,57,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"IBM Plex Sans Thai",sans-serif;color:var(--ink);font-size:14px;line-height:1.65;background:var(--bg)}
+.num{font-variant-numeric:tabular-nums}.serif{font-family:"Trirong",serif}
+.top-strip{height:3px;background:linear-gradient(90deg,var(--g-deep),var(--g) 50%,var(--sage))}
+
+/* Top */
+.topnav{background:#fff;border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 24px;gap:8px;position:sticky;top:0;z-index:30}
+.logo{display:flex;align-items:center;gap:10px;margin-right:24px}
+.logo .mk{width:30px;height:30px;border-radius:8px;background:var(--g-deep);color:#fff;display:grid;place-items:center;font-weight:600;font-size:15px;font-family:"Trirong",serif}
+.logo b{font-size:15px;letter-spacing:1.3px;color:var(--g-deep)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.crumb b{color:var(--ink-soft);font-weight:600}
+.tn-right{margin-left:auto}
+.uav{width:32px;height:32px;border-radius:50%;background:var(--g-soft);color:var(--g-deep);display:grid;place-items:center;font-weight:600;font-family:"Trirong",serif}
+
+.wrap{max-width:1380px;margin:0 auto;padding:24px}
+
+/* Hero */
+.kpi-hero{background:linear-gradient(135deg,var(--g-deep) 0%,#0d3a25 100%);color:#fff;border-radius:13px;padding:26px;margin-bottom:20px;position:relative;overflow:hidden}
+.kpi-hero::before{content:"📊";position:absolute;right:25px;top:-25px;font-size:200px;opacity:.06;transform:rotate(10deg)}
+.kpi-hero .eye{font-size:11px;letter-spacing:2.5px;color:rgba(255,255,255,.7);font-weight:600;text-transform:uppercase}
+.kpi-hero h1{font-family:"Trirong",serif;font-size:28px;font-weight:500;margin-top:6px}
+.kpi-hero .sub{color:rgba(255,255,255,.8);font-size:13px;margin-top:3px}
+.kpi-stats{display:flex;gap:24px;margin-top:18px;flex-wrap:wrap}
+.kpi-stat{padding:12px 18px;background:rgba(255,255,255,.08);border-radius:9px;border:1px solid rgba(255,255,255,.15);backdrop-filter:blur(10px)}
+.kpi-stat .l{font-size:11px;color:rgba(255,255,255,.7);font-weight:500;letter-spacing:.3px;text-transform:uppercase}
+.kpi-stat .v{font-family:"Trirong",serif;font-size:26px;font-weight:500;line-height:1;margin-top:2px}
+.kpi-stat .d{font-size:10.5px;color:rgba(255,255,255,.65);margin-top:2px}
+
+/* View mode toggle */
+.toolbar{background:#fff;border:1px solid var(--border);border-radius:12px;padding:14px 18px;display:flex;align-items:center;gap:14px;margin-bottom:16px;box-shadow:var(--sh-sm);flex-wrap:wrap}
+.view-mode{display:inline-flex;background:var(--surface-2);border-radius:9px;padding:3px;gap:2px}
+.view-mode button{padding:7px 14px;border:none;background:transparent;font:inherit;font-size:12.5px;font-weight:500;color:var(--muted);border-radius:6px;cursor:pointer;transition:.15s;display:inline-flex;gap:5px;align-items:center}
+.view-mode button.on{background:#fff;color:var(--g-deep);font-weight:600;box-shadow:0 1px 3px rgba(0,0,0,.07)}
+
+.persp-tabs{display:flex;gap:4px;margin-left:auto}
+.p-tab{padding:8px 14px;border-radius:7px;font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid transparent}
+.p-tab.on{background:var(--g-soft);color:var(--g-deep);font-weight:600;border-color:rgba(46,125,82,.25)}
+.p-tab:not(.on){color:var(--ink-soft)}
+.p-tab .w{display:inline-block;margin-left:5px;padding:1px 7px;background:rgba(0,0,0,.06);border-radius:8px;font-size:10.5px}
+
+/* KPI Card View */
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.kpi-card{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--sh-sm);transition:.2s}
+.kpi-card:hover{box-shadow:var(--sh-md)}
+.kc-head{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:flex-start;gap:14px}
+.kc-cat{font-size:10.5px;letter-spacing:.4px;font-weight:700;text-transform:uppercase;padding:3px 8px;border-radius:5px;display:inline-block}
+.kc-cat.fin{background:var(--g-soft);color:var(--g-deep)}
+.kc-cat.cus{background:var(--blue-soft);color:var(--blue)}
+.kc-cat.inn{background:var(--gold-soft);color:#7d6230}
+.kc-cat.lg{background:var(--violet-soft);color:var(--violet)}
+.kc-info{flex:1}
+.kc-name{font-family:"Trirong",serif;font-size:15.5px;font-weight:600;margin-top:6px;line-height:1.25}
+.kc-meta{font-size:11.5px;color:var(--muted);margin-top:3px}
+.kc-score{text-align:right;flex:none}
+.kc-score .v{font-family:"Trirong",serif;font-size:32px;font-weight:500;line-height:1}
+.kc-score .v.green{color:var(--g-deep)}
+.kc-score .v.gold{color:var(--gold)}
+.kc-score .v.red{color:var(--red)}
+.kc-score .l{font-size:10.5px;color:var(--muted);margin-top:2px;letter-spacing:.3px}
+
+/* KPI body — sparkline + targets */
+.kc-body{padding:14px 20px;display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.kc-mini-row{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);padding:4px 0}
+.kc-mini-row b{color:var(--ink);font-weight:600}
+.kc-spark{height:60px}
+.kc-mini-card{background:var(--surface-2);border-radius:8px;padding:8px 12px}
+.kc-mini-card .l{font-size:10px;color:var(--muted);letter-spacing:.3px;text-transform:uppercase;font-weight:600}
+.kc-mini-card .v{font-family:"Trirong",serif;font-size:16px;font-weight:500;color:var(--ink);margin-top:1px;line-height:1.1}
+.kc-mini-card .pct{font-size:10.5px;font-weight:600}
+.kc-mini-card .pct.up{color:var(--g)}
+.kc-mini-card .pct.down{color:var(--red)}
+
+.kc-foot{padding:10px 20px;background:var(--surface-2);border-top:1px solid var(--border);display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--muted)}
+.kc-foot .pulse{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--g);animation:pulse 2s infinite}
+.kc-foot .actions{margin-left:auto;display:flex;gap:6px}
+.kc-foot .actions button{padding:5px 11px;border:1px solid var(--border);background:#fff;border-radius:6px;font:inherit;font-size:11.5px;font-weight:500;color:var(--ink-soft);cursor:pointer}
+.kc-foot .actions button:hover{background:var(--g-soft);color:var(--g-deep);border-color:var(--g)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+/* Compact Table View — modern */
+.table-view{background:#fff;border:1px solid var(--border);border-radius:12px;overflow:hidden;box-shadow:var(--sh-sm)}
+.table-wrap{overflow-x:auto}
+.kt{width:100%;border-collapse:collapse;min-width:900px}
+.kt thead th{background:var(--surface-2);text-align:left;font-size:10.5px;letter-spacing:.4px;font-weight:700;color:var(--muted);text-transform:uppercase;padding:13px 14px;border-bottom:1px solid var(--border-2);position:sticky;top:0;white-space:nowrap}
+.kt thead th.num{text-align:center}
+.kt tbody td{padding:14px;border-bottom:1px solid var(--border);font-size:13px;vertical-align:middle}
+.kt tbody tr:hover{background:var(--surface-2)}
+.kt tbody tr:last-child td{border-bottom:none}
+.kt .name{font-weight:500}
+.kt .name .cat-tag{font-size:9.5px;font-weight:700;letter-spacing:.4px;padding:2px 6px;border-radius:4px;margin-right:6px;display:inline-block;vertical-align:middle}
+.kt .month{text-align:center;font-variant-numeric:tabular-nums;color:var(--ink-soft);position:relative}
+.kt .month .heat{position:absolute;inset:6px;border-radius:5px;z-index:-1}
+.kt .month b{position:relative}
+.kt .score{text-align:center}
+.kt .score .v{font-family:"Trirong",serif;font-size:18px;font-weight:500}
+.kt .score .v.green{color:var(--g-deep)}
+.kt .score .v.gold{color:var(--gold)}
+.kt .score .v.red{color:var(--red)}
+.kt .w-pill{display:inline-block;padding:2px 8px;background:var(--g-soft);color:var(--g-deep);border-radius:5px;font-size:11px;font-weight:600}
+
+/* Heatmap cell colors */
+.h-0{background:#f7f6f1}.h-1{background:#e6efe9}.h-2{background:#c8dccf}.h-3{background:#9ec0a8}.h-4{background:#6ea481}.h-5{background:#3f8460}
+
+.legend-bar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:var(--surface-2);border-top:1px solid var(--border);font-size:11.5px;color:var(--muted)}
+.legend-bar .sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:5px;border:1px solid rgba(0,0,0,.05)}
+.legend-bar .grp{display:flex;align-items:center;gap:6px}
+
+/* Section heading */
+.section-h{display:flex;align-items:baseline;gap:14px;margin:24px 0 12px}
+.section-h h2{font-family:"Trirong",serif;font-size:20px;font-weight:500}
+.section-h .desc{font-size:12.5px;color:var(--muted)}
+.section-h .more{margin-left:auto;font-size:12.5px;color:var(--g);font-weight:600;cursor:pointer}
+
+/* Demo label */
+.demo-label{position:fixed;bottom:20px;right:20px;background:var(--g-deep);color:#fff;padding:8px 16px;border-radius:20px;font-size:11px;letter-spacing:1px;font-weight:600;box-shadow:0 4px 20px rgba(28,82,57,.3);z-index:50}
+
+.problem-box{background:#FFF8F0;border:1px solid var(--gold);border-radius:11px;padding:14px 18px;margin-bottom:18px;font-size:12.5px;color:#7d6230;display:flex;gap:12px}
+.problem-box .ic{font-size:22px;flex:none}
+.problem-box b{color:#5e4a1f}
+</style>
+</head>
+<body>
+
+<div class="top-strip"></div>
+
+<div class="topnav">
+  <div class="logo"><div class="mk">S</div><b>SYNERGY</b></div>
+  <div class="crumb">
+    <span>พนักงาน</span> › <b>นาย นิติ เมฆหมอก</b> › <b>📊 KPI Sheet</b>
+  </div>
+  <div class="tn-right"><div class="uav">B</div></div>
+</div>
+
+<div class="wrap">
+
+  <!-- Problem callout -->
+  <div class="problem-box">
+    <div class="ic">⚡</div>
+    <div>
+      <b>ปัญหาเดิม:</b> KPI Sheet มี 12 เดือน × 8 KPI × Corporate/Individual = ตาราง 200+ ช่องในหน้าเดียว — scroll แนวนอน + แนวตั้ง ตาแตก!
+      <br><b>วิธีแก้:</b> 2 views — Card view (focus 1 ตัวต่อ KPI) + Compact heatmap table (ทั้ง 12 เดือนแต่ใช้สี ไม่ใช้ตัวเลขถี่)
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="kpi-hero">
+    <div class="eye">KPI BALANCED SCORECARD</div>
+    <h1>KPI Sheet · ปี 2569</h1>
+    <div class="sub">Q2 In Progress · ปรับล่าสุด 2 วันที่แล้ว · ผู้รับผิดชอบ คุณนิติ เมฆหมอก</div>
+    <div class="kpi-stats">
+      <div class="kpi-stat"><div class="l">Overall Score</div><div class="v num">8.4</div><div class="d">Grade A · บนเป้า</div></div>
+      <div class="kpi-stat"><div class="l">KPI ทั้งหมด</div><div class="v num">12</div><div class="d">Corp 8 · Indiv 4</div></div>
+      <div class="kpi-stat"><div class="l">บนเป้า</div><div class="v num">9/12</div><div class="d">75% · ดีเยี่ยม</div></div>
+      <div class="kpi-stat"><div class="l">เสี่ยง</div><div class="v num">2</div><div class="d">ต้องเร่งทำ Q3</div></div>
+      <div class="kpi-stat"><div class="l">Weight Used</div><div class="v num">100%</div><div class="d">Corp 75 · Indiv 25</div></div>
+    </div>
+  </div>
+
+  <!-- Toolbar -->
+  <div class="toolbar">
+    <span style="font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.3px;text-transform:uppercase">View</span>
+    <div class="view-mode">
+      <button class="on">🎴 Cards</button>
+      <button>📋 Table</button>
+      <button>📊 Chart</button>
+      <button>📅 Monthly</button>
+    </div>
+    <span style="font-size:11.5px;color:var(--muted);font-weight:600;margin-left:14px">Perspective</span>
+    <div class="persp-tabs">
+      <div class="p-tab on">All <span class="w">100%</span></div>
+      <div class="p-tab">Corporate <span class="w">75%</span></div>
+      <div class="p-tab">Individual <span class="w">25%</span></div>
+    </div>
+  </div>
+
+  <!-- Card View -->
+  <div class="kpi-grid">
+
+    <!-- KPI 1 -->
+    <div class="kpi-card">
+      <div class="kc-head">
+        <div class="kc-info">
+          <span class="kc-cat fin">FINANCIAL</span>
+          <div class="kc-name">Revenue Growth</div>
+          <div class="kc-meta">เป้า ฿120M · ปัจจุบัน ฿110.4M · Weight 25%</div>
+        </div>
+        <div class="kc-score">
+          <div class="v green num">92%</div>
+          <div class="l">Score · 9.2/10</div>
+        </div>
+      </div>
+      <div class="kc-body">
+        <div>
+          <div class="kc-mini-row"><span>H1 Goal</span><b>฿55M</b></div>
+          <div class="kc-mini-row"><span>H2 Goal</span><b>฿65M</b></div>
+          <div class="kc-mini-row"><span>YTD Actual</span><b style="color:var(--g-deep)">฿110.4M</b></div>
+          <div class="kc-mini-row"><span>Forecast</span><b>฿118M</b></div>
+        </div>
+        <div class="kc-spark"><canvas id="c1"></canvas></div>
+      </div>
+      <div class="kc-foot">
+        <span class="pulse"></span>
+        <span>กำลังก้าวหน้า · Q2 ทำได้ +18% vs Q1</span>
+        <div class="actions">
+          <button>✏️ Edit</button>
+          <button>📊 Detail</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 2 -->
+    <div class="kpi-card">
+      <div class="kc-head">
+        <div class="kc-info">
+          <span class="kc-cat cus">CUSTOMER</span>
+          <div class="kc-name">Customer Satisfaction (NPS)</div>
+          <div class="kc-meta">เป้า 75 · ปัจจุบัน 78 · Weight 20%</div>
+        </div>
+        <div class="kc-score">
+          <div class="v green num">104%</div>
+          <div class="l">เกินเป้า ⭐</div>
+        </div>
+      </div>
+      <div class="kc-body">
+        <div>
+          <div class="kc-mini-row"><span>Survey ทั้งหมด</span><b>3,847 คน</b></div>
+          <div class="kc-mini-row"><span>Promoter</span><b style="color:var(--g)">62%</b></div>
+          <div class="kc-mini-row"><span>Passive</span><b>24%</b></div>
+          <div class="kc-mini-row"><span>Detractor</span><b style="color:var(--gold)">14%</b></div>
+        </div>
+        <div class="kc-spark"><canvas id="c2"></canvas></div>
+      </div>
+      <div class="kc-foot">
+        <span class="pulse"></span>
+        <span>🏆 ทะลุเป้า · ดีกว่าปีก่อน +6 จุด</span>
+        <div class="actions">
+          <button>✏️ Edit</button>
+          <button>📊 Detail</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 3 -->
+    <div class="kpi-card">
+      <div class="kc-head">
+        <div class="kc-info">
+          <span class="kc-cat inn">INTERNAL PROCESS</span>
+          <div class="kc-name">Operating Efficiency</div>
+          <div class="kc-meta">เป้า 85% · ปัจจุบัน 71% · Weight 15%</div>
+        </div>
+        <div class="kc-score">
+          <div class="v gold num">71%</div>
+          <div class="l">ต่ำกว่าเป้า</div>
+        </div>
+      </div>
+      <div class="kc-body">
+        <div>
+          <div class="kc-mini-row"><span>Cycle Time</span><b>3.2 วัน</b></div>
+          <div class="kc-mini-row"><span>Defect Rate</span><b style="color:var(--gold)">2.4%</b></div>
+          <div class="kc-mini-row"><span>OEE</span><b>71%</b></div>
+          <div class="kc-mini-row"><span>Gap to target</span><b style="color:var(--gold)">-14 pts</b></div>
+        </div>
+        <div class="kc-spark"><canvas id="c3"></canvas></div>
+      </div>
+      <div class="kc-foot">
+        <span class="pulse" style="background:var(--gold)"></span>
+        <span>⚠ ต้องเร่ง · Q3 plan: Kaizen + Lean training</span>
+        <div class="actions">
+          <button>✏️ Edit</button>
+          <button>📊 Detail</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI 4 -->
+    <div class="kpi-card">
+      <div class="kc-head">
+        <div class="kc-info">
+          <span class="kc-cat lg">LEARNING & GROWTH</span>
+          <div class="kc-name">Training Hours per Employee</div>
+          <div class="kc-meta">เป้า 40h/คน · ปัจจุบัน 38h · Weight 15%</div>
+        </div>
+        <div class="kc-score">
+          <div class="v green num">95%</div>
+          <div class="l">เกือบบนเป้า</div>
+        </div>
+      </div>
+      <div class="kc-body">
+        <div>
+          <div class="kc-mini-row"><span>คนที่ฝึก</span><b>53/58</b></div>
+          <div class="kc-mini-row"><span>Hard skills</span><b>22h</b></div>
+          <div class="kc-mini-row"><span>Soft skills</span><b>10h</b></div>
+          <div class="kc-mini-row"><span>เฉลี่ย</span><b style="color:var(--g)">38h</b></div>
+        </div>
+        <div class="kc-spark"><canvas id="c4"></canvas></div>
+      </div>
+      <div class="kc-foot">
+        <span class="pulse"></span>
+        <span>กำลังก้าวหน้า · เหลือ 5 คนต้องฝึกอีก 12h</span>
+        <div class="actions">
+          <button>✏️ Edit</button>
+          <button>📊 Detail</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Compact Heatmap Table View -->
+  <div class="section-h">
+    <h2>📅 มุมมองรายเดือน (Heatmap)</h2>
+    <span class="desc">12 เดือนในตารางเดียว · สีเข้ม = ทำได้ดี · ดูทุก KPI พร้อมกัน</span>
+    <span class="more">เต็มจอ →</span>
+  </div>
+
+  <div class="table-view">
+    <div class="table-wrap">
+      <table class="kt">
+        <thead>
+          <tr>
+            <th style="width:230px">KPI</th>
+            <th style="width:50px" class="num">W</th>
+            <th class="num">ม.ค.</th>
+            <th class="num">ก.พ.</th>
+            <th class="num">มี.ค.</th>
+            <th class="num">เม.ย.</th>
+            <th class="num">พ.ค.</th>
+            <th class="num">มิ.ย.</th>
+            <th class="num">ก.ค.</th>
+            <th class="num">ส.ค.</th>
+            <th class="num">ก.ย.</th>
+            <th class="num">ต.ค.</th>
+            <th class="num">พ.ย.</th>
+            <th class="num">ธ.ค.</th>
+            <th style="width:65px" class="num">YTD</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="name"><span class="cat-tag" style="background:var(--g-soft);color:var(--g-deep)">FIN</span>Revenue Growth</td>
+            <td class="num"><span class="w-pill">25%</span></td>
+            <td class="month h-5"><b>92</b></td>
+            <td class="month h-5"><b>88</b></td>
+            <td class="month h-4"><b>85</b></td>
+            <td class="month h-5"><b>94</b></td>
+            <td class="month h-5"><b>92</b></td>
+            <td class="month h-1" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="score"><div class="v green num">92</div></td>
+          </tr>
+          <tr>
+            <td class="name"><span class="cat-tag" style="background:var(--blue-soft);color:var(--blue)">CUS</span>Customer Sat (NPS)</td>
+            <td class="num"><span class="w-pill">20%</span></td>
+            <td class="month h-4"><b>72</b></td>
+            <td class="month h-5"><b>76</b></td>
+            <td class="month h-5"><b>78</b></td>
+            <td class="month h-5"><b>80</b></td>
+            <td class="month h-5"><b>78</b></td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="score"><div class="v green num">78</div></td>
+          </tr>
+          <tr>
+            <td class="name"><span class="cat-tag" style="background:var(--gold-soft);color:#7d6230">INT</span>Operating Efficiency</td>
+            <td class="num"><span class="w-pill">15%</span></td>
+            <td class="month h-3"><b>68</b></td>
+            <td class="month h-3"><b>70</b></td>
+            <td class="month h-3"><b>69</b></td>
+            <td class="month h-3"><b>72</b></td>
+            <td class="month h-3"><b>71</b></td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="score"><div class="v gold num">71</div></td>
+          </tr>
+          <tr>
+            <td class="name"><span class="cat-tag" style="background:var(--violet-soft);color:var(--violet)">L&G</span>Training Hours</td>
+            <td class="num"><span class="w-pill">15%</span></td>
+            <td class="month h-4"><b>32</b></td>
+            <td class="month h-5"><b>36</b></td>
+            <td class="month h-5"><b>40</b></td>
+            <td class="month h-5"><b>42</b></td>
+            <td class="month h-5"><b>38</b></td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="score"><div class="v green num">95</div></td>
+          </tr>
+          <tr>
+            <td class="name"><span class="cat-tag" style="background:var(--g-soft);color:var(--g-deep)">FIN</span>Cost Reduction</td>
+            <td class="num"><span class="w-pill">10%</span></td>
+            <td class="month h-4"><b>85</b></td>
+            <td class="month h-4"><b>87</b></td>
+            <td class="month h-5"><b>91</b></td>
+            <td class="month h-5"><b>88</b></td>
+            <td class="month h-5"><b>89</b></td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="score"><div class="v green num">88</div></td>
+          </tr>
+          <tr>
+            <td class="name"><span class="cat-tag" style="background:var(--blue-soft);color:var(--blue)">CUS</span>Customer Retention</td>
+            <td class="num"><span class="w-pill">10%</span></td>
+            <td class="month h-5"><b>96</b></td>
+            <td class="month h-5"><b>95</b></td>
+            <td class="month h-5"><b>97</b></td>
+            <td class="month h-5"><b>96</b></td>
+            <td class="month h-5"><b>97</b></td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="score"><div class="v green num">97</div></td>
+          </tr>
+          <tr>
+            <td class="name"><span class="cat-tag" style="background:var(--gold-soft);color:#7d6230">INT</span>Process Innovation</td>
+            <td class="num"><span class="w-pill">5%</span></td>
+            <td class="month h-2"><b>45</b></td>
+            <td class="month h-3"><b>52</b></td>
+            <td class="month h-3"><b>58</b></td>
+            <td class="month h-3"><b>60</b></td>
+            <td class="month h-2"><b>48</b></td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="month h-0" style="color:var(--subtle)">—</td>
+            <td class="score"><div class="v red num">48</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend-bar">
+      <div class="grp"><span class="sw h-0"></span>ไม่มีข้อมูล</div>
+      <div class="grp"><span class="sw h-1"></span>&lt; 50</div>
+      <div class="grp"><span class="sw h-2"></span>50-65</div>
+      <div class="grp"><span class="sw h-3"></span>65-80</div>
+      <div class="grp"><span class="sw h-4"></span>80-90</div>
+      <div class="grp"><span class="sw h-5"></span>&gt; 90</div>
+      <span style="margin-left:auto;font-weight:600">💡 Click cell เพื่อแก้ค่า · Click ชื่อ KPI เพื่อขยายดู rubric</span>
+    </div>
+  </div>
+
+</div>
+
+<div class="demo-label">DEMO 05 · KPI Sheet Redesign</div>
+
+<script>
+const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+Chart.defaults.font.family="IBM Plex Sans Thai"; Chart.defaults.font.size=10; Chart.defaults.color=css('--muted');
+
+function spark(id, data, color){
+  new Chart(document.getElementById(id),{
+    type:'line',
+    data:{labels:['1','2','3','4','5'],datasets:[{data:data,borderColor:color,backgroundColor:color+'20',tension:.35,fill:true,pointRadius:0,pointHoverRadius:4,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{enabled:false}},scales:{x:{display:false},y:{display:false}}}
+  });
+}
+spark('c1',[78,85,89,93,92],css('--g-deep'));
+spark('c2',[72,76,78,80,78],css('--blue'));
+spark('c3',[65,68,70,72,71],css('--gold'));
+spark('c4',[28,32,36,40,38],css('--violet'));
+</script>
+
+</body>
+</html>
