@@ -7,6 +7,7 @@ import { surveysCloudReady, loadSurveysCloud, upsertSurveysCloud, deleteSurveyCl
 import { activitiesCloudReady, loadActivitiesCloud, upsertActivitiesCloud, deleteActivityCloud } from "./activitiesCloud.js";
 import { kvCloudReady, loadKVCloud, saveKVCloud } from "./kvCloud.js";
 import { positionsCloudReady, loadPositionsCloud, upsertPositionCloud } from "./positionsCloud.js";
+import { testResultsReady, loadTestResults, updateTestResult, deleteTestResult } from "./testResultsCloud.js";
 import {
   SUPABASE_ACTIVE,
   authLogin,
@@ -2816,7 +2817,7 @@ const CHECKIN_RADIUS = 500; // meters
 /* ═══ UI ATOMS ═══ */
 const Tag = ({ children, color = C.txS, bg = C.bL, style: s }) => (<span style={{ display: "inline-flex", alignItems: "center", gap: 4, padding: "2px 8px", borderRadius: 6, fontSize: 11, fontWeight: 400, color, background: bg, whiteSpace: "nowrap", letterSpacing: "-0.005em", ...s }}>{children}</span>);
 const Btn = ({ children, v = "soft", style: s, ...p }) => { const m = { primary: { background: C.g, color: "#fff" }, danger: { background: C.rL, color: C.r, border: "1px solid " + C.r + "30" }, soft: { background: "transparent", color: C.tx, border: "1px solid " + C.border } }; return (<button style={{ fontFamily: ff, cursor: "pointer", borderRadius: 6, fontWeight: 400, padding: "5px 12px", fontSize: 12, display: "inline-flex", alignItems: "center", gap: 5, letterSpacing: "-0.005em", transition: "background 0.15s", ...(m[v] || m.soft), ...s }} {...p}>{trxKids(children)}</button>); };
-const Crd = ({ children, style: s }) => (<div style={{ background: "#fff", borderRadius: 16, border: "1px solid " + C.borderSoft, overflow: "hidden", boxShadow: "0 1px 3px rgba(28,82,57,.05)", ...s }}>{children}</div>);
+const Crd = ({ children, style: s, onClick }) => (<div onClick={onClick} style={{ background: "#fff", borderRadius: 16, border: "1px solid " + C.borderSoft, overflow: "hidden", boxShadow: "0 1px 3px rgba(28,82,57,.05)", ...s }}>{children}</div>);
 const CH = ({ children, right }) => (<div style={{ padding: "14px 18px 11px", borderBottom: "1px solid " + C.borderSoft, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 6 }}><span style={{ fontSize: 13, fontWeight: 400, color: C.textMuted, letterSpacing: "0.05em", textTransform: "uppercase" }}>{trxKids(children)}</span>{right}</div>);
 const Av = function (props) {
   var n = props.n || ""; var sz = props.sz || 32; var pic = props.pic; var onPic = props.onPic;
@@ -4299,6 +4300,25 @@ export default function App() {
     return function(){ cancelled = true; };
   }, []);
 
+  // ── Training Test Results (Google Form → cloud) ──
+  var _tr = useState([]); var testResults = _tr[0]; var setTestResults = _tr[1];
+  var _trf = useState("all"); var testCourseFilter = _trf[0]; var setTestCourseFilter = _trf[1];
+  var _tred = useState(null); var trEdit = _tred[0]; var setTrEdit = _tred[1];
+  var _trns = useState(""); var testNameSearch = _trns[0]; var setTestNameSearch = _trns[1];
+  // ── Org Dashboard (2-level) ──
+  var _odD = useState(null); var odDept = _odD[0]; var setOdDept = _odD[1];
+  var _odE = useState(null); var odEmp = _odE[0]; var setOdEmp = _odE[1];
+  var _odC = useState(null); var odCompany = _odC[0]; var setOdCompany = _odC[1];
+  useEffect(function(){
+    var cancelled = false;
+    (async function(){
+      if (!testResultsReady()) return;
+      var cloud = await loadTestResults();
+      if (!cancelled && cloud) setTestResults(cloud);
+    })();
+    return function(){ cancelled = true; };
+  }, []);
+
   // ── Bulk Actions Hub ──
   var _bk = useState({ open: false, action: null, form: {}, selected: [], search: "", filterDept: "", filterCo: "" });
   var bulk = _bk[0]; var setBulk = _bk[1];
@@ -4418,6 +4438,7 @@ export default function App() {
         { k: "hrStrategic", l: lang === "en" ? "HR Strategic" : "HR กลยุทธ์", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
         { k: "surveyAnalytics", l: lang === "en" ? "Employee Motivation" : "Employee Motivation", visible: canSeeSurvey },
         { k: "posProfiles", l: lang === "en" ? "Job Profiles" : "โครงสร้างตำแหน่ง (JD·KPI)", visible: (role.canApprove || role.canViewSalary) },
+        { k: "testResults", l: lang === "en" ? "Training Test Results" : "ผลสอบพนักงาน", visible: (role.canApprove || role.canViewSalary) },
         { k: "resignations", l: lang === "en" ? "Resignations" : "พนักงานลาออก", visible: canSeeResignations },
         { k: "birthday", l: lang === "en" ? "Birthdays" : "วันเกิดพนักงาน", visible: true },
       ]},
@@ -4427,6 +4448,7 @@ export default function App() {
       ]},
       { id: "ops", icon: "📅", label: lang === "en" ? "Operations" : "ดำเนินงาน", items: [
         { k: "orgChart", l: lang === "en" ? "Org Chart" : "ผังองค์กร", visible: role.scope !== "self" },
+        { k: "orgDash", l: lang === "en" ? "Org Dashboard (2-level)" : "ผังองค์กร 2 ระดับ", visible: role.scope !== "self" },
         { k: "docGen", l: lang === "en" ? "Document Generator" : "สร้างเอกสาร", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
         { k: "docLibrary", l: lang === "en" ? "Document Library" : "ห้องสมุดเอกสาร", visible: true },
         { k: "renewals", l: lang === "en" ? "Renewal Register" : "ทะเบียนต่ออายุ", visible: true, badge: renewDueCount },
@@ -15255,6 +15277,7 @@ export default function App() {
                     { k: "hrStrategic", l: lang === "en" ? "📋 HR Strategic" : "📋 HR กลยุทธ์", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
                     { k: "surveyAnalytics", l: lang === "en" ? "💚 Employee Motivation" : "💚 Employee Motivation", visible: canSeeSurvey },
                     { k: "posProfiles", l: lang === "en" ? "🧩 Job Profiles" : "🧩 โครงสร้างตำแหน่ง", visible: (role.canApprove || role.canViewSalary) },
+                    { k: "testResults", l: lang === "en" ? "📝 Training Test Results" : "📝 ผลสอบพนักงาน", visible: (role.canApprove || role.canViewSalary) },
                     { k: "resignations", l: lang === "en" ? "📉 Resignations" : "📉 พนักงานลาออก", visible: canSeeResignations },
                   ]},
                   // People Development
@@ -15265,6 +15288,7 @@ export default function App() {
                   // Daily Operations
                   { id: "ops", icon: "📅", label: lang === "en" ? "Operations" : "ดำเนินงาน", items: [
                     { k: "orgChart", l: lang === "en" ? "🌳 Org Chart" : "🌳 ผังองค์กร", visible: role.scope !== "self" },
+                    { k: "orgDash", l: lang === "en" ? "🗂️ Org Dashboard" : "🗂️ ผังองค์กร 2 ระดับ", visible: role.scope !== "self" },
                     { k: "daily", l: lang === "en" ? "📅 Daily Status" : "📅 รายงานประจำวัน", visible: true },
                     { k: "docGen", l: lang === "en" ? "📝 Document Generator (Contract/PDPA)" : "📝 สร้างเอกสาร (สัญญาจ้าง/PDPA)", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
                     { k: "docLibrary", l: lang === "en" ? "📚 Document Library (ISO/Policy)" : "📚 ห้องสมุดเอกสาร (ISO/นโยบาย)", visible: true },
@@ -15524,6 +15548,85 @@ export default function App() {
       )}
 
       {/* ═══ COMPANY SURVEYS ANALYTICS (Top-level Module) ═══ */}
+      {view === "testResults" && (role.canApprove || role.canViewSalary) && (function(){
+        var all = testResults || [];
+        var courses = [];
+        all.forEach(function(r){ var c = (r.course || "").split(" — ")[0].trim() || "(ไม่ระบุหลักสูตร)"; if (courses.indexOf(c) < 0) courses.push(c); });
+        var _q = (testNameSearch || "").trim().toLowerCase();
+        var rows = all.filter(function(r){
+          var cOk = testCourseFilter === "all" || ((r.course || "").split(" — ")[0].trim() || "(ไม่ระบุหลักสูตร)") === testCourseFilter;
+          var nOk = !_q || (r.emp_name || "").toLowerCase().indexOf(_q) >= 0 || (r.ec || "").toLowerCase().indexOf(_q) >= 0;
+          return cOk && nOk;
+        });
+        var rowsShown = rows.slice(0, 400);
+        var ppl = {}; rows.forEach(function(r){ if (r.ec || r.emp_name) ppl[(r.ec || "") + "|" + (r.emp_name || "")] = 1; });
+        var posts = rows.filter(function(r){ return r.test_type === "post"; });
+        var passN = posts.filter(function(r){ return r.passed; }).length;
+        var passPct = posts.length ? Math.round(passN / posts.length * 100) : 0;
+        var hasDemo = all.some(function(r){ return r.data && r.data.demo; });
+        var thS = { textAlign: "left", padding: "8px 10px", borderBottom: "2px solid " + C.bL, color: C.txM, fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", whiteSpace: "nowrap" };
+        var tdS = { padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12.5, verticalAlign: "middle" };
+        // แผนผังลิงก์หลังบ้าน Google Form ตามชื่อหลักสูตร (เพิ่ม/แก้ได้เมื่อสร้างฟอร์มใหม่)
+        var COURSE_FORMS = {
+          "แบบทดสอบความปลอดภัยในการทำงาน": "https://docs.google.com/forms/d/1tSiFsslLaXf6hDXiMkfedSrVl_ZXJqmDA_w-gL0CS60/edit#responses",
+        };
+        function srcLink(r){ return (r.data && (r.data.backend_url || r.data.edit_url)) || r.form_url || COURSE_FORMS[(r.course || "").split(" — ")[0].trim()] || ""; }
+        var canEditTR = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
+        var trInS = { width: 56, padding: "4px 6px", borderRadius: 6, border: "1px solid " + C.g, fontSize: 12, fontFamily: ff, textAlign: "center", outline: "none" };
+        function startTrEdit(r){ setTrEdit({ id: r.id, score: (r.score == null ? "" : r.score), total: r.total == null ? 10 : r.total, passed: !!r.passed }); }
+        function saveTrEdit(){ var e = trEdit; if (!e) return; var patch = { score: Number(e.score), total: Number(e.total), passed: !!e.passed }; setTestResults(function(arr){ return (arr || []).map(function(x){ return x.id === e.id ? Object.assign({}, x, patch) : x; }); }); try { updateTestResult(e.id, patch); } catch(_){} setTrEdit(null); }
+        var kpi = [
+          [rows.length, tx("ผลสอบทั้งหมด", "Total results")],
+          [Object.keys(ppl).length, tx("พนักงานที่สอบ", "Employees")],
+          [testCourseFilter === "all" ? courses.length : 1, tx("หลักสูตร", "Courses")],
+          [posts.length ? passPct + "%" : "—", tx("Post-test ผ่าน", "Post-test pass")],
+        ];
+        function fmtD(s){ if (!s) return "—"; try { var d = new Date(s); return d.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" }); } catch(e){ return String(s).slice(0, 10); } }
+        return (<div style={{ padding: "0 4px" }}>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
+            <div style={{ fontSize: 16, fontWeight: 800, color: C.gDeep }}>📝 {tx("ผลสอบพนักงาน", "Training Test Results")}</div>
+            {hasDemo && <span style={{ fontSize: 11, fontWeight: 700, background: "#fff8e6", color: "#8a6d1f", border: "1px solid #f0e4b8", borderRadius: 999, padding: "3px 12px" }}>⚠️ {tx("มีข้อมูลตัวอย่าง (demo)", "contains demo data")}</span>}
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(140px,1fr))", gap: 12, marginBottom: 16 }}>
+            {kpi.map(function(k, i){ return (<Crd key={i}><div style={{ padding: 16 }}><div style={{ fontSize: 26, fontWeight: 800, color: i === 3 && posts.length ? (passPct >= 80 ? C.g : "#C9971E") : C.gDeep }}>{k[0]}</div><div style={{ fontSize: 12, color: C.txM }}>{k[1]}</div></div></Crd>); })}
+          </div>
+          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12, alignItems: "center" }}>
+            <input value={testNameSearch} onChange={function(e){ setTestNameSearch(e.target.value); }} placeholder={tx("🔍 ค้นหาชื่อ / รหัสพนักงาน", "🔍 Search name / ID")} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid " + C.border, fontSize: 13, fontFamily: ff, outline: "none", minWidth: 220 }} />
+            <select value={testCourseFilter} onChange={function(e){ setTestCourseFilter(e.target.value); }} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid " + C.border, fontSize: 13, fontFamily: ff, outline: "none", maxWidth: 340, background: "#fff", cursor: "pointer" }}>
+              <option value="all">{tx("ทุกหลักสูตร", "All courses")} ({courses.length})</option>
+              {courses.slice().sort().map(function(c){ return <option key={c} value={c}>{c}</option>; })}
+            </select>
+            <span style={{ fontSize: 12, color: C.txM }}>{tx("แสดง", "Showing")} {rows.length} {tx("รายการ", "records")}</span>
+            {(testNameSearch || testCourseFilter !== "all") && <button onClick={function(){ setTestNameSearch(""); setTestCourseFilter("all"); }} style={{ fontSize: 12, padding: "6px 12px", borderRadius: 8, border: "1px solid " + C.border, background: "#fff", cursor: "pointer", fontFamily: ff, color: C.txS }}>✕ {tx("ล้างตัวกรอง", "Clear")}</button>}
+          </div>
+          {rows.length === 0 ? (<Crd><div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>{tx("ยังไม่มีผลสอบในระบบ — เมื่อพนักงานส่งแบบทดสอบ Google Form คะแนนจะขึ้นที่นี่อัตโนมัติ", "No results yet — scores appear here automatically when employees submit the Google Form quiz")}</div></Crd>) : (
+            <Crd><div style={{ overflowX: "auto" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 720 }}><tbody>
+                <tr><th style={thS}>{tx("ชื่อ", "Name")}</th><th style={thS}>{tx("รหัส", "ID")}</th><th style={thS}>{tx("แผนก", "Dept")}</th><th style={thS}>{tx("หลักสูตร", "Course")}</th><th style={thS}>{tx("ประเภท", "Type")}</th><th style={Object.assign({}, thS, { textAlign: "center" })}>{tx("คะแนน", "Score")}</th><th style={Object.assign({}, thS, { textAlign: "center" })}>{tx("ผล", "Result")}</th><th style={thS}>{tx("วันที่", "Date")}</th><th style={Object.assign({}, thS, { textAlign: "center" })}>{tx("ที่มา", "Source")}</th>{canEditTR && <th style={Object.assign({}, thS, { textAlign: "center" })}>{tx("จัดการ", "Edit")}</th>}</tr>
+                {rowsShown.map(function(r, i){
+                  var isPost = r.test_type === "post";
+                  var pass = r.passed;
+                  var editing = trEdit && trEdit.id === r.id;
+                  return (<tr key={r.id || i} style={editing ? { background: C.gL + "55" } : null}>
+                    <td style={Object.assign({}, tdS, { fontWeight: 600 })}>{r.emp_name || "—"}{(r.data && r.data.demo) ? <span style={{ marginLeft: 5, fontSize: 9, color: "#8a6d1f", background: "#fff8e6", borderRadius: 4, padding: "0 4px" }}>demo</span> : null}</td>
+                    <td style={Object.assign({}, tdS, { color: C.txM })}>{r.ec || "—"}</td>
+                    <td style={Object.assign({}, tdS, { color: C.txS })}>{r.dept || "—"}</td>
+                    <td style={Object.assign({}, tdS, { color: C.txS })}>{(r.course || "").split(" — ")[0]}</td>
+                    <td style={tdS}><span style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "2px 8px", background: isPost ? "#e7f0ea" : "#eef2f7", color: isPost ? C.gDeep : "#4a6b8a" }}>{isPost ? "Post" : "Pre"}</span></td>
+                    <td style={Object.assign({}, tdS, { textAlign: "center", fontWeight: 700, color: C.gDeep })}>{editing ? (<span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><input type="number" value={trEdit.score} onChange={function(ev){ setTrEdit(Object.assign({}, trEdit, { score: ev.target.value })); }} style={trInS}/><span style={{ color: C.txM, fontWeight: 400 }}>/</span><input type="number" value={trEdit.total} onChange={function(ev){ setTrEdit(Object.assign({}, trEdit, { total: ev.target.value })); }} style={trInS}/></span>) : ((r.score == null || r.score === "") ? <span style={{ color: C.txM, fontWeight: 400 }}>—</span> : (r.score + (r.total ? " / " + r.total : "")))}</td>
+                    <td style={Object.assign({}, tdS, { textAlign: "center" })}>{editing ? (<button onClick={function(){ setTrEdit(Object.assign({}, trEdit, { passed: !trEdit.passed })); }} style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "3px 10px", cursor: "pointer", fontFamily: ff, border: "1px solid " + (trEdit.passed ? "#1D6B35" : "#C0392B"), background: trEdit.passed ? "#e7f4ec" : "#fdecea", color: trEdit.passed ? "#1D6B35" : "#C0392B" }}>{trEdit.passed ? tx("ผ่าน", "Pass") : tx("ไม่ผ่าน", "Fail")}</button>) : (!isPost ? <span style={{ color: C.txM, fontSize: 11 }}>—</span> : <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "2px 9px", background: pass ? "#e7f4ec" : "#fdecea", color: pass ? "#1D6B35" : "#C0392B" }}>{pass ? tx("ผ่าน", "Pass") : tx("ไม่ผ่าน", "Fail")}</span>)}</td>
+                    <td style={Object.assign({}, tdS, { color: C.txM, whiteSpace: "nowrap" })}>{fmtD(r.taken_at)}</td>
+                    <td style={Object.assign({}, tdS, { textAlign: "center" })}>{srcLink(r) ? <a href={srcLink(r)} target="_blank" rel="noreferrer" title={tx("เปิดหลังบ้าน Google Form (ดูคำตอบ/แก้ไข)", "Open Google Form backend (responses/edit)")} style={{ fontSize: 11, fontWeight: 700, color: "#185FA5", textDecoration: "none", whiteSpace: "nowrap" }}>🔗 {tx("ที่มา", "Form")}</a> : <span style={{ color: C.txM, fontSize: 11 }}>—</span>}</td>
+                    {canEditTR && <td style={Object.assign({}, tdS, { textAlign: "center", whiteSpace: "nowrap" })}>{editing ? (<span style={{ display: "inline-flex", gap: 4 }}><button onClick={saveTrEdit} title={tx("บันทึก", "Save")} style={{ fontSize: 12, fontWeight: 700, padding: "3px 9px", borderRadius: 6, border: "none", cursor: "pointer", fontFamily: ff, background: C.g, color: "#fff" }}>💾</button><button onClick={function(){ setTrEdit(null); }} title={tx("ยกเลิก", "Cancel")} style={{ fontSize: 12, padding: "3px 8px", borderRadius: 6, border: "1px solid " + C.border, cursor: "pointer", fontFamily: ff, background: "#fff", color: C.txS }}>✕</button></span>) : <button onClick={function(){ startTrEdit(r); }} title={tx("แก้ไขคะแนน", "Edit score")} style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, border: "1px solid " + C.g, cursor: "pointer", fontFamily: ff, background: "#fff", color: C.gDeep, fontWeight: 600 }}>✏️</button>}</td>}
+                  </tr>);
+                })}
+              </tbody></table>
+            </div></Crd>
+          )}
+          {rows.length > rowsShown.length && <div style={{ marginTop: 8, fontSize: 11.5, color: "#C9971E", fontWeight: 600 }}>⚠️ {tx("แสดง " + rowsShown.length + " จาก " + rows.length + " รายการ — พิมพ์ชื่อในช่องค้นหา หรือเลือกหลักสูตร เพื่อดูเจาะจง", "Showing " + rowsShown.length + " of " + rows.length + " — search a name or pick a course to narrow down")}</div>}
+          <div style={{ marginTop: 10, fontSize: 11.5, color: C.txM }}>💡 {tx("ดึงจากประวัติอบรมจริง + ผลสอบ Google Form (จับคู่ด้วยรหัสพนักงาน) · ช่องคะแนนว่าง (—) กด ✏️ กรอกได้ · รีเฟรชเพื่อดึงล่าสุด", "From real training history + Google Form results (matched by employee ID) · blank score (—) can be filled via ✏️ · refresh to pull latest")}</div>
+        </div>);
+      })()}
       {view === "posProfiles" && (role.canApprove || role.canViewSalary) && (function(){
         var profs = positionProfiles || [];
         var thS = { textAlign: "left", padding: "7px 9px", borderBottom: "1px solid " + C.bL, color: C.txM, fontSize: 10.5, fontWeight: 700, textTransform: "uppercase" };
@@ -15610,7 +15713,7 @@ export default function App() {
           var pend = ppPending;
           return (<div style={{ padding: "0 4px" }}>
             <div style={{ display: "flex", alignItems: "center", marginBottom: 12 }}>
-              <button onClick={function(){ setPpPending(null); if (ppBackTo) { var b = ppBackTo; setPpBackTo(null); setView(b); } }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 12, fontFamily: ff }}>← {ppBackTo === "orgChart" ? tx("กลับผังองค์กร","Back to Org Chart") : tx("กลับ","Back")}</button>
+              <button onClick={function(){ setPpPending(null); if (ppBackTo) { var b = ppBackTo; setPpBackTo(null); setView(b); } }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 12, fontFamily: ff }}>← {(ppBackTo === "orgChart" || ppBackTo === "orgDash") ? tx("กลับผังองค์กร","Back to Org Chart") : tx("กลับ","Back")}</button>
             </div>
             <Crd><div style={{ padding: 30, textAlign: "center" }}>
               <div style={{ fontSize: 42, marginBottom: 6 }}>🧩</div>
@@ -15628,7 +15731,7 @@ export default function App() {
         }
         if (!sel) {
           return (<div style={{ padding: "0 4px" }}>
-            {ppBackTo === "orgChart" && <div style={{ marginBottom: 8 }}><button onClick={function(){ var b = ppBackTo; setPpBackTo(null); setView(b); }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 12, fontFamily: ff }}>← {tx("กลับผังองค์กร","Back to Org Chart")}</button></div>}
+            {(ppBackTo === "orgChart" || ppBackTo === "orgDash") && <div style={{ marginBottom: 8 }}><button onClick={function(){ var b = ppBackTo; setPpBackTo(null); setView(b); }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 12, fontFamily: ff }}>← {tx("กลับผังองค์กร","Back to Org Chart")}</button></div>}
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
               <div style={{ fontSize: 13, color: C.txS }}>{tx("เลือกตำแหน่งเพื่อดู JD · KPI · Training Needs","Select a position to view JD · KPI · Training Needs")}</div>
               {canEdit && <Btn v="primary" onClick={newProfile}>+ {tx("เพิ่มตำแหน่ง","Add position")}</Btn>}
@@ -15638,8 +15741,14 @@ export default function App() {
                 <Crd key={p.id} style={{ cursor: "pointer" }} onClick={function(){ setPpBackTo(null); setSelectedPosition(p.id); }}>
                   <div style={{ padding: 16 }}>
                     <div style={{ fontSize: 15, fontWeight: 700, color: C.gDeep }}>{p.position}</div>
-                    <div style={{ fontSize: 12, color: C.txM, marginTop: 3 }}>{p.dept} · {p.level}</div>
-                    <div style={{ fontSize: 11, color: C.txM, marginTop: 8 }}>{(p.needs || []).length} training needs · {(p.kpi || []).length} KPI</div>
+                    {p.positionTh && <div style={{ fontSize: 11.5, color: C.txS, marginTop: 1 }}>{p.positionTh}</div>}
+                    <div style={{ fontSize: 12, color: C.txM, marginTop: 3 }}>{p.dept}{p.level ? " · " + p.level : ""}</div>
+                    {(function(){ var jd = p.jd || {}; var hasJd = (jd.functions || []).length > 0 || jd.purposeEn || jd.purpose; return (
+                      <div style={{ display: "flex", flexWrap: "wrap", gap: 5, marginTop: 9 }}>
+                        {hasJd && <span style={{ fontSize: 10.5, fontWeight: 700, background: C.gL, color: C.gDeep, borderRadius: 5, padding: "2px 7px" }}>📋 JD &amp; JF ✓{(jd.functions || []).length ? " · " + (jd.functions || []).length + " " + tx("หน้าที่","duties") : ""}</span>}
+                        <span style={{ fontSize: 10.5, color: C.txM, borderRadius: 5, padding: "2px 7px", border: "1px solid " + C.bL }}>{(p.kpi || []).length} KPI · {(p.needs || []).length} needs</span>
+                      </div>
+                    ); })()}
                   </div>
                 </Crd>
               ); })}
@@ -15654,7 +15763,7 @@ export default function App() {
         var jd = sel.jd || {};
         return (<div style={{ padding: "0 4px" }}>
           <div style={{ display: "flex", alignItems: "center", marginBottom: 8 }}>
-            <button onClick={function(){ if (ppBackTo) { var b = ppBackTo; setPpBackTo(null); setSelectedPosition(null); setView(b); } else { setSelectedPosition(null); } }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 12, fontFamily: ff }}>← {ppBackTo === "orgChart" ? tx("กลับผังองค์กร","Back to Org Chart") : tx("กลับ","Back")}</button>
+            <button onClick={function(){ if (ppBackTo) { var b = ppBackTo; setPpBackTo(null); setSelectedPosition(null); setView(b); } else { setSelectedPosition(null); } }} style={{ background: "none", border: "none", color: C.g, cursor: "pointer", fontSize: 12, fontFamily: ff }}>← {(ppBackTo === "orgChart" || ppBackTo === "orgDash") ? tx("กลับผังองค์กร","Back to Org Chart") : tx("กลับ","Back")}</button>
             {canEdit && <button onClick={function(){ setPpEdit(JSON.parse(JSON.stringify(sel))); }} style={{ marginLeft: "auto", padding: "5px 12px", background: "#fff", border: "1px solid " + C.g, color: C.gDeep, borderRadius: 6, fontSize: 12, fontWeight: 600, cursor: "pointer", fontFamily: ff }}>✏️ {tx("แก้ไข","Edit")}</button>}
           </div>
           <Crd style={{ marginBottom: 12, overflow: "hidden" }}><div style={{ padding: 18, background: "linear-gradient(135deg,#1C5239,#2E7D52)", color: "#fff" }}>
@@ -19019,6 +19128,233 @@ export default function App() {
       })()}
 
       {/* ═══ ORGANIZATION CHART (Synergy official format) ═══ */}
+      {view === "orgDash" && role.scope !== "self" && (function(){
+        var allEmps0 = (emps || []).filter(function(e){ return e && e.name && !(e.resign && e.resign.date) && !/resign|ลาออก/i.test(e.status || ""); });
+        var coOf = function(e){ return String(e.company || "").toUpperCase().trim(); };
+        var companies = []; allEmps0.forEach(function(e){ if (e.lv !== "Unclassified" && coOf(e)) { if (companies.indexOf(coOf(e)) < 0) companies.push(coOf(e)); } });
+        companies.sort(function(a, b){ var o = ["SYNTECH", "SYNHUB", "KUSTO"]; var ia = o.indexOf(a), ib = o.indexOf(b); return (ia < 0 ? 9 : ia) - (ib < 0 ? 9 : ib); });
+        var curCo = odCompany || companies[0] || "SYNTECH";
+        var all = allEmps0.filter(function(e){ return e.lv === "Unclassified" || coOf(e) === curCo; });
+        function rank(lv){ return lv === "Unclassified" ? 9 : (parseInt(String(lv || "").replace(/[^0-9]/g, "")) || 0); }
+        function badge(lv){ var r = rank(lv); return r >= 6 ? "A" : r >= 4 ? "B" : "C"; }
+        var LVB = { A: { t: "Level A", bg: C.gDeep, fg: "#fff" }, B: { t: "Level B", bg: C.gL, fg: C.gDeep }, C: { t: "Level C", bg: "#FDE68A", fg: "#B45309" } };
+        var NC = { A: C.gDeep, B: C.g, C: "#C9971E" };
+        function strip(n){ return String(n || "").replace(/^(นาย|น\.ส\.|นาง|นางสาว|ว่าที่ ร\.ต\.หญิง|ว่าที่ ร\.ต\.)\s*/, "").trim(); }
+        function nickOf(e){ return e.nick || strip(e.name).split(/\s+/)[0]; }
+        function mref(e){ return (e.managerIds && e.managerIds[0]) || e.mgr || e.managerId || null; }
+        function isChildOf(p, boss){ var r = mref(p); return !!r && (r === boss.ec || r === boss.id); }
+        function hasBossIn(p, list){ var r = mref(p); return !!r && list.some(function(x){ return x.ec === r || x.id === r; }); }
+        function execAbove(p){ var seen = {}, cur = p, i = 0; while (cur && i++ < 12) { var r = mref(cur); if (!r) return null; var boss = all.find(function(x){ return x.ec === r || x.id === r; }); if (!boss || seen[boss.id]) return null; if (boss.lv === "Unclassified") return boss; seen[boss.id] = 1; cur = boss; } return null; }
+        var ODIC = {
+          briefcase: '<rect width="20" height="14" x="2" y="7" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+          megaphone: '<path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+          kanban: '<path d="M6 5v11"/><path d="M12 5v6"/><path d="M18 5v14"/>',
+          cpu: '<rect width="16" height="16" x="4" y="4" rx="2"/><rect width="6" height="6" x="9" y="9" rx="1"/>',
+          users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+          calc: '<rect width="16" height="20" x="4" y="2" rx="2"/><path d="M8 6h8M8 10h.01M16 14h.01M8 18h4"/>',
+          shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+          truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/><path d="M15 18H9M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.62l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>',
+          factory: '<path d="M2 20a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8l-7 5V8l-7 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/>',
+          sprout: '<path d="M7 20h10"/><path d="M10 20c5.5-2.5.8-6.4 3-10"/>',
+          coffee: '<path d="M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v3a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1z"/><path d="M17 9h1a3 3 0 0 1 0 6h-1M6 20h10"/>'
+        };
+        function Ic(name, s){ return React.createElement("svg", { width: s || 20, height: s || 20, viewBox: "0 0 24 24", style: { stroke: "currentColor", fill: "none", strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }, dangerouslySetInnerHTML: { __html: ODIC[name] || ODIC.users } }); }
+        var META = { "BD": ["Business Development", "พัฒนาธุรกิจ", "briefcase"], "MKT": ["Marketing", "การตลาด", "megaphone"], "PMO": ["Project Management (PMO)", "บริหารโครงการ", "kanban"], "R&D & Engineering": ["R&D & Engineering", "วิจัยและวิศวกรรม", "cpu"], "HR & Admin": ["HR & Admin", "ทรัพยากรบุคคลและธุรการ", "users"], "F&A": ["Finance & Accounting", "การเงินและบัญชี", "calc"], "QA": ["Quality Assurance", "ประกันคุณภาพ", "shield"], "QS": ["Quality System", "ระบบคุณภาพ", "shield"], "SC": ["Supply Chain", "ซัพพลายเชน", "truck"], "PD": ["Production", "ฝ่ายผลิต", "factory"], "NPI & System": ["NPI & System", "พัฒนาผลิตภัณฑ์ใหม่", "cpu"], "Incubation": ["Incubation", "บ่มเพาะธุรกิจ", "sprout"], "Kusto": ["Kusto Cafe", "ร้านอาหาร/คาเฟ่", "coffee"] };
+        var DC = [C.gDeep, C.g, "#2E7D52", "#0E7C5A", "#1C7A56", "#0A5C3C"];
+        var ORDER = ["BD", "MKT", "PMO", "R&D & Engineering", "QA", "QS", "SC", "PD", "NPI & System", "HR & Admin", "F&A", "Incubation", "Kusto"];
+        var execs = all.filter(function(e){ return e.lv === "Unclassified"; });
+        var ceo = execs.find(function(e){ return /^\s*CEO/i.test(e.pos || ""); }) || execs[0];
+        var clevels = execs.filter(function(e){ return e !== ceo; });
+        var execId = {}; execs.forEach(function(e){ execId[e.id] = 1; });
+        var groups = {};
+        all.forEach(function(e){ if (execId[e.id]) return; var d = e.dept || "(ไม่ระบุ)"; if (/management/i.test(d)) return; (groups[d] = groups[d] || []).push(e); });
+        var depts = Object.keys(groups).sort(function(a, b){ var ia = ORDER.indexOf(a), ib = ORDER.indexOf(b); return (ia < 0 ? 99 : ia) - (ib < 0 ? 99 : ib); }).map(function(code, i){
+          var ppl = groups[code]; var head = ppl.slice().sort(function(a, b){ return rank(b.lv) - rank(a.lv); })[0];
+          var m = META[code] || [code, "", "users"];
+          return { code: code, name: m[0], th: m[1], icon: m[2], color: DC[i % DC.length], ppl: ppl, head: head, boss: execAbove(head) };
+        });
+        var sel = odDept ? depts.find(function(d){ return d.code === odDept; }) : null;
+        var execAbbr = function(e){ return (String(e.pos || "").match(/CO-CEO|CEO|CTO|CMO|CFO|COO|CPO/i) || [(e.pos || "").replace(/[^A-Za-z-]/g, "").slice(0, 4)])[0].toUpperCase(); };
+        function excard(e, lead){ return (<div key={e.id} style={{ background: lead ? "linear-gradient(180deg," + C.gL + ",#fff)" : "#fff", border: "1px solid " + (lead ? C.gDeep : C.border), borderRadius: 16, padding: "15px 16px", width: lead ? 232 : 200, boxShadow: "0 1px 3px rgba(28,82,57,.08)", display: "flex", flexDirection: "column", alignItems: "center", textAlign: "center" }}>
+          <Av n={e.name} sz={50} pic={e.pic} />
+          <div style={{ fontWeight: 700, fontSize: 14, marginTop: 9 }}>{strip(e.name)} <span style={{ color: C.txM, fontWeight: 500 }}>({nickOf(e)})</span></div>
+          <div style={{ fontSize: 11.5, color: C.txM }}>{e.pos || "—"}</div>
+          <div style={{ marginTop: 8, fontSize: 10, fontWeight: 800, letterSpacing: .4, background: lead ? C.gDeep : C.g, color: "#fff", borderRadius: 999, padding: "3px 11px" }}>{execAbbr(e)}</div>
+        </div>); }
+        function odNode(e){ var kids = sel.ppl.filter(function(p){ return isChildOf(p, e); }); var b = badge(e.lv); var lb = LVB[b];
+          var topR = sel.ppl.reduce(function(m, p){ return Math.max(m, rank(p.lv)); }, 0);
+          var off = Math.max(0, (topR - rank(e.lv)) * 22);
+          return (<li key={e.id}>
+            <div style={{ position: "relative", display: "inline-block", verticalAlign: "top", paddingTop: off }}>
+              {off > 0 && <div style={{ position: "absolute", top: 0, left: "50%", width: 0, height: off, borderLeft: "2px solid " + C.border }} />}
+              <div onClick={function(){ setOdEmp(e); }} tabIndex={0} role="button" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 2, width: 186, background: "#fff", border: "1px solid " + C.border, borderTop: "3px solid " + NC[b], borderRadius: 14, padding: "13px 11px", boxShadow: "0 1px 3px rgba(28,82,57,.08)", cursor: "pointer" }}>
+                <Av n={e.name} sz={44} pic={e.pic} />
+                <div style={{ fontWeight: 700, fontSize: 13, marginTop: 7, lineHeight: 1.25 }}>{strip(e.name)} <span style={{ color: C.txM, fontWeight: 500 }}>({nickOf(e)})</span></div>
+                <div style={{ fontSize: 11, color: C.txM, minHeight: 14 }}>{e.pos || "—"}</div>
+                <span style={{ marginTop: 7, fontSize: 10, fontWeight: 800, borderRadius: 999, padding: "2px 9px", background: lb.bg, color: lb.fg }}>{e.lv || lb.t}</span>
+              </div>
+            </div>
+            {kids.length ? <ul>{kids.map(function(k){ return odNode(k); })}</ul> : null}
+          </li>);
+        }
+        var ODTREE_CSS = ".odtree ul{display:flex;justify-content:center;padding-top:18px;position:relative;margin:0;list-style:none}.odtree li{position:relative;padding:18px 3px 0;text-align:center}.odtree li::before,.odtree li::after{content:'';position:absolute;top:0;right:50%;width:50%;height:18px;border-top:2px solid " + C.border + "}.odtree li::after{right:auto;left:50%;border-left:2px solid " + C.border + "}.odtree li:only-child::before,.odtree li:only-child::after{display:none}.odtree li:first-child::before,.odtree li:last-child::after{border:0}.odtree li:last-child::before{border-right:2px solid " + C.border + ";border-radius:0 6px 0 0}.odtree li:first-child::after{border-radius:6px 0 0 0}.odtree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:2px solid " + C.border + ";width:0;height:18px}.odtree>ul{padding-top:0}";
+        var OD_LAYOUT = { "CEO": { ex: ["CTO"], dp: [] }, "CO-CEO": { ex: ["CMO"], dp: ["PMO", "SC", "F&A", "QS"] }, "CMO": { ex: [], dp: ["MKT", "HR & Admin", "BD", "Incubation", "Kusto"] }, "CTO": { ex: [], dp: ["R&D & Engineering", "NPI & System", "QA", "PD"] } };
+        function execByAbbr(a){ return execs.find(function(x){ return execAbbr(x) === a; }); }
+        function deptByCode(c){ return depts.find(function(d){ return d.code === c; }); }
+        function odHasContent(x){ var l = OD_LAYOUT[execAbbr(x)] || { ex: [], dp: [] }; if (l.dp.map(deptByCode).filter(Boolean).length) return true; return l.ex.map(execByAbbr).filter(Boolean).some(odHasContent); }
+        function renderDeptBox(d){
+          var pm = {}; d.ppl.forEach(function(p){ var k = p.pos || "—"; if (!pm[k]) pm[k] = { n: 0, r: rank(p.lv) }; pm[k].n++; if (rank(p.lv) > pm[k].r) pm[k].r = rank(p.lv); });
+          var posArr = Object.keys(pm).map(function(k){ return { pos: k, n: pm[k].n, r: pm[k].r }; }).sort(function(a, b){ return b.r - a.r; });
+          return (<li key={"d_" + d.code}>
+            <div onClick={function(){ setOdDept(d.code); window.scrollTo({ top: 0, behavior: "smooth" }); }} style={{ display: "inline-block", verticalAlign: "top", cursor: "pointer", width: 194, textAlign: "left", background: "#fff", border: "1px solid " + C.border, borderTop: "4px solid " + d.color, borderRadius: 14, overflow: "hidden", boxShadow: "0 1px 3px rgba(28,82,57,.08)" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 9, padding: "11px 13px", background: C.gL }}>
+                <div style={{ width: 30, height: 30, borderRadius: 9, background: d.color, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{Ic(d.icon, 17)}</div>
+                <div style={{ flex: 1, minWidth: 0 }}><div style={{ fontWeight: 800, fontSize: 13.5 }}>{d.name}</div><div style={{ fontSize: 10.5, color: C.txM }}>{d.th}</div></div>
+                <span style={{ fontSize: 13, fontWeight: 800, color: C.gDeep }}>{d.ppl.length}</span>
+              </div>
+              <div style={{ padding: "9px 13px", display: "flex", flexDirection: "column", gap: 4 }}>
+                {posArr.map(function(x, i){ return (<div key={i} style={{ fontSize: 12, color: C.tx, display: "flex", justifyContent: "space-between", gap: 8 }}><span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{x.pos}</span><b style={{ color: C.g, flex: "none" }}>({x.n})</b></div>); })}
+              </div>
+              <div style={{ textAlign: "center", padding: "8px", background: C.gDeep, color: "#fff", fontWeight: 700, fontSize: 12 }}>{tx("ดูผังคนในแผนก","View people")} →</div>
+            </div>
+          </li>);
+        }
+        var OD_EXECH = 164; // fixed exec-box height so the department row lines up on both sides
+        function renderExecNode(x){
+          var lay = OD_LAYOUT[execAbbr(x)] || { ex: [], dp: [] };
+          var kidExecs = lay.ex.map(execByAbbr).filter(Boolean).filter(odHasContent);
+          var ownDepts = lay.dp.map(deptByCode).filter(Boolean);
+          var kids = kidExecs.map(function(y){ return renderExecNode(y); });
+          if (kidExecs.length && ownDepts.length) {
+            // This exec has a C-level child (e.g. CO-CEO→CMO). Its OWN departments report to
+            // it directly (not to the child), but we drop them to the department row via an
+            // invisible spacer so row 2 stays clean (only CMO ‖ CTO) and the connector still
+            // runs straight from this exec down to those departments.
+            kids.push(<li key={"sp_" + x.id}>
+              <div style={{ position: "relative", width: 152, height: OD_EXECH }}><div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, marginLeft: -1, background: C.border }} /></div>
+              <ul>{ownDepts.map(function(d){ return renderDeptBox(d); })}</ul>
+            </li>);
+          } else {
+            ownDepts.forEach(function(d){ kids.push(renderDeptBox(d)); });
+          }
+          return (<li key={x.id}>
+            <div style={{ height: OD_EXECH, display: "flex", alignItems: "center", justifyContent: "center" }}>
+              <div onClick={function(){ setOdEmp(x); }} tabIndex={0} role="button" style={{ display: "inline-flex", flexDirection: "column", alignItems: "center", textAlign: "center", gap: 2, width: 152, boxSizing: "border-box", cursor: "pointer", background: "#fff", border: "1px solid " + C.gDeep, borderRadius: 14, padding: "11px 10px", boxShadow: "0 2px 6px rgba(28,82,57,.12)" }}>
+                <Av n={x.name} sz={40} pic={x.pic} />
+                <div style={{ fontWeight: 700, fontSize: 13, marginTop: 6 }}>{strip(x.name)} <span style={{ color: C.txM, fontWeight: 500 }}>({nickOf(x)})</span></div>
+                <div style={{ fontSize: 11, color: C.txM }}>{x.pos}</div>
+                <span style={{ marginTop: 6, fontSize: 10, fontWeight: 800, background: C.gDeep, color: "#fff", borderRadius: 999, padding: "2px 10px" }}>{execAbbr(x)}</span>
+              </div>
+            </div>
+            {kids.length ? <ul>{kids}</ul> : null}
+          </li>);
+        }
+        return (<div style={{ padding: "0 4px" }}>
+          <style dangerouslySetInnerHTML={{ __html: ODTREE_CSS }} />
+          {!sel ? (<div>
+            <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginBottom: 14 }}>
+              <span style={{ fontSize: 11, fontWeight: 700, letterSpacing: 1, textTransform: "uppercase", color: C.g, marginRight: 4 }}>{tx("เลือกบริษัท","Company")}:</span>
+              {companies.map(function(c){ var on = c === curCo; return (<button key={c} onClick={function(){ setOdCompany(c); setOdDept(null); setOdEmp(null); }} style={{ padding: "8px 20px", borderRadius: 999, border: "1px solid " + (on ? C.gDeep : C.border), cursor: "pointer", fontFamily: ff, fontSize: 13, fontWeight: on ? 800 : 600, background: on ? C.gDeep : "#fff", color: on ? "#fff" : C.txS }}>{c}</button>); })}
+              <span style={{ fontSize: 11.5, color: C.txM, marginLeft: "auto" }}>{all.filter(function(e){ return e.lv !== "Unclassified"; }).length} {tx("คน","people")} · {depts.length} {tx("แผนก","depts")}</span>
+            </div>
+            <div style={{ overflowX: "auto", textAlign: "center", paddingBottom: 12 }}>
+              {(execByAbbr("CEO") || execByAbbr("CO-CEO")) ? (
+                <div style={{ display: "inline-flex", gap: 44, alignItems: "flex-start", textAlign: "left" }}>
+                  {execByAbbr("CEO") && <div className="odtree"><ul>{renderExecNode(execByAbbr("CEO"))}</ul></div>}
+                  {execByAbbr("CO-CEO") && <div className="odtree"><ul>{renderExecNode(execByAbbr("CO-CEO"))}</ul></div>}
+                </div>
+              ) : <div style={{ color: C.txM, fontSize: 13, padding: 30, textAlign: "center" }}>{tx("ไม่พบผู้บริหารระดับสูง (ตั้งระดับเป็น Unclassified ให้ CEO/C-level)","No executives found")}</div>}
+            </div>
+            <div style={{ textAlign: "center", fontSize: 11.5, color: C.txM, marginTop: 10 }}>💡 {tx("คลิกกล่องแผนกเพื่อดูผังคนในแผนก · เส้นแสดงสายบังคับบัญชา","Click a department box to open its people chart · lines show reporting")}</div>
+          </div>) : (function(){
+            var roots = sel.ppl.filter(function(p){ return !hasBossIn(p, sel.ppl); });
+            return (<div>
+              <div style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap", marginBottom: 6 }}>
+                <button onClick={function(){ setOdDept(null); window.scrollTo({ top: 0 }); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, fontWeight: 700, fontSize: 13, color: C.gDeep, background: C.gL, border: "1px solid transparent", padding: "10px 15px", borderRadius: 11, cursor: "pointer", fontFamily: ff }}>← {tx("กลับหน้าภาพรวมบริษัท","Back to company overview")}</button>
+                <div style={{ fontSize: 13, color: C.txM }}>{tx("ภาพรวมบริษัท","Company")} › <b style={{ color: C.tx }}>{tx("แผนก","Dept")} {sel.name}</b></div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap", background: "#fff", border: "1px solid " + C.border, borderLeft: "5px solid " + sel.color, borderRadius: 16, padding: "16px 18px", margin: "14px 0 6px", boxShadow: "0 1px 3px rgba(28,82,57,.08)" }}>
+                <div style={{ width: 54, height: 54, borderRadius: 14, background: sel.color, color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", flex: "none" }}>{Ic(sel.icon, 26)}</div>
+                <div><div style={{ fontSize: 18, fontWeight: 800 }}>{sel.name}</div><div style={{ fontSize: 12, color: C.txM }}>{sel.th} · Head: {strip(sel.head.name)} ({nickOf(sel.head)}){sel.boss ? " · ↑ " + tx("รายงานต่อ","reports to") + " " + execAbbr(sel.boss) + " (" + nickOf(sel.boss) + ")" : ""}</div></div>
+                <div style={{ marginLeft: "auto", textAlign: "right" }}><div style={{ fontSize: 25, fontWeight: 800, color: C.gDeep, lineHeight: 1 }}>{sel.ppl.length}</div><div style={{ fontSize: 11, color: C.txM }}>{tx("พนักงานในแผนก","people")}</div></div>
+              </div>
+              <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap", fontSize: 11, color: C.txM, margin: "16px 2px 4px" }}>
+                <b style={{ color: C.g }}>{tx("จัดตามระดับ PG (สูง → ต่ำ)","By PG level (high → low)")}</b>
+                <span style={{ marginLeft: "auto", display: "inline-flex", gap: 12 }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i style={{ width: 9, height: 9, borderRadius: 3, background: C.gDeep, display: "inline-block" }} />A ({tx("ผู้จัดการ","Mgr")})</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i style={{ width: 9, height: 9, borderRadius: 3, background: C.g, display: "inline-block" }} />B</span>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><i style={{ width: 9, height: 9, borderRadius: 3, background: "#FDE68A", display: "inline-block" }} />C</span>
+                </span>
+              </div>
+              {(function(){
+                var ppl = sel.ppl;
+                var nodes = {}; ppl.forEach(function(p){ nodes[p.id] = { p: p, children: [], x: 0 }; });
+                function inMgr(p){ var r = mref(p); if (!r) return null; return ppl.find(function(x){ return x.ec === r || x.id === r; }) || null; }
+                ppl.forEach(function(p){ var m = inMgr(p); if (m && nodes[m.id]) nodes[m.id].children.push(nodes[p.id]); });
+                var roots2 = ppl.filter(function(p){ return !inMgr(p); }).map(function(p){ return nodes[p.id]; });
+                var counter = { n: 0 };
+                function assignX(node){ if (node.children.length) { node.children.forEach(assignX); node.x = node.children.reduce(function(s, c){ return s + c.x; }, 0) / node.children.length; } else { node.x = counter.n++; } }
+                roots2.forEach(assignX);
+                var cols = Math.max(1, counter.n);
+                var ranks = []; ppl.forEach(function(p){ var r = rank(p.lv); if (ranks.indexOf(r) < 0) ranks.push(r); }); ranks.sort(function(a, b){ return b - a; });
+                var rowOf = {}; ranks.forEach(function(r, i){ rowOf[r] = i; });
+                var COLW = 196, ROWH = 148, CARDW = 172, CARDH = 118, LEFTPAD = 44;
+                var W = LEFTPAD + cols * COLW, H = ranks.length * ROWH;
+                var lines = [];
+                ppl.forEach(function(p){ var m = inMgr(p); if (!m) return; var pn = nodes[p.id], mn = nodes[m.id];
+                  var x1 = LEFTPAD + mn.x * COLW + COLW / 2, y1 = rowOf[rank(m.lv)] * ROWH + (ROWH + CARDH) / 2;
+                  var x2 = LEFTPAD + pn.x * COLW + COLW / 2, y2 = rowOf[rank(p.lv)] * ROWH + (ROWH - CARDH) / 2;
+                  var my = y1 + (y2 - y1) / 2;
+                  lines.push("M " + x1 + " " + y1 + " V " + my + " H " + x2 + " V " + y2);
+                });
+                return (<div style={{ overflowX: "auto", paddingBottom: 8, textAlign: "center" }}>
+                  <div style={{ position: "relative", display: "inline-block", width: W, height: H, textAlign: "left", verticalAlign: "top" }}>
+                    {ranks.map(function(r, i){ return (<div key={r} style={{ position: "absolute", left: 0, top: i * ROWH + (ROWH - CARDH) / 2 + 6, width: LEFTPAD - 10, textAlign: "right", fontSize: 10, fontWeight: 800, color: C.txM, lineHeight: 1.15 }}>PG {r}<br/><span style={{ fontWeight: 600, opacity: .6 }}>{r >= 6 ? "A" : r >= 4 ? "B" : "C"}</span></div>); })}
+                    <svg width={W} height={H} style={{ position: "absolute", left: 0, top: 0, pointerEvents: "none" }}>
+                      {lines.map(function(d, i){ return <path key={i} d={d} fill="none" stroke={C.border} strokeWidth="1.5" />; })}
+                    </svg>
+                    {ppl.map(function(p){ var n = nodes[p.id]; var bb = badge(p.lv); var lb = LVB[bb];
+                      var left = LEFTPAD + n.x * COLW + (COLW - CARDW) / 2, top = rowOf[rank(p.lv)] * ROWH + (ROWH - CARDH) / 2;
+                      return (<div key={p.id} onClick={function(){ setOdEmp(p); }} tabIndex={0} role="button" style={{ position: "absolute", left: left, top: top, width: CARDW, cursor: "pointer", background: "#fff", border: "1px solid " + C.border, borderTop: "3px solid " + NC[bb], borderRadius: 12, padding: "9px 8px", boxShadow: "0 1px 4px rgba(28,82,57,.12)", textAlign: "center" }}>
+                        <div style={{ display: "flex", justifyContent: "center" }}><Av n={p.name} sz={38} pic={p.pic} /></div>
+                        <div style={{ fontWeight: 700, fontSize: 12, marginTop: 5, lineHeight: 1.2 }}>{strip(p.name)} <span style={{ color: C.txM, fontWeight: 500 }}>({nickOf(p)})</span></div>
+                        <div style={{ fontSize: 10.5, color: C.txM, lineHeight: 1.2 }}>{p.pos}</div>
+                        <span style={{ display: "inline-block", marginTop: 4, fontSize: 9.5, fontWeight: 800, borderRadius: 999, padding: "1px 8px", background: lb.bg, color: lb.fg }}>{p.lv}</span>
+                      </div>);
+                    })}
+                  </div>
+                </div>);
+              })()}
+              <div style={{ textAlign: "center", fontSize: 11.5, color: C.txM, marginTop: 8 }}>💡 {tx("บนลงล่าง = ระดับ PG (สูง→ต่ำ) · เส้น = สายบังคับบัญชาจริง · คลิกดูข้อมูล","Top→bottom = PG level · lines = reporting · click for details")}</div>
+            </div>);
+          })()}
+          {odEmp && (function(){ var e = odEmp; var b = badge(e.lv); var subs = all.filter(function(x){ return isChildOf(x, e); }); var _mr = mref(e); var boss = _mr ? all.find(function(x){ return x.ec === _mr || x.id === _mr; }) : null;
+            return (<div onClick={function(){ setOdEmp(null); }} style={{ position: "fixed", inset: 0, zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center", padding: 16, background: "rgba(9,20,15,.5)" }}>
+              <div onClick={function(ev){ ev.stopPropagation(); }} style={{ background: "#fff", borderRadius: 18, maxWidth: 440, width: "100%", boxShadow: "0 20px 50px rgba(0,0,0,.3)", overflow: "hidden" }}>
+                <div style={{ position: "relative", display: "flex", alignItems: "center", gap: 14, padding: 20, background: "linear-gradient(135deg," + C.gDeep + "," + C.g + ")", color: "#fff" }}>
+                  <Av n={e.name} sz={58} pic={e.pic} />
+                  <div><div style={{ fontSize: 17, fontWeight: 800 }}>{strip(e.name)} <span style={{ opacity: .85, fontWeight: 500 }}>({nickOf(e)})</span></div><div style={{ fontSize: 12.5, opacity: .92 }}>{e.pos || "—"}</div><div style={{ marginTop: 7 }}><span style={{ fontSize: 10, fontWeight: 800, borderRadius: 999, padding: "2px 10px", background: "rgba(255,255,255,.22)", color: "#fff" }}>{LVB[b].t} · {e.lv || ""}</span></div></div>
+                  <button onClick={function(){ setOdEmp(null); }} style={{ position: "absolute", top: 14, right: 14, width: 30, height: 30, borderRadius: 8, background: "rgba(255,255,255,.2)", color: "#fff", border: "none", cursor: "pointer", fontSize: 16 }}>✕</button>
+                </div>
+                <div style={{ padding: "18px 20px 22px", display: "flex", flexDirection: "column", gap: 14 }}>
+                  <div><div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: .5, textTransform: "uppercase", color: C.g, marginBottom: 5 }}>{tx("ตำแหน่ง & สังกัด","Role & Dept")}</div><div style={{ fontSize: 13, color: C.txS, lineHeight: 1.7 }}>{tx("ตำแหน่ง","Position")}: {e.pos || "—"}<br/>{tx("แผนก","Dept")}: {e.dept || "—"}{e.ec ? " · " + e.ec : ""}<br/>{tx("ระดับ","Level")}: {e.lv || "—"}</div></div>
+                  <div><div style={{ fontSize: 10.5, fontWeight: 700, letterSpacing: .5, textTransform: "uppercase", color: C.g, marginBottom: 5 }}>{tx("สายบังคับบัญชา","Reporting")}</div><div style={{ fontSize: 13, color: C.tx }}>{boss ? (tx("รายงานต่อ","Reports to") + ": ") : tx("ระดับหัวหน้า (รายงานต่อผู้บริหาร)","Top of unit")}{boss ? <b>{strip(boss.name)} ({nickOf(boss)})</b> : ""}</div>{subs.length > 0 && <div style={{ marginTop: 6, fontSize: 12.5, color: C.txM }}>{tx("ผู้ใต้บังคับบัญชา","Direct reports")} {subs.length}: {subs.map(function(s){ return nickOf(s); }).join(", ")}</div>}</div>
+                  <div style={{ display: "flex", gap: 8 }}>
+                    <button onClick={function(){
+                      var prof = (positionProfiles || []).find(function(p){ return (p.incumbents || []).indexOf(e.ec) >= 0; })
+                        || (positionProfiles || []).find(function(p){ var a = String(p.position || "").toLowerCase().trim(); var b = String(e.pos || "").toLowerCase().trim(); return !!a && a === b; });
+                      setOdEmp(null); setPpBackTo("orgDash");
+                      setPpPending(prof ? null : { ec: e.ec, pos: e.pos || "", name: strip(e.name), dept: e.dept || "", lv: e.lv || "" });
+                      setSelectedPosition(prof ? prof.id : null); setView("posProfiles");
+                    }} style={{ flex: 1, padding: "10px", background: C.gDeep, color: "#fff", border: "none", borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: ff }}>🧩 {tx("ดู Job Profile","Job Profile")}</button>
+                    <button onClick={function(){ setOdEmp(null); setSelId(e.id); setView("main"); }} style={{ flex: 1, padding: "10px", background: "#fff", color: C.gDeep, border: "1px solid " + C.g, borderRadius: 10, fontWeight: 700, fontSize: 13, cursor: "pointer", fontFamily: ff }}>{tx("โปรไฟล์พนักงาน","Employee")} →</button>
+                  </div>
+                </div>
+              </div>
+            </div>);
+          })()}
+        </div>);
+      })()}
       {view === "orgChart" && role.scope === "self" && (
         <div style={{ padding: 60, textAlign: "center", color: C.txM, fontFamily: ff }}>
           <div style={{ fontSize: 40, marginBottom: 10 }}>🔒</div>
