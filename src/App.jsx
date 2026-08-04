@@ -19231,7 +19231,7 @@ export default function App() {
             // invisible spacer so row 2 stays clean (only CMO ‖ CTO) and the connector still
             // runs straight from this exec down to those departments.
             kids.push(<li key={"sp_" + x.id}>
-              <div style={{ position: "relative", width: 152, height: OD_EXECH }}><div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, marginLeft: -1, background: C.border }} /></div>
+              <div style={{ position: "relative", height: OD_EXECH }}><div style={{ position: "absolute", left: "50%", top: 0, bottom: 0, width: 2, marginLeft: -1, background: C.border }} /></div>
               <ul>{ownDepts.map(function(d){ return renderDeptBox(d); })}</ul>
             </li>);
           } else {
