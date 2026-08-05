@@ -210,6 +210,7 @@ function v2RowToEmp(row, rel) {
     type: rel.resign.resign_type || "voluntary",
   } : null);
   emp.onboard = px.onboard || rel.onboard || null;
+  emp.baseline = px.baseline || null;
   // Fallback: ถ้า status='resigned' แต่ไม่มี resignation row → สร้าง resign stub
   if (!emp.resign && r.status === "resigned") {
     emp.resign = { date: r.start_date || "9999-01-01", reason: "", type: "voluntary" };
@@ -393,6 +394,7 @@ async function saveEmployeeV2(emp, ecToIdMap) {
     benefits: emp.benefits, pendingChanges: emp.pendingChanges,
     // เก็บ object ซับซ้อนที่ไม่ตรง schema ตารางแยก → เก็บทั้งก้อนใน jsonb (round-trip ตรง)
     idp: emp.idp || null, onboard: emp.onboard || null, kpiSheet: emp.kpiSheet || null,
+    baseline: emp.baseline || null,
     // เก็บ buAllocations ใน jsonb ด้วย (ตาราง bu_allocations แยกพึ่งไม่ได้ — RLS/insert พลาดบางแถว) → อ่านกลับเสถียร
     buAllocations: Array.isArray(emp.buAllocations) ? emp.buAllocations : [],
     // เก็บ resign แบบเต็ม (Exit Interview: คะแนน 8 ข้อ + ความเห็น) — ตาราง resignations ไม่มีคอลัมน์รองรับ

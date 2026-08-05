@@ -4309,6 +4309,35 @@ export default function App() {
   var _odD = useState(null); var odDept = _odD[0]; var setOdDept = _odD[1];
   var _odE = useState(null); var odEmp = _odE[0]; var setOdEmp = _odE[1];
   var _odC = useState(null); var odCompany = _odC[0]; var setOdCompany = _odC[1];
+  // ── Class Training (PDF viewer: annual plan + course catalog) ──
+  var _ctD = useState("plan"); var ctDoc = _ctD[0]; var setCtDoc = _ctD[1];
+  // ── Corporate Baseline Training Need (everyone must pass) ──
+  var BASELINE_TRAINING = [
+    { cat: "Company Philosophy", ic: "🏢", courses: [
+      { id: "philosophy", name: "Company Philosophy, Core Values, Regulations & Benefits", pdf: "", kw: ["company philosophy", "core value", "company overview", "overview of company", "regulation", "ระเบียบ", "ข้อบังคับ", "สวัสดิการ", "welfare", "benefit", "โครงสร้างบริษัท", "วิสัยทัศน์", "ค่านิยม", "ปฐมนิเทศ", "orientation", "yes we can"] },
+      { id: "growth_mindset", name: "Growth Mindset", kw: ["growth mindset", "possibility", "mindset"] },
+    ]},
+    { cat: "Safety", ic: "🦺", courses: [
+      { id: "first_aid", name: "ปฐมพยาบาลเบื้องต้น (Basic First Aid)", kw: ["first aid", "cpr", "ปฐมพยาบาล", "ปฐมพยาบาลเบื้องต้น"] },
+      { id: "fire_drill", name: "อบรมดับเพลิงและฝึกซ้อมอพยพหนีไฟ", kw: ["ดับเพลิง", "อพยพ", "หนีไฟ", "fire", "evacuation", "emergency response", "ซ้อมแผน", "ฉุกเฉิน", "ระงับเหตุ"] },
+    ]},
+    { cat: "Quality & IP", ic: "⚙️", courses: [
+      { id: "nda", name: "Data Security & NDA (ความลับชิ้นงาน)", kw: ["nda", "data security", "non-disclosure", "ความลับ", "ip protection", "ทรัพย์สินทางปัญญา", "รักษาความลับ"] },
+      { id: "iso_5s", name: "Basic ISO 9001 / ISO 14001 & Basic 5S", pdf: "", kw: ["iso 9001", "iso9001", "iso 14001", "iso14001", "iso9001:2015", "iso14001:2015", "5s", "5ส", "quality manual", "จิตสำนึกคุณภาพ", "quality aware"] },
+    ]},
+  ];
+  var BASELINE_ALL = BASELINE_TRAINING.reduce(function(a, g){ return a.concat(g.courses); }, []);
+  // Determine pass status + evidence for one employee & baseline course
+  function baselineMatch(e, course){
+    if (!e) return { passed: false };
+    var over = (e.baseline || {})[course.id] || null;
+    var trn = (e.trn || []).find(function(t){ var nm = String(t.nm || "").toLowerCase(); return course.kw.some(function(k){ return nm.indexOf(k) >= 0; }); });
+    var tr = (testResults || []).find(function(r){ if (String(r.ec || "") !== String(e.ec)) return false; if (r.test_type === "post" && r.passed === false) return false; var c = String(r.course || "").toLowerCase(); return course.kw.some(function(k){ return c.indexOf(k) >= 0; }); });
+    var passed = !!(over && over.done) || !!trn || !!tr;
+    var source = (over && over.done) ? "manual" : trn ? "training" : tr ? "test" : "";
+    return { passed: passed, source: source, trn: trn, tr: tr, over: over };
+  }
+  function baselineScore(e){ var p = BASELINE_ALL.filter(function(c){ return baselineMatch(e, c).passed; }).length; return { passed: p, total: BASELINE_ALL.length, pct: Math.round(p / BASELINE_ALL.length * 100) }; }
   useEffect(function(){
     var cancelled = false;
     (async function(){
@@ -4438,12 +4467,12 @@ export default function App() {
         { k: "hrStrategic", l: lang === "en" ? "HR Strategic" : "HR กลยุทธ์", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
         { k: "surveyAnalytics", l: lang === "en" ? "Employee Motivation" : "Employee Motivation", visible: canSeeSurvey },
         { k: "posProfiles", l: lang === "en" ? "Job Profiles" : "โครงสร้างตำแหน่ง (JD·KPI)", visible: (role.canApprove || role.canViewSalary) },
-        { k: "testResults", l: lang === "en" ? "Training Test Results" : "ผลสอบพนักงาน", visible: (role.canApprove || role.canViewSalary) },
         { k: "resignations", l: lang === "en" ? "Resignations" : "พนักงานลาออก", visible: canSeeResignations },
         { k: "birthday", l: lang === "en" ? "Birthdays" : "วันเกิดพนักงาน", visible: true },
       ]},
+      { id: "_training", icon: "📚", label: lang === "en" ? "Training" : "อบรม", view: "classTrain", direct: true },
       { id: "develop", icon: "🎯", label: lang === "en" ? "Develop" : "พัฒนาคน", items: [
-        { k: "trainingCenter", l: lang === "en" ? "Training Center" : "ศูนย์อบรม", visible: canSeeResignations },
+        { k: "orientationForms", l: lang === "en" ? "New Employee Orientation" : "ปฐมนิเทศพนักงานใหม่", visible: canSeeResignations },
         { k: "careerFramework", l: lang === "en" ? "Career Framework" : "Career Framework", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
       ]},
       { id: "ops", icon: "📅", label: lang === "en" ? "Operations" : "ดำเนินงาน", items: [
@@ -4452,7 +4481,6 @@ export default function App() {
         { k: "docGen", l: lang === "en" ? "Document Generator" : "สร้างเอกสาร", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
         { k: "docLibrary", l: lang === "en" ? "Document Library" : "ห้องสมุดเอกสาร", visible: true },
         { k: "renewals", l: lang === "en" ? "Renewal Register" : "ทะเบียนต่ออายุ", visible: true, badge: renewDueCount },
-        { k: "trainingCatalog", l: lang === "en" ? "Training Catalog" : "ตารางอบรม", visible: true },
         { k: "emailComposer", l: lang === "en" ? "Email Composer" : "ส่งอีเมลประเมิน", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
       ] },
       { id: "notinuse", icon: "🚧", label: lang === "en" ? "Not in use yet" : "ยังไม่ใช้งาน", items: [
@@ -7549,17 +7577,17 @@ export default function App() {
     var refHtml='<div class="refno">Cert. Ref: '+esc(certRefFor(p))+'</div>';
     var sigSize=function(sc){ return "max-height:"+Math.round(90*sc)+"px;max-width:"+Math.round(260*sc)+"px;"; };
     var logoSvg='<svg viewBox="0 0 300 65" height="46" xmlns="http://www.w3.org/2000/svg"><text x="2" y="40" font-family="\'Arial Black\',Arial,sans-serif" font-weight="900" font-size="44" fill="#1D6B35" letter-spacing="3">SYNERGY</text><rect x="118" y="7" width="5" height="13" rx="1.5" fill="#D4A017"/><rect x="112" y="22" width="5" height="13" rx="1.5" fill="#3B82B8"/><text x="95" y="60" font-family="Arial,sans-serif" font-weight="700" font-size="15" fill="#999" letter-spacing="7">GROUP</text></svg>';
-    var medalSvg='<svg width="96" height="128" viewBox="0 0 96 128" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="gd" cx="40%" cy="35%"><stop offset="0" stop-color="#F7E08A"/><stop offset="0.6" stop-color="#D9A93C"/><stop offset="1" stop-color="#A8770F"/></radialGradient></defs><path d="M34 68 L26 122 L48 106 L70 122 L62 68 Z" fill="#C0392B"/><circle cx="48" cy="46" r="40" fill="url(#gd)" stroke="#8a6410" stroke-width="1.5"/><circle cx="48" cy="46" r="31" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.5"/><text x="48" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="#6b5000">SYNERGY</text></svg>';
+    var medalSvg='<svg width="66" height="88" viewBox="0 0 96 128" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="gd" cx="40%" cy="35%"><stop offset="0" stop-color="#F7E08A"/><stop offset="0.6" stop-color="#D9A93C"/><stop offset="1" stop-color="#A8770F"/></radialGradient></defs><path d="M34 68 L26 122 L48 106 L70 122 L62 68 Z" fill="#C0392B"/><circle cx="48" cy="46" r="40" fill="url(#gd)" stroke="#8a6410" stroke-width="1.5"/><circle cx="48" cy="46" r="31" fill="none" stroke="#fff" stroke-opacity="0.55" stroke-width="1.5"/><text x="48" y="50" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="#6b5000">SYNERGY</text></svg>';
     var triTL='<svg style="position:absolute;top:0;left:0" width="380" height="320" viewBox="0 0 380 320" xmlns="http://www.w3.org/2000/svg"><polygon points="0,0 380,0 0,320" fill="#e7f0ea"/><polygon points="0,0 250,0 0,210" fill="#2E7D52"/><polygon points="0,0 140,0 0,120" fill="#1C5239"/></svg>';
     var triBR='<svg style="position:absolute;bottom:0;right:0" width="380" height="320" viewBox="0 0 380 320" xmlns="http://www.w3.org/2000/svg"><polygon points="380,320 0,320 380,0" fill="#e7f0ea"/><polygon points="380,320 130,320 380,110" fill="#2E7D52"/><polygon points="380,320 240,320 380,200" fill="#1C5239"/></svg>';
-    var ceoImg=ceoSig?'<img class="sg" style="'+sigSize(ceoScale)+'" src="'+ceoSig+'" alt=""/>':'<div class="sgph"></div>';
+    var ceoImg=ceoSig?'<img class="sg" src="'+ceoSig+'" alt=""/>':'<div class="sgph"></div>';
     // Two-signature layout (executive + trainer) for training on/after CERT_TWO_SIG_FROM; single executive sig (company-issued) before that.
     var twoSig=(function(){ var d=new Date(p.date); return !isNaN(d.getTime()) && d>=new Date(CERT_TWO_SIG_FROM) && !!trainerRaw; })();
     var ceoSigBlock='<div class="sig">'+ceoImg+'<div class="ln"></div><div class="nm">'+ceoName+'</div><div class="rl">'+ceoTitle+'</div></div>';
     var sigArea;
     if(twoSig){
       var trScale=Number(p.trainerScale)||1;
-      var trImg=p.trainerSig?'<img class="sg" style="'+sigSize(trScale)+'" src="'+p.trainerSig+'" alt=""/>':'<div class="sgph"></div>';
+      var trImg=p.trainerSig?'<img class="sg" src="'+p.trainerSig+'" alt=""/>':'<div class="sgph"></div>';
       sigArea='<div class="sigs2">'+ceoSigBlock
         +'<div class="sig">'+trImg+'<div class="ln"></div><div class="nm">'+trainer+'</div><div class="rl">Trainer / Instructor</div></div></div>';
     } else {
@@ -7571,8 +7599,9 @@ export default function App() {
       +'<div class="name">'+name+'</div>'
       +'<div class="compl">has successfully completed</div>'
       +'<div class="course">'+course+'</div>'
+      +'<div class="medal">'+medalSvg+'</div>'
       +recHtml
-      +'<div class="medal">'+medalSvg+'</div></div>'
+      +'</div>'
       +sigArea
       +refHtml
       +'</div>';
@@ -7584,19 +7613,19 @@ export default function App() {
       +'.bar{text-align:center;padding:14px}.bar button{font:600 14px Inter,sans-serif;padding:10px 22px;margin:0 4px;background:#1C5239;color:#fff;border:none;border-radius:8px;cursor:pointer}.bar .g{background:#fff;color:#1C5239;border:1px solid #1C5239}'
       +'.page{position:relative;width:1123px;height:794px;margin:0 auto 20px;background:#fff;overflow:hidden;box-shadow:0 6px 24px rgba(0,0,0,.15);page-break-after:always}'
       +'.frame{position:absolute;inset:34px;border:3px solid #1C5239;border-radius:16px;z-index:2}'
-      +'.logo{position:absolute;top:60px;right:84px;z-index:3}'
-      +'.content{position:absolute;inset:34px;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;padding:54px 90px}'
-      +'.title{font:800 52px Inter,sans-serif;color:#1C5239;letter-spacing:.5px;margin-top:84px}'
-      +'.sub{font:400 22px Inter,sans-serif;color:#333;margin-top:20px}'
-      +'.name{font:700 54px Sarabun,sans-serif;color:#C9971E;margin-top:24px;line-height:1.1}'
-      +'.date{font:400 20px Sarabun,sans-serif;color:#333;margin-top:24px}'
-      +'.compl{font:400 22px Inter,sans-serif;color:#333;margin-top:24px}'
-      +'.course{font:700 32px Sarabun,sans-serif;color:#1C5239;margin-top:8px}'
-      +'.medal{margin-top:8px}'
-      +'.rec{font:400 15px Sarabun,sans-serif;color:#41514a;margin-top:16px;background:#f2f7f4;border:1px solid #d7e6dd;border-radius:8px;padding:8px 18px;line-height:1.5;max-width:860px}.rec b{color:#1C5239;font-weight:700}'
-      +'.sigwrap{position:absolute;bottom:70px;left:0;right:0;z-index:3;display:flex;flex-direction:column;align-items:center}.issuedby{font:600 12px Inter,sans-serif;letter-spacing:1px;color:#6E7C73;text-transform:uppercase;margin-bottom:2px}'
-      +'.sigs2{position:absolute;bottom:70px;left:84px;right:84px;z-index:3;display:flex;justify-content:space-around}'
-      +'.sig{width:320px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}.sig .sg{object-fit:contain;margin-bottom:-4px}.sig .sgph{height:64px}.sig .ln{width:100%;border-top:2px solid #1C5239;margin-bottom:8px}.sig .nm{font:700 17px Inter,sans-serif;color:#1E2A22}.sig .rl{font:400 13px Inter,sans-serif;color:#6E7C73;margin-top:2px}'
+      +'.logo{position:absolute;top:56px;right:80px;z-index:3}'
+      +'.content{position:absolute;left:34px;right:34px;top:70px;z-index:3;display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 90px}'
+      +'.title{font:800 50px Inter,sans-serif;color:#1C5239;letter-spacing:.5px;margin-top:44px}'
+      +'.sub{font:400 21px Inter,sans-serif;color:#333;margin-top:20px}'
+      +'.name{font:700 50px Sarabun,sans-serif;color:#C9971E;margin-top:20px;line-height:1.1}'
+      +'.date{font:400 20px Sarabun,sans-serif;color:#333;margin-top:20px}'
+      +'.compl{font:400 21px Inter,sans-serif;color:#333;margin-top:18px}'
+      +'.course{font:700 32px Sarabun,sans-serif;color:#1C5239;margin-top:10px}'
+      +'.medal{margin-top:14px}'
+      +'.rec{font:400 15px Sarabun,sans-serif;color:#41514a;margin-top:18px;background:#f2f7f4;border:1px solid #d7e6dd;border-radius:8px;padding:8px 18px;line-height:1.5;max-width:820px}.rec b{color:#1C5239;font-weight:700}'
+      +'.sigwrap{position:absolute;bottom:78px;left:0;right:0;z-index:3;display:flex;flex-direction:column;align-items:center}.issuedby{font:600 12px Inter,sans-serif;letter-spacing:1.5px;color:#6E7C73;text-transform:uppercase;margin-bottom:14px}'
+      +'.sigs2{position:absolute;bottom:78px;left:84px;right:84px;z-index:3;display:flex;justify-content:center;gap:150px}'
+      +'.sig{width:280px;text-align:center;display:flex;flex-direction:column;align-items:center}.sig .sg{max-height:50px;max-width:210px;object-fit:contain;margin-bottom:2px}.sig .sgph{height:50px}.sig .ln{width:220px;border-top:1.5px solid #1C5239;margin:6px 0 8px}.sig .nm{font:700 17px Inter,sans-serif;color:#1E2A22}.sig .rl{font:400 13px Inter,sans-serif;color:#6E7C73;margin-top:2px}'
       +'.refno{position:absolute;bottom:40px;right:52px;z-index:3;font:400 11px Inter,sans-serif;color:#9aa8a0}'
       +'@media print{body{background:#fff}.bar{display:none}.page{margin:0;box-shadow:none}}';
     var html='<!doctype html><html lang="th"><head><meta charset="utf-8"><title>Certificate'+(titleSuffix?" — "+String(titleSuffix).replace(/</g,""):"")+'</title>'
@@ -7624,6 +7653,28 @@ export default function App() {
 
   function TTrain() {
     if (!emp) return null;
+    // ─── Link the real exam score (Google Form → training_test_results) to each course row ───
+    function trScore(t){
+      if (!emp.ec) return null;
+      var nm = String((t && t.nm) || "").trim().toLowerCase();
+      if (!nm) return null;
+      var matches = (testResults || []).filter(function(r){
+        if (String(r.ec || "") !== String(emp.ec)) return false;
+        var c = String(r.course || "").split(" — ")[0].trim().toLowerCase();
+        return c && (c === nm || c.indexOf(nm) >= 0 || nm.indexOf(c) >= 0);
+      });
+      if (!matches.length) return null;
+      var post = matches.filter(function(r){ return r.test_type === "post"; });
+      return post[0] || matches[0];
+    }
+    function trReportUrl(r){
+      // Only the admin backend/edit link opens the Responses (Report). Never fall back to the
+      // viewform link — that opens the fill-the-exam page, not the report.
+      var u = (r.data && (r.data.backend_url || r.data.edit_url)) || "";
+      if (!u) return "";
+      u = String(u).split("#")[0].replace(/\/+$/, "");
+      return /\/edit$/.test(u) ? u + "#responses" : u;
+    }
     // ─── Certificate of Achievement generator (per training course) — uses shared builder w/ e-sign ───
     function openCert(t) {
       openCertDoc([buildCertPage({ name: emp.name || emp.nameEn || emp.ec, course: t && t.nm, date: t && t.dt, trainer: trainerDisplayFor(t && t.trn), hours: t && t.hr, tp: t && t.tp, result: t && t.res, trainerSig: trainerSigFor(t && t.trn), trainerScale: trainerScaleFor(t && t.trn) })], emp.name || "");
@@ -7724,7 +7775,37 @@ export default function App() {
       return { m: m, d: day };
     }
 
+    var bs = baselineScore(emp);
+    function setBase(cid, patch){ var b = Object.assign({}, emp.baseline || {}); b[cid] = Object.assign({}, b[cid] || {}, patch); upd("baseline", b); }
+    function uploadBase(cid, file){ if (!file) return; var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1eWd4bmJka3pjc2Z2YnB2Z3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MDQwNDEsImV4cCI6MjA5MjM4MDA0MX0.RtIGcJRaFFAkbEiVNnALcJDLp4Jj_dwAutz_8_ouNUU"; var ec = String(emp.ec || emp.id || "emp").replace(/[^A-Za-z0-9_-]/g, ""); var path = "baseline/" + ec + "-" + cid + "-" + Date.now() + ".pdf"; fetch("https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/training/" + path, { method: "POST", headers: { Authorization: "Bearer " + ANON, apikey: ANON, "Content-Type": file.type || "application/pdf", "x-upsert": "true" }, body: file }).then(function(r){ if (r.ok) { setBase(cid, { fileUrl: "https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/public/training/" + path, fileName: file.name, done: true }); } else { alert(tx("อัปโหลดไม่สำเร็จ","Upload failed")); } }).catch(function(){ alert(tx("อัปโหลดไม่สำเร็จ","Upload failed")); }); }
     return (<div style={{ background: "#F2F1EA", padding: "20px 24px 40px", fontFamily: ff }}>
+
+      {/* ═══ Corporate Baseline Training Need (everyone must pass) ═══ */}
+      <Crd style={{ marginBottom: 16 }}>
+        <CH right={<span style={{ fontSize: 13, fontWeight: 800, color: bs.pct === 100 ? "#1D6B35" : "#C9971E" }}>{bs.passed}/{bs.total} · {bs.pct}%</span>}>🎯 {tx("Training Need พื้นฐาน (Baseline)","Baseline Training Need")}</CH>
+        <div style={{ padding: 12 }}>
+          <div style={{ fontSize: 11, color: "#6E7C73", marginBottom: 10 }}>💡 {tx("ทุกคนต้องผ่าน · ระบบจับหลักฐานจากประวัติอบรม + ผลสอบอัตโนมัติ · กดแก้มือ/แนบไฟล์ได้","Everyone must pass · auto-matched from training + tests · manual override / attach")}</div>
+          {BASELINE_TRAINING.map(function(g){
+            return (<div key={g.cat} style={{ marginBottom: 10 }}>
+              <div style={{ fontSize: 11.5, fontWeight: 700, color: "#1C5239", marginBottom: 5 }}>{g.ic} {g.cat}</div>
+              {g.courses.map(function(c){ var m = baselineMatch(emp, c); var over = m.over || {};
+                return (<div key={c.id} style={{ display: "flex", gap: 8, padding: "6px 9px", marginBottom: 3, background: m.passed ? "#eff6f1" : "#faf9f6", border: "1px solid " + (m.passed ? "#d7e8dd" : "#eceae2"), borderRadius: 6, alignItems: "center" }}>
+                  <span style={{ fontSize: 14 }}>{m.passed ? "✅" : "⏳"}</span>
+                  <span style={{ flex: 1, fontSize: 12, fontWeight: 600, color: m.passed ? "#1E2A22" : "#6E7C73" }}>{c.name}
+                    {m.passed && <span style={{ marginLeft: 6, fontSize: 9.5, fontWeight: 700, color: "#2E7D52", background: "#e7f2ec", borderRadius: 5, padding: "1px 6px" }}>{m.source === "training" ? tx("จากอบรม","training") : m.source === "test" ? tx("ผลสอบ","test") : tx("แก้มือ","manual")}</span>}
+                  </span>
+                  {c.pdf && <a href={c.pdf} target="_blank" rel="noreferrer" title={tx("เอกสารประกอบ (แนบทุกคน)","Reference document")} style={{ fontSize: 10.5, color: "#185FA5", textDecoration: "none", fontWeight: 700 }}>📄 {tx("เอกสาร","Doc")}</a>}
+                  {m.trn && <button onClick={function(){ openCert(m.trn); }} title={tx("ออกใบ Certificate","Certificate")} style={{ background: "none", border: "1px solid #C9971E", color: "#A8770F", borderRadius: 6, fontSize: 10, fontWeight: 600, padding: "2px 7px", cursor: "pointer", fontFamily: ff }}>🎓</button>}
+                  {m.tr && (role.canApprove || role.canViewSalary) && m.tr.data && (m.tr.data.backend_url || m.tr.data.edit_url) && <a href={String((m.tr.data.backend_url || m.tr.data.edit_url)).split("#")[0].replace(/\/+$/,"") + "#responses"} target="_blank" rel="noreferrer" style={{ fontSize: 10.5, color: "#185FA5", textDecoration: "none", fontWeight: 700 }}>📊</a>}
+                  {over.fileUrl && <a href={over.fileUrl} target="_blank" rel="noreferrer" style={{ fontSize: 10.5, color: "#185FA5", textDecoration: "none", fontWeight: 700 }}>📎</a>}
+                  <button onClick={function(){ setBase(c.id, { done: !(over && over.done), date: !(over && over.done) ? new Date().toISOString().slice(0,10) : (over && over.date) }); }} title={tx("ทำเครื่องหมายผ่านเอง","Manual mark")} style={{ background: (over && over.done) ? "#1D6B35" : "#fff", border: "1px solid " + ((over && over.done) ? "#1D6B35" : "#cfd6d1"), color: (over && over.done) ? "#fff" : "#6E7C73", borderRadius: 6, fontSize: 10, fontWeight: 700, padding: "2px 7px", cursor: "pointer", fontFamily: ff }}>✎</button>
+                  <label title={tx("แนบหลักฐาน (PDF)","Attach evidence")} style={{ cursor: "pointer", fontSize: 12 }}>📎<input type="file" accept="application/pdf" style={{ display: "none" }} onChange={function(e){ uploadBase(c.id, e.target.files && e.target.files[0]); e.target.value = ""; }}/></label>
+                </div>);
+              })}
+            </div>);
+          })}
+        </div>
+      </Crd>
 
       {/* ═══ 4 TRAIN-STATS ═══ */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 12, marginBottom: 16 }}>
@@ -7847,6 +7928,14 @@ export default function App() {
                       {gain != null && gain > 0 && <span style={{ color: "#2E7D52", fontWeight: 600 }}>▲ +{gain}</span>}
                       {passed === true && <span style={{ padding: "1px 7px", background: "#E7F2EC", color: "#2E7D52", borderRadius: 8, fontWeight: 600 }}>✓ {tx("ผ่าน","Passed")}</span>}
                       {passed === false && <span style={{ padding: "1px 7px", background: "#FBEBEA", color: "#C0392B", borderRadius: 8, fontWeight: 600 }}>✗ {tx("ไม่ผ่าน","Failed")}</span>}
+                    </div>);
+                  })()}
+                  {(function(){ var sr = trScore(t); if (!sr) return null; var url = trReportUrl(sr);
+                    return (<div style={{ fontSize: 11, marginTop: 4, display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
+                      <span style={{ padding: "1px 7px", background: "#FEF6E0", color: "#8a6d1f", borderRadius: 8, fontWeight: 600 }}>📊 {tx("คะแนนสอบ","Exam")}: <b>{(sr.score == null || sr.score === "") ? "–" : sr.score}{sr.total ? " / " + sr.total : ""}</b></span>
+                      {sr.passed === true && <span style={{ padding: "1px 7px", background: "#E7F2EC", color: "#2E7D52", borderRadius: 8, fontWeight: 600 }}>✓ {tx("ผ่าน","Passed")}</span>}
+                      {sr.passed === false && <span style={{ padding: "1px 7px", background: "#FBEBEA", color: "#C0392B", borderRadius: 8, fontWeight: 600 }}>✗ {tx("ไม่ผ่าน","Failed")}</span>}
+                      {url && (role.canApprove || role.canViewSalary) && <a href={url} target="_blank" rel="noreferrer" title={tx("เปิด Report ใน Google Form (เฉพาะ admin)","Open Google Form Report (admin only)")} style={{ color: "#185FA5", textDecoration: "none", fontWeight: 600 }}>🔗 {tx("ดู Report","Report")}</a>}
                     </div>);
                   })()}
                   {(t.ev || t.evLink) && <div style={{ fontSize: 11, marginTop: 4 }}><a href={t.ev || t.evLink} target="_blank" rel="noopener noreferrer" download={t.evName || "evidence"} style={{ color: "#185FA5", textDecoration: "none", fontWeight: 600 }}>📎 {tx("หลักฐาน","Evidence")}{t.evName ? " · " + t.evName : ""}</a></div>}
@@ -10388,8 +10477,43 @@ export default function App() {
       upd("onboard", Object.assign({}, ob, {docs:arr}));
     }
     function updOb(field, val) { upd("onboard", Object.assign({}, ob, {[field]:val})); }
+    // ── Auto target dates per phase (from start date + probation-pass date) ──
+    function addDays(iso, n){ if (!iso) return ""; var d = new Date(iso); if (isNaN(d.getTime())) return ""; d.setDate(d.getDate() + n); return d.toISOString().slice(0,10); }
+    var obStart = emp.sd || ob.startDate || "";
+    var obProb = emp.p119 || addDays(obStart, 119);
+    function phaseDate(k){
+      if (k === "week1") return addDays(obStart, 7);
+      if (k === "month1") return addDays(obStart, 30);
+      if (k === "month3") return addDays(obStart, 90);
+      if (k === "prob") return obProb;
+      return obStart; // pre-boarding & day1
+    }
+    // ── New Employee Orientation Form (per person) ──
+    var ORI_TPL = "https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/public/training/new-employee-orientation.pdf?v=2";
+    var ori = ob.orientation || {};
+    function setOri(patch){ updOb("orientation", Object.assign({}, ob.orientation || {}, patch)); }
+    function uploadOri(file){
+      if (!file) return;
+      var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1eWd4bmJka3pjc2Z2YnB2Z3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MDQwNDEsImV4cCI6MjA5MjM4MDA0MX0.RtIGcJRaFFAkbEiVNnALcJDLp4Jj_dwAutz_8_ouNUU";
+      var ec = String(emp.ec || emp.id || "emp").replace(/[^A-Za-z0-9_-]/g, "");
+      var path = "orientation-filled/" + ec + "-" + Date.now() + ".pdf";
+      fetch("https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/training/" + path, { method: "POST", headers: { Authorization: "Bearer " + ANON, apikey: ANON, "Content-Type": file.type || "application/pdf", "x-upsert": "true" }, body: file })
+        .then(function(r){ if (r.ok) { setOri({ fileUrl: "https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/public/training/" + path, fileName: file.name, uploadedAt: new Date().toISOString().slice(0,10) }); } else { alert(tx("อัปโหลดไม่สำเร็จ","Upload failed") + " (" + r.status + ")"); } })
+        .catch(function(){ alert(tx("อัปโหลดไม่สำเร็จ","Upload failed")); });
+    }
+    var oBtn = { padding: "8px 14px", borderRadius: 8, fontSize: 12.5, fontWeight: 700, fontFamily: ff, cursor: "pointer", textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6 };
 
     return (<div>
+      {/* New Employee Orientation Form */}
+      <Crd style={{ marginBottom: 10 }}><CH>📋 {tx("แบบฟอร์มปฐมนิเทศพนักงานใหม่","New Employee Orientation Form")}</CH>
+        <div style={{ padding: 14, display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+          <a href={ORI_TPL} target="_blank" rel="noreferrer" style={Object.assign({}, oBtn, { border: "1px solid " + C.g, color: C.gDeep, background: "#fff" })}>📄 {tx("ดูฟอร์มเปล่า","View blank form")}</a>
+          <button onClick={function(){ setOri({ done: !ori.done, date: (!ori.done && !ori.date) ? new Date().toISOString().slice(0,10) : ori.date }); }} style={Object.assign({}, oBtn, { border: "none", background: ori.done ? C.g : "#eef0ee", color: ori.done ? "#fff" : C.txS })}>{ori.done ? "✅ " + tx("ปฐมนิเทศแล้ว","Oriented") : "⬜ " + tx("ยังไม่ปฐมนิเทศ","Mark done")}</button>
+          <label style={{ fontSize: 12, color: C.txM, display: "inline-flex", alignItems: "center", gap: 5 }}>{tx("วันที่","Date")}<input type="date" value={ori.date || ""} onChange={function(e){ setOri({ date: e.target.value }); }} style={{ padding: "5px 8px", borderRadius: 6, border: "1px solid " + C.border, fontFamily: ff, fontSize: 12 }}/></label>
+          {ori.fileUrl && <a href={ori.fileUrl} target="_blank" rel="noreferrer" style={Object.assign({}, oBtn, { border: "1px solid " + C.border, color: "#185FA5", background: "#fff" })}>📎 {ori.fileName || tx("ฟอร์มที่กรอกแล้ว","Filled form")}</a>}
+          <label style={Object.assign({}, oBtn, { border: "1px dashed " + C.g, color: C.gDeep, background: C.gL })}>📎 {ori.fileUrl ? tx("เปลี่ยนไฟล์","Replace") : tx("แนบฟอร์มที่กรอกแล้ว (PDF)","Attach filled form (PDF)")}<input type="file" accept="application/pdf" style={{ display: "none" }} onChange={function(e){ uploadOri(e.target.files && e.target.files[0]); e.target.value = ""; }}/></label>
+        </div>
+      </Crd>
       {/* Stats */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(4,1fr)", gap: 10, marginBottom: 10 }}>
         <Crd style={{ padding: 12, textAlign: "center" }}><div style={{ fontSize: 11, color: C.txM }}>เริ่มงาน</div><div style={{ fontSize: 14, fontWeight: 600, color: C.g }}>{ob.startDate || "—"}</div></Crd>
@@ -10411,6 +10535,7 @@ export default function App() {
                 <div style={{ fontSize: 22 }}>{ph.ic}</div>
                 <div style={{ fontSize: 11, fontWeight: 600, color: allDone ? C.g : ph.c, marginTop: 4 }}>{ph.l}</div>
                 <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{phaseDone}/{phaseTasks.length}</div>
+                {phaseDate(ph.k) && <div style={{ fontSize: 9.5, color: C.txM, marginTop: 3, fontWeight: 700 }}>📅 {phaseDate(ph.k).slice(5)}</div>}
               </div>);
             })}
           </div>
@@ -10443,7 +10568,10 @@ export default function App() {
                     <input type="checkbox" checked={tk.done} onChange={function(){toggleTask(tk.id);}} style={{ cursor: "pointer" }} />
                     <span style={{ flex: 1, fontSize: 11, fontWeight: 600, textDecoration: tk.done ? "line-through" : "none", color: tk.done ? C.txM : C.tx }}>{tk.nm}</span>
                     <Tag color={C.b} bg={C.bL2} style={{ fontSize: 11 }}>{tk.owner}</Tag>
-                    {tk.dt && <span style={{ fontSize: 11, color: C.txM }}>{tk.dt}</span>}
+                    {(function(){ var d = phaseDate(tk.phase); if (!d) return <span style={{ fontSize: 10.5, color: C.txM, fontStyle: "italic" }}>{tx("ใส่วันเริ่มงานก่อน","set start date")}</span>;
+                      var late = tk.done && tk.dt && tk.dt > d;
+                      return (<span title={tx("กำหนดอัตโนมัติจากวันเริ่มงาน/วันผ่านโปร","auto from start / probation date")} style={{ fontSize: 10.5, color: tk.done ? (late ? "#C0392B" : "#2E7D52") : C.txM, fontWeight: tk.done ? 700 : 400, whiteSpace: "nowrap" }}>📅 {d}{tk.done && tk.dt ? (late ? " ⚠" : " ✓") : ""}</span>);
+                    })()}
                     <button onClick={function(){var arr=(ob.tasks||[]).filter(function(x){return x.id!==tk.id;});updOb("tasks",arr);}} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11 }}>✕</button>
                   </div>);
                 })}
@@ -11580,6 +11708,21 @@ export default function App() {
           })}
         </div>
       </Crd>
+    </div>);
+  }
+
+  /* ═══ Shared tab bar across all Training views (unify the 4 scattered pages) ═══ */
+  function trainTabBar(active) {
+    var tabs = [
+      { k: "classTrain", ic: "🏫", l: tx("Class Training", "Class Training"), on: true },
+      { k: "baselineTraining", ic: "🎯", l: tx("Training Need", "Baseline"), on: (role.canApprove || role.canViewSalary) },
+      { k: "testResults", ic: "📝", l: tx("ผลสอบ", "Test Results"), on: (role.canApprove || role.canViewSalary) },
+      { k: "trainingCatalog", ic: "🎓", l: tx("ตารางอบรม", "Catalog"), on: true },
+      { k: "trainingCenter", ic: "📖", l: tx("ศูนย์อบรม", "Center"), on: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
+    ].filter(function(t){ return t.on; });
+    return (<div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16, borderBottom: "1px solid " + C.bL, paddingBottom: 12 }}>
+      <span style={{ fontSize: 13, fontWeight: 800, color: C.gDeep, alignSelf: "center", marginRight: 4 }}>📚 {tx("การอบรม", "Training")}:</span>
+      {tabs.map(function(t){ var a = active === t.k; return (<button key={t.k} onClick={function(){ setView(t.k); }} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "7px 15px", borderRadius: 999, border: "1px solid " + (a ? C.gDeep : C.border), background: a ? C.gDeep : "#fff", color: a ? "#fff" : C.txS, fontFamily: ff, fontSize: 12.5, fontWeight: a ? 800 : 600, cursor: "pointer" }}>{t.ic} {t.l}</button>); })}
     </div>);
   }
 
@@ -13870,26 +14013,6 @@ export default function App() {
         </div>
       </div>
 
-      <div style={{ padding: "28px 32px 32px" }}>
-        <div style={{ fontSize: 16, fontWeight: 600, color: "#1E2A22", marginBottom: 12, fontFamily: ffHead }}>{navSvg("_pin", 16)} {tx("กิจกรรมล่าสุด", "Recent Activity")}</div>
-        <div style={glassCard({ borderRadius: 18, overflow: "hidden" })}>
-          {activities.length === 0 && <div style={{ padding: 40, textAlign: "center", color: C.txM, fontSize: 13 }}>
-            {tx("ยังไม่มีกิจกรรม — เริ่มต้นด้วยการเพิ่มพนักงานคนแรก", "No activity yet — start by adding your first employee")}
-          </div>}
-          {activities.map(function(act, i){ return (<div key={i} style={{
-            padding: "14px 18px",
-            borderBottom: i < activities.length - 1 ? "1px solid " + C.bL : "none",
-            display: "flex", gap: 12, alignItems: "center"
-          }}>
-            <div style={{ width: 36, height: 36, borderRadius: 18, background: act.iconBg, color: act.iconColor, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 16, fontWeight: 400, flexShrink: 0 }}>{act.icon}</div>
-            <div style={{ flex: 1 }}>
-              <div style={{ fontSize: 14, color: C.tx }}>{act.text}</div>
-              <div style={{ fontSize: 11, color: C.txM, marginTop: 2 }}>{act.sub}</div>
-            </div>
-          </div>); })}
-        </div>
-      </div>
-
       <div style={{ padding: "0 32px 32px" }}>
         <div style={glassCard({ padding: 16, borderRadius: 14, fontSize: 13, color: "#0B6A47", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 })}>
           <div>{lang === "en" ? <span>💡 <b>Getting started?</b> Click the <b>❓ at the top right</b> to open the 4-step guide</span> : <span>💡 <b>เริ่มต้นใช้งาน?</b> กดปุ่ม <b>❓ ที่มุมขวาบน</b> เพื่อเปิดคู่มือใช้งาน 4 ขั้นตอน</span>}</div>
@@ -15277,12 +15400,13 @@ export default function App() {
                     { k: "hrStrategic", l: lang === "en" ? "📋 HR Strategic" : "📋 HR กลยุทธ์", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
                     { k: "surveyAnalytics", l: lang === "en" ? "💚 Employee Motivation" : "💚 Employee Motivation", visible: canSeeSurvey },
                     { k: "posProfiles", l: lang === "en" ? "🧩 Job Profiles" : "🧩 โครงสร้างตำแหน่ง", visible: (role.canApprove || role.canViewSalary) },
-                    { k: "testResults", l: lang === "en" ? "📝 Training Test Results" : "📝 ผลสอบพนักงาน", visible: (role.canApprove || role.canViewSalary) },
                     { k: "resignations", l: lang === "en" ? "📉 Resignations" : "📉 พนักงานลาออก", visible: canSeeResignations },
                   ]},
+                  // Training — one entry, tabbed page inside
+                  { id: "_training", icon: "📚", label: lang === "en" ? "Training" : "อบรม", view: "classTrain", direct: true },
                   // People Development
                   { id: "develop", icon: "🎯", label: lang === "en" ? "Develop" : "พัฒนาคน", items: [
-                    { k: "trainingCenter", l: lang === "en" ? "📚 Training Center" : "📚 ศูนย์อบรม", visible: canSeeResignations },
+                    { k: "orientationForms", l: lang === "en" ? "📋 New Employee Orientation" : "📋 ปฐมนิเทศพนักงานใหม่", visible: canSeeResignations },
                     { k: "careerFramework", l: lang === "en" ? "🪜 Career Framework" : "🪜 Career Framework", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "hrMgr") },
                   ]},
                   // Daily Operations
@@ -15292,7 +15416,6 @@ export default function App() {
                     { k: "daily", l: lang === "en" ? "📅 Daily Status" : "📅 รายงานประจำวัน", visible: true },
                     { k: "docGen", l: lang === "en" ? "📝 Document Generator (Contract/PDPA)" : "📝 สร้างเอกสาร (สัญญาจ้าง/PDPA)", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
                     { k: "docLibrary", l: lang === "en" ? "📚 Document Library (ISO/Policy)" : "📚 ห้องสมุดเอกสาร (ISO/นโยบาย)", visible: true },
-                    { k: "trainingCatalog", l: lang === "en" ? "🎓 Training Catalog (Register)" : "🎓 ตารางอบรม + ลงทะเบียน", visible: true },
                     { k: "emailComposer", l: lang === "en" ? "📧 Email Composer (Self-Assessment)" : "📧 ส่งอีเมลประเมินตนเอง", visible: (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") },
                     approvers && { k: "approvals", l: lang === "en" ? "✅ Approvals" : "✅ อนุมัติ", visible: true, badge: pendingCount },
                     role.canPayroll && { k: "payrollBO", l: lang === "en" ? "💵 Payroll" : "💵 ทำเงินเดือน", visible: true },
@@ -15523,7 +15646,7 @@ export default function App() {
       {view === "emailComposer" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && <TEmailComposer />}
 
       {/* ═══ TRAINING CATALOG — Monthly classes + employee registration ═══ */}
-      {view === "trainingCatalog" && <TTrainingCatalog />}
+      {view === "trainingCatalog" && (<div style={{ padding: "0 4px" }}>{trainTabBar("trainingCatalog")}<TTrainingCatalog /></div>)}
 
       {/* ═══ DOCUMENT GENERATOR (Contract / PDPA / Freelance) ═══ */}
       {view === "docGen" && (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr") && (
@@ -15570,7 +15693,16 @@ export default function App() {
         var COURSE_FORMS = {
           "แบบทดสอบความปลอดภัยในการทำงาน": "https://docs.google.com/forms/d/1tSiFsslLaXf6hDXiMkfedSrVl_ZXJqmDA_w-gL0CS60/edit#responses",
         };
-        function srcLink(r){ return (r.data && (r.data.backend_url || r.data.edit_url)) || r.form_url || COURSE_FORMS[(r.course || "").split(" — ")[0].trim()] || ""; }
+        // Open the Google Form's RESPONSES (Report) tab, not the fill/edit view
+        function respUrl(u){ if (!u) return ""; u = String(u).split("#")[0].replace(/\/+$/, ""); return /\/edit$/.test(u) ? u + "#responses" : u; }
+        function srcLink(r){
+          var be = (r.data && (r.data.backend_url || r.data.edit_url)) || "";
+          if (be) return respUrl(be);
+          var cf = COURSE_FORMS[(r.course || "").split(" — ")[0].trim()];
+          if (cf) return cf;
+          return r.form_url || "";
+        }
+        function isReport(r){ return !!(r.data && (r.data.backend_url || r.data.edit_url)) || !!COURSE_FORMS[(r.course || "").split(" — ")[0].trim()]; }
         var canEditTR = (effectiveRoleKey === "admin" || effectiveRoleKey === "ceo" || effectiveRoleKey === "coceo" || effectiveRoleKey === "hrMgr");
         var trInS = { width: 56, padding: "4px 6px", borderRadius: 6, border: "1px solid " + C.g, fontSize: 12, fontFamily: ff, textAlign: "center", outline: "none" };
         function startTrEdit(r){ setTrEdit({ id: r.id, score: (r.score == null ? "" : r.score), total: r.total == null ? 10 : r.total, passed: !!r.passed }); }
@@ -15583,6 +15715,7 @@ export default function App() {
         ];
         function fmtD(s){ if (!s) return "—"; try { var d = new Date(s); return d.toLocaleDateString("th-TH", { day: "2-digit", month: "short", year: "2-digit" }); } catch(e){ return String(s).slice(0, 10); } }
         return (<div style={{ padding: "0 4px" }}>
+          {trainTabBar("testResults")}
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14, flexWrap: "wrap", gap: 8 }}>
             <div style={{ fontSize: 16, fontWeight: 800, color: C.gDeep }}>📝 {tx("ผลสอบพนักงาน", "Training Test Results")}</div>
             {hasDemo && <span style={{ fontSize: 11, fontWeight: 700, background: "#fff8e6", color: "#8a6d1f", border: "1px solid #f0e4b8", borderRadius: 999, padding: "3px 12px" }}>⚠️ {tx("มีข้อมูลตัวอย่าง (demo)", "contains demo data")}</span>}
@@ -15616,7 +15749,7 @@ export default function App() {
                     <td style={Object.assign({}, tdS, { textAlign: "center", fontWeight: 700, color: C.gDeep })}>{editing ? (<span style={{ display: "inline-flex", alignItems: "center", gap: 3 }}><input type="number" value={trEdit.score} onChange={function(ev){ setTrEdit(Object.assign({}, trEdit, { score: ev.target.value })); }} style={trInS}/><span style={{ color: C.txM, fontWeight: 400 }}>/</span><input type="number" value={trEdit.total} onChange={function(ev){ setTrEdit(Object.assign({}, trEdit, { total: ev.target.value })); }} style={trInS}/></span>) : ((r.score == null || r.score === "") ? <span style={{ color: C.txM, fontWeight: 400 }}>—</span> : (r.score + (r.total ? " / " + r.total : "")))}</td>
                     <td style={Object.assign({}, tdS, { textAlign: "center" })}>{editing ? (<button onClick={function(){ setTrEdit(Object.assign({}, trEdit, { passed: !trEdit.passed })); }} style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "3px 10px", cursor: "pointer", fontFamily: ff, border: "1px solid " + (trEdit.passed ? "#1D6B35" : "#C0392B"), background: trEdit.passed ? "#e7f4ec" : "#fdecea", color: trEdit.passed ? "#1D6B35" : "#C0392B" }}>{trEdit.passed ? tx("ผ่าน", "Pass") : tx("ไม่ผ่าน", "Fail")}</button>) : (!isPost ? <span style={{ color: C.txM, fontSize: 11 }}>—</span> : <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "2px 9px", background: pass ? "#e7f4ec" : "#fdecea", color: pass ? "#1D6B35" : "#C0392B" }}>{pass ? tx("ผ่าน", "Pass") : tx("ไม่ผ่าน", "Fail")}</span>)}</td>
                     <td style={Object.assign({}, tdS, { color: C.txM, whiteSpace: "nowrap" })}>{fmtD(r.taken_at)}</td>
-                    <td style={Object.assign({}, tdS, { textAlign: "center" })}>{srcLink(r) ? <a href={srcLink(r)} target="_blank" rel="noreferrer" title={tx("เปิดหลังบ้าน Google Form (ดูคำตอบ/แก้ไข)", "Open Google Form backend (responses/edit)")} style={{ fontSize: 11, fontWeight: 700, color: "#185FA5", textDecoration: "none", whiteSpace: "nowrap" }}>🔗 {tx("ที่มา", "Form")}</a> : <span style={{ color: C.txM, fontSize: 11 }}>—</span>}</td>
+                    <td style={Object.assign({}, tdS, { textAlign: "center" })}>{srcLink(r) ? <a href={srcLink(r)} target="_blank" rel="noreferrer" title={isReport(r) ? tx("เปิดหน้า Responses (Report) ของ Google Form", "Open Google Form Responses (Report)") : tx("เปิดฟอร์ม Google (ลิงก์กรอก)", "Open Google Form (fill link)")} style={{ fontSize: 11, fontWeight: 700, color: "#185FA5", textDecoration: "none", whiteSpace: "nowrap" }}>{isReport(r) ? "📊 " + tx("Report", "Report") : "🔗 " + tx("ฟอร์ม", "Form")}</a> : <span style={{ color: C.txM, fontSize: 11 }}>—</span>}</td>
                     {canEditTR && <td style={Object.assign({}, tdS, { textAlign: "center", whiteSpace: "nowrap" })}>{editing ? (<span style={{ display: "inline-flex", gap: 4 }}><button onClick={saveTrEdit} title={tx("บันทึก", "Save")} style={{ fontSize: 12, fontWeight: 700, padding: "3px 9px", borderRadius: 6, border: "none", cursor: "pointer", fontFamily: ff, background: C.g, color: "#fff" }}>💾</button><button onClick={function(){ setTrEdit(null); }} title={tx("ยกเลิก", "Cancel")} style={{ fontSize: 12, padding: "3px 8px", borderRadius: 6, border: "1px solid " + C.border, cursor: "pointer", fontFamily: ff, background: "#fff", color: C.txS }}>✕</button></span>) : <button onClick={function(){ startTrEdit(r); }} title={tx("แก้ไขคะแนน", "Edit score")} style={{ fontSize: 12, padding: "3px 10px", borderRadius: 6, border: "1px solid " + C.g, cursor: "pointer", fontFamily: ff, background: "#fff", color: C.gDeep, fontWeight: 600 }}>✏️</button>}</td>}
                   </tr>);
                 })}
@@ -15789,6 +15922,7 @@ export default function App() {
                 row(tx("แผนก/ฝ่าย","Department"), sel.dept);
                 row(tx("ผู้บังคับบัญชา","Reports to"), jd.reportsTo);
                 row(tx("ระดับงาน","Job Level"), sel.level);
+                if (jd.deputy || jd.deputyEn) row(tx("ผู้ปฏิบัติหน้าที่แทน","Deputy / Acting"), bi(jd.deputyEn, jd.deputy));
                 if (sel.jobFamily) row("Job Family", sel.jobFamily);
                 if (jd.purpose || jd.purposeEn) { grp(tx("วัตถุประสงค์ของตำแหน่ง","Job Purpose")); full(bi(jd.purposeEn, jd.purpose)); }
                 if ((jd.functions || []).length) { grp(tx("หน้าที่หลัก","Key Responsibilities"));
@@ -17774,6 +17908,7 @@ export default function App() {
         allS_.forEach(function(s){ var v = s.fm11 && s.fm11.overallAvg || 0; if (v === 0) verdicts_.pend++; else if (v >= 4) verdicts_.exc++; else if (v >= 3) verdicts_.ok++; else verdicts_.poor++; });
 
         return (<div style={{ padding: "0 4px" }}>
+          {trainTabBar("trainingCenter")}
           {/* Sub-view toggle */}
           <div style={{ display: "flex", gap: 6, marginBottom: 14, padding: 4, background: C.bL, borderRadius: 8, width: "fit-content" }}>
             {[["list", "📋 รายการคลาส"], ["dashboard", "📊 Dashboard"], ["catalog", "📚 Catalog"], ["certs", "🎓 Certificates"], ["signatures", lang === "en" ? "✍️ Signatures & Trainers" : "✍️ ลายเซ็น & Trainer"]].map(function(t){ var active = trainingSubView === t[0]; return (<button key={t[0]} onClick={function(){ setTrainingSubView(t[0]); }} style={{ padding: "8px 18px", border: "none", borderRadius: 6, cursor: "pointer", background: active ? "#fff" : "transparent", color: active ? C.tx : C.txS, fontFamily: ff, fontSize: 12, fontWeight: active ? 700 : 500, boxShadow: active ? "0 1px 3px rgba(0,0,0,0.08)" : "none" }}>{t[1]}</button>); })}
@@ -19124,6 +19259,137 @@ export default function App() {
           <div style={{ marginTop: 18, fontSize: 11, color: C.txM, textAlign: "center", fontStyle: "italic" }}>
             {navSvg("f_idea", 16)} ข้อมูลส่วนใหญ่อัปเดตอัตโนมัติจากระบบ — ส่วนที่กรอกเอง: Salary Budget / Company Revenue / Action Plan ·
             กรอก Recruitment date / Cost / Source ในแท็บ Profile→Info ของพนักงานเพื่อให้ Section 3 มีข้อมูล</div>
+        </div>);
+      })()}
+
+      {/* ═══ NEW EMPLOYEE ORIENTATION — consolidated per-person status ═══ */}
+      {view === "orientationForms" && (function(){
+        var ORI_TPL = "https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/public/training/new-employee-orientation.pdf?v=2";
+        var list = (emps || []).filter(function(e){ return e && e.name && !(e.resign && e.resign.date) && !/resign|ลาออก/i.test(e.status || ""); })
+          .map(function(e){ return { e: e, o: (e.onboard && e.onboard.orientation) || {} }; });
+        var _q = (testNameSearch || "").trim().toLowerCase();
+        if (_q) list = list.filter(function(x){ return (x.e.name || "").toLowerCase().indexOf(_q) >= 0 || (x.e.ec || "").toLowerCase().indexOf(_q) >= 0; });
+        // oriented / has-form first, then grouped by department, then by start date
+        var oriHas = function(o){ return (o && (o.done || o.fileUrl)) ? 1 : 0; };
+        list.sort(function(a, b){ return oriHas(b.o) - oriHas(a.o) || String(a.e.dept || "zzz").localeCompare(String(b.e.dept || "zzz")) || String(b.e.sd || "").localeCompare(String(a.e.sd || "")); });
+        var total = list.length, doneN = list.filter(function(x){ return x.o.done; }).length, fileN = list.filter(function(x){ return x.o.fileUrl; }).length;
+        var thS = { textAlign: "left", padding: "8px 10px", borderBottom: "2px solid " + C.bL, color: C.txM, fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", whiteSpace: "nowrap" };
+        var tdS = { padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12.5, verticalAlign: "middle" };
+        var kpi = [[total, tx("พนักงาน","Employees")], [doneN, tx("ปฐมนิเทศแล้ว","Oriented")], [total - doneN, tx("ยังไม่ทำ","Pending")], [fileN, tx("แนบฟอร์มแล้ว","Forms attached")]];
+        return (<div style={{ padding: "0 4px", fontFamily: ff }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <div style={{ fontSize: 18, fontWeight: 800, color: C.tx }}>📋 {tx("ปฐมนิเทศพนักงานใหม่","New Employee Orientation")}</div>
+              <div style={{ fontSize: 12.5, color: C.txM, marginTop: 2 }}>{tx("สถานะฟอร์มปฐมนิเทศของพนักงานทุกคนในที่เดียว","Every employee's orientation form status in one place")}</div>
+            </div>
+            <a href={ORI_TPL} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, fontWeight: 700, color: "#fff", background: C.gDeep, textDecoration: "none", borderRadius: 8, padding: "8px 15px" }}>📄 {tx("ดูฟอร์มเปล่า","Blank form")}</a>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 12, marginBottom: 14 }}>
+            {kpi.map(function(k, i){ return (<Crd key={i}><div style={{ padding: 14 }}><div style={{ fontSize: 24, fontWeight: 800, color: i === 2 && (total - doneN) > 0 ? "#C9971E" : C.gDeep }}>{k[0]}</div><div style={{ fontSize: 12, color: C.txM }}>{k[1]}</div></div></Crd>); })}
+          </div>
+          <div style={{ marginBottom: 12 }}>
+            <input value={testNameSearch} onChange={function(e){ setTestNameSearch(e.target.value); }} placeholder={tx("🔍 ค้นหาชื่อ / รหัส","🔍 Search name / ID")} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid " + C.border, fontSize: 13, fontFamily: ff, outline: "none", minWidth: 240 }} />
+          </div>
+          <Crd><div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 680 }}><tbody>
+              <tr><th style={thS}>{tx("ชื่อ","Name")}</th><th style={thS}>{tx("แผนก","Dept")}</th><th style={thS}>{tx("เริ่มงาน","Start")}</th><th style={Object.assign({}, thS, { textAlign: "center" })}>{tx("สถานะ","Status")}</th><th style={thS}>{tx("วันที่","Date")}</th><th style={Object.assign({}, thS, { textAlign: "center" })}>{tx("ฟอร์มที่กรอก","Filled form")}</th></tr>
+              {list.map(function(x){ var e = x.e, o = x.o;
+                return (<tr key={e.id} style={{ cursor: "pointer" }} onClick={function(){ setSelId(e.id); setTab("onboard"); setView("main"); }}>
+                  <td style={Object.assign({}, tdS, { fontWeight: 600 })}>{e.name}{e.nick ? " (" + e.nick + ")" : ""}</td>
+                  <td style={Object.assign({}, tdS, { color: C.txS })}>{e.dept || "—"}</td>
+                  <td style={Object.assign({}, tdS, { color: C.txM, whiteSpace: "nowrap" })}>{e.sd || "—"}</td>
+                  <td style={Object.assign({}, tdS, { textAlign: "center" })}>{o.done ? <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "2px 9px", background: "#e7f4ec", color: "#1D6B35" }}>✓ {tx("แล้ว","Done")}</span> : <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "2px 9px", background: "#fff6e6", color: "#8a6d1f" }}>⏳ {tx("รอ","Pending")}</span>}</td>
+                  <td style={Object.assign({}, tdS, { color: C.txM, whiteSpace: "nowrap" })}>{o.date || "—"}</td>
+                  <td style={Object.assign({}, tdS, { textAlign: "center" })}>{o.fileUrl ? <a href={o.fileUrl} target="_blank" rel="noreferrer" onClick={function(ev){ ev.stopPropagation(); }} style={{ color: "#185FA5", textDecoration: "none", fontWeight: 700, fontSize: 11 }}>📎 {tx("เปิด","Open")}</a> : <span style={{ color: C.txM, fontSize: 11 }}>—</span>}</td>
+                </tr>);
+              })}
+            </tbody></table>
+          </div></Crd>
+          <div style={{ textAlign: "center", fontSize: 11.5, color: C.txM, marginTop: 8 }}>💡 {tx("คลิกแถวเพื่อเปิดแท็บ Onboarding ของคนนั้น","Click a row to open that person's Onboarding tab")}</div>
+        </div>);
+      })()}
+
+      {/* ═══ BASELINE TRAINING NEED — company-wide, everyone must pass ═══ */}
+      {view === "baselineTraining" && (role.canApprove || role.canViewSalary) && (function(){
+        var pool = (emps || []).filter(function(e){ return e && e.name && !(e.resign && e.resign.date) && !/resign|ลาออก/i.test(e.status || ""); });
+        var q = (testNameSearch || "").trim().toLowerCase();
+        var rows = pool.map(function(e){ var sc = baselineScore(e); var byCat = BASELINE_TRAINING.map(function(g){ return { cat: g, passed: g.courses.filter(function(c){ return baselineMatch(e, c).passed; }).length, total: g.courses.length }; }); return { e: e, sc: sc, byCat: byCat }; });
+        if (q) rows = rows.filter(function(x){ return (x.e.name || "").toLowerCase().indexOf(q) >= 0 || (x.e.ec || "").toLowerCase().indexOf(q) >= 0; });
+        rows.sort(function(a, b){ return a.sc.pct - b.sc.pct; });
+        var fullN = rows.filter(function(x){ return x.sc.pct === 100; }).length;
+        var avg = rows.length ? Math.round(rows.reduce(function(s, x){ return s + x.sc.pct; }, 0) / rows.length) : 0;
+        var thS = { textAlign: "left", padding: "8px 10px", borderBottom: "2px solid " + C.bL, color: C.txM, fontSize: 10.5, fontWeight: 700, textTransform: "uppercase", whiteSpace: "nowrap" };
+        var tdS = { padding: "8px 10px", borderBottom: "1px solid " + C.bL, fontSize: 12.5, verticalAlign: "middle" };
+        function cell(p, t){ var ok = p === t; return <span style={{ fontSize: 11, fontWeight: 700, borderRadius: 6, padding: "2px 8px", background: ok ? "#e7f4ec" : p > 0 ? "#fff6e6" : "#fbecea", color: ok ? "#1D6B35" : p > 0 ? "#8a6d1f" : "#b23", whiteSpace: "nowrap" }}>{p}/{t}</span>; }
+        var kpi = [[rows.length, tx("พนักงาน","Employees")], [fullN, tx("ผ่านครบ","Fully passed")], [rows.length - fullN, tx("ยังไม่ครบ","Incomplete")], [avg + "%", tx("เฉลี่ย","Avg complete")]];
+        return (<div style={{ padding: "0 4px", fontFamily: ff }}>
+          {trainTabBar("baselineTraining")}
+          <div style={{ marginBottom: 12 }}>
+            <div style={{ fontSize: 18, fontWeight: 800, color: C.tx }}>🎯 {tx("Training Need พื้นฐาน (Baseline)","Baseline Training Need")}</div>
+            <div style={{ fontSize: 12.5, color: C.txM, marginTop: 2 }}>{tx("หลักสูตรพื้นฐานที่พนักงานทุกคนต้องผ่าน — จับหลักฐานจากประวัติอบรม + ผลสอบอัตโนมัติ","Baseline courses everyone must pass — auto-matched from training + tests")} · {BASELINE_ALL.length} {tx("หลักสูตร","courses")}</div>
+          </div>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit,minmax(130px,1fr))", gap: 12, marginBottom: 14 }}>
+            {kpi.map(function(k, i){ return (<Crd key={i}><div style={{ padding: 14 }}><div style={{ fontSize: 24, fontWeight: 800, color: i === 2 && (rows.length - fullN) > 0 ? "#C9971E" : C.gDeep }}>{k[0]}</div><div style={{ fontSize: 12, color: C.txM }}>{k[1]}</div></div></Crd>); })}
+          </div>
+          <div style={{ marginBottom: 12 }}>
+            <input value={testNameSearch} onChange={function(e){ setTestNameSearch(e.target.value); }} placeholder={tx("🔍 ค้นหาชื่อ / รหัส","🔍 Search name / ID")} style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid " + C.border, fontSize: 13, fontFamily: ff, outline: "none", minWidth: 240 }} />
+          </div>
+          <Crd><div style={{ overflowX: "auto" }}>
+            <table style={{ width: "100%", borderCollapse: "collapse", minWidth: 760 }}><tbody>
+              <tr><th style={thS}>{tx("ชื่อ","Name")}</th><th style={thS}>{tx("แผนก","Dept")}</th>
+                {BASELINE_TRAINING.map(function(g){ return <th key={g.cat} style={Object.assign({}, thS, { textAlign: "center" })} title={g.cat}>{g.ic}</th>; })}
+                <th style={Object.assign({}, thS, { textAlign: "center" })}>{tx("รวม","Overall")}</th></tr>
+              {rows.map(function(x){ var e = x.e;
+                return (<tr key={e.id} style={{ cursor: "pointer" }} onClick={function(){ setSelId(e.id); setTab("train"); setView("main"); }}>
+                  <td style={Object.assign({}, tdS, { fontWeight: 600 })}>{e.name}{e.nick ? " (" + e.nick + ")" : ""}</td>
+                  <td style={Object.assign({}, tdS, { color: C.txS })}>{e.dept || "—"}</td>
+                  {x.byCat.map(function(bc, i){ return <td key={i} style={Object.assign({}, tdS, { textAlign: "center" })}>{cell(bc.passed, bc.total)}</td>; })}
+                  <td style={Object.assign({}, tdS, { textAlign: "center", fontWeight: 800, color: x.sc.pct === 100 ? "#1D6B35" : x.sc.pct >= 50 ? "#8a6d1f" : "#b23" })}>{x.sc.pct}%</td>
+                </tr>);
+              })}
+            </tbody></table>
+          </div></Crd>
+          <div style={{ textAlign: "center", fontSize: 11.5, color: C.txM, marginTop: 8 }}>💡 {tx("คอลัมน์ = หมวด (🏢 Corporate · ⚙️ Quality · 🦺 Safety · 🔐 Compliance) · คลิกแถวเพื่อดู Baseline รายคน","Columns = categories · click a row to open that person's baseline")}</div>
+        </div>);
+      })()}
+
+      {/* ═══ CLASS TRAINING (annual plan + course catalog — PDF viewer) ═══ */}
+      {view === "classTrain" && (function(){
+        var BASE = "https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/public/training/";
+        var DOCS = {
+          plan: { url: BASE + "training-plan-2026.pdf?v=2", icon: "📅", th: "แผนฝึกอบรมประจำปี 2026", en: "Annual Training Plan 2026", sub: tx("ภาพรวมแผนอบรมทั้งปี","Yearly training overview") },
+          courses: { url: BASE + "courses-10.pdf", icon: "📚", th: "หลักสูตรอบรม 10 คอร์ส", en: "Training Courses (10)", sub: tx("รายละเอียดหลักสูตรทั้ง 10","All 10 course details") },
+        };
+        var cur = DOCS[ctDoc] || DOCS.plan;
+        return (<div style={{ fontFamily: ff, padding: "4px 2px" }}>
+          {trainTabBar("classTrain")}
+          <div style={{ display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 200 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: C.tx }}>🏫 Class Training</div>
+              <div style={{ fontSize: 12.5, color: C.txM, marginTop: 2 }}>{tx("แผนและหลักสูตรฝึกอบรมของบริษัท","Company training plan & course catalog")}</div>
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 10, marginBottom: 14, flexWrap: "wrap" }}>
+            {Object.keys(DOCS).map(function(k){ var d = DOCS[k]; var on = k === ctDoc;
+              return (<button key={k} onClick={function(){ setCtDoc(k); }} style={{ flex: "1 1 260px", textAlign: "left", cursor: "pointer", display: "flex", alignItems: "center", gap: 12, padding: "13px 16px", borderRadius: 14, border: "1.5px solid " + (on ? C.gDeep : C.border), background: on ? C.gL : "#fff", fontFamily: ff }}>
+                <span style={{ fontSize: 26, flex: "none" }}>{d.icon}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: "block", fontSize: 14, fontWeight: 800, color: on ? C.gDeep : C.tx }}>{tx(d.th, d.en)}</span>
+                  <span style={{ display: "block", fontSize: 11.5, color: C.txM }}>{d.sub}</span>
+                </span>
+                {on && <span style={{ fontSize: 11, fontWeight: 800, color: "#fff", background: C.gDeep, borderRadius: 999, padding: "2px 10px", flex: "none" }}>{tx("กำลังดู","Viewing")}</span>}
+              </button>); })}
+          </div>
+          <div style={{ background: "#fff", border: "1px solid " + C.border, borderRadius: 14, overflow: "hidden", boxShadow: "0 1px 4px rgba(28,82,57,.08)" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 16px", background: C.gL, borderBottom: "1px solid " + C.border, flexWrap: "wrap" }}>
+              <span style={{ fontSize: 16 }}>{cur.icon}</span>
+              <span style={{ fontWeight: 800, fontSize: 14, color: C.gDeep, flex: 1, minWidth: 120 }}>{tx(cur.th, cur.en)}</span>
+              <a href={cur.url} target="_blank" rel="noreferrer" style={{ fontSize: 12.5, fontWeight: 700, color: C.gDeep, textDecoration: "none", border: "1px solid " + C.g, borderRadius: 8, padding: "5px 12px" }}>↗ {tx("เปิดแท็บใหม่","Open tab")}</a>
+              <a href={cur.url} download style={{ fontSize: 12.5, fontWeight: 700, color: "#fff", background: C.gDeep, textDecoration: "none", borderRadius: 8, padding: "6px 13px" }}>⬇ {tx("ดาวน์โหลด","Download")}</a>
+            </div>
+            <iframe key={cur.url} src={cur.url + "#view=FitH"} title={tx(cur.th, cur.en)} style={{ width: "100%", height: "76vh", border: "none", display: "block", background: "#525659" }} />
+          </div>
+          <div style={{ textAlign: "center", fontSize: 11.5, color: C.txM, marginTop: 8 }}>💡 {tx("ถ้า PDF ไม่ขึ้น กด \"เปิดแท็บใหม่\" เพื่อดูเต็มจอ","If the PDF doesn't load, use \"Open tab\" to view full-screen")}</div>
         </div>);
       })()}
 
