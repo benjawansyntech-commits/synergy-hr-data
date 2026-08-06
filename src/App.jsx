@@ -6631,8 +6631,29 @@ export default function App() {
     if (!emp) return null;
     function handleSD(v) { if (!v) { upd("sd", v); return; } var d60 = addDays(v, 60); var d119 = addDays(v, 119); setEmps(function (p) { return p.map(function (e) { if (e.id !== selId) return e; return Object.assign({}, e, { sd: v, p60: d60, p119: d119 }); }); }); setHist(function (p) { return [{ id: uid(), t: thNow(), who: emp.name || emp.ec, f: "sd", fr: emp.sd || "", to: v }, { id: uid(), t: thNow(), who: emp.name || emp.ec, f: "p60 (auto)", fr: "", to: d60 }, { id: uid(), t: thNow(), who: emp.name || emp.ec, f: "p119 (auto)", fr: "", to: d119 }].concat(p).slice(0, 200); }); }
     var TITLES = ["","นาย","นาง","นางสาว","น.ส.","ด.ช.","ด.ญ.","ว่าที่ ร.ต.","ว่าที่ ร.ต.หญิง","ร.ต.","ร.ต.หญิง","ร.ท.","ร.ท.หญิง","ร.อ.","ร.อ.หญิง","พ.ต.","พ.ต.ต.","พ.ต.ท.","พ.ต.อ.","พล.ต.","พล.ต.ต.","พล.ต.ท.","พล.ต.อ.","ดร.","ศ.","รศ.","ผศ.","ศ.ดร.","รศ.ดร.","ผศ.ดร.","Mr.","Mrs.","Ms.","Miss","Dr.","Prof."];
+    function uploadSig(file){
+      if (!file) return;
+      var ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Iml1eWd4bmJka3pjc2Z2YnB2Z3F5Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY4MDQwNDEsImV4cCI6MjA5MjM4MDA0MX0.RtIGcJRaFFAkbEiVNnALcJDLp4Jj_dwAutz_8_ouNUU";
+      var ec = String(emp.ec || emp.id || "emp").replace(/[^A-Za-z0-9_-]/g, "");
+      var ext = (file.type === "image/jpeg") ? "jpg" : "png";
+      var path = "signatures/" + ec + "-" + Date.now() + "." + ext;
+      fetch("https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/training/" + path, { method: "POST", headers: { Authorization: "Bearer " + ANON, apikey: ANON, "Content-Type": file.type || "image/png", "x-upsert": "true" }, body: file })
+        .then(function(r){ if (r.ok) { upd("sig", "https://iuygxnbdkzcsfvbpvgqy.supabase.co/storage/v1/object/public/training/" + path); } else { alert(tx("อัปโหลดไม่สำเร็จ","Upload failed")); } })
+        .catch(function(){ alert(tx("อัปโหลดไม่สำเร็จ","Upload failed")); });
+    }
     return (
       <div style={{ padding: "4px 8px 40px" }}>
+
+        <Section title={tx("ลายเซ็น","Signature")}>
+          <div style={{ gridColumn: "1 / -1", display: "flex", gap: 16, alignItems: "center", flexWrap: "wrap" }}>
+            {emp.sig ? <img src={emp.sig} alt="signature" style={{ maxHeight: 72, maxWidth: 260, objectFit: "contain", border: "1px solid " + C.border, borderRadius: 8, background: "#fff", padding: "6px 10px" }} /> : <div style={{ height: 72, width: 220, border: "1px dashed " + C.border, borderRadius: 8, display: "flex", alignItems: "center", justifyContent: "center", color: C.txM, fontSize: 12 }}>{tx("ยังไม่มีลายเซ็น","No signature")}</div>}
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <label style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "8px 14px", borderRadius: 8, border: "1px dashed " + C.g, background: C.gL, color: C.gDeep, fontSize: 12.5, fontWeight: 700, cursor: "pointer", fontFamily: ff }}>📎 {emp.sig ? tx("เปลี่ยนลายเซ็น","Replace") : tx("อัปโหลดลายเซ็น (PNG/JPG)","Upload signature")}<input type="file" accept="image/png,image/jpeg" style={{ display: "none" }} onChange={function(e){ uploadSig(e.target.files && e.target.files[0]); e.target.value = ""; }}/></label>
+              {emp.sig && <button onClick={function(){ if (window.confirm(tx("ลบลายเซ็น?","Remove signature?"))) upd("sig", ""); }} style={{ background: "none", border: "none", color: C.r, cursor: "pointer", fontSize: 11.5, fontFamily: ff, textAlign: "left" }}>✕ {tx("ลบลายเซ็น","Remove")}</button>}
+              <span style={{ fontSize: 10.5, color: C.txM }}>💡 {tx("ใช้บนใบ Certificate เมื่อเป็นผู้สอน","Used on the certificate when this person is the trainer")}</span>
+            </div>
+          </div>
+        </Section>
 
         <Section title="ข้อมูลส่วนบุคคล">
           <EF label="คำนำหน้า" value={emp.title || ""} onChange={function (v) { upd("title", v); upd("name", composeName(v, emp.firstName || "", emp.lastName || "")); }} options={TITLES} />
@@ -7646,7 +7667,17 @@ export default function App() {
       return al.indexOf(key)>=0;
     }) || null;
   }
-  function trainerSigFor(name){ var tr=trainerRegFor(name); if(tr && tr.sig) return tr.sig; return (certCfg.trainerSigs||{})[name] || ""; }
+  // Match a trainer name string to an employee (for their uploaded signature)
+  function empBySigName(name){
+    if(!name) return null;
+    var strip=function(s){ return String(s||"").trim().toLowerCase().replace(/^(คุณ|นาย|นาง|นางสาว|น\.ส\.|ว่าที่ ร\.ต\.หญิง|ว่าที่ ร\.ต\.|miss|mr\.?|mrs\.?|ms\.?)\s*/i,"").replace(/\s+/g," ").trim(); };
+    var key=strip(name); if(key.length<2) return null;
+    return (emps||[]).find(function(e){ if(!e || !e.sig) return false;
+      var cands=[e.name, e.nameEn, e.nick].filter(Boolean).map(strip);
+      return cands.some(function(c){ return c && (c===key || (c.length>2 && (key.indexOf(c)>=0 || c.indexOf(key)>=0))); });
+    }) || null;
+  }
+  function trainerSigFor(name){ var tr=trainerRegFor(name); if(tr && tr.sig) return tr.sig; if((certCfg.trainerSigs||{})[name]) return certCfg.trainerSigs[name]; var e=empBySigName(name); if(e && e.sig) return e.sig; return ""; }
   function trainerScaleFor(name){ var tr=trainerRegFor(name); return (tr && Number(tr.sigScale)) || 1; }
   // Name shown on the certificate: registry's real/display name (or primary name), else the raw record value.
   function trainerDisplayFor(name){ var tr=trainerRegFor(name); if(tr) return (tr.displayName || tr.name || name); return name || ""; }
